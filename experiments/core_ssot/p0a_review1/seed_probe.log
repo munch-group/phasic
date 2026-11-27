@@ -1,0 +1,5 @@
+python-seed same, np differs -> equal: True
+different python seed -> differs: True
+np seed only -> equal: False
+phasic from /Users/kmt/phasic/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py
+[runcap] exit 0, peak RSS 302 MB, 5s

@@ -1,0 +1,17 @@
+b3-discrete-theta-adjoint commits=8 files=11 patchid_match=c0cb9de1 files_differing_now_vs_master=8
+b3/batch0-skeleton commits=6 files=2 patchid_match=d2cca7ab files_differing_now_vs_master=1
+b3/batchA-rewards commits=2 files=12 patchid_match=798ddcaa files_differing_now_vs_master=11
+b3/batchB-formula commits=6 files=11 patchid_match=c6cc38b9 files_differing_now_vs_master=9
+b3/batchC-callback commits=6 files=13 patchid_match=35a17364 files_differing_now_vs_master=8
+b3/batchD-tier1 commits=8 files=7 patchid_match=164e2758 files_differing_now_vs_master=5
+b3/batchE-baked-exact commits=5 files=10 patchid_match=c475a78c files_differing_now_vs_master=7
+b3/batchF-static-dispatch commits=3 files=3 patchid_match=eaf86e82 files_differing_now_vs_master=2
+b3/batchG1-svgd-daisy-plumbing commits=4 files=8 patchid_match=0c052cfe files_differing_now_vs_master=6
+b3/batchG2-multivariate commits=5 files=7 patchid_match=f73d0650 files_differing_now_vs_master=3
+b3/batchH-final-epoch commits=10 files=12 patchid_match=ecd708fc files_differing_now_vs_master=9
+b3/d1-e2-synthetic-guard commits=5 files=13 patchid_match=dac5fe8c files_differing_now_vs_master=11
+derisk/batchH-final-epoch commits=5 files=5 patchid_match=NONE files_differing_now_vs_master=3
+derisk/d1-scc-adjoint commits=9 files=9 patchid_match=a5bb71e1 files_differing_now_vs_master=5
+derisk/d4-mpfr-sweep commits=2 files=8 patchid_match=7371a369 files_differing_now_vs_master=4
+fd-b3-experiments commits=17 files=26 patchid_match=a8906862 files_differing_now_vs_master=15
+[runcap] exit 0, peak RSS 89 MB, 12s
