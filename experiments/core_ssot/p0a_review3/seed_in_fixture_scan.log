@@ -1,0 +1,13 @@
+tests/pytest/inference/test_epoch_model.py:38 fixture coal_setup
+tests/pytest/inference/test_hpd_naming.py:322 fixture svgd_fit_2d
+tests/pytest/inference/test_hpd_naming.py:323 fixture svgd_fit_2d
+tests/pytest/inference/test_lrt_at.py:52 fixture shared_model_pair
+tests/pytest/inference/test_lrt_at.py:120 fixture epoch_tied_free_pair
+tests/pytest/inference/test_plot_ci.py:75 fixture fitted_svgd
+tests/pytest/inference/test_plot_ci.py:76 fixture fitted_svgd
+tests/pytest/inference/test_svgd_exact_final_grad_kwarg.py:50 fixture fx
+tests/pytest/inference/test_svgd_exact_grad_kwarg.py:48 fixture fx
+tests/pytest/test_gamma_prior.py:104 fixture coal_data
+tests/pytest/test_gamma_prior.py:105 fixture coal_data
+tests/pytest/test_gauss_prior_truncation.py:168 fixture coal_data
+tests/pytest/test_gauss_prior_truncation.py:169 fixture coal_data

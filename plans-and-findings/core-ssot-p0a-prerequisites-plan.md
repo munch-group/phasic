@@ -1,12 +1,13 @@
 # Refactor phase 0a: prerequisites (safety net)
 
-**Status: v3, 2026-11-27.** Two review rounds have asked for changes, all
-folded in (dispositions in §10):
+**Status: v4, 2026-11-28.** Three review rounds have asked for changes,
+all folded in (dispositions in §10):
 - round 1 of v1 (`e5a038ad`): 1 blocker, 10 majors, 12 minors;
-- round 2 of v2 (`a7aedd6c`): 0 blockers, 7 majors, 10 minors.
+- round 2 of v2 (`a7aedd6c`): 0 blockers, 7 majors, 10 minors;
+- round 3 of v3 (`468c5236`): 0 blockers, 2 majors, 10 minors.
 
-Reports: `experiments/core_ssot/p0a_review{1,2}/REPORT.md`. Six decisions
-are open (§3). This is a sub-plan of
+Reports: `experiments/core_ssot/p0a_review{1,2,3}/REPORT.md`. Six
+decisions are open (§3). This is a sub-plan of
 [core-engine-ssot-plan.md](core-engine-ssot-plan.md) v2.17, §5 row 0a:
 
 > CI runs the broad suite (OI-062); gate tooling into `scripts/` (OI-067);
@@ -132,6 +133,15 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
     OI-121's flaky test.
   - Two files seed `np.random` at import
     (`test_graph_rewards.py:11`, `test_graph_discretize.py:12`).
+  - Eight files seed inside module fixtures, and those seeds used to leak
+    into the next test body in file order:
+    - `test_epoch_model`, `test_hpd_naming`, `test_lrt_at`, `test_plot_ci`;
+    - `test_svgd_exact_grad_kwarg`, `test_svgd_exact_final_grad_kwarg`;
+    - `test_gamma_prior`, `test_gauss_prior_truncation`.
+
+    (`p0a_review3/seed_in_fixture_scan.log`.) No autouse or `setup_*`
+    seeder exists. unittest `setUp` runs inside the test call, so the body
+    seeding does not override it.
   - The library's unseeded fallbacks use `np.random` (`mcmc.py:235`,
     `svgd.py:6028`).
   - There is no xdist, hypothesis or randomly plugin.
@@ -150,23 +160,34 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
   - OI-113: broken relative links:
     - 24 in `plans-and-findings/exact-fd-atlas-SUMMARY.md` (missing
       `../`);
-    - 9 in `OPEN-ITEMS.md` into `.git/claude-scratch/`. They work only in
-      the main checkout, because in a worktree `.git` is a file;
+    - 10 in `OPEN-ITEMS.md` into `.git` (9 into `.git/claude-scratch/`,
+      1 bare `](.git)`). They work only in the main checkout, because in a
+      worktree `.git` is a file;
     - 5 in `PROJECT-OVERVIEW.md` (4 to `tmp.md`, 1 to the untracked
       `docs/pages/tutorial/test.py`).
 
-    Total 38 in a worktree. In the main checkout only 24 show as broken,
+    Total 39 in a worktree, counted with the tracked-target rule
+    (`p0a_review3/linkcheck_v3rule.log`). In the main checkout only 24
+    show as broken,
     because the scratch targets exist there untracked
     (`p0a_review2/linkcount_rerun.log`).
   - **CI concurrency:** `native-tests.yml` uses
     `concurrency: native-tests-${{ github.ref }}` with
     `cancel-in-progress: true`, so two dispatches on one ref cancel each
     other. Matrix jobs default to `fail-fast: true`.
-  - **Notebooks:** all 45 with a kernelspec name `python3`. Four have no
-    cell ids (nbformat 4.2 and 4.4). `tutorial/model-hub.ipynb` deletes
-    cache files and pulls from the network. The popgen `.cpp` files include
-    `../../../phasic/api/...`. `getting_started.ipynb` sits directly in
-    `docs/pages/`.
+  - **Notebooks:**
+    - 57 tracked notebooks under `docs/pages/`: 52 with kernelspec
+      `python3`, and 5 vignettes with none;
+    - 7 have no cell ids;
+    - only `tutorial/model-hub.ipynb` uses the network (`pull_cache`). It
+      also deletes cache files;
+    - no notebook loads the popgen `.cpp` files. phasic's JIT includes
+      resolve through the INSTALLED package (`__init__.py:1226-1231`), not
+      the source layout;
+    - two notebooks read untracked `../` data, so those cells fail on both
+      sides;
+    - `getting_started.ipynb` sits directly in `docs/pages/`;
+    - nbclient's default per-cell timeout is none.
 
 ## 2. Goal and definition of done
 
@@ -179,10 +200,17 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
      own marker file.
    - `LC_ALL=C` throughout.
    - `--shard i/N --durations FILE`. The file list comes from
-     `git ls-files 'tests/pytest/**/test_*.py'` (tracked files only).
-     Files missing from the durations file are assigned too, never
-     dropped. The aggregate CI job (§2.5) asserts that the shards' union
-     equals that git list.
+     `git ls-files ':(glob)tests/pytest/**/test_*.py'` (tracked files
+     only).
+     - The `:(glob)` magic is REQUIRED: without it `**/` needs at least one
+       more directory level, and the list shrinks to 55 of 206 files
+       (verified).
+     - Files missing from the durations file are assigned too, never
+       dropped.
+     - The aggregate CI job (§2.5) checks that the shards' union equals
+       that git list, AND that the list equals the file set of
+       `pytest --collect-only -q tests/pytest`, so the check is not
+       circular.
    - runcap:
      - tries `RLIMIT_DATA` only (no `RLIMIT_AS`), checks `getrlimit`
        afterwards, and prints `[runcap] rlimit not applied` when the limit
@@ -190,12 +218,24 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
      - on Linux sets `prctl(PR_SET_CHILD_SUBREAPER)`, so orphans stay its
        descendants;
      - keeps a set of every descendant pid ever seen, by ppid scan with
-       `ps -A -o pid=,ppid=,rss=,vsz=,lstart=`, keyed by pid and start
-       time, including new-session children. It measures them all, and on
-       a kill sends SIGSTOP to all of them, then SIGKILL;
-     - records peak RSS and VSZ. The final `[runcap]` line gains VSZ, the
-       only intended output change besides renamed tool names in hint
-       text.
+       `ps -A -o pid=,ppid=,rss=,vsz=,lstart=`. `ps` runs with `LC_ALL=C`,
+       because `lstart` is locale-dependent, and each line is split with
+       `maxsplit=4`. Pids are keyed by pid and start time, and include
+       new-session children. It measures them all;
+     - **kill:** loop {SIGSTOP every live descendant; rescan} until no new
+       pid appears, then SIGKILL them all. A pid is signalled only if the
+       current scan shows it with the same start time, which guards
+       against pid reuse;
+     - **reaping, as a Linux subreaper:** never `waitpid(-1)`, which can
+       reap the main child and lose its exit code (measured: rc 3 became
+       0, `p0a_review3/reap_probe.log`). Only seen orphans are reaped, by
+       pid; the main child is waited for only through `Popen`;
+     - records peak RSS, plus VSZ on Linux only (summed VSZ is meaningless
+       on macOS: 488 GB for one bash). The final `[runcap]` line gains VSZ
+       on Linux, the only intended output change besides renamed tool
+       names in hint text;
+     - overhead: one `ps -A` takes about 19 ms (about 4% of a core at
+       0.5 s).
 2. **Notebook tools:**
    - `scripts/nbscan.py`: `--src ROOT`, and patterns from a file
      (`scripts/nbscan_patterns/core_ssot.py`).
@@ -217,9 +257,14 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
        (today `tutorial/model-hub.ipynb`);
      - **copies:** the notebook's PARENT directory is copied, with cwd
        inside the copy. For a notebook directly in `docs/pages/`, only it
-       and its sibling data files are copied. Includes that climb out of
-       the copy (popgen `.cpp`, `../../../phasic/api`) resolve through a
-       temporary symlink tree that mirrors the source layout;
+       and its sibling data files are copied. No symlink tree: JIT includes
+       resolve through the installed library, so a link back to `--src`
+       would make the baseline run compile the candidate's C sources;
+     - **which notebooks:** `--notebooks FILE|all`. `all` means every
+       tracked notebook under `docs/pages/`. A phase merge uses the
+       affected set from `nbscan.py`; a test uses an explicit list;
+     - **per-cell timeout** `--cell-timeout` (default 1800 s); a cell that
+       times out is reported as a failure;
      - honours `skip-execution` tags with `TagRemovePreprocessor`;
      - cells are keyed by cell id, or by a hash of their source where ids
        are missing, never by index;
@@ -242,10 +287,26 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
    - `PHASIC_TEST_SEED_OFFSET` (default 0) shifts every seed, for seed
      sweeps;
    - `PHASIC_TEST_SEEDING=0` disables seeding (for the measurements);
-   - checkable: a generated listing (`scripts/list_sample_sites.py`) of
-     every `.sample*(` call site in `tests/`, with what seeds it. Prior
-     `.sample` calls are classified separately, and calls on
-     reward-transformed graphs are flagged "0b-dependent";
+   - checkable: `scripts/list_sample_sites.py` checks two things:
+     - no unseeded `np.random.default_rng()`, `RandomState()` or
+       `Generator(...)` anywhere in `tests/` (none today); global-RNG
+       draws are covered by the hooks;
+     - a MANUAL, committed list of the sample sites on reward-transformed
+       graphs, marked "0b-dependent". Static detection of reward
+       transforms is not attempted;
+   - **behaviour that changes, stated:**
+     - the 8 module-fixture seeders (§1) no longer pass their seed to test
+       bodies;
+     - the 2 import-time seeders are overridden by the body seed;
+     - teardown draws continue the body's stream (deterministic, not
+       separately seeded);
+     - a test's data depend on its node id, so renaming a test or a
+       parametrize id changes its data;
+   - the hooks live in an importable plugin module,
+     `tests/pytest/_seeding_plugin.py`, registered by `conftest.py`
+     (`pytest_plugins`), so the cross-process design gate can load it with
+     `pytester.runpytest_subprocess("-p", ...)`, which does not read the
+     suite's `conftest.py`;
    - gates for the design itself:
      - two tests using the same fixture (`tmp_path`) get DIFFERENT body
        streams;
@@ -271,10 +332,20 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
      through `scripts/gate/run_suite.sh`, in N shards on Linux x64;
    - N, the shard assignment and any per-test timeout handling are
      OUTPUTS of the Linux de-risk (Batch 2), not fixed now;
-   - matrix with `fail-fast: false`. Each shard uploads its result
-     directory with `if: always()`, under the unique name
-     `suite-<mode>-s<seeding>-shard<i>`;
-   - an aggregate job (`needs:` the matrix, `if: always()`):
+   - **mode resolution:** a small setup job computes
+     `mode = inputs.mode || 'suite'`. On push and PR events `inputs` is
+     empty, so those runs ARE suite runs. The setup job also emits each
+     mode's matrix as JSON (`fromJSON`):
+     - `suite`: seeding=1 × N shards (no unseeded shards on pushes);
+     - `derisk`: seeding {0, 1} × N shards;
+     - `sweep`: one job per named test, looping offsets 0..19 inside the
+       job (no rebuild per offset);
+   - the matrix runs with `fail-fast: false`. Each job uploads its result
+     directory with `if: always()` and `overwrite: true`, under the unique
+     names `suite-<mode>-s<seeding>-shard<i>`, or `sweep-<test-slug>` for
+     sweep jobs;
+   - an aggregate job (`needs:` setup and the matrix,
+     `if: ${{ !cancelled() }}`):
      - downloads every shard;
      - checks each shard's DONE marker, so a shard that was cancelled or
        never ran fails the job;
@@ -283,23 +354,30 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
        timed-out file, or any file with no usable result. Exit 5 counts as
        OK only for the files named in a committed list (today three).
 
-     In `derisk` and `sweep` modes it records and summarises the results
-     without failing;
-   - the existing CTest and equivalence jobs are unchanged. They also run
-     on every dispatch;
-   - concurrency: dispatched runs use the group key
-     `${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}`,
-     so dispatches never cancel one another.
+     Its fail-or-record behaviour keys on the RESOLVED mode: it fails in
+     `suite` mode, which covers every push and PR, and only records in
+     `derisk` and `sweep` modes;
+   - the existing CTest and equivalence jobs are unchanged, except an
+     `if:` that skips them on `derisk` and `sweep` dispatches;
+   - concurrency group:
+     `native-tests-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}`.
+     The prefix is kept, because groups are repository-wide; with it,
+     dispatches never cancel one another;
+   - the named sweep tests come from a committed file,
+     `scripts/gate/sweep_tests.txt`, written from Batch 0.2's results
+     before the branch is pushed. Changing the list needs a new push.
 6. **Housekeeping:**
    - `scripts/check_md_links.py` resolves each link from the LINKING
      file's directory, and counts a target as present only if it is
      git-tracked (or a directory containing tracked files). Its verdict is
-     therefore the same in the main checkout and in a worktree (38 broken
+     therefore the same in the main checkout and in a worktree (39 broken
      before the fixes). It reports 0 broken relative links in
      `plans-and-findings/`, `OPEN-ITEMS.md`, `PROJECT-OVERVIEW.md` and
      `CLAUDE.md` after the fixes:
-     - the 24 atlas links get `../`;
-     - the 9 OI-067 links are repointed to `scripts/gate/`;
+     - the 24 atlas links lose their redundant `plans-and-findings/`
+       prefix;
+     - the 9 OI-067 links are repointed to `scripts/gate/`, and the bare
+       `](.git)` link becomes plain text;
      - the 5 scratch links in PROJECT-OVERVIEW become plain text (decision
        D-5).
    - OI-111 per D-3.
@@ -371,8 +449,10 @@ need the user:
    - ONE dispatch:
      `gh workflow run native-tests.yml --ref refactor/p0a-prerequisites -f mode=derisk`.
      The matrix covers seeding {0, 1} × shards;
-   - then ONE sweep dispatch, `-f mode=sweep`: offsets 0..19 × the named
-     flaky tests, as a matrix.
+   - then ONE sweep dispatch, `-f mode=sweep`: one job per test in
+     `scripts/gate/sweep_tests.txt`, each looping offsets 0..19. If the
+     derisk run adds tests to the list, the assistant commits the new list
+     and the user pushes again before dispatching the sweep.
    - **Untested assumption:** that GitHub validates dispatch inputs
      against the `--ref` version of the file. If it answers HTTP 422, the
      fallback is a minimal commit to master that only declares the inputs
@@ -383,17 +463,28 @@ need the user:
    each a push of one commit, then a dispatch with `-f mode=suite`, then a
    wait for the result:
    1. a failing test: the job fails;
-   2. a test file ending in `os._exit(5)`, not on the allow-list: the job
-      fails;
+   2. an EMPTY `test_*.py` (no tests), not on the exit-5 allow-list:
+      pytest exits 5 WITH a valid junit xml, so only the allow-list logic
+      can fail the job. It must fail. (`os._exit(5)` would leave no xml,
+      and the job would fail for another reason,
+      `p0a_review3/exit5_probe.log`);
    3. a file whose test kills its own process (`os.kill(os.getpid(),
       SIGKILL)`): the file is marked unusable or killed and the job fails.
       A second test in the same commit runs `run_suite.sh` with a short
       `--file-timeout` on one sleeping file, which is marked KILLED.
       pytest-timeout alone only fails the test (§1);
    4. a new test file absent from `durations.json`: it runs in some shard,
-      and the union check passes.
-3. **After the merge:** push master. Delete `ci-probe/p0a` on GitHub if it
-   was pushed there.
+      and the union check passes;
+   5. the push/PR path: one probe commit, pushed WITHOUT a dispatch (the
+      push trigger only covers `master`/`stage*`, so this cycle is a pull
+      request from `ci-probe/p0a`, kept as a draft and never merged). It
+      carries a failing test, and the PR run must fail. This exercises the
+      empty-`inputs` path.
+3. **Batch 4, the branch itself:** push `refactor/p0a-prerequisites`
+   with the final workflow, then dispatch `-f mode=suite` on its tip. It
+   must be green.
+4. **After the merge:** push master. Close the `ci-probe/p0a` draft PR,
+   and delete the branch on GitHub.
 
 The assistant prepares each command, then reads results with read-only
 `gh run view` / `gh run download`.
@@ -408,8 +499,9 @@ The assistant prepares each command, then reads results with read-only
    uncommitted:**
    - the full local gate with seeding on, against `.gate_master_p0a`:
      list every outcome change with its file and cause;
-   - the module-seeded files (`test_graph_rewards.py`,
-     `test_graph_discretize.py`) are expected changes, listed;
+   - expected changes, listed: the 2 import-time seeders
+     (`test_graph_rewards.py`, `test_graph_discretize.py`) and the 8
+     module-fixture seeders (§1);
    - a seed sweep of 20 offsets on the formerly flaky tests, OI-121's
      test, and any test whose outcome changed.
 3. Record in the findings; revise the shard plan and Batches 1-4 from it.
@@ -436,7 +528,11 @@ The assistant prepares each command, then reads results with read-only
   - **runcap:**
     - a child that forks a new-session grandchild allocating past the cap
       is KILLED by the watchdog;
-    - an orphaned grandchild, whose parent exits first, is still killed;
+    - an orphaned grandchild, whose parent exits first, is still killed.
+      On macOS, where there is no subreaper, it sleeps before its parent
+      exits, so a scan sees it first; the test says so;
+    - a main child exiting with code 3 reports 3, with orphans present;
+    - the kill loop catches a child forked during the stop phase;
     - on this Mac the "rlimit not applied" line is printed;
     - `--out` refuses a linked-worktree path, and the `rm -rf` refuses a
       directory without the marker.
@@ -455,26 +551,37 @@ The assistant prepares each command, then reads results with read-only
       before and after);
     - nothing is written under `--src`, checked by `git status` and mtimes.
   - **Seeding design** (§2.4): the three design gates.
-  - **Seeding switch:** with `PHASIC_TEST_SEEDING=0`, a subset (the 29
-    files that sample, plus the seeding test file) gives the same outcomes
-    as `.gate_master_p0a`. The listed OI-061 tests may flip; each flip is
+  - **Seeding switch:** with `PHASIC_TEST_SEEDING=0`, the 29 files that
+    sample give the same outcomes as `.gate_master_p0a`. The seeding
+    design-gate file is NOT in this subset: it forces seeding on inside its
+    own tests, and it is declared a new file. The listed OI-061 tests may flip; each flip is
     rerun 3 times, and the flip must be unseeded noise. With the switch on
     1, the subset's outcomes equal Batch 0.2's.
   - **Shards:** the union of `--shard i/N` equals the file list for
     N in {1, 3, 4, 7}.
-  - `check_md_links.py` reports exactly the 38 known broken links before
+  - `check_md_links.py` reports exactly the 39 known broken links before
     the fixes.
+  - **File list:** the git list has the same count as
+    `find tests/pytest -name 'test_*.py'` (206 today) and the same file set
+    as `pytest --collect-only`.
+  - **CI matrix generation:** the setup job's script prints the suite,
+    derisk and sweep matrices locally for a given N.
+  - If D-4(b) (defer nbsmoke) is chosen, the nbsmoke item and its gates
+    move from this batch to just before 0b's merge.
 
 ### Batch 2: Linux de-risk (needs the user's push and dispatch)
 
 - `native-tests.yml` on the branch gains:
   - `workflow_dispatch` inputs `mode` (`derisk`, `sweep`, `suite`);
-  - the matrix job `python-suite` (seeding × shard, `fail-fast: false`);
+  - the setup job (mode resolution, per-mode matrices) and the matrix job
+    `python-suite` (`fail-fast: false`);
   - the aggregate job;
   - the dispatch-aware concurrency key (§2.5).
 
   In this batch the new jobs run only on dispatch. Provisional N = 6, from
   the macOS durations.
+- The suite's runcap budget on Linux is `--mb 12000` per file (16 GB
+  runners, one file at a time); locally it stays `--mb 8000`.
 - **Explicit Linux probe steps:**
   - runcap's watchdog kills a new-session and an orphaned allocator;
   - a JAX import plus one SVGD step runs under `RLIMIT_DATA` 12 GB;
@@ -515,7 +622,8 @@ The assistant prepares each command, then reads results with read-only
   - determinism: 5 file runs and 5 isolated runs (§2.4);
   - the seeding design gates (§2.4) still pass;
   - OI-121 re-measured;
-  - `list_sample_sites.py` shows no unseeded call site.
+  - `list_sample_sites.py`: no unseeded `default_rng`, `RandomState` or
+    `Generator`; the manual 0b list is present.
 
 ### Batch 4: CI job, housekeeping, records
 
@@ -656,3 +764,30 @@ Commands are added per batch in the findings.
   - 8: VSZ output change named; Linux probe steps;
   - 9: prior and reward-transform classification;
   - 10: the dispatch fallback stated; the other jobs run on dispatch.
+
+### Round 3 (Opus, v3 at `468c5236`): CHANGES REQUIRED
+
+- **MAJOR 1** (the pathspec drops 151 of 206 files) → `:(glob)`; a count
+  check against `find`; a set check against `pytest --collect-only`
+  (§2.1, Batch 1 gate). Confirmed by the main session: 55 / 206 / 206.
+- **MAJOR 2** (push/PR path) → mode resolved as `inputs.mode || 'suite'`;
+  per-mode matrices from a setup job (suite = seeded only); the aggregate
+  keyed on the resolved mode; a draft-PR probe cycle that must fail
+  (§2.5, §4.2 cycle 5).
+- **Minors:**
+  - 1: 39 links; atlas prefix dropped; bare `.git` link;
+  - 2: an empty test file for the exit-5 case;
+  - 3: no `waitpid(-1)`;
+  - 4: `LC_ALL=C` with `maxsplit`; a STOP-rescan loop; start-time
+    matching; VSZ on Linux only; the orphan-gate note;
+  - 5: the 8 fixture seeders listed, and the stated behaviour changes;
+  - 6: concurrency prefix, `overwrite: true`, `!cancelled()`, sweep
+    artifact names, CTest/equivalence skipped on derisk and sweep;
+  - 7: `sweep_tests.txt`, offsets looped in one job, the Batch 4 push and
+    tip dispatch added to §4;
+  - 8: notebook facts corrected; no symlink tree; notebook set and
+    per-cell timeout defined;
+  - 9: the sample-site check redefined;
+  - 10: the seeding-test file left out of the switch subset; a plugin
+    module for subprocess gates; runcap `--mb` on Linux; where D-4(b)
+    lands; node-id dependence stated.

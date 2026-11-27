@@ -1,0 +1,3 @@
+test_osexit_module.py rc=5 xml=NO
+test_osexit_body.py rc=5 xml=NO
+test_empty.py rc=5 xml=yes
