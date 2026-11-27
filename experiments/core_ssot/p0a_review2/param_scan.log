@@ -1,0 +1,50 @@
+tests/pytest/test_epoch_normalization.py 101 dict(reward_limit=L)
+tests/pytest/test_epoch_normalization.py 140 (dict(reward_limit=2), 2, np.inf)
+tests/pytest/test_serialize_is_aux.py 10 pins.coal_param
+tests/pytest/test_serialize_is_aux.py 73 np.array([2] * 10)
+tests/pytest/test_plot_epoch_true_theta.py 86 [1.0] * 5
+tests/pytest/test_gamma_prior.py 23 (dict(shape=2.0, rate=0.5), 2.0, 0.5)
+tests/pytest/test_gamma_prior.py 41 (dict(), ValueError)
+tests/pytest/test_gamma_prior.py 129 lambda: GammaPrior(shape=2.0, rate=1.0)
+tests/pytest/test_serialize_constant_roundtrip.py 137 lambda: Graph(_coalescent_param, cache_key=KEY)
+tests/pytest/test_fd_domain_steps.py 105 1 - 1e-09
+tests/pytest/test_betaprior_transform_consistency.py 331 beta()
+tests/pytest/test_constant_parameterized_consistency.py 414 param_graph
+tests/pytest/test_constant_parameterized_consistency.py 424 np.float64(0.2)
+tests/pytest/test_constant_parameterized_consistency.py 437 (True, TypeError)
+tests/pytest/test_constant_parameterized_consistency.py 459 param_graph
+tests/pytest/test_constant_parameterized_consistency.py 460 ([0.1, 0.2], TypeError)
+tests/pytest/test_likelihood_correctness.py 89 ('exponential', expo_graph(1.3), lambda t: expo_pdf(t, 1.3))
+tests/pytest/test_discrete_row_sum.py 348 1.0 + 1e-05
+tests/pytest/test_gate_trace_ffi_equivalence.py 191 pytest.param(lambda: chain('linear', cyclic=True), [1.0, 2.0
+tests/pytest/test_event_rate_coefficient.py 77 (0.0, ValueError)
+tests/pytest/test_gauss_prior_truncation.py 129 np.inf
+tests/pytest/test_svgd_no_shared_compiled_grad.py 91 dict()
+tests/pytest/test_svgd_no_shared_compiled_grad.py 224 dict()
+tests/pytest/test_fixed_values_exact.py 104 dict()
+tests/pytest/test_fixed_values_exact.py 486 float('nan')
+tests/pytest/test_epoch_layout_notice.py 128 (GaussPrior(ci=[0.5, 10.0], lower=0.0), None)
+tests/pytest/test_graph_cache_key.py 391 (_LONG, _LONG2)
+tests/pytest/test_graph_cache_key.py 609 lambda: {'p': _ModelWithToDict(1.0)}
+tests/pytest/test_graph_cache_key.py 637 lambda: _ModelWithToDict(1.0)
+tests/pytest/test_graph_cache_key.py 2166 lambda v: np.array(['2020-01-01', '2021-01-01'], dtype='date
+tests/pytest/test_joint_prob_tot_cap.py 106 dict(tot_reward_limit=2)
+tests/pytest/test_joint_prob_tot_cap.py 148 dict(tot_reward_limit=1)
+tests/pytest/test_gate_discretize_pins.py 79 ('param_fixed', pins.coal_param)
+tests/pytest/test_gate_discretize_pins.py 124 pins.coal_param
+tests/pytest/test_notebook_model_recovery.py 580 ('coalescent', lambda: coalescent_graph(10), COAL_TRUE)
+tests/pytest/test_notebook_model_recovery.py 696 pytest.param(*JOINT_SIZES[0], id='tens-25v')
+tests/pytest/test_joint_reward_rates_callback.py 39 dict(reward_limit=2)
+tests/pytest/test_joint_reward_rates_callback.py 79 (lambda n: (np.ones(n + 1), 0.0), TypeError, 'shape')
+tests/pytest/test_joint_reward_rates_callback.py 138 lambda n: (np.array(['1'] * n), 0.0)
+tests/pytest/test_joint_reward_only_required.py 112 (['descendants', 'popp'], ValueError, "\\['popp'\\] are not 
+tests/pytest/test_epoch_sojourn_finalread.py 145 ([[0.5, MUTATION_RATE]], [])
+tests/pytest/test_epoch_sojourn_finalread.py 172 ([[0.5, MUTATION_RATE]], [])
+tests/pytest/inference/test_exact_grad_daisy_final.py 171 THETA_BENIGN
+tests/pytest/inference/test_preconditioning.py 101 MomentJacobianPreconditioner
+tests/pytest/inference/test_preconditioning.py 116 MomentJacobianPreconditioner
+tests/pytest/inference/test_preconditioning.py 126 MomentJacobianPreconditioner
+tests/pytest/inference/test_preconditioning.py 149 MomentJacobianPreconditioner
+tests/pytest/inference/test_preconditioning.py 170 MomentJacobianPreconditioner
+tests/pytest/inference/test_preconditioning.py 189 MomentJacobianPreconditioner
+non-literal param sites: 49 files: 25

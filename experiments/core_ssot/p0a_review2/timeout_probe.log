@@ -1,0 +1,6 @@
+
+test_timeout_probe.py:3: Failed
+=========================== short test summary info ============================
+FAILED test_timeout_probe.py::test_sleeps_past_timeout - Failed: Timeout (>2....
+1 failed, 1 passed in 2.02s
+[runcap] exit 1, peak RSS 51 MB, 3s

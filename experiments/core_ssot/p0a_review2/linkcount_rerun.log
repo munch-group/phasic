@@ -1,0 +1,10 @@
+== /Users/kmt/phasic
+plans-and-findings files 108 relative links 34 broken 24 {'root-exists': 24}
+    24 plans-and-findings/exact-fd-atlas-SUMMARY.md
+root md files 3 relative links 319 broken 0 {}
+== /Users/kmt/phasic/.claude/worktrees/plan-p0a-prerequisites
+plans-and-findings files 110 relative links 39 broken 24 {'root-exists': 24}
+    24 plans-and-findings/exact-fd-atlas-SUMMARY.md
+root md files 3 relative links 321 broken 14 {'other': 14}
+    9 OPEN-ITEMS.md
+    5 PROJECT-OVERVIEW.md
