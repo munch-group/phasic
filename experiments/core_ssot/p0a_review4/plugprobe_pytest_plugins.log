@@ -1,0 +1,18 @@
+== pytest_plugins-form: pytest tests/pytest
+tests/pytest/inference/test_b.py PLUGIN-ACTIVE
+tests/pytest/test_a.py PLUGIN-ACTIVE
+============================== 2 passed in 0.01s ===============================
+== pytest_plugins-form: pytest tests
+collected 0 items / 1 error
+Defining 'pytest_plugins' in a non-top-level conftest is no longer supported:
+  https://docs.pytest.org/en/stable/deprecations.html#pytest-plugins-in-non-top-level-conftest-files
+ERROR tests/pytest - Failed: Defining 'pytest_plugins' in a non-top-level con...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.07s ===============================
+== pytest_plugins-form: pytest .
+collected 0 items / 1 error
+Defining 'pytest_plugins' in a non-top-level conftest is no longer supported:
+  https://docs.pytest.org/en/stable/deprecations.html#pytest-plugins-in-non-top-level-conftest-files
+ERROR tests/pytest - Failed: Defining 'pytest_plugins' in a non-top-level con...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.07s ===============================

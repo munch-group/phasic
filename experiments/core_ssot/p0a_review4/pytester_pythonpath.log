@@ -1,0 +1,9 @@
+ModuleNotFoundError: No module named '_seeding_plugin'
+    raise ImportError(
+        f'Error importing plugin "{modname}": {e.args[0]}'
+ImportError: Error importing plugin "_seeding_plugin": No module named '_seeding_plugin'
+RET 1     __import__(importspec)
+ImportError: Error importing plugin "_seeding_plugin": No module named '_seeding_plugin'
+============================== 1 passed in 0.01s ===============================
+RET2 0 ['test_subprocess_p_with_path.py PLUGIN-ACTIVE']
+2 passed in 0.57s

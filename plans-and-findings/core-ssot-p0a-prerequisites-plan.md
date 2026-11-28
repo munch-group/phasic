@@ -1,12 +1,13 @@
 # Refactor phase 0a: prerequisites (safety net)
 
-**Status: v4, 2026-11-28.** Three review rounds have asked for changes,
+**Status: v5, 2026-11-28.** Four review rounds have asked for changes,
 all folded in (dispositions in §10):
 - round 1 of v1 (`e5a038ad`): 1 blocker, 10 majors, 12 minors;
 - round 2 of v2 (`a7aedd6c`): 0 blockers, 7 majors, 10 minors;
-- round 3 of v3 (`468c5236`): 0 blockers, 2 majors, 10 minors.
+- round 3 of v3 (`468c5236`): 0 blockers, 2 majors, 10 minors;
+- round 4 of v4 (`853daed4`): 0 blockers, 3 majors, 9 minors.
 
-Reports: `experiments/core_ssot/p0a_review{1,2,3}/REPORT.md`. Six
+Reports: `experiments/core_ssot/p0a_review{1,2,3,4}/REPORT.md`. Six
 decisions are open (§3). This is a sub-plan of
 [core-engine-ssot-plan.md](core-engine-ssot-plan.md) v2.17, §5 row 0a:
 
@@ -24,7 +25,11 @@ infrastructure, CI, scripts and housekeeping.
 > (including §10 and `experiments/core_ssot/p0a_review*/REPORT.md`), then
 > `plans-and-findings/core-ssot-p0a-findings.md`,
 > `plans-and-findings/core-engine-ssot-plan.md` §4 and §5, `OPEN-ITEMS.md`
-> (Priorities) and `CLAUDE.md`. Implement phase 0a batch by batch on branch
+> (Priorities) and `CLAUDE.md`. This plan, its findings and its review
+> reports live on branch `worktree-plan-p0a-prerequisites` (based on
+> `fb4ba8b4`) until the user signs the plan off and permits merging it into
+> master. Branch from master only AFTER that merge; until then, branch from
+> the plan branch. Implement phase 0a batch by batch on branch
 > `refactor/p0a-prerequisites` in a worktree, gating each batch (§6) before
 > the next. Keep every gate result directory OUTSIDE worktrees. Memory-cap
 > every run; one heavy run at a time; never run a reviewer alongside a test
@@ -178,7 +183,7 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
   - **Notebooks:**
     - 57 tracked notebooks under `docs/pages/`: 52 with kernelspec
       `python3`, and 5 vignettes with none;
-    - 7 have no cell ids;
+    - 6 have no cell ids;
     - only `tutorial/model-hub.ipynb` uses the network (`pull_cache`). It
       also deletes cache files;
     - no notebook loads the popgen `.cpp` files. phasic's JIT includes
@@ -207,10 +212,21 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
        (verified).
      - Files missing from the durations file are assigned too, never
        dropped.
-     - The aggregate CI job (§2.5) checks that the shards' union equals
-       that git list, AND that the list equals the file set of
-       `pytest --collect-only -q tests/pytest`, so the check is not
-       circular.
+     - **Collection cross-check (not circular).** A small plugin,
+       `scripts/gate/collect_files.py`, run as
+       `pytest --collect-only -p collect_files tests/pytest`, writes three
+       sets:
+       - files with at least one collected item;
+       - files skipped at module level (`importorskip`, module `skip`),
+         from `pytest_collectreport`;
+       - files that error at collection.
+
+       The check is: git list == collected ∪ module-skipped ∪ the exit-5
+       allow-list, with no collection errors. `--collect-only -q` alone
+       cannot do this: it prints nothing for a file with zero tests or a
+       module-level skip (203 of 206 today, `p0a_review4/collect_exit5.log`).
+       Collection imports phasic, so the plugin runs in shard 1, which has
+       the build, and uploads its three lists for the aggregate.
    - runcap:
      - tries `RLIMIT_DATA` only (no `RLIMIT_AS`), checks `getrlimit`
        afterwards, and prints `[runcap] rlimit not applied` when the limit
@@ -302,11 +318,21 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
        separately seeded);
      - a test's data depend on its node id, so renaming a test or a
        parametrize id changes its data;
-   - the hooks live in an importable plugin module,
-     `tests/pytest/_seeding_plugin.py`, registered by `conftest.py`
-     (`pytest_plugins`), so the cross-process design gate can load it with
-     `pytester.runpytest_subprocess("-p", ...)`, which does not read the
-     suite's `conftest.py`;
+   - the hooks live in an importable module,
+     `tests/pytest/_seeding_plugin.py`. `tests/pytest/conftest.py`
+     registers them by IMPORTING the hook functions
+     (`from _seeding_plugin import pytest_fixture_setup, pytest_runtest_call`),
+     NOT through `pytest_plugins`. That conftest is not the root conftest
+     (rootdir is the repository root, because of `pyproject.toml`), and
+     pytest 9 refuses `pytest_plugins` there for `pytest tests` and
+     `pytest .`, which `tests/README.md` documents
+     (`p0a_review4/plugprobe_*.log`);
+   - the cross-process design gate loads the module with
+     `pytester.runpytest_subprocess("-p", "_seeding_plugin")`. It first
+     sets `PYTHONPATH` to `tests/pytest` (with `monkeypatch.setenv`),
+     because pytester's subprocess sees only its temporary directory, and
+     its test module declares `pytest_plugins = ["pytester"]`. That is
+     allowed in a test module (`p0a_review4/pytester_pythonpath.log`);
    - gates for the design itself:
      - two tests using the same fixture (`tmp_path`) get DIFFERENT body
        streams;
@@ -346,10 +372,18 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
      sweep jobs;
    - an aggregate job (`needs:` setup and the matrix,
      `if: ${{ !cancelled() }}`):
-     - downloads every shard;
-     - checks each shard's DONE marker, so a shard that was cancelled or
+     - downloads every artifact matching `suite-<mode>-*` (or `sweep-*`),
+       each into its OWN directory (no `merge-multiple`, since every shard
+       has `DONE` and `status.tsv`);
+     - takes the expected shard count from the setup job's output, and
+       checks each shard's DONE marker, so a shard that was cancelled or
        never ran fails the job;
-     - checks that the union of the shards equals the git list;
+     - checks that the union of the shards equals the git list, and runs
+       the collection cross-check (§2.1) on shard 1's uploaded lists;
+     - names each failure with its reason and file (e.g.
+       `exit5-not-allowed: tests/pytest/test_x.py`, `killed: ...`,
+       `collection-mismatch: ...`), so a probe can check that it failed for
+       its stated reason;
      - fails the job on any failed or errored test, any killed or
        timed-out file, or any file with no usable result. Exit 5 counts as
        OK only for the files named in a committed list (today three).
@@ -365,11 +399,16 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
      dispatches never cancel one another;
    - the named sweep tests come from a committed file,
      `scripts/gate/sweep_tests.txt`, written from Batch 0.2's results
-     before the branch is pushed. Changing the list needs a new push.
+     before the branch is pushed. Changing the list needs a new push. An
+     empty list yields no sweep jobs: the setup job emits a sweep matrix
+     only when the list is non-empty, and otherwise skips the sweep job.
+     An empty matrix would fail workflow evaluation.
 6. **Housekeeping:**
    - `scripts/check_md_links.py` resolves each link from the LINKING
      file's directory, and counts a target as present only if it is
-     git-tracked (or a directory containing tracked files). Its verdict is
+     git-tracked (or a directory containing tracked files). It ignores
+     links inside inline code spans and fenced code blocks, because this
+     plan quotes link syntax in code (otherwise the count would be 41). Its verdict is
      therefore the same in the main checkout and in a worktree (39 broken
      before the fixes). It reports 0 broken relative links in
      `plans-and-findings/`, `OPEN-ITEMS.md`, `PROJECT-OVERVIEW.md` and
@@ -386,7 +425,10 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
    seeding outcome changes, each listed and resolved (§6).
 8. **Records:** master plan §5: 0a DONE. `OPEN-ITEMS.md`:
    - OI-060, 061, 062, 067 and 113 closed or updated;
-   - OI-110 closed: its row still says "94 commits ... not pushed";
+   - OI-110: already closed on master (`323e9b7f`), nothing to do. Only
+     this plan branch's base (`fb4ba8b4`) still shows the old row;
+   - the OI-062 row's link to `native-tests.yml#L79` is updated to the new
+     job (the line moves);
    - OI-111 updated, not closed: 5 worktrees remain and
      `derisk/batchH-final-epoch` is kept; OI-121 re-scoped; Linux-only
    failures registered. A note for the phase-0b sub-plan: under seeding,
@@ -417,8 +459,10 @@ The reviewer agreed with every recommendation, with the conditions now in
     - delete the branch, with `git branch -D` (squash-merged branches
       fail `-d`).
 
-    Tags are never pushed with `--tags`. (There are no existing
-    `archive/*` tags and no ref-name collisions; verified.)
+    The tags are LIGHTWEIGHT (`git tag archive/<b> <tip>`, no `-a`), so a
+    user `push.followTags` setting never publishes them; they are never
+    pushed with `--tags` either. (There are no existing `archive/*` tags
+    and no ref-name collisions; verified.)
   - (b) delete without tags;
   - (c) keep everything.
 - **D-4, notebook execute-smoke:**
@@ -441,8 +485,8 @@ The reviewer agreed with every recommendation, with the conditions now in
 
 ## 4. Pushing and GitHub actions (the user's)
 
-The assistant never pushes and never runs `gh workflow run`. Three steps
-need the user:
+The assistant never pushes and never runs `gh workflow run`. Four groups
+of steps need the user:
 
 1. **Batch 2, Linux de-risk:**
    - push branch `refactor/p0a-prerequisites`;
@@ -457,34 +501,45 @@ need the user:
      against the `--ref` version of the file. If it answers HTTP 422, the
      fallback is a minimal commit to master that only declares the inputs
      (dispatch-only, inert on push), merged with the user's permission.
-2. **Batch 4, check-step cases, on a THROWAWAY branch
-   `ci-probe/p0a`.** It is never merged, so no deliberately failing commit
-   reaches master; the separate ref also avoids cancellation. Four cycles,
-   each a push of one commit, then a dispatch with `-f mode=suite`, then a
-   wait for the result:
-   1. a failing test: the job fails;
+2. **Batch 4, check-step cases, on THROWAWAY branches.** None is ever
+   merged, so no deliberately failing commit reaches master.
+   - **Isolation:** each cycle has its own branch, created from the SAME
+     clean base, the branch tip that passed (3) below, plus exactly one
+     probe commit. Cycles 1-4 use `ci-probe/p0a-c<k>`, run with
+     `gh workflow run native-tests.yml --ref ci-probe/p0a-c<k> -f mode=suite`.
+   - **Pass criterion:** a cycle passes only if the aggregate log shows the
+     expected reason line for the probe file, AND no other reason line
+     appears. "The job is red" alone is not enough.
+
+   The five cycles:
+   1. a failing test: expect `failed: <probe file>`;
    2. an EMPTY `test_*.py` (no tests), not on the exit-5 allow-list:
-      pytest exits 5 WITH a valid junit xml, so only the allow-list logic
-      can fail the job. It must fail. (`os._exit(5)` would leave no xml,
-      and the job would fail for another reason,
+      pytest exits 5 WITH a valid junit xml. Expect
+      `exit5-not-allowed: <probe file>`. The collection cross-check also
+      reports `collection-mismatch` for the same file; that one line is
+      allowed in this cycle and listed as expected. (`os._exit(5)` would
+      leave no xml and fail for another reason,
       `p0a_review3/exit5_probe.log`);
    3. a file whose test kills its own process (`os.kill(os.getpid(),
-      SIGKILL)`): the file is marked unusable or killed and the job fails.
-      A second test in the same commit runs `run_suite.sh` with a short
-      `--file-timeout` on one sleeping file, which is marked KILLED.
+      SIGKILL)`): expect `unusable: <probe file>`. In the same commit, the
+      shard runs one extra sleeping file through `run_suite.sh` with a
+      short `--file-timeout`: expect `killed: <sleeping file>`.
       pytest-timeout alone only fails the test (§1);
-   4. a new test file absent from `durations.json`: it runs in some shard,
-      and the union check passes;
-   5. the push/PR path: one probe commit, pushed WITHOUT a dispatch (the
-      push trigger only covers `master`/`stage*`, so this cycle is a pull
-      request from `ci-probe/p0a`, kept as a draft and never merged). It
-      carries a failing test, and the PR run must fail. This exercises the
-      empty-`inputs` path.
+   4. a new, passing test file absent from `durations.json`: it runs in
+      some shard, the union and collection checks pass, and the aggregate
+      is GREEN;
+   5. the push path with empty `inputs`: a failing-test commit on branch
+      `stage-ci-probe-p0a-c5`. The `stage*` push trigger runs it with no
+      dispatch and no inputs. No pull request is needed, so nothing public
+      and failing is opened. Expect `failed: <probe file>`; this shows that
+      an input-less run resolves to `suite` and can fail. (The
+      `pull_request` path differs from push only in its trigger; it is
+      exercised by the first real PR after the merge.)
 3. **Batch 4, the branch itself:** push `refactor/p0a-prerequisites`
    with the final workflow, then dispatch `-f mode=suite` on its tip. It
    must be green.
-4. **After the merge:** push master. Close the `ci-probe/p0a` draft PR,
-   and delete the branch on GitHub.
+4. **After the merge:** push master, and delete the probe branches
+   `ci-probe/p0a-c1..c4` and `stage-ci-probe-p0a-c5` on GitHub.
 
 The assistant prepares each command, then reads results with read-only
 `gh run view` / `gh run download`.
@@ -551,8 +606,11 @@ The assistant prepares each command, then reads results with read-only
       before and after);
     - nothing is written under `--src`, checked by `git status` and mtimes.
   - **Seeding design** (§2.4): the three design gates.
-  - **Seeding switch:** with `PHASIC_TEST_SEEDING=0`, the 29 files that
-    sample give the same outcomes as `.gate_master_p0a`. The seeding
+  - **Seeding switch:** with `PHASIC_TEST_SEEDING=0`, the files listed by
+    `scripts/list_sample_sites.py --test-files` give the same outcomes as
+    `.gate_master_p0a`. Today these are the 26 `test_*.py` files that call
+    `.sample(` (31 call any `.sample*(`; the committed command is
+    authoritative, not the number). The seeding
     design-gate file is NOT in this subset: it forces seeding on inside its
     own tests, and it is declared a new file. The listed OI-061 tests may flip; each flip is
     rerun 3 times, and the flip must be unseeded noise. With the switch on
@@ -561,9 +619,15 @@ The assistant prepares each command, then reads results with read-only
     N in {1, 3, 4, 7}.
   - `check_md_links.py` reports exactly the 39 known broken links before
     the fixes.
-  - **File list:** the git list has the same count as
-    `find tests/pytest -name 'test_*.py'` (206 today) and the same file set
-    as `pytest --collect-only`.
+  - **File list:**
+    - the git list has the same count as
+      `find tests/pytest -name 'test_*.py'` (206 today);
+    - the collection cross-check (§2.1) passes on a clean tree: 203
+      collected, plus the 3 exit-5 files;
+    - an empty test file outside the allow-list makes it fail.
+  - **Invocations:** `pytest tests`, `pytest tests/pytest`, a single test
+    file, and bare `pytest` all collect and run with the seeding hooks
+    loaded (major 1 of round 4).
   - **CI matrix generation:** the setup job's script prints the suite,
     derisk and sweep matrices locally for a given N.
   - If D-4(b) (defer nbsmoke) is chosen, the nbsmoke item and its gates
@@ -603,9 +667,10 @@ The assistant prepares each command, then reads results with read-only
     - deterministic ones (reproduced 3 of 3) may carry
       `xfail(strict=True, condition=sys.platform.startswith('linux'))`
       with the OI number, approved by the user;
-    - non-deterministic ones are NOT strict-xfailed. They are reported
-      for a decision: an un-strict xfail with a reason, or a fix in a
-      later phase.
+    - non-deterministic ones are NOT strict-xfailed. Until they are fixed,
+      they MUST carry an un-strict `xfail` with the OI number and a reason,
+      approved by the user; otherwise the D-2(a) job could never be green.
+      The fix itself belongs to a later phase.
 
   Fixing library defects is out of scope.
 
@@ -632,8 +697,8 @@ The assistant prepares each command, then reads results with read-only
   allow-list committed.
 - **Gate (user push and dispatch, §4):**
   - a `suite` dispatch on the branch tip is green;
-  - the four check-step cases on the throwaway branch `ci-probe/p0a`
-    behave as §4.2 states. Nothing from that branch is merged.
+  - all five check-step cycles of §4.2 pass their reason-line criterion.
+    Nothing from the probe branches is merged.
 - OI-113 per §2.6 and D-5.
 - **OI-111 per D-3**, run from the main checkout after the merge. The
   branch list, the patch-id evidence and the tag-equals-tip checks go to
@@ -791,3 +856,31 @@ Commands are added per batch in the findings.
   - 10: the seeding-test file left out of the switch subset; a plugin
     module for subprocess gates; runcap `--mb` on Linux; where D-4(b)
     lands; node-id dependence stated.
+
+### Round 4 (Opus, v4 at `853daed4`): CHANGES REQUIRED
+
+- **MAJOR 1** (`pytest_plugins` in a non-root conftest breaks
+  `pytest tests`) → the hooks are imported in conftest instead; all four
+  invocations are in the Batch 1 gate (§2.4).
+- **MAJOR 2** (the collect-only check cannot pass; its CI placement was
+  undefined) → a collection plugin writing collected, module-skipped and
+  errored files; the check is git list == collected ∪ skipped ∪ allow-list;
+  it runs in shard 1 and is checked by the aggregate (§2.1, §2.5,
+  Batch 1).
+- **MAJOR 3** (probe cycles not isolated) → one branch per cycle from the
+  same clean base; a reason-line pass criterion; cycle 4 must be green
+  (§4.2).
+- **Minors:**
+  - 1: pytester `PYTHONPATH` and `pytest_plugins` in the test module;
+  - 2: aggregate downloads, the expected N, empty sweep lists;
+  - 3: a `stage-*` branch push replaces the draft PR (no public failing
+    PR, no double runs);
+  - 4: un-strict xfail mandatory for non-deterministic Linux failures;
+  - 5: the link checker skips code spans and blocks;
+  - 6: 6 notebooks without ids; 26 sample files; the subset as a
+    committed command;
+  - 7: the §0 prompt names the plan branch;
+  - 8: the OI-062 link;
+  - 9: lightweight tags.
+- **Leftovers:** "Four groups of steps" in §4; five cycles in the Batch 4
+  gate; OI-110 already closed on master.

@@ -1,0 +1,11 @@
+== import-form: pytest tests
+tests/pytest/inference/test_b.py PLUGIN-ACTIVE
+tests/pytest/test_a.py PLUGIN-ACTIVE
+============================== 2 passed in 0.01s ===============================
+== import-form: pytest .
+tests/pytest/inference/test_b.py PLUGIN-ACTIVE
+tests/pytest/test_a.py PLUGIN-ACTIVE
+============================== 2 passed in 0.01s ===============================
+== import-form: pytest tests/pytest/inference/test_b.py
+tests/pytest/inference/test_b.py PLUGIN-ACTIVE
+============================== 1 passed in 0.01s ===============================

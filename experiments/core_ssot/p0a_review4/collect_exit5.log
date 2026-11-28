@@ -1,0 +1,6 @@
+tests/pytest/test_scc_prc_corrupt_cache.py::test_baseline_warm_load_across_objects_ok
+tests/pytest/test_scc_prc_corrupt_cache.py::test_overflowing_n_commands_is_safe_miss
+tests/pytest/test_scc_prc_corrupt_cache.py::test_out_of_range_mem_offset_is_safe_miss
+
+3 tests collected in 0.06s
+[runcap] exit 0, peak RSS 276 MB, 4s
