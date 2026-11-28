@@ -8,8 +8,7 @@ all folded in (dispositions in §10):
 - round 4 of v4 (`853daed4`): 0 blockers, 3 majors, 9 minors;
 - round 5 of v5 (`00efffe6`): 0 blockers, 2 majors, 8 minors.
 
-Reports: `experiments/core_ssot/p0a_review{1,2,3,4,5}/REPORT.md`. Six
-decisions are open (§3). This is a sub-plan of
+Reports: `experiments/core_ssot/p0a_review{1,2,3,4,5}/REPORT.md`. All six decisions were DECIDED by the user on 2026-11-28, each as recommended (option (a), §3). This is a sub-plan of
 [core-engine-ssot-plan.md](core-engine-ssot-plan.md) v2.17, §5 row 0a:
 
 > CI runs the broad suite (OI-062); gate tooling into `scripts/` (OI-067);
@@ -504,18 +503,20 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
 
 ## 3. Decisions for the user
 
+**All DECIDED by the user on 2026-11-28: D-1 (a), D-2 (a), D-3 (a), D-4 (a), D-5 (a), D-6 (a)**, i.e. every recommended option. The options are kept below as the record.
+
 For D-1 to D-4, the reviewers agreed with the recommendations, under the
 conditions now written into §2. D-5 and D-6 were added later.
 
-- **D-1, seeding:**
+- **D-1, seeding. DECIDED (a), 2026-11-28:**
   - **(a) recommended:** seed every fixture and test (§2.4);
   - (b) seed only the known flaky tests and fixtures.
-- **D-2, CI:**
+- **D-2, CI. DECIDED (a), 2026-11-28:**
   - **(a) recommended:** Linux x64, on every push and PR, failing on any
     failure; the shard count comes from Batch 2;
   - (b) also macOS arm64 (7 GB runners, tight for the 6 GB file);
   - (c) nightly only.
-- **D-3, stale branches:**
+- **D-3, stale branches. DECIDED (a), 2026-11-28:**
   - **(a) recommended.** The candidate list is RECOMPUTED when it runs:
     branches merged by ancestry plus squash-merged branches that pass the
     patch-id check (48 on 2026-11-27). Excluded: master, any branch
@@ -532,10 +533,10 @@ conditions now written into §2. D-5 and D-6 were added later.
     and no ref-name collisions; verified.)
   - (b) delete without tags;
   - (c) keep everything.
-- **D-4, notebook execute-smoke:**
+- **D-4, notebook execute-smoke. DECIDED (a), 2026-11-28:**
   - **(a) recommended:** build `nbsmoke.py` in 0a, with the §2.2 design;
   - (b) defer it to just before 0b's merge.
-- **D-6 (new), timeout policy.** A test above ~450 s on the Linux runner
+- **D-6, timeout policy. DECIDED (a), 2026-11-28.** A test above ~450 s on the Linux runner
   can be handled two ways:
   - **(a) recommended:** a file-level `pytest.mark.timeout` with a reason;
     the test still runs everywhere;
@@ -544,7 +545,7 @@ conditions now written into §2. D-5 and D-6 were added later.
 
   Decided before Batch 2 reports, so that Batches 3 and 4 know which
   changes are allowed.
-- **D-5 (new), scratch links in `PROJECT-OVERVIEW.md`** (4× `tmp.md`, 1×
+- **D-5, scratch links in `PROJECT-OVERVIEW.md`. DECIDED (a), 2026-11-28.** (4× `tmp.md`, 1×
   the untracked `docs/pages/tutorial/test.py`):
   - **(a) recommended:** turn them into plain text (no link), wording
     kept;
