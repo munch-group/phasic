@@ -1,0 +1,11 @@
+== pixi run, child SIGKILLs itself
+[runcap] exit -9, peak RSS 2 MB, 1s
+outer rc=247
+== scratch runcap + pixi run, child SIGKILLs itself
+[runcap] exit -9, peak RSS 2 MB, 1s
+[runcap] exit 247, peak RSS 12 MB, 1s
+outer rc=247
+== scratch runcap timeout 3s on sleep
+[runcap] KILLED: timeout 3s
+[runcap] exit 137, peak RSS 14 MB, 4s
+outer rc=137

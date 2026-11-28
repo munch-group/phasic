@@ -1,0 +1,22 @@
+('default', 'linux-64', 'cppimport')  conda: https://conda.anaconda.org/conda-forge/noarch/cppimport-26.4.17-pyh7e86bf3_0.conda
+('default', 'linux-64', 'jax-') - conda: https://conda.anaconda.org/conda-forge/noarch/jax-0.7.2-pyhd8ed1ab_0.conda
+('default', 'linux-64', 'jaxlib') da: https://conda.anaconda.org/conda-forge/linux-64/jaxlib-0.7.2-cpu_py313h4c6af5e_2.conda
+('default', 'linux-64', 'jupyter_client') nda: https://conda.anaconda.org/conda-forge/noarch/jupyter_client-8.8.0-pyhcf101f3_0.conda
+('default', 'linux-64', 'markdown-it-py') nda: https://conda.anaconda.org/conda-forge/noarch/markdown-it-py-4.2.0-pyhd8ed1ab_0.conda
+('default', 'linux-64', 'ml_dtypes') : https://conda.anaconda.org/conda-forge/linux-64/ml_dtypes-0.5.4-np2py313h73dcb5b_1.conda
+('default', 'linux-64', 'nbclient') - conda: https://conda.anaconda.org/conda-forge/noarch/nbclient-0.10.4-pyhd8ed1ab_0.conda
+('default', 'linux-64', 'nbconvert') - conda: https://conda.anaconda.org/conda-forge/noarch/nbconvert-7.17.1-hb502eef_0.conda
+('default', 'linux-64', 'pybind11') - conda: https://conda.anaconda.org/conda-forge/noarch/pybind11-3.0.3-pyhfe8187e_0.conda
+('default', 'linux-64', 'pytest-timeout') nda: https://conda.anaconda.org/conda-forge/noarch/pytest-timeout-2.4.0-pyhd8ed1ab_0.conda
+('default', 'linux-64', 'shapely') conda: https://conda.anaconda.org/conda-forge/linux-64/shapely-2.1.2-py313had47c43_2.conda
+('default', 'osx-arm64', 'cppimport')  conda: https://conda.anaconda.org/conda-forge/noarch/cppimport-26.4.17-pyh7e86bf3_0.conda
+('default', 'osx-arm64', 'jax-') - conda: https://conda.anaconda.org/conda-forge/noarch/jax-0.7.2-pyhd8ed1ab_0.conda
+('default', 'osx-arm64', 'jaxlib') a: https://conda.anaconda.org/conda-forge/osx-arm64/jaxlib-0.7.2-cpu_py313hf0aba26_2.conda
+('default', 'osx-arm64', 'jupyter_client') nda: https://conda.anaconda.org/conda-forge/noarch/jupyter_client-8.8.0-pyhcf101f3_0.conda
+('default', 'osx-arm64', 'markdown-it-py') nda: https://conda.anaconda.org/conda-forge/noarch/markdown-it-py-4.2.0-pyhd8ed1ab_0.conda
+('default', 'osx-arm64', 'ml_dtypes')  https://conda.anaconda.org/conda-forge/osx-arm64/ml_dtypes-0.5.4-np2py313hdc65ad0_1.conda
+('default', 'osx-arm64', 'nbclient') - conda: https://conda.anaconda.org/conda-forge/noarch/nbclient-0.10.4-pyhd8ed1ab_0.conda
+('default', 'osx-arm64', 'nbconvert') - conda: https://conda.anaconda.org/conda-forge/noarch/nbconvert-7.17.1-hb502eef_0.conda
+('default', 'osx-arm64', 'pybind11') - conda: https://conda.anaconda.org/conda-forge/noarch/pybind11-3.0.3-pyhfe8187e_0.conda
+('default', 'osx-arm64', 'pytest-timeout') nda: https://conda.anaconda.org/conda-forge/noarch/pytest-timeout-2.4.0-pyhd8ed1ab_0.conda
+('default', 'osx-arm64', 'shapely') onda: https://conda.anaconda.org/conda-forge/osx-arm64/shapely-2.1.2-py313h10b2fc2_2.conda

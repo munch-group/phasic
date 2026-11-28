@@ -1,0 +1,11 @@
+== run 1, env unset, fixture forces seeding
+SESS_FX 0.3705890216697193
+DESIGN sess_fx=0.3705890216697193
+1 passed in 0.02s
+== run 2, env unset, fixture forces seeding
+SESS_FX 0.5539805256325152
+DESIGN sess_fx=0.5539805256325152
+1 passed in 0.02s
+== env=1 for comparison
+SESS_FX 0.17492647427663888
+1 passed in 0.02s
