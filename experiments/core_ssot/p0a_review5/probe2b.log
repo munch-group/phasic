@@ -1,0 +1,29 @@
+### option B: conftest registers module globally in pytest_configure
+== [tests]
+FS-HOOK sess_fx scope=session node=Session
+FS-HOOK tmp_path_factory scope=session node=Session
+FS-HOOK pkg_fx scope=package node=Session
+FS-HOOK mod_fx scope=module node=Module
+FS-HOOK tmp_path scope=function node=Function
+1 passed in 0.01s
+== [tests/pytest/inference/test_c.py]
+FS-HOOK sess_fx scope=session node=Session
+FS-HOOK tmp_path_factory scope=session node=Session
+FS-HOOK pkg_fx scope=package node=Session
+FS-HOOK mod_fx scope=module node=Module
+FS-HOOK tmp_path scope=function node=Function
+1 passed in 0.01s
+== []
+FS-HOOK sess_fx scope=session node=Session
+FS-HOOK tmp_path_factory scope=session node=Session
+FS-HOOK pkg_fx scope=package node=Session
+FS-HOOK mod_fx scope=module node=Module
+FS-HOOK tmp_path scope=function node=Function
+1 passed in 0.01s
+== option B + -p _seeding_plugin with PYTHONPATH (double?)
+FS-HOOK sess_fx scope=session node=Session
+FS-HOOK tmp_path_factory scope=session node=Session
+FS-HOOK pkg_fx scope=package node=Session
+FS-HOOK mod_fx scope=module node=Module
+FS-HOOK tmp_path scope=function node=Function
+1 passed in 0.01s

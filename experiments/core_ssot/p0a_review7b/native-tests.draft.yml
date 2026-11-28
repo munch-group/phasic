@@ -1,0 +1,110 @@
+name: native-tests
+# Review-7b DRAFT of what plan v7 sec. 2.5 / Batch 2+4 implies. Not for commit.
+
+on:
+  push:
+    branches: [master, "stage*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "suite | derisk | sweep"
+        type: choice
+        options: [suite, derisk, sweep]
+        default: suite
+
+concurrency:
+  group: native-tests-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ctest-native:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'suite' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # ... unchanged ...
+
+  python-equivalence-gates:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'suite' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # ... unchanged ...
+
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.m.outputs.mode }}
+      n: ${{ steps.m.outputs.n }}
+      suite_matrix: ${{ steps.m.outputs.suite_matrix }}      # {"include":[...]} or ""
+      sweep_matrix: ${{ steps.m.outputs.sweep_matrix }}      # {"include":[...]} or ""
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          MODE: ${{ inputs.mode || 'suite' }}
+        run: python3 scripts/gate/ci_matrix.py --mode "$MODE" >> "$GITHUB_OUTPUT"
+
+  python-suite:
+    needs: setup
+    if: ${{ needs.setup.outputs.mode != 'sweep' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.suite_matrix) }}
+    name: suite s${{ matrix.seeding }} shard ${{ matrix.shard }}/${{ needs.setup.outputs.n }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.10
+        with: { cache: true }
+      - run: pixi run install-dev
+      - env:
+          PHASIC_TEST_SEEDING: ${{ matrix.seeding }}
+        run: >
+          scripts/gate/run_suite.sh --out "$RUNNER_TEMP/res"
+          --shard ${{ matrix.shard }}/${{ needs.setup.outputs.n }}
+          --durations scripts/gate/durations.json
+          --file-timeout ${{ needs.setup.outputs.mode == 'derisk' && 5400 || 2400 }}
+          ${{ matrix.shard == 1 && '--collect-lists' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suite-${{ needs.setup.outputs.mode }}-s${{ matrix.seeding }}-shard${{ matrix.shard }}
+          path: ${{ runner.temp }}/res
+          overwrite: true
+
+  sweep:
+    needs: setup
+    if: ${{ needs.setup.outputs.mode == 'sweep' && needs.setup.outputs.sweep_matrix != '' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.sweep_matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.10
+        with: { cache: true }
+      - run: pixi run install-dev
+      - run: python3 scripts/gate/sweep.py --node "${{ matrix.test }}" --out "$RUNNER_TEMP/sw"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sweep-${{ matrix.slug }}
+          path: ${{ runner.temp }}/sw
+          overwrite: true
+
+  aggregate:
+    needs: [setup, python-suite, sweep]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ needs.setup.outputs.mode == 'sweep' && 'sweep-*' || format('suite-{0}-*', needs.setup.outputs.mode) }}
+          path: arts
+      - run: >
+          python3 scripts/gate/aggregate.py --mode "${{ needs.setup.outputs.mode }}"
+          --expected-shards "${{ needs.setup.outputs.n }}" arts

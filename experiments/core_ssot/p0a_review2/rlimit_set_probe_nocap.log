@@ -1,0 +1,9 @@
+RLIMIT_DATA 300 MB soft: FAIL current limit exceeds maximum limit
+RLIMIT_DATA 8000 MB soft: FAIL current limit exceeds maximum limit
+RLIMIT_DATA 64000 MB soft: FAIL current limit exceeds maximum limit
+RLIMIT_AS 300 MB soft: FAIL current limit exceeds maximum limit
+RLIMIT_AS 8000 MB soft: FAIL current limit exceeds maximum limit
+RLIMIT_AS 64000 MB soft: FAIL current limit exceeds maximum limit
+RLIMIT_RSS 300 MB soft: FAIL current limit exceeds maximum limit
+RLIMIT_RSS 8000 MB soft: FAIL current limit exceeds maximum limit
+RLIMIT_RSS 64000 MB soft: FAIL current limit exceeds maximum limit

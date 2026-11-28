@@ -1,0 +1,54 @@
+== [tests] 
+CONFTEST-CONFIGURE registered=False
+SESS_FX 0.17492647427663888
+BODY 0.5241663394836609
+2 passed in 0.03s
+== [tests] -p no:cacheprovider
+CONFTEST-CONFIGURE registered=False
+SESS_FX 0.17492647427663888
+BODY 0.5241663394836609
+2 passed in 0.02s
+== [tests/pytest] 
+CONFTEST-CONFIGURE registered=False
+SESS_FX 0.17492647427663888
+BODY 0.5241663394836609
+2 passed in 0.02s
+== [tests/pytest] -p no:cacheprovider
+CONFTEST-CONFIGURE registered=False
+SESS_FX 0.17492647427663888
+BODY 0.5241663394836609
+2 passed in 0.03s
+== [tests/pytest/inference/test_c.py] 
+CONFTEST-CONFIGURE registered=False
+SESS_FX 0.17492647427663888
+BODY 0.5241663394836609
+2 passed in 0.03s
+== [tests/pytest/inference/test_c.py] -p no:cacheprovider
+CONFTEST-CONFIGURE registered=False
+SESS_FX 0.17492647427663888
+BODY 0.5241663394836609
+2 passed in 0.03s
+== [] 
+CONFTEST-CONFIGURE registered=False
+SESS_FX 0.17492647427663888
+BODY 0.5241663394836609
+2 passed in 0.03s
+== [] -p no:cacheprovider
+CONFTEST-CONFIGURE registered=False
+SESS_FX 0.17492647427663888
+BODY 0.5241663394836609
+2 passed in 0.03s
+== [.] 
+CONFTEST-CONFIGURE registered=False
+SESS_FX 0.17492647427663888
+BODY 0.5241663394836609
+2 passed in 0.03s
+== [.] -p no:cacheprovider
+CONFTEST-CONFIGURE registered=False
+SESS_FX 0.17492647427663888
+BODY 0.5241663394836609
+2 passed in 0.03s
+== collect-only tests
+tests/pytest/inference/test_c.py::test_other
+
+2 tests collected in 0.00s

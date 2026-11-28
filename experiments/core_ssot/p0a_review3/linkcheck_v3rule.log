@@ -1,0 +1,4 @@
+total broken 39
+24 plans-and-findings/exact-fd-atlas-SUMMARY.md ['plans-and-findings/exact-fd-atlas-c-functions.md', 'plans-and-findings/exact-fd-atlas-caching.md', 'plans-and-findings/exact-fd-atlas-jax-semantics.md', 'plans-and-findings/exact-fd-atlas-loose-ends-docs.md', 'plans-and-findings/exact-fd-atlas-loose-ends-memory.md', 'plans-and-findings/exact-fd-atlas-python-wiring.md', 'plans-and-findings/exact-fd-atlas-svgd-reachability.md']
+10 OPEN-ITEMS.md ['.git', '.git/claude-scratch/', '.git/claude-scratch/gate2.sh', '.git/claude-scratch/gate_compare.py', '.git/claude-scratch/gate_rerun.sh', '.git/claude-scratch/runcap.py']
+5 PROJECT-OVERVIEW.md ['docs/pages/tutorial/test.py', 'tmp.md']

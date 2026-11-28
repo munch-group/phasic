@@ -1,0 +1,140 @@
+== run 1
+G1 777549
+.G1 834704
+.G2 840955 484438
+.G2 106386 904915
+.G2d 444766
+.G2d 289850
+.G3 264983
+.G3 264983
+.Y 139723 478667
+.TEARDOWN draw 633059
+Y 139723 727521
+.TEARDOWN draw 766259
+L 799286
+.SEEDFIX exp 121958 got 58124
+FAUTOSEED exp 585903 got 656787
+FXUNIT setup d 71530 e1 71530 body 954066 e2 722584
+FUNITTEST exp 297827 got 297827
+.GFV0 413106 770198
+..GFV a 945517 b 194355 late 72541
+.IND ('x', 836645)
+.IND ('y', 145387)
+.CLS (10, 603005)
+.CLS (10, 603005)
+.CLS (20, 498891)
+.CLS (20, 498891)
+.MOD 124786
+.CDATA 723901
+.RANDMOD 110602
+.DRNG 237579
+.CDATA_b 723901
+.
+=================================== FAILURES ===================================
+_________________________ test_relies_on_fixture_seed __________________________
+seeded = None
+    def test_relies_on_fixture_seed(seeded):
+        np.random.seed  # noop
+        exp = np.random.RandomState(42).randint(1_000_000)
+        got = r()
+        print("SEEDFIX exp", exp, "got", got)
+>       assert got == exp
+E       assert 58124 == 121958
+test_a.py:51: AssertionError
+______________________________ TestAutouse.test_x ______________________________
+self = <test_a.TestAutouse object at 0x112c78a50>
+    def test_x(self):
+        exp = np.random.RandomState(7).randint(1_000_000)
+>       got = r(); print("AUTOSEED exp", exp, "got", got); assert got == exp
+                                                           ^^^^^^^^^^^^^^^^^
+E       assert 656787 == 585903
+test_a.py:60: AssertionError
+_______________________________ TestXunit.test_x _______________________________
+self = <test_a.TestXunit object at 0x112c796d0>
+    def test_x(self):
+        exp = np.random.RandomState(3); e1 = exp.randint(1_000_000); e2 = exp.randint(1_000_000)
+        got = r(); print("XUNIT setup d", self.d, "e1", e1, "body", got, "e2", e2)
+>       assert got == e2
+E       assert 954066 == 722584
+test_a.py:70: AssertionError
+=========================== short test summary info ============================
+FAILED test_a.py::test_relies_on_fixture_seed - assert 58124 == 121958
+FAILED test_a.py::TestAutouse::test_x - assert 656787 == 585903
+FAILED test_a.py::TestXunit::test_x - assert 954066 == 722584
+3 failed, 26 passed in 0.06s
+[runcap] exit 1, peak RSS 5 MB, 1s
+== run 2
+G1 777549
+.G1 834704
+.G2 840955 484438
+.G2 106386 904915
+.G2d 444766
+.G2d 289850
+.G3 264983
+.G3 264983
+.Y 139723 478667
+.TEARDOWN draw 633059
+Y 139723 727521
+.TEARDOWN draw 766259
+L 799286
+.SEEDFIX exp 121958 got 58124
+FAUTOSEED exp 585903 got 656787
+FXUNIT setup d 71530 e1 71530 body 954066 e2 722584
+FUNITTEST exp 297827 got 297827
+.GFV0 413106 770198
+..GFV a 945517 b 194355 late 72541
+.IND ('x', 836645)
+.IND ('y', 145387)
+.CLS (10, 603005)
+.CLS (10, 603005)
+.CLS (20, 498891)
+.CLS (20, 498891)
+.MOD 124786
+.CDATA 723901
+.RANDMOD 110602
+.DRNG 135335
+.CDATA_b 723901
+.
+=================================== FAILURES ===================================
+_________________________ test_relies_on_fixture_seed __________________________
+seeded = None
+    def test_relies_on_fixture_seed(seeded):
+        np.random.seed  # noop
+        exp = np.random.RandomState(42).randint(1_000_000)
+        got = r()
+        print("SEEDFIX exp", exp, "got", got)
+>       assert got == exp
+E       assert 58124 == 121958
+test_a.py:51: AssertionError
+______________________________ TestAutouse.test_x ______________________________
+self = <test_a.TestAutouse object at 0x107ec9310>
+    def test_x(self):
+        exp = np.random.RandomState(7).randint(1_000_000)
+>       got = r(); print("AUTOSEED exp", exp, "got", got); assert got == exp
+                                                           ^^^^^^^^^^^^^^^^^
+E       assert 656787 == 585903
+test_a.py:60: AssertionError
+_______________________________ TestXunit.test_x _______________________________
+self = <test_a.TestXunit object at 0x107ec9590>
+    def test_x(self):
+        exp = np.random.RandomState(3); e1 = exp.randint(1_000_000); e2 = exp.randint(1_000_000)
+        got = r(); print("XUNIT setup d", self.d, "e1", e1, "body", got, "e2", e2)
+>       assert got == e2
+E       assert 954066 == 722584
+test_a.py:70: AssertionError
+=========================== short test summary info ============================
+FAILED test_a.py::test_relies_on_fixture_seed - assert 58124 == 121958
+FAILED test_a.py::TestAutouse::test_x - assert 656787 == 585903
+FAILED test_a.py::TestXunit::test_x - assert 954066 == 722584
+3 failed, 26 passed in 0.06s
+[runcap] exit 1, peak RSS 5 MB, 1s
+== isolated
+G3 264983
+1 passed in 0.02s
+CLS (10, 603005)
+.CLS (20, 498891)
+2 passed in 0.02s
+GFV a 945517 b 194355 late 72541
+1 passed in 0.02s
+MOD 124786
+1 passed in 0.02s

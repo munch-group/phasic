@@ -1,0 +1,3 @@
+reaper took pid 97202 main child status 3
+Popen.returncode = 0
+[runcap] exit 0, peak RSS 3 MB, 1s

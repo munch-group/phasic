@@ -1,0 +1,9 @@
+['aggregate', 'ctest-native', 'python-equivalence-gates', 'python-suite', 'setup', 'sweep']
+ctest-native needs= None if= ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'suite' }}
+python-equivalence-gates needs= None if= ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'suite' }}
+setup needs= None if= None
+python-suite needs= setup if= ${{ needs.setup.outputs.mode != 'sweep' }}
+sweep needs= setup if= ${{ needs.setup.outputs.mode == 'sweep' && needs.setup.outputs.sweep_matrix != '' }}
+aggregate needs= ['setup', 'python-suite', 'sweep'] if= ${{ !cancelled() }}
+on keys ['push', 'pull_request', 'workflow_dispatch']
+[runcap] exit 0, peak RSS 3 MB, 1s
