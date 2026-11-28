@@ -19,7 +19,7 @@ Reports: `experiments/core_ssot/p0a_review{1,2,3,4,5,6}/REPORT.md`. All six deci
 > the notebook scan script into `scripts/`; plot-test and flaky-test fixes
 > (OI-060/061); commit, prune, push (OI-110/111/113).
 
-Size S. **No library code changes** (`src/` untouched). Test data change
+Size M (relabelled from S by the user on 2026-11-28, after review round 6). **No library code changes** (`src/` untouched). Test data change
 through seeding (§2, item 4). Everything else is tests, test
 infrastructure, CI, scripts and housekeeping.
 
@@ -608,7 +608,7 @@ of steps need the user, in this order:
      clean base, the tip that passed group 2, plus exactly one probe
      commit. The assistant creates the branches locally; the user PUSHES
      each one (a `--ref` dispatch needs the branch on GitHub), then
-     dispatches. Cycles 1-4 and 6 use `ci-probe/p0a-c<k>`, run with
+     dispatches. Cycles 2, 3 and 6 use `ci-probe/p0a-c<k>`, run with
      `gh workflow run native-tests.yml --ref ci-probe/p0a-c<k> -f mode=suite`.
    - **Reruns:** if any pipeline fix lands after some cycles have run, the
      base moves. Group 2 is redone, and ALL cycles are rerun from the new
@@ -617,8 +617,10 @@ of steps need the user, in this order:
      expected reason line for the probe file, AND no other reason line
      appears. "The job is red" alone is not enough.
 
-   The six cycles:
-   1. a failing test: expect `failed: <probe file>`;
+   Four cycles. The numbering is kept from v6: cycles 1 (a plain failing
+   test) and 4 (a new file missing from `durations.json`) were moved to
+   Batch 1's synthetic `aggregate.py` gate by user decision on 2026-11-28,
+   because they need neither Linux nor a real push.
    2. an EMPTY `test_*.py` (no tests), not on the exit-5 allow-list:
       pytest exits 5 WITH a valid junit xml. Expect
       `exit5-not-allowed: <probe file>`. The collection cross-check also
@@ -628,9 +630,6 @@ of steps need the user, in this order:
       `p0a_review3/exit5_probe.log`);
    3. a file whose test kills its own process (`os.kill(os.getpid(),
       SIGKILL)`): expect `unusable: <probe file>`;
-   4. a new, passing test file absent from `durations.json`: it runs in
-      some shard, the union and collection checks pass, and the aggregate
-      is GREEN;
    5. the push path with empty `inputs`: a failing-test commit on branch
       `stage-ci-probe-p0a-c5`. The `stage*` push trigger runs it with no
       dispatch and no inputs. No pull request is needed, so nothing public
@@ -646,7 +645,7 @@ of steps need the user, in this order:
       `killed: <probe file>`. If the timeout line were ignored, the file
       would pass after 300 s and the cycle would fail visibly.
 4. **After the merge:** push master, and delete the probe branches
-   `ci-probe/p0a-c1..c4`, `ci-probe/p0a-c6` and `stage-ci-probe-p0a-c5`
+   `ci-probe/p0a-c2`, `ci-probe/p0a-c3`, `ci-probe/p0a-c6` and `stage-ci-probe-p0a-c5`
    on GitHub.
 
 The assistant prepares each command, then reads results with read-only
@@ -694,7 +693,11 @@ The assistant prepares each command, then reads results with read-only
     `unusable:`. The gate also covers a missing DONE, a union mismatch, a
     missing shard against the expected N, a collection mismatch, `derisk`
     and `sweep` modes recording without failing, and an all-green `suite`
-    set.
+    set. It also covers the two former CI cycles:
+    - a plain failing test yields exactly `failed:`;
+    - a new test file absent from `durations.json` is assigned to a shard
+      by `run_suite.sh --shard`, passes the union and collection checks,
+      and leaves the aggregate green.
   - **runcap:**
     - a child that forks a new-session grandchild allocating past the cap
       is KILLED by the watchdog;
@@ -826,7 +829,8 @@ The assistant prepares each command, then reads results with read-only
   allow-list committed.
 - **Gate (user push and dispatch, §4):**
   - a `suite` dispatch on the branch tip is green;
-  - all six check-step cycles of §4.3 pass their reason-line criterion.
+  - the four check-step cycles of §4.3 (2, 3, 5, 6) pass their reason-line
+    criterion.
     Nothing from the probe branches is merged.
 - OI-113 per §2.6 and D-5.
 - **OI-111 per D-3**, run from the main checkout after the merge. The
@@ -1058,3 +1062,7 @@ Commands are added per batch in the findings.
   by node id; shard 1 arbitrary; `sweep.py` sets seeding.
 - **Coherence:** the D-4(b) sentence removed; D-5 now before D-6; the
   §2.6 orphan fixed.
+- **User decision on minor 6 (2026-11-28):** CI probe cycles 1 and 4 are
+  moved to the local synthetic aggregate gate; cycles 2, 3, 5 and 6
+  remain, numbered as before. The phase is relabelled size M, here and in
+  the master plan's §5.
