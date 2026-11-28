@@ -1,18 +1,26 @@
 # Refactor phase 0a: prerequisites (safety net)
 
-**Status: v7, 2026-11-28. SIGNED OFF** by review round 6, which found no
-blocker and no major. The review series ends under the user's stopping
-rule: up to five further rounds, stopping at the first one without a major
-issue. Round 6's minors are folded in. Earlier rounds asked for changes,
+**Status: v8, 2026-11-28. SIGNED OFF.**
+- Review round 6 found no blocker and no major, which ended the series
+  under the user's stopping rule.
+- At the user's request, two INDEPENDENT parallel reviews of v7 followed:
+  7a (implementability) and 7b (CI, gates and scope). Both SIGNED OFF with
+  no blocker and no major.
+- All minors of rounds 6, 7a and 7b are folded in. Binding implementation
+  details are collected in §11.
+
+Earlier rounds asked for changes,
 all folded in (dispositions in §10):
 - round 1 of v1 (`e5a038ad`): 1 blocker, 10 majors, 12 minors;
 - round 2 of v2 (`a7aedd6c`): 0 blockers, 7 majors, 10 minors;
 - round 3 of v3 (`468c5236`): 0 blockers, 2 majors, 10 minors;
 - round 4 of v4 (`853daed4`): 0 blockers, 3 majors, 9 minors;
 - round 5 of v5 (`00efffe6`): 0 blockers, 2 majors, 8 minors;
-- round 6 of v6 (`671508ab`): SIGN-OFF, 7 minors.
+- round 6 of v6 (`671508ab`): SIGN-OFF, 7 minors;
+- independent reviews 7a and 7b of v7 (`ea4f8d19`): both SIGN-OFF, 10 and
+  8 minors.
 
-Reports: `experiments/core_ssot/p0a_review{1,2,3,4,5,6}/REPORT.md`. All six decisions were DECIDED by the user on 2026-11-28, each as recommended (option (a), §3). This is a sub-plan of
+Reports: `experiments/core_ssot/p0a_review{1,2,3,4,5,6,7a,7b}/REPORT.md`. All six decisions were DECIDED by the user on 2026-11-28, each as recommended (option (a), §3). This is a sub-plan of
 [core-engine-ssot-plan.md](core-engine-ssot-plan.md) v2.17, §5 row 0a:
 
 > CI runs the broad suite (OI-062); gate tooling into `scripts/` (OI-067);
@@ -377,11 +385,14 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
      allowed in a test module (`p0a_review4/pytester_pythonpath.log`);
    - gates for the design itself, in three forms:
      - **in-process** tests in `tests/pytest/test_seeding_design.py`. They
-       SKIP unless `PHASIC_TEST_SEEDING=1` is set in the environment
-       BEFORE pytest starts. Setting it inside a test comes too late for
+       SKIP unless seeding is EFFECTIVELY on, i.e. the variable if set,
+       else the committed default (0 in Batches 1-2, 1 from Batch 3). The
+       value is fixed BEFORE pytest starts. Setting it inside a test comes too late for
        higher-scoped fixtures (`p0a_review6/probeA_design.log`). Setting it
        at module import would leak seeding into later files. Batch 1 runs
-       them with the variable set from outside;
+       them with the variable set from outside. From Batch 3 they run by
+       default, so they do not show up as "new tests not passing" in the
+       Batch 3 compare;
      - **cross-run properties** (whole file vs isolated, two processes)
        run as `subprocess` pytest calls against the real repository
        conftest, with the variable set, or through pytester with
@@ -440,10 +451,12 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
        the collection cross-check (§2.1) on shard 1's uploaded lists;
      - classifies each file into EXACTLY ONE reason line, taking the
        first rule that applies:
-       1. `killed`: runcap's KILLED marker in status.tsv or the log
-          (rc 137);
-       2. `unusable`: rc not in {0, 1, 5}, or the junit xml missing or
-          unparsable. For example, a test that SIGKILLs itself gives rc 247
+       1. `killed`: runcap's KILLED marker in status.tsv or the log, and
+          ONLY that marker. Not rc 137: pixi may report a signalled child
+          as 137 on Linux, though it reported 247 on macOS;
+       2. `unusable`: rc not in {0, 1, 5}; or the junit xml missing or
+          unparsable; or rc 1 with no failed or errored testcase; or rc 0
+          with failures. For example, a test that SIGKILLs itself gives rc 247
           and no KILLED marker (`p0a_review6/killcodes.log`);
        3. `module-skipped`;
        4. `exit5-not-allowed`: rc 5 and the file not in
@@ -658,7 +671,11 @@ The assistant prepares each command, then reads results with read-only
 1. **DONE:** the post-Plan-A baseline `.gate_master_p0a`
    ([findings](core-ssot-p0a-findings.md) §B0.1).
 2. **Seeding effect, in a worktree, with the §2.4 seeding code
-   uncommitted:**
+   uncommitted.** Its runner tools, `scripts/gate/run_suite.sh`, `runcap.py`
+   and `sweep.py`, are built FIRST, uncommitted in the same worktree, to
+   the §2.1 and §11 design. They are committed and gated in Batch 1. Never
+   use `.git/claude-scratch/gate2.sh` here: it writes inside the tree, and
+   isolated sessions may not run it. Steps:
    - the full local gate with seeding on, against `.gate_master_p0a`:
      list every outcome change with its file and cause;
    - expected changes, listed: the 2 import-time seeders
@@ -734,8 +751,8 @@ The assistant prepares each command, then reads results with read-only
     `sample_multivariate_discrete`. That is 30 files today. The regex
     `.sample*(` also matches `sample_path_conditioned_ffi`, which takes an
     explicit seed. The command is authoritative, not the number. The seeding
-    design-gate file is NOT in this subset: it forces seeding on inside its
-    own tests, and it is declared a new file. The listed OI-061 tests may flip; each flip is
+    design-gate file is NOT in this subset: it skips unless seeding is
+    effectively on (§2.4), and it is declared a new file. The listed OI-061 tests may flip; each flip is
     rerun 3 times, and the flip must be unseeded noise. With the switch on
     1, the subset's outcomes equal Batch 0.2's.
   - **Shards:** the union of `--shard i/N` equals the file list for
@@ -844,8 +861,16 @@ The assistant prepares each command, then reads results with read-only
 
 - Local: `scripts/gate/run_suite.sh` + `compare.py` against
   `.gate_master_p0a`, with nothing beyond the listed and resolved seeding
-  changes; the OI-060 tests now pass; the `src/` diff is empty.
-- CI: `python-suite` green on the branch, including the check-step cases.
+  changes (declared with `--allow-change`); the OI-060 tests now pass; the
+  `src/` diff is empty. Gates run in a WORKTREE environment after
+  `pixi run install-dev`, never in the main checkout's environment, which
+  is not rebuilt.
+- CI:
+  - a `suite` dispatch is green on the EXACT commit that will be merged.
+    Any commit after §4 group 2, e.g. a fix from the implementation review,
+    triggers a new dispatch;
+  - the check-step cycles pass.
+- The post-fix link state (§2.6: 0 broken, 24 atlas links rendered) holds.
 - The implementation review signs off: no blocker or major left open.
 - Merge with `--no-ff`, with the user's permission; the user pushes.
 
@@ -1066,3 +1091,122 @@ Commands are added per batch in the findings.
   moved to the local synthetic aggregate gate; cycles 2, 3, 5 and 6
   remain, numbered as before. The phase is relabelled size M, here and in
   the master plan's §5.
+
+### Independent reviews 7a (implementability) and 7b (CI, gates, scope) of v7 (`ea4f8d19`): both SIGN-OFF, minors folded in (v8)
+
+- **7a:**
+  - 1: Batch 0.2 builds its runner tools first, uncommitted;
+  - 2: the `rerun` mode and `--no-rlimit` (§11.1, §11.7);
+  - 3: the `ps` self-exclusion (§11.1);
+  - 4: the Linux reaping probe in the `linux-probes` job (§11.6);
+  - 5: skip on the effective seeding value (§2.4);
+  - 6: `compare.py --subset` and `--allow-change` (§11.4);
+  - 7: rc-1 handling, module-skip source, disjointness (§2.5, §11.5);
+  - 8: nbsmoke details (§11.9);
+  - 9: the untracked-file warning (§11.2);
+  - 10: durations format, `--list`, tracked synthetic files, realpath,
+    bash 3.2 (§11.2, §11.3, §11.10).
+- **7b:**
+  - 1: cycle 5 needs a red conclusion and a printed mode (§11.8);
+  - 2: `killed` keyed on the marker only (§2.5);
+  - 3: the rc-1 and rc-0 inconsistencies → `unusable` (§2.5);
+  - 4: step and job timeouts (§11.6);
+  - 5: missing sweep tables (§11.5);
+  - 6: sanitised artifact names (§11.6);
+  - 7: gate mapping for links, nbsmoke cases, the concurrency key and
+    durations (§6, §11.3, §11.8, §11.9);
+  - 8: the empty notebook list recorded, local probe branches deleted,
+    the 422 push listed, the final dispatch on the merged commit (§6,
+    §11.11).
+
+## 11. Binding implementation details (independent reviews 7a and 7b)
+
+Where these differ from earlier text, these govern.
+
+1. **runcap.**
+   - Descendants are the closure from {runcap, main child} ∪ every pid
+     seen so far, EXCLUDING runcap's own `ps` processes (pids known from
+     `Popen`). Otherwise each rescan's `ps` looks like a new child and the
+     kill loop never converges (`p0a_review7a/ps_self_probe.log`).
+   - A `--no-rlimit` flag disables the rlimit attempt.
+   - `--out` paths are compared by realpath (`/tmp` is `/private/tmp` on
+     macOS).
+2. **`run_suite.sh`:**
+   - it runs under macOS bash 3.2: no bash-4 features; JSON is handled in
+     python3;
+   - it warns (stderr, plus a line in status) about untracked `test_*.py`
+     files (`git ls-files --others`), which it does not run;
+   - `--list` prints the shard assignment without running anything (used
+     by the shard gates);
+   - shard assignment is greedy by duration, with ties broken by path.
+3. **`durations.json`.** Format: `{"<test file>": <seconds>}`. A
+   provisional version is generated in Batch 1 from `.gate_master_p0a`'s
+   junit times by `scripts/gate/make_durations.py` and committed. Batch 2
+   regenerates it from Linux results.
+4. **`compare.py`** gains two flags, alongside the line-for-line
+   equivalence with the old tool:
+   - `--subset`: the baseline is filtered to the candidate's files, for the
+     seeding-switch subset gate;
+   - `--allow-change NODEID` (repeatable): declares a listed, approved
+     outcome change.
+5. **`aggregate.py`:**
+   - it prints the resolved mode first, and fails closed (red) on an empty
+     or unknown mode;
+   - module-skips are detected per file from shard 1's collection lists
+     (§2.1), not from junit;
+   - a file assigned to two shards is reported as `union-mismatch`
+     (disjointness check);
+   - in `sweep` mode it compares the tables present with the expected test
+     list from setup, and prints `missing table: <test>`, recording only;
+   - the synthetic Batch 1 gate covers each of these.
+6. **CI workflow:**
+   - the shard and sweep steps carry `timeout-minutes: 330`, and each job
+     `timeout-minutes: 350`, so the `if: always()` upload still runs inside
+     GitHub's 360-min job limit;
+   - artifact names and paths use a sanitised slug: characters outside
+     `[A-Za-z0-9._-]` become `-`, plus a short crc32 of the node id. Node
+     ids never appear in file names, and per-offset subdirectories are
+     named by offset only;
+   - the Linux probe steps of Batch 2 run as a separate `linux-probes` job
+     in `derisk` mode. Besides the listed probes, it checks that runcap
+     preserves the main child's exit code (3) with orphans present, under
+     the subreaper.
+7. **Linux reruns.** A dispatch mode `rerun` (input `nodeids`,
+   space-separated; input `reps`, default 3; input `rlimit`, `on` or `off`)
+   reruns named tests. It decides the "reproduced 3 of 3" rule and the
+   "rerun without the rlimit" rule of Batch 2. It is listed as a §4.1 user
+   dispatch when needed.
+8. **Probe cycles:**
+   - cycle 5 passes only if the aggregate job's CONCLUSION is failure, its
+     log prints the resolved mode `suite`, and `failed: <probe>` is the
+     only reason line;
+   - cycles 2, 3 and 6 are dispatched back to back. The check that none of
+     them was cancelled exercises the per-dispatch concurrency key.
+9. **nbsmoke:**
+   - each notebook runs under its own runcap, so one killed kernel loses
+     only that notebook;
+   - each run gets FRESH copies of the same source;
+   - nbclient runs with `allow_errors`, so every cell is reached. A cell
+     failing on both sides counts as "also with the baseline" only if the
+     exception type and message match; otherwise it is reported. Each
+     notebook reports a count of cells unverified because an earlier cell
+     failed;
+   - `all` uses `git ls-files ':(glob)docs/pages/**/*.ipynb'`; without the
+     glob form `getting_started.ipynb` is silently dropped (56 of 57);
+   - the cell-key gate checks that a notebook WITHOUT ids gets stable
+     source-hash keys across two runs, and that a cell inserted into the
+     candidate copy is reported as new, not as a shifted index;
+   - Batch 1 also gates the per-cell timeout, the network skip list and
+     `skip-execution` handling, one synthetic case each.
+10. **Synthetic gate files** that test file-list behaviour (e.g. a file
+    absent from `durations.json`) are git-tracked in a temporary repository
+    or commit, because untracked files are not listed.
+11. **Records:**
+    - phase 0a changes no `src/`, so its affected-notebook list is EMPTY;
+      the `nbscan.py` output proving it goes into the findings (master
+      plan §0);
+    - after Batch 4, the assistant deletes the LOCAL probe branches (they
+      hold unmerged probe commits, so D-3's recompute skips them);
+    - the 422 fallback (§4.1) implies a user push of master, listed there
+      when used;
+    - the Batch 4 gate includes the post-fix link check (§2.6).

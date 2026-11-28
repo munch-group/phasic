@@ -1,0 +1,11 @@
+tests/pytest/inference/test_manual_vs_trace_graph.py via test_manual_graph_works 134 if __name__ == "__main__":     print("Comparing manual vs trace-instantiated gra
+tests/pytest/inference/test_manual_vs_trace_graph.py via test_trace_graph 134 if __name__ == "__main__":     print("Comparing manual vs trace-instantiated gra
+tests/pytest/inference/test_manual_vs_trace_graph.py via test_simple_concrete_trace 134 if __name__ == "__main__":     print("Comparing manual vs trace-instantiated gra
+tests/pytest/inference/test_nan_observations_correctness.py via test_nan_correctness_univariate 333 if __name__ == "__main__":     print("Testing correctness of SVGD with NaN obser
+tests/pytest/inference/test_nan_observations_correctness.py via test_nan_correctness_multivariate 333 if __name__ == "__main__":     print("Testing correctness of SVGD with NaN obser
+tests/pytest/inference/test_nan_observations_correctness.py via test_nan_vs_filtered_equivalence 333 if __name__ == "__main__":     print("Testing correctness of SVGD with NaN obser
+tests/pytest/inference/test_notebook_multivar_reproduction.py via test_multivariate_convergence 160 if __name__ == "__main__":     print("Reproducing multivariate SVGD from noteboo
+tests/pytest/test_daisy_chain_svgd_kernel.py direct 39 _CELL_PREAMBLE = textwrap.dedent('''     import numpy as np     from functools i
+tests/pytest/test_discrete_row_sum.py via readouts 153 pytest.mark.parametrize("name", list(readouts(geom(0.5))))
+tests/pytest/test_graph.py direct 1361 """ Tests for Graph.sample_path() — full path sampling. """
+tests/pytest/test_notebook_model_recovery.py direct 1 """Inference correctness for the models in the svgd-* tutorial notebooks.  The n
