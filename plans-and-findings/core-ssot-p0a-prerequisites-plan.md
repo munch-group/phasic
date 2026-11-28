@@ -1,13 +1,14 @@
 # Refactor phase 0a: prerequisites (safety net)
 
-**Status: v5, 2026-11-28.** Four review rounds have asked for changes,
+**Status: v6, 2026-11-28.** Five review rounds have asked for changes,
 all folded in (dispositions in §10):
 - round 1 of v1 (`e5a038ad`): 1 blocker, 10 majors, 12 minors;
 - round 2 of v2 (`a7aedd6c`): 0 blockers, 7 majors, 10 minors;
 - round 3 of v3 (`468c5236`): 0 blockers, 2 majors, 10 minors;
-- round 4 of v4 (`853daed4`): 0 blockers, 3 majors, 9 minors.
+- round 4 of v4 (`853daed4`): 0 blockers, 3 majors, 9 minors;
+- round 5 of v5 (`00efffe6`): 0 blockers, 2 majors, 8 minors.
 
-Reports: `experiments/core_ssot/p0a_review{1,2,3,4}/REPORT.md`. Six
+Reports: `experiments/core_ssot/p0a_review{1,2,3,4,5}/REPORT.md`. Six
 decisions are open (§3). This is a sub-plan of
 [core-engine-ssot-plan.md](core-engine-ssot-plan.md) v2.17, §5 row 0a:
 
@@ -131,7 +132,13 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
     or its memory kill marks a file KILLED.
   - `rand()` differs between glibc and Apple libc, so SEEDED DATA DIFFER
     BETWEEN PLATFORMS.
-  - 29 test files call `.sample(`; 11 import `random`.
+  - Files calling a sampler:
+    - 29 `.py` files under `tests/pytest` call `.sample(`; 26 of them are
+      `test_*.py`;
+    - 31 files call any of the six samplers (`.sample*(`), and all six
+      reseed C `rand()`.
+
+    11 files import `random`.
   - Unseeded draws also happen inside module-scoped fixtures:
     `inference/test_log_likelihood_zero_inflated.py:71-79`, and
     `inference/test_log_prob_unified_bit_identity.py:161-185`, the data of
@@ -214,19 +221,40 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
        dropped.
      - **Collection cross-check (not circular).** A small plugin,
        `scripts/gate/collect_files.py`, run as
-       `pytest --collect-only -p collect_files tests/pytest`, writes three
+       `PYTHONPATH=scripts/gate pytest --collect-only -p collect_files tests/pytest`.
+       `scripts/gate` is not on `sys.path` otherwise; this was measured,
+       `p0a_review5/probe1.log`. From `pytest_collectreport` it writes three
        sets:
-       - files with at least one collected item;
-       - files skipped at module level (`importorskip`, module `skip`),
-         from `pytest_collectreport`;
-       - files that error at collection.
+       - **collected:** module reports with at least one result. This is
+         NOT `session.items`, which `-m` filters: an all-slow file still
+         counts as collected;
+       - **module-skipped:** module reports with outcome `skipped`
+         (`importorskip`, `pytest.skip(allow_module_level=True)`);
+       - **errored:** module reports with outcome `failed`.
 
        The check is: git list == collected ∪ module-skipped ∪ the exit-5
-       allow-list, with no collection errors. `--collect-only -q` alone
-       cannot do this: it prints nothing for a file with zero tests or a
-       module-level skip (203 of 206 today, `p0a_review4/collect_exit5.log`).
-       Collection imports phasic, so the plugin runs in shard 1, which has
-       the build, and uploads its three lists for the aggregate.
+       allow-list, with no errored files. `--collect-only -q` alone cannot
+       do this, because it prints nothing for a file with zero tests or a
+       module-level skip. Today 203 files are collected: the 202 exit-0
+       files plus the 1 exit-1 file of `.gate_master_p0a`. The 3 exit-5
+       files are the rest. Collection imports phasic, so the plugin runs in
+       shard 1, which has the build, and uploads its three lists for the
+       aggregate.
+     - **Module skips.** In CI every `importorskip` dependency is present
+       (cppimport, shapely and jupyter_client in the linux-64 pixi lock;
+       `toy_model` is a test helper), so a module-skipped file there is a
+       FAILURE with the reason `module-skipped: <file>`. A module skip
+       exits 5 in a per-file run (measured), and would otherwise be
+       misreported as `exit5-not-allowed`. Locally, module-skipped files
+       are reported and accepted. A future all-slow file exits 5 under
+       `-m "not slow"` and fails CI unless it is added to the exit-5
+       allow-list.
+   - **File timeouts.** `run_suite.sh --file-timeout SECONDS` sets
+     runcap's per-file wall-clock limit: 3000 s locally, as today, and
+     2400 s in CI (Batch 2 may revise it). A committed file,
+     `scripts/gate/file_timeouts.txt`, with lines `<test file> <seconds>`,
+     overrides it per file. A file that hits its limit is KILLED by runcap
+     and reported as `killed:`.
    - runcap:
      - tries `RLIMIT_DATA` only (no `RLIMIT_AS`), checks `getrlimit`
        afterwards, and prints `[runcap] rlimit not applied` when the limit
@@ -320,22 +348,37 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
        parametrize id changes its data;
    - the hooks live in an importable module,
      `tests/pytest/_seeding_plugin.py`. `tests/pytest/conftest.py`
-     registers them by IMPORTING the hook functions
-     (`from _seeding_plugin import pytest_fixture_setup, pytest_runtest_call`),
-     NOT through `pytest_plugins`. That conftest is not the root conftest
-     (rootdir is the repository root, because of `pyproject.toml`), and
-     pytest 9 refuses `pytest_plugins` there for `pytest tests` and
-     `pytest .`, which `tests/README.md` documents
-     (`p0a_review4/plugprobe_*.log`);
+     registers that module as a GLOBAL plugin in `pytest_configure`:
+     `if not config.pluginmanager.is_registered(_seeding_plugin):
+     config.pluginmanager.register(_seeding_plugin, "phasic_seeding")`.
+     Two simpler forms fail:
+     - `pytest_plugins` in this conftest. It is not the root conftest
+       (rootdir is the repository root, because of `pyproject.toml`), and
+       pytest 9 refuses `pytest_plugins` there for `pytest tests` and
+       `pytest .`, which `tests/README.md` documents
+       (`p0a_review4/plugprobe_*.log`);
+     - importing the hook functions into the conftest. That fires the
+       fixture hook only for module- and function-scoped fixtures. pytest
+       calls it through the requesting node's `ihook`, and for session or
+       package scope that node is the Session at the rootdir, which does
+       not see a directory conftest (`p0a_review5/probe2.log`).
+
+     The global registration fires for every scope under every invocation,
+     and registers only once even if `-p _seeding_plugin` is also given
+     (`p0a_review5/probe2b.log`);
    - the cross-process design gate loads the module with
      `pytester.runpytest_subprocess("-p", "_seeding_plugin")`. It first
      sets `PYTHONPATH` to `tests/pytest` (with `monkeypatch.setenv`),
      because pytester's subprocess sees only its temporary directory, and
      its test module declares `pytest_plugins = ["pytester"]`. That is
      allowed in a test module (`p0a_review4/pytester_pythonpath.log`);
-   - gates for the design itself:
+   - gates for the design itself. They run IN-PROCESS in the real suite
+     (a test file under `tests/pytest` that uses the real conftest), and
+     also through the pytester subprocess for the cross-process property:
      - two tests using the same fixture (`tmp_path`) get DIFFERENT body
        streams;
+     - a SESSION-scoped fixture's draw is the same in a whole-file run and
+       in an isolated run;
      - a test parametrized over objects or functions gets the same stream
        in two separate processes;
      - a fixture's draw does not change when an unrelated fixture is added
@@ -385,8 +428,26 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
        `collection-mismatch: ...`), so a probe can check that it failed for
        its stated reason;
      - fails the job on any failed or errored test, any killed or
-       timed-out file, or any file with no usable result. Exit 5 counts as
-       OK only for the files named in a committed list (today three).
+       timed-out file, any module-skipped file, or any file with no usable
+       result. Exit 5 counts as OK only for the files named in
+       `scripts/gate/exit5_allow.txt` (today three).
+
+     Scripts:
+     - `scripts/gate/ci_matrix.py`, the setup job: resolves the mode and
+       prints the matrices;
+     - `scripts/gate/aggregate.py`, the aggregate job;
+     - `scripts/gate/sweep.py`, the sweep job: runs one test node id once
+       per offset 0..19, each into its own subdirectory of one `--out`,
+       and writes a pass-rate table.
+
+     Per mode:
+     - `suite`: N shard artifacts; DONE, union and collection checks; the
+       job fails on any reason line;
+     - `derisk`: 2N artifacts, grouped by seeding. DONE, union and
+       collection checks per group, plus a per-file comparison of the two
+       groups; the aggregate records and never fails;
+     - `sweep`: no union or collection checks (no shards); it collects the
+       pass-rate tables and never fails.
 
      Its fail-or-record behaviour keys on the RESOLVED mode: it fails in
      `suite` mode, which covers every push and PR, and only records in
@@ -407,14 +468,18 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
    - `scripts/check_md_links.py` resolves each link from the LINKING
      file's directory, and counts a target as present only if it is
      git-tracked (or a directory containing tracked files). It ignores
-     links inside inline code spans and fenced code blocks, because this
-     plan quotes link syntax in code (otherwise the count would be 41). Its verdict is
-     therefore the same in the main checkout and in a worktree (39 broken
-     before the fixes). It reports 0 broken relative links in
+     links inside inline code spans and fenced code blocks. Markdown is
+     parsed with markdown-it-py (already in the pixi environment), so
+     "code" means exactly what CommonMark renders as code. Its verdict is
+     therefore the same in the main checkout and in a worktree: 37 broken
+     before the fixes (`p0a_review5/linkcount_mdit.log`). Of the 24 atlas
+     targets, two (atlas lines 51 and 88) are swallowed into code by a
+     stray backtick and render as no link at all. It reports 0 broken relative links in
      `plans-and-findings/`, `OPEN-ITEMS.md`, `PROJECT-OVERVIEW.md` and
      `CLAUDE.md` after the fixes:
      - the 24 atlas links lose their redundant `plans-and-findings/`
-       prefix;
+       prefix, and the stray backticks at atlas lines 47, 51, 88 and 102 are
+       fixed, so all 24 render as links;
      - the 9 OI-067 links are repointed to `scripts/gate/`, and the bare
        `](.git)` link becomes plain text;
      - the 5 scratch links in PROJECT-OVERVIEW become plain text (decision
@@ -430,15 +495,17 @@ Measured or read on 2026-11-27, master `323e9b7f`. Corrected by review 1.
    - the OI-062 row's link to `native-tests.yml#L79` is updated to the new
      job (the line moves);
    - OI-111 updated, not closed: 5 worktrees remain and
-     `derisk/batchH-final-epoch` is kept; OI-121 re-scoped; Linux-only
-   failures registered. A note for the phase-0b sub-plan: under seeding,
-   the fixed data of tests on reward-transformed graphs change when 0b
-   fixes the edge order.
+     `derisk/batchH-final-epoch` is kept;
+   - OI-121 re-scoped;
+   - Linux-only failures registered;
+   - a note for the phase-0b sub-plan: under seeding, the fixed data of
+     tests on reward-transformed graphs change when 0b fixes the edge
+     order.
 
 ## 3. Decisions for the user
 
-The reviewer agreed with every recommendation, with the conditions now in
-§2.
+For D-1 to D-4, the reviewers agreed with the recommendations, under the
+conditions now written into §2. D-5 and D-6 were added later.
 
 - **D-1, seeding:**
   - **(a) recommended:** seed every fixture and test (§2.4);
@@ -486,7 +553,7 @@ The reviewer agreed with every recommendation, with the conditions now in
 ## 4. Pushing and GitHub actions (the user's)
 
 The assistant never pushes and never runs `gh workflow run`. Four groups
-of steps need the user:
+of steps need the user, in this order:
 
 1. **Batch 2, Linux de-risk:**
    - push branch `refactor/p0a-prerequisites`;
@@ -501,17 +568,26 @@ of steps need the user:
      against the `--ref` version of the file. If it answers HTTP 422, the
      fallback is a minimal commit to master that only declares the inputs
      (dispatch-only, inert on push), merged with the user's permission.
-2. **Batch 4, check-step cases, on THROWAWAY branches.** None is ever
+2. **Batch 3/4, the branch itself:** push `refactor/p0a-prerequisites`
+   with the final workflow, then dispatch `-f mode=suite` on its tip. It
+   must be green. If Batch 3 changed any test tolerance, also dispatch
+   `-f mode=sweep`, so the Linux pass rates are measured after the fix.
+3. **Batch 4, check-step cases, on THROWAWAY branches.** None is ever
    merged, so no deliberately failing commit reaches master.
    - **Isolation:** each cycle has its own branch, created from the SAME
-     clean base, the branch tip that passed (3) below, plus exactly one
-     probe commit. Cycles 1-4 use `ci-probe/p0a-c<k>`, run with
+     clean base, the tip that passed group 2, plus exactly one probe
+     commit. The assistant creates the branches locally; the user PUSHES
+     each one (a `--ref` dispatch needs the branch on GitHub), then
+     dispatches. Cycles 1-4 and 6 use `ci-probe/p0a-c<k>`, run with
      `gh workflow run native-tests.yml --ref ci-probe/p0a-c<k> -f mode=suite`.
+   - **Reruns:** if any pipeline fix lands after some cycles have run, the
+     base moves. Group 2 is redone, and ALL cycles are rerun from the new
+     base.
    - **Pass criterion:** a cycle passes only if the aggregate log shows the
      expected reason line for the probe file, AND no other reason line
      appears. "The job is red" alone is not enough.
 
-   The five cycles:
+   The six cycles:
    1. a failing test: expect `failed: <probe file>`;
    2. an EMPTY `test_*.py` (no tests), not on the exit-5 allow-list:
       pytest exits 5 WITH a valid junit xml. Expect
@@ -521,10 +597,7 @@ of steps need the user:
       leave no xml and fail for another reason,
       `p0a_review3/exit5_probe.log`);
    3. a file whose test kills its own process (`os.kill(os.getpid(),
-      SIGKILL)`): expect `unusable: <probe file>`. In the same commit, the
-      shard runs one extra sleeping file through `run_suite.sh` with a
-      short `--file-timeout`: expect `killed: <sleeping file>`.
-      pytest-timeout alone only fails the test (§1);
+      SIGKILL)`): expect `unusable: <probe file>`;
    4. a new, passing test file absent from `durations.json`: it runs in
       some shard, the union and collection checks pass, and the aggregate
       is GREEN;
@@ -535,11 +608,14 @@ of steps need the user:
       an input-less run resolves to `suite` and can fail. (The
       `pull_request` path differs from push only in its trigger; it is
       exercised by the first real PR after the merge.)
-3. **Batch 4, the branch itself:** push `refactor/p0a-prerequisites`
-   with the final workflow, then dispatch `-f mode=suite` on its tip. It
-   must be green.
+   6. a killed file through the UNMODIFIED pipeline. The probe commit adds
+      a sleeping `test_*.py` with `pytestmark = pytest.mark.timeout(0)`
+      (pytest-timeout off for that file, so it cannot fail first), and one
+      line in `scripts/gate/file_timeouts.txt` giving it 60 s. Expect
+      `killed: <probe file>`.
 4. **After the merge:** push master, and delete the probe branches
-   `ci-probe/p0a-c1..c4` and `stage-ci-probe-p0a-c5` on GitHub.
+   `ci-probe/p0a-c1..c4`, `ci-probe/p0a-c6` and `stage-ci-probe-p0a-c5`
+   on GitHub.
 
 The assistant prepares each command, then reads results with read-only
 `gh run view` / `gh run download`.
@@ -605,19 +681,21 @@ The assistant prepares each command, then reads results with read-only
     - the user's `~/.phasic_cache` is untouched (checksum of its listing
       before and after);
     - nothing is written under `--src`, checked by `git status` and mtimes.
-  - **Seeding design** (§2.4): the three design gates.
+  - **Seeding design** (§2.4): the four design gates, in-process and
+    through pytester.
   - **Seeding switch:** with `PHASIC_TEST_SEEDING=0`, the files listed by
     `scripts/list_sample_sites.py --test-files` give the same outcomes as
-    `.gate_master_p0a`. Today these are the 26 `test_*.py` files that call
-    `.sample(` (31 call any `.sample*(`; the committed command is
-    authoritative, not the number). The seeding
+    `.gate_master_p0a`. The command lists every `test_*.py` that calls ANY
+    of the six samplers (`.sample*(`), since all of them reseed C `rand()`.
+    That is 31 files today, but the command is authoritative, not the
+    number. The seeding
     design-gate file is NOT in this subset: it forces seeding on inside its
     own tests, and it is declared a new file. The listed OI-061 tests may flip; each flip is
     rerun 3 times, and the flip must be unseeded noise. With the switch on
     1, the subset's outcomes equal Batch 0.2's.
   - **Shards:** the union of `--shard i/N` equals the file list for
     N in {1, 3, 4, 7}.
-  - `check_md_links.py` reports exactly the 39 known broken links before
+  - `check_md_links.py` reports exactly the 37 known broken links before
     the fixes.
   - **File list:**
     - the git list has the same count as
@@ -625,9 +703,16 @@ The assistant prepares each command, then reads results with read-only
     - the collection cross-check (§2.1) passes on a clean tree: 203
       collected, plus the 3 exit-5 files;
     - an empty test file outside the allow-list makes it fail.
-  - **Invocations:** `pytest tests`, `pytest tests/pytest`, a single test
-    file, and bare `pytest` all collect and run with the seeding hooks
-    loaded (major 1 of round 4).
+  - **Invocations:** for each of `pytest tests`, `pytest tests/pytest`, a
+    single test file and bare `pytest`:
+    - `--collect-only` succeeds;
+    - one sentinel test, selected with `-k` and run with
+      `PHASIC_TEST_SEEDING=1`, draws its expected crc32-seeded value
+      (proof that the hooks are loaded);
+    - a session-scoped sentinel fixture is seeded as well.
+
+    These are four collection runs plus four one-test runs, not four
+    suites.
   - **CI matrix generation:** the setup job's script prints the suite,
     derisk and sweep matrices locally for a given N.
   - If D-4(b) (defer nbsmoke) is chosen, the nbsmoke item and its gates
@@ -697,7 +782,7 @@ The assistant prepares each command, then reads results with read-only
   allow-list committed.
 - **Gate (user push and dispatch, §4):**
   - a `suite` dispatch on the branch tip is green;
-  - all five check-step cycles of §4.2 pass their reason-line criterion.
+  - all six check-step cycles of §4.3 pass their reason-line criterion.
     Nothing from the probe branches is merged.
 - OI-113 per §2.6 and D-5.
 - **OI-111 per D-3**, run from the main checkout after the merge. The
@@ -884,3 +969,28 @@ Commands are added per batch in the findings.
   - 9: lightweight tags.
 - **Leftovers:** "Four groups of steps" in §4; five cycles in the Batch 4
   gate; OI-110 already closed on master.
+
+### Round 5 (Opus, v5 at `00efffe6`): CHANGES REQUIRED
+
+- **MAJOR 1** (the conftest import does not fire the fixture hook for
+  session or package scope; the gate tested `-p` instead) → global
+  registration in `pytest_configure`; design gates run in-process and
+  through pytester; a session-fixture gate (§2.4, Batch 1).
+- **MAJOR 2** (cycle 3's `killed:` was unreachable) → per-file timeouts
+  from `scripts/gate/file_timeouts.txt`; a defined `--file-timeout`;
+  `killed` is its own cycle 6, through the unmodified pipeline (§2.1,
+  §4.3).
+- **Minors:**
+  - 1: module skips are a CI failure (`module-skipped:`); all-slow files
+    are noted;
+  - 2: `PYTHONPATH=scripts/gate`; "collected" defined from
+    `pytest_collectreport`;
+  - 3: markdown-it-py as the parser; 37 links; stray backticks fixed;
+  - 4: §4 reordered; probe-branch pushes; a Linux re-sweep after
+    tolerance changes; the rerun rule;
+  - 5: the Invocations gate is concrete (collect-only plus a sentinel);
+  - 6: named scripts (`ci_matrix.py`, `aggregate.py`, `sweep.py`,
+    `exit5_allow.txt`) and per-mode aggregate behaviour;
+  - 7: the switch subset is any-sampler files;
+  - 8: §1 counts scoped, the 203 citation corrected, the §3 intro, the
+    OI-111 bullet split.

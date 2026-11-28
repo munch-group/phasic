@@ -1,0 +1,72 @@
+== single test_skipmod (-m not slow)
+1 skipped in 0.00s
+[runcap] exit 5, peak RSS 3 MB, 1s
+== single test_skipallow (-m not slow)
+1 skipped in 0.00s
+[runcap] exit 5, peak RSS 5 MB, 1s
+== single test_pytestmark (-m not slow)
+1 skipped in 0.00s
+[runcap] exit 0, peak RSS 5 MB, 1s
+== single test_allslow (-m not slow)
+1 deselected in 0.00s
+[runcap] exit 5, peak RSS 6 MB, 1s
+== single test_empty (-m not slow)
+no tests ran in 0.00s
+[runcap] exit 5, peak RSS 4 MB, 1s
+== inv [tests]
+PLUGIN-ACTIVE rc=1 mod=_seeding_plugin
+.PLUGIN-ACTIVE rc=2 mod=_seeding_plugin
+.PLUGIN-ACTIVE rc=3 mod=_seeding_plugin
+3 passed, 2 skipped, 2 deselected in 0.02s
+== inv [.]
+PLUGIN-ACTIVE rc=1 mod=_seeding_plugin
+.PLUGIN-ACTIVE rc=2 mod=_seeding_plugin
+.PLUGIN-ACTIVE rc=3 mod=_seeding_plugin
+3 passed, 2 skipped, 2 deselected in 0.01s
+== inv []
+PLUGIN-ACTIVE rc=1 mod=_seeding_plugin
+.PLUGIN-ACTIVE rc=2 mod=_seeding_plugin
+.PLUGIN-ACTIVE rc=3 mod=_seeding_plugin
+3 passed, 2 skipped, 2 deselected in 0.01s
+== inv [tests/pytest]
+PLUGIN-ACTIVE rc=1 mod=_seeding_plugin
+.PLUGIN-ACTIVE rc=2 mod=_seeding_plugin
+.PLUGIN-ACTIVE rc=3 mod=_seeding_plugin
+3 passed, 2 skipped, 2 deselected in 0.01s
+== inv [tests/pytest/inference/test_b.py]
+PLUGIN-ACTIVE rc=1 mod=_seeding_plugin
+1 passed in 0.00s
+== bare pytest console script, from repo root, tests
+PLUGIN-ACTIVE rc=1 mod=_seeding_plugin
+.PLUGIN-ACTIVE rc=2 mod=_seeding_plugin
+.PLUGIN-ACTIVE rc=3 mod=_seeding_plugin
+3 passed, 2 skipped, 2 deselected in 0.01s
+== double: conftest import + -p _seeding_plugin in main proc
+ModuleNotFoundError: No module named '_seeding_plugin'
+    raise ImportError(
+        f'Error importing plugin "{modname}": {e.args[0]}'
+ImportError: Error importing plugin "_seeding_plugin": No module named '_seeding_plugin'
+== pytester gate via pytest tests
+PLUGIN-ACTIVE rc=1 mod=_seeding_plugin
+test_subprocess_double.py PLUGIN-ACTIVE rc=1 mod=_seeding_plugin
+============================== 1 passed in 0.01s ===============================
+SUBOUT ['test_subprocess_double.py PLUGIN-ACTIVE rc=1 mod=_seeding_plugin'] 0
+1 passed, 2 skipped, 4 deselected in 0.36s
+== collect plugin, pytest console script, no PYTHONPATH
+  File "<frozen importlib._bootstrap>", line 1324, in _find_and_load_unlocked
+ImportError: Error importing plugin "collect_files": No module named 'collect_files'
+[runcap] exit 1, peak RSS 4 MB, 1s
+== collect plugin, python -m pytest from root, no PYTHONPATH
+  File "<frozen importlib._bootstrap>", line 1324, in _find_and_load_unlocked
+ImportError: Error importing plugin "collect_files": No module named 'collect_files'
+[runcap] exit 1, peak RSS 5 MB, 1s
+== collect plugin, PYTHONPATH=scripts/gate, -m not slow
+CR tests/pytest/inference/test_b.py outcome=passed nresult=1
+CR tests/pytest/test_a.py outcome=passed nresult=1
+CR tests/pytest/test_allslow.py outcome=passed nresult=1
+CR tests/pytest/test_empty.py outcome=passed nresult=0
+CR tests/pytest/test_pytester_gate.py outcome=passed nresult=1
+CR tests/pytest/test_pytestmark.py outcome=passed nresult=1
+CR tests/pytest/test_skipallow.py outcome=skipped nresult=0
+CR tests/pytest/test_skipmod.py outcome=skipped nresult=0
+4/5 tests collected (1 deselected) in 0.01s
