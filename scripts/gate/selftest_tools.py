@@ -289,10 +289,12 @@ def test_shards():
 ALLOC = "b=bytearray(600*2**20); b[::4096]=b'x'*len(b[::4096]); time.sleep(60)"
 
 
-def runcap(code, mb=300, timeout=40):
+def runcap(code, mb=300, timeout=40, rlimit=False):
+    """Watchdog cases run with --no-rlimit, so on Linux (where RLIMIT_DATA binds)
+    the allocation is stopped by the RSS watchdog, not by a MemoryError."""
     t0 = time.time()
-    p = run([PY, os.path.join(HERE, "runcap.py"), "--mb", str(mb), "--timeout", str(timeout), "--",
-             PY, "-c", code])
+    p = run([PY, os.path.join(HERE, "runcap.py"), "--mb", str(mb), "--timeout", str(timeout)]
+            + ([] if rlimit else ["--no-rlimit"]) + ["--", PY, "-c", code])
     return p, time.time() - t0
 
 
@@ -318,8 +320,13 @@ def test_runcap():
     left = run(["ps", "-A", "-o", "command="]).stdout.count("time.sleep(30)")
     check("runcap kill loop terminates while the child keeps forking, nothing left",
           p.returncode == 137 and dt < 60 and left == 0, f"rc {p.returncode} {dt:.0f}s left {left}")
+    p, _ = runcap(f"import time\n{ALLOC}\n", mb=300, timeout=40, rlimit=True)
     if sys.platform == "darwin":
         check("runcap reports 'rlimit not applied' on macOS", "rlimit not applied" in p.stderr)
+    else:
+        check("runcap's RLIMIT_DATA binds on Linux (allocation over the cap fails in the child)",
+              "rlimit not applied" not in p.stderr and p.returncode not in (0, 137)
+              and "MemoryError" in p.stderr, f"rc {p.returncode} {p.stderr[-200:]}")
 
 
 def main():

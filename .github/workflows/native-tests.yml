@@ -6,20 +6,46 @@ name: native-tests
 #   2. the Python bit-identity equivalence gates (tests/pytest/test_gate_*.py).
 # Both are the safety net the Stage-3 god-object / de-duplication refactor relies on.
 
+#   3. (phase 0a, plans-and-findings/core-ssot-p0a-prerequisites-plan.md) the broad
+#      pytest suite in shards, a seed sweep, reruns and Linux probes, collected by an
+#      aggregate job. In Batch 2 these jobs run ONLY on workflow_dispatch:
+#        gh workflow run native-tests.yml --ref <branch> -f mode=derisk|sweep|rerun|suite
+#      A push or pull_request has no inputs; its mode resolves to 'suite'.
+
 on:
   push:
     branches: [master, "stage*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "suite | derisk | sweep | rerun (empty = suite)"
+        required: false
+        default: ""
+      nodeids:
+        description: "rerun mode: space-separated test node ids"
+        required: false
+        default: ""
+      reps:
+        description: "rerun mode: repetitions of the same seed"
+        required: false
+        default: "3"
+      rlimit:
+        description: "rerun mode: on | off (runcap RLIMIT_DATA)"
+        required: false
+        default: "on"
 
+# Dispatched runs get their own group (run_id), so two dispatches on one ref never
+# cancel each other; pushes and PRs keep the per-ref group.
 concurrency:
-  group: native-tests-${{ github.ref }}
+  group: native-tests-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
   ctest-native:
     name: C/C++ CTest + gcov coverage
     runs-on: ubuntu-latest          # linux-64 is a declared pixi platform
+    if: github.event_name != 'workflow_dispatch' || inputs.mode == '' || inputs.mode == 'suite'
     steps:
       - uses: actions/checkout@v4
 
@@ -61,6 +87,7 @@ jobs:
   python-equivalence-gates:
     name: Python equivalence gates (FFI vs pybind bit-identity)
     runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_dispatch' || inputs.mode == '' || inputs.mode == 'suite'
     steps:
       - uses: actions/checkout@v4
 
@@ -77,3 +104,170 @@ jobs:
 
       - name: Run Stage-2 equivalence gates
         run: pixi run pytest tests/pytest -m equivalence -v
+
+  # ---------------------------------------------------------------- phase 0a
+  setup:
+    name: Resolve mode and matrices
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'      # Batch 2: dispatch only
+    outputs:
+      mode: ${{ steps.m.outputs.mode }}
+      shards: ${{ steps.m.outputs.shards }}
+      expected_shards: ${{ steps.m.outputs.expected_shards }}
+      run_suite: ${{ steps.m.outputs.run_suite }}
+      run_sweep: ${{ steps.m.outputs.run_sweep }}
+      run_rerun: ${{ steps.m.outputs.run_rerun }}
+      suite_matrix: ${{ steps.m.outputs.suite_matrix }}
+      sweep_matrix: ${{ steps.m.outputs.sweep_matrix }}
+      rerun_matrix: ${{ steps.m.outputs.rerun_matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        name: ci_matrix.py
+        env:
+          IN_MODE: ${{ inputs.mode }}
+          IN_NODEIDS: ${{ inputs.nodeids }}
+          IN_REPS: ${{ inputs.reps }}
+          IN_RLIMIT: ${{ inputs.rlimit }}
+        run: |
+          python3 scripts/gate/ci_matrix.py --mode "$IN_MODE" --shards 6 \
+            --sweep scripts/gate/sweep_tests.txt --nodeids "$IN_NODEIDS" \
+            --reps "${IN_REPS:-3}" --rlimit "${IN_RLIMIT:-on}" --github-output "$GITHUB_OUTPUT"
+
+  python-suite:
+    name: Suite shard ${{ matrix.shard }} (seeding ${{ matrix.seeding }})
+    needs: setup
+    if: github.event_name == 'workflow_dispatch' && needs.setup.outputs.run_suite == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.suite_matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.10
+        with:
+          cache: true
+      - name: Build + install extension
+        run: pixi run install-dev
+      - name: Run shard
+        timeout-minutes: 330
+        env:
+          PHASIC_TEST_SEEDING: ${{ matrix.seeding }}
+          FTO: ${{ needs.setup.outputs.mode == 'derisk' && '5400' || '2400' }}
+        run: |
+          bash scripts/gate/run_suite.sh --out "$RUNNER_TEMP/out" \
+            --shard ${{ matrix.shard }}/${{ needs.setup.outputs.shards }} \
+            --durations scripts/gate/durations.json --mb 12000 --file-timeout "$FTO"
+      - name: Collection lists (shard 1, seeded)
+        if: always() && matrix.shard == 1 && matrix.seeding == 1
+        run: |
+          PYTHONPATH=scripts/gate PHASIC_COLLECT_OUT="$RUNNER_TEMP/out/collected_files.json" \
+            pixi run python -m pytest --collect-only -q -p collect_files -p no:cacheprovider tests/pytest > "$RUNNER_TEMP/out/collect.log" 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suite-${{ needs.setup.outputs.mode }}-s${{ matrix.seeding }}-shard${{ matrix.shard }}
+          path: ${{ runner.temp }}/out
+          overwrite: true
+          include-hidden-files: true
+
+  sweep:
+    name: Seed sweep ${{ matrix.slug }}
+    needs: setup
+    if: github.event_name == 'workflow_dispatch' && needs.setup.outputs.run_sweep == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.sweep_matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.10
+        with:
+          cache: true
+      - name: Build + install extension
+        run: pixi run install-dev
+      - name: Sweep offsets 0..19
+        timeout-minutes: 330
+        env:
+          NODEID: ${{ matrix.test }}
+        run: python3 scripts/gate/sweep.py --out "$RUNNER_TEMP/sweep" --offsets 0-19 --mb 12000 --file-timeout 2400 "$NODEID"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sweep-${{ matrix.slug }}
+          path: ${{ runner.temp }}/sweep
+          overwrite: true
+          include-hidden-files: true
+
+  rerun:
+    name: Rerun named tests
+    needs: setup
+    if: github.event_name == 'workflow_dispatch' && needs.setup.outputs.run_rerun == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.rerun_matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.10
+        with:
+          cache: true
+      - name: Build + install extension
+        run: pixi run install-dev
+      - name: Rerun (same seed, repeated)
+        timeout-minutes: 330
+        env:
+          NODEIDS: ${{ matrix.nodeids }}
+          REPS: ${{ matrix.reps }}
+          RLIMIT: ${{ matrix.rlimit }}
+        run: |
+          set -f   # node ids may contain [ ]
+          extra=""; [ "$RLIMIT" = "off" ] && extra="--no-rlimit"
+          python3 scripts/gate/sweep.py --out "$RUNNER_TEMP/rerun" --offsets 0-0 --reps "$REPS" $extra --mb 12000 --file-timeout 2400 $NODEIDS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rerun-results
+          path: ${{ runner.temp }}/rerun
+          overwrite: true
+          include-hidden-files: true
+
+  linux-probes:
+    name: Linux probes (runcap, RLIMIT_DATA + JAX)
+    needs: setup
+    if: github.event_name == 'workflow_dispatch' && needs.setup.outputs.mode == 'derisk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.10
+        with:
+          cache: true
+      - name: Build + install extension
+        run: pixi run install-dev
+      - name: runcap and tool self-test (subreaper, orphans, exit code)
+        run: python3 scripts/gate/selftest_tools.py
+      - name: JAX + one SVGD step under RLIMIT_DATA 12 GB
+        run: python3 scripts/gate/runcap.py --mb 12000 --timeout 1200 -- pixi run python scripts/gate/linux_probe_jax.py
+
+  aggregate:
+    name: Aggregate
+    needs: [setup, python-suite, sweep, rerun]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ needs.setup.outputs.mode == 'sweep' && 'sweep-*' || format('suite-{0}-*', needs.setup.outputs.mode) }}
+          path: artifacts
+      - name: aggregate.py
+        run: |
+          mkdir -p artifacts
+          python3 scripts/gate/aggregate.py --mode "${{ needs.setup.outputs.mode }}" --artifacts artifacts \
+            --expected-shards "${{ needs.setup.outputs.expected_shards }}" \
+            --exit5 scripts/gate/exit5_allow.txt --sweep-expected scripts/gate/sweep_tests.txt
+

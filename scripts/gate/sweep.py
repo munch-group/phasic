@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Seed sweep (phase 0a, plan §2.4, §2.5, §11.6).
 
-usage: sweep.py --out DIR [--offsets 0-19] [--mb N] [--file-timeout S] NODEID ...
+usage: sweep.py --out DIR [--offsets 0-19] [--reps 1] [--no-rlimit] [--mb N]
+                [--file-timeout S] NODEID ...
 
 Runs each pytest node id once per seed offset, with PHASIC_TEST_SEEDING=1 and
 PHASIC_TEST_SEED_OFFSET=<k> (set here, whatever the committed default), each
 run memory-capped by runcap.py and written to its own directory
-<out>/<slug>/off<k>/ (junit xml + log). <slug> is the node id sanitised to
+<out>/<slug>/off<k>/ (junit xml + log), or off<k>-rep<r>/ with --reps > 1 (the same
+seed repeated, for "reproduced r of r" checks); --no-rlimit is passed to runcap. <slug> is the node id sanitised to
 [A-Za-z0-9._-] plus a short crc32, so node ids never appear in file names.
 Writes <out>/table.tsv (nodeid, offset, outcome, rc) and <out>/summary.tsv
 (nodeid, passed, runs). --out must not lie inside a linked worktree and is
@@ -60,6 +62,8 @@ def main():
     ap.add_argument("--offsets", default="0-19")
     ap.add_argument("--mb", type=int, default=8000)
     ap.add_argument("--file-timeout", type=int, default=3000)
+    ap.add_argument("--reps", type=int, default=1)
+    ap.add_argument("--no-rlimit", action="store_true")
     ap.add_argument("nodeids", nargs="+")
     a = ap.parse_args()
 
@@ -77,21 +81,21 @@ def main():
 
     rows = []
     for nid in a.nodeids:
-        for k in range(lo, hi + 1):
-            d = os.path.join(out, slug(nid), f"off{k}")
+        for k, r in [(k, r) for k in range(lo, hi + 1) for r in range(1, a.reps + 1)]:
+            d = os.path.join(out, slug(nid), f"off{k}" + (f"-rep{r}" if a.reps > 1 else ""))
             os.makedirs(d)
             env = dict(os.environ, PHASIC_TEST_SEEDING="1", PHASIC_TEST_SEED_OFFSET=str(k))
             with open(os.path.join(d, "log.txt"), "w") as log:
                 rc = subprocess.run(
                     [sys.executable, os.path.join(HERE, "runcap.py"), "--mb", str(a.mb),
-                     "--timeout", str(a.file_timeout), "--",
+                     "--timeout", str(a.file_timeout)] + (["--no-rlimit"] if a.no_rlimit else []) + ["--",
                      "pixi", "run", "python", "-m", "pytest", nid, "-p", "no:cacheprovider",
                      "-q", "-rA", f"--junitxml={os.path.join(d, 'junit.xml')}"],
                     cwd=TREE, env=env, stdin=subprocess.DEVNULL,
                     stdout=log, stderr=subprocess.STDOUT).returncode
             o = outcome(os.path.join(d, "junit.xml"))
-            rows.append((nid, k, o, rc))
-            print(f"{nid}\toffset {k}\t{o}\trc {rc}", flush=True)
+            rows.append((nid, k if a.reps == 1 else f"{k}-rep{r}", o, rc))
+            print(f"{nid}\toffset {k} rep {r}\t{o}\trc {rc}", flush=True)
     with open(os.path.join(out, "table.tsv"), "w") as fh:
         for r in rows:
             fh.write("\t".join(map(str, r)) + "\n")
