@@ -130,7 +130,7 @@ jobs:
           IN_REPS: ${{ inputs.reps }}
           IN_RLIMIT: ${{ inputs.rlimit }}
         run: |
-          python3 scripts/gate/ci_matrix.py --mode "$IN_MODE" --shards 6 \
+          python3 scripts/gate/ci_matrix.py --mode "$IN_MODE" --shards 5 \
             --sweep scripts/gate/sweep_tests.txt --nodeids "$IN_NODEIDS" \
             --reps "${IN_REPS:-3}" --rlimit "${IN_RLIMIT:-on}" --github-output "$GITHUB_OUTPUT"
 

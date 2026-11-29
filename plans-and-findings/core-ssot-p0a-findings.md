@@ -231,3 +231,69 @@ added since declared new (Plan A's two, plus five from bug fixes 1-5).
 - the CI workflow (Batch 2);
 - the link fixes and branch archiving (Batch 4);
 - switching seeding on by default (Batch 3).
+
+## Batch 2: Linux de-risk (2026-11-29)
+
+**Runs** (dispatched by the user on branch `refactor/p0a-prerequisites`
+at `8af0c9b5`, read by the assistant with read-only `gh`):
+
+| Run | Mode | Result |
+|---|---|---|
+| 46309140849 | derisk | 19/19 jobs completed: setup, linux-probes, 12 shards (seeding {0,1} × 6), aggregate |
+| 46309161316 | sweep | 12/12 jobs completed: setup, 6 sweep jobs, aggregate |
+
+Artifacts are in `/Users/kmt/phasic/.ci_p0a_derisk/` and `.ci_p0a_sweep/`.
+
+**Mechanics confirmed.**
+- Dispatch inputs on a branch work (no HTTP 422), so the master-commit
+  fallback is not needed.
+- The dispatch-aware concurrency key works: the two runs ran side by side.
+- `fail-fast: false`, uniquely named uploads and the aggregate work: every
+  shard has DONE; no union, duplicate or collection mismatch.
+- **Linux probes passed:** the full tool self-test on Linux, including
+  runcap under the subreaper (orphans, exit code 3 preserved), and a JAX +
+  SVGD step under `RLIMIT_DATA` 12 GB.
+
+**Seeding on Linux.** The two seeding groups have identical outcomes (no
+`seeding-diff` line), as on macOS.
+
+**Timing → CI numbers.**
+- Seeded group, test time per shard: 12-21 min. Shard 1 holds
+  `inference/test_model_selection.py` (1272 s seeded, 1772 s unseeded).
+  Every file stays below the 2400 s CI file limit.
+- With Linux durations the longest shard is ~21 min for N = 5, 6 or 7
+  (that one file), so **N = 5** (the other shards ~15 min; one fewer
+  runner). `scripts/gate/durations.json` is regenerated from the seeded
+  Linux shards; the workflow uses `--shards 5`.
+- Slowest single test: 357 s
+  (`test_svgd_exposure::test_exposure_shifts_posterior_inverse_to_alpha`),
+  below D-6's 450 s, so no timeout change is needed.
+- Peak RSS: **10.9 GB** for `test_svgd_divergence_robustness.py` on Linux
+  (6.0 GB on macOS); every other file is below 3.6 GB.
+
+**Linux-only failures: 61 test ids in 7 files.** All fail identically in
+both seeding groups (2 of 2 runs), so none is a seeding effect.
+`test_plot_ci.py` (OI-060) fails on both platforms, as known.
+
+| Class | Tests | Cause | Register |
+|---|---|---|---|
+| A | 11 in `test_fd_domain_steps.py` (`pmf_from_cpp`, `moments_from_graph`) | the JIT compile of `src/c/phasic.c` fails on Linux: "implicit declaration of function 'clock_gettime'" (phasic.c:76) | **OI-127** (library, Linux) |
+| B | 42 in `test_gate_discretize_cpp.py` and `test_gate_discretize_pins.py` | bit-exact pins recorded on macOS; Linux differs by 1 ulp, and by ~1e-17 rounding noise on structurally zero pdf entries. The results are right; the pins are platform-specific | **OI-128** (fixtures) |
+| C | `test_mpfr_a_consumer.py` (the file aborts, rc 250) | glibc's fortify check: **"\*\*\* buffer overflow detected \*\*\*"** in the MPFR path of `expected_waiting_time` (`test_mpfr_legacy_matches_double_for_wellconditioned`). A real memory-safety defect, probably silent on macOS | **OI-129** (library, high) |
+| D | 2 in `test_svgd_divergence_robustness.py` | `MemoryError: std::bad_alloc` at 10.9 GB RSS, most likely runcap's `RLIMIT_DATA` 12 GB (which counts reserved mappings on Linux). To be rerun WITHOUT the rlimit before it is classified | **OI-130** (pending) |
+| E | `test_notebook_model_recovery.py::test_posterior_interval_covers_truth_from_off_truth_prior` | strict xfail (the under-dispersion pin, OI-041) **XPASSes** on Linux | **OI-131** |
+| F | `test_fd_domain_steps.py::test_undeclared_gradients_equal_an_emulated_master[dc_exp-...-jitvmap]` | one last-bit difference between the real and emulated-master gradient in the same process (the rtol 1e-6 check passes); likely non-deterministic reduction order (phase 0b class) | **OI-132** |
+| G | `test_fd_domain_steps_batch2.py::test_band_rule_trade_off_on_an_offset_slot` | the tie IS detected, counted and logged to stderr, but `caplog` does not capture it on Linux: a fragile test | **OI-133** (test; fix in Batch 3) |
+
+**Linux seed sweep** (offsets 0..19): two_param_recovery 15/20,
+basic_convergence 18/20, positive_constraint 19/20, reward coverage 19/20,
+OI-121 20/20, parity 20/20 (not informative). This is the same picture as
+macOS (16, 18, 20, 19, 20, 20), so OI-125 and OI-126 are confirmed on
+Linux. Offset 0, the suite's draw, passes for every test on both platforms.
+
+**Still open from Batch 2.**
+- Reproduction "3 of 3", and D without the rlimit, need a `rerun`
+  dispatch (user).
+- The xfail markers per class need the user's approval: plan §5 Batch 2
+  (strict only when deterministic, platform-conditioned) and D-2(a) (CI
+  must be able to go green).
