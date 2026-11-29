@@ -1,0 +1,79 @@
+#!/bin/bash
+# usage: run_suite.sh --out DIR [--tree DIR] [--mb N] [--file-timeout S]
+#                     [--shard I/N] [--durations FILE] [--marker EXPR]
+#                     [--list] [--files F ...]
+#
+# Phase 0a gate runner (plans-and-findings/core-ssot-p0a-prerequisites-plan.md
+# §2.1, §11.2), the versioned successor of .git/claude-scratch/gate2.sh: one
+# memory-capped pytest process per test file; per file a junit xml, a log and a
+# status line "file<TAB>exit<TAB>last summary line"; DONE when finished.
+# Compare two runs with compare.py.
+#
+# - --out is required and must not lie inside a LINKED git worktree (results
+#   there are deleted with the worktree). An existing --out is replaced only if
+#   it carries this tool's marker file (.run_suite_out).
+# - Runs under macOS bash 3.2; JSON and sharding are done in suite_files.py.
+# - LC_ALL=C only for the text tools; the pytest runs keep the caller's locale
+#   (as gate2.sh did).
+HERE="$(cd "$(dirname "$0")" && pwd)"
+TREE="$(cd "$HERE/../.." && pwd)"
+OUT=""; MB=8000; FTO=3000; SHARD=""; DUR=""; MARK="not slow"; LIST=0
+FILES=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --out) OUT="$2"; shift 2;;
+    --tree) TREE="$(cd "$2" && pwd)"; shift 2;;
+    --mb) MB="$2"; shift 2;;
+    --file-timeout) FTO="$2"; shift 2;;
+    --shard) SHARD="$2"; shift 2;;
+    --durations) DUR="$2"; shift 2;;
+    --marker) MARK="$2"; shift 2;;
+    --list) LIST=1; shift;;
+    --files) shift; while [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; do FILES+=("$1"); shift; done;;
+    *) echo "run_suite.sh: unknown option $1" >&2; exit 2;;
+  esac
+done
+
+ARGS=(--tree "$TREE" --file-timeout "$FTO" --timeouts "$HERE/file_timeouts.txt")
+[ -n "$SHARD" ] && ARGS+=(--shard "$SHARD")
+[ -n "$DUR" ] && ARGS+=(--durations "$DUR")
+[ ${#FILES[@]} -gt 0 ] && ARGS+=(--files "${FILES[@]}")
+PLAN="$(python3 "$HERE/suite_files.py" "${ARGS[@]}")" || exit 2
+if [ "$LIST" = 1 ]; then printf '%s\n' "$PLAN"; exit 0; fi
+
+[ -n "$OUT" ] || { echo "run_suite.sh: --out DIR is required" >&2; exit 2; }
+mkdir -p "$(dirname "$OUT")"
+OUTREAL="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$OUT")"
+# refuse a path inside a LINKED worktree (every worktree but the first = main)
+LINKED="$(git -C "$TREE" worktree list --porcelain | LC_ALL=C awk '/^worktree /{n++; if (n>1) print substr($0,10)}')"
+while IFS= read -r wt; do
+  [ -z "$wt" ] && continue
+  WTREAL="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$wt")"
+  case "$OUTREAL/" in "$WTREAL"/*)
+    echo "run_suite.sh: refusing --out inside the linked worktree $wt (results would be deleted with it)" >&2
+    exit 2;;
+  esac
+done <<< "$LINKED"
+if [ -e "$OUT" ]; then
+  if [ -f "$OUT/.run_suite_out" ]; then rm -rf "$OUT"
+  else echo "run_suite.sh: $OUT exists and is not a run_suite.sh output (no marker); refusing to delete it" >&2; exit 2
+  fi
+fi
+mkdir -p "$OUT"; : > "$OUT/.run_suite_out"; : > "$OUT/status.tsv"
+python3 "$HERE/suite_files.py" --tree "$TREE" 2>&1 >/dev/null | grep '^untracked: ' > "$OUT/untracked.txt"
+if [ -s "$OUT/untracked.txt" ]; then
+  echo "run_suite.sh: WARNING: untracked test files are not run:" >&2; cat "$OUT/untracked.txt" >&2
+fi
+
+cd "$TREE" || exit 1
+printf '%s\n' "$PLAN" | while IFS="$(printf '\t')" read -r f to; do
+  [ -z "$f" ] && continue
+  n=$(echo "$f" | LC_ALL=C tr '/' '_')
+  python3 "$HERE/runcap.py" --mb "$MB" --timeout "$to" -- \
+    pixi run python -m pytest "$f" -m "$MARK" -p no:cacheprovider -q -rA \
+    --junitxml="$OUT/$n.xml" --durations=5 < /dev/null > "$OUT/$n.log" 2>&1
+  rc=$?
+  s=$(LC_ALL=C tr '\r' '\n' < "$OUT/$n.log" | LC_ALL=C grep -aE "^(=+ )?[0-9]+ (passed|failed|skipped|error|deselected|xfailed|xpassed)|no tests ran|KILLED" | tail -1)
+  printf '%s\t%s\t%s\n' "$f" "$rc" "$s" >> "$OUT/status.tsv"
+done
+echo DONE > "$OUT/DONE"

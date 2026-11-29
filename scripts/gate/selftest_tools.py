@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""Self-test of the phase 0a gate tools (plan §5 Batch 1 gates, §11).
+
+usage: selftest_tools.py [--old-compare PATH] [--skip-runcap]
+
+Checks, on synthetic inputs only (no test suite run):
+- compare.py: every PASS/FAIL branch on synthetic result directories; with
+  --old-compare, line-for-line identical to the old gate_compare.py apart
+  from the renamed hint text; plus --subset and --allow-change;
+- aggregate.py: each reason line exactly once per file in precedence order,
+  missing DONE / union / duplicate / collection checks, record-only modes,
+  fail-closed mode, an all-green suite, and the two former CI probe cycles
+  (a plain failing test; a new file absent from durations.json);
+- ci_matrix.py: mode resolution and per-mode matrices;
+- suite_files.py: shard union == file list (disjoint) for N in {1,3,4,7},
+  a file absent from durations is still assigned;
+- runcap.py: kills a new-session over-cap grandchild, kills an orphan,
+  preserves rc 3 with an orphan, terminates while its child keeps forking,
+  prints "rlimit not applied" where the OS refuses.
+Exit 1 on any failed check.
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+PY = sys.executable
+FAILS = []
+
+
+def check(name, cond, detail=""):
+    print(("ok   " if cond else "FAIL ") + name + (f"  [{detail}]" if detail and not cond else ""))
+    if not cond:
+        FAILS.append(name)
+
+
+# ------------------------------------------------------------------ synthetic results
+def xml_for(cases):
+    tcs = []
+    for name, kind in cases:
+        inner = {"pass": "", "fail": "<failure message='x'/>", "error": "<error message='x'/>",
+                 "skip": "<skipped message='x'/>"}[kind]
+        tcs.append(f"<testcase classname='tests.pytest.t' name='{name}' time='1.0'>{inner}</testcase>")
+    return f"<?xml version='1.0'?><testsuites><testsuite>{''.join(tcs)}</testsuite></testsuites>"
+
+
+def make_dir(root, rows, done=True, collected=None, marker=True):
+    """rows: list of (file, rc, summary, cases or None(no xml), log_text)."""
+    os.makedirs(root, exist_ok=True)
+    if marker:
+        open(os.path.join(root, ".run_suite_out"), "w").close()
+    with open(os.path.join(root, "status.tsv"), "w") as fh:
+        for f, rc, summ, cases, logtxt in rows:
+            fh.write(f"{f}\t{rc}\t{summ}\n")
+            n = f.replace("/", "_")
+            if cases is not None:
+                with open(os.path.join(root, n + ".xml"), "w") as x:
+                    x.write(xml_for(cases))
+            with open(os.path.join(root, n + ".log"), "w") as lg:
+                lg.write(logtxt or "")
+    if done:
+        open(os.path.join(root, "DONE"), "w").close()
+    if collected is not None:
+        with open(os.path.join(root, "collected_files.json"), "w") as fh:
+            json.dump(collected, fh)
+
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, capture_output=True, text=True, **kw)
+
+
+# ------------------------------------------------------------------ compare.py
+def test_compare(old):
+    tmp = tempfile.mkdtemp(prefix="selftest_cmp_")
+    A = ("tests/pytest/a.py", "0", "2 passed", [("t1", "pass"), ("t2", "pass")], "")
+    cases = {
+        "identical": ([A], [A], []),
+        "regression": ([A], [("tests/pytest/a.py", "1", "1 failed", [("t1", "pass"), ("t2", "fail")], "")], []),
+        "disappeared": ([A], [("tests/pytest/a.py", "0", "1 passed", [("t1", "pass")], "")], []),
+        "undeclared-new-file": ([A], [A, ("tests/pytest/b.py", "0", "1 passed", [("u", "pass")], "")], []),
+        "declared-new-file": ([A], [A, ("tests/pytest/b.py", "0", "1 passed", [("u", "pass")], "")],
+                              ["--new-file", "tests/pytest/b.py"]),
+        "unusable-one-side": ([A], [("tests/pytest/a.py", "137", "KILLED", None, "")], []),
+        "unusable-both": ([("tests/pytest/a.py", "137", "KILLED", None, "")],
+                          [("tests/pytest/a.py", "137", "KILLED", None, "")], []),
+        "unusable-both-ack": ([("tests/pytest/a.py", "137", "KILLED", None, "")],
+                              [("tests/pytest/a.py", "137", "KILLED", None, "")],
+                              ["--ack-unusable", "tests/pytest/a.py"]),
+        "exit5-file": ([A, ("tests/pytest/e.py", "5", "no tests ran", [], "")],
+                       [A, ("tests/pytest/e.py", "5", "no tests ran", [], "")], []),
+    }
+    expect_pass = {"identical", "declared-new-file", "unusable-both-ack", "exit5-file"}
+    for name, (b, c, extra) in cases.items():
+        bd, cd = os.path.join(tmp, name, "b"), os.path.join(tmp, name, "c")
+        make_dir(bd, b)
+        make_dir(cd, c)
+        new = run([PY, os.path.join(HERE, "compare.py"), bd, cd] + extra)
+        check(f"compare {name}: {'PASS' if name in expect_pass else 'FAIL'}",
+              (new.returncode == 0) == (name in expect_pass), new.stdout[-300:])
+        if old:
+            o = run([PY, old, bd, cd] + extra)
+            same = new.stdout.replace("rerun with rerun.sh", "rerun with gate_rerun.sh") == o.stdout
+            check(f"compare {name}: identical to gate_compare.py", same and new.returncode == o.returncode)
+    bd, cd = os.path.join(tmp, "missing-done", "b"), os.path.join(tmp, "missing-done", "c")
+    make_dir(bd, [A])
+    make_dir(cd, [A], done=False)
+    r = run([PY, os.path.join(HERE, "compare.py"), bd, cd])
+    check("compare missing DONE: FAIL", r.returncode == 1)
+    # --subset: candidate ran only a.py; baseline has a.py and b.py
+    B = ("tests/pytest/b.py", "0", "1 passed", [("u", "pass")], "")
+    bd, cd = os.path.join(tmp, "subset", "b"), os.path.join(tmp, "subset", "c")
+    make_dir(bd, [A, B])
+    make_dir(cd, [A])
+    r0 = run([PY, os.path.join(HERE, "compare.py"), bd, cd])
+    r1 = run([PY, os.path.join(HERE, "compare.py"), bd, cd, "--subset"])
+    check("compare partial run FAILS without --subset", r0.returncode == 1)
+    check("compare partial run PASSES with --subset", r1.returncode == 0, r1.stdout[-300:])
+    # --allow-change
+    bd, cd = os.path.join(tmp, "allow", "b"), os.path.join(tmp, "allow", "c")
+    make_dir(bd, [A])
+    make_dir(cd, [("tests/pytest/a.py", "1", "1 failed", [("t1", "pass"), ("t2", "fail")], "")])
+    r = run([PY, os.path.join(HERE, "compare.py"), bd, cd, "--allow-change", "tests.pytest.t::t2"])
+    check("compare --allow-change turns a listed regression into PASS",
+          r.returncode == 0 and "allowed changes (1)" in r.stdout, r.stdout[-300:])
+
+
+# ------------------------------------------------------------------ aggregate.py
+def agg(mode, art, expected, gl, exit5, extra=()):
+    return run([PY, os.path.join(HERE, "aggregate.py"), "--mode", mode, "--artifacts", art,
+                "--expected-shards", str(expected), "--git-list", gl, "--exit5", exit5] + list(extra))
+
+
+def test_aggregate():
+    tmp = tempfile.mkdtemp(prefix="selftest_agg_")
+    files = {
+        "ok": ("tests/pytest/ok.py", "0", "1 passed", [("t", "pass")], ""),
+        "failed": ("tests/pytest/failed.py", "1", "1 failed", [("t", "fail")], ""),
+        "killed": ("tests/pytest/killed.py", "137", "[runcap] KILLED: timeout 60s", None,
+                   "[runcap] KILLED: timeout 60s\n"),
+        "selfkill": ("tests/pytest/selfkill.py", "247", "", None, ""),
+        "rc1-green": ("tests/pytest/rc1green.py", "1", "1 passed", [("t", "pass")], ""),
+        "rc0-fail": ("tests/pytest/rc0fail.py", "0", "1 passed", [("t", "fail")], ""),
+        "exit5-ok": ("tests/pytest/test_mcmc.py", "5", "no tests ran", [], ""),
+        "exit5-bad": ("tests/pytest/empty.py", "5", "no tests ran", [], ""),
+        "modskip": ("tests/pytest/modskip.py", "5", "1 skipped", [("m", "skip")], ""),
+    }
+    expect = {"failed": "failed", "killed": "killed", "selfkill": "unusable", "rc1-green": "unusable",
+              "rc0-fail": "unusable", "exit5-bad": "exit5-not-allowed", "modskip": "module-skipped"}
+    allf = [v[0] for v in files.values()]
+    gl = os.path.join(tmp, "git.txt")
+    with open(gl, "w") as fh:
+        fh.write("\n".join(allf) + "\n")
+    exit5 = os.path.join(tmp, "exit5.txt")
+    with open(exit5, "w") as fh:
+        fh.write("tests/pytest/test_mcmc.py\n")
+    coll = {"collected": [f for f in allf if f not in ("tests/pytest/test_mcmc.py", "tests/pytest/empty.py",
+                                                      "tests/pytest/modskip.py")],
+            "module_skipped": ["tests/pytest/modskip.py"], "errored": []}
+    art = os.path.join(tmp, "a1")
+    rows = list(files.values())
+    make_dir(os.path.join(art, "suite-suite-s1-shard1"), rows[:5], collected=coll)
+    make_dir(os.path.join(art, "suite-suite-s1-shard2"), rows[5:])
+    r = agg("suite", art, 2, gl, exit5)
+    out = r.stdout.splitlines()
+    check("aggregate prints the resolved mode first", out and out[0] == "mode: suite")
+    for key, reason in expect.items():
+        f = files[key][0]
+        lines = [l for l in out if l.endswith(f) and not l.startswith("collection")]
+        check(f"aggregate {key}: exactly one line '{reason}'", lines == [f"{reason}: {f}"], str(lines))
+    for key in ("ok", "exit5-ok"):
+        check(f"aggregate {key}: no line", not any(l.endswith(files[key][0]) and not l.startswith("collection")
+                                                 for l in out))
+    coll_lines = [l for l in out if l.startswith("collection")]
+    check("aggregate: only the empty file is a collection mismatch",
+          coll_lines == ["collection-mismatch: tests/pytest/empty.py"], str(coll_lines))
+    check("aggregate suite with problems exits 1", r.returncode == 1)
+
+    # all green, plus the former cycle 4: a file absent from durations is assigned and runs
+    art2 = os.path.join(tmp, "a2")
+    okrows = [("tests/pytest/ok.py", "0", "1 passed", [("t", "pass")], ""),
+              ("tests/pytest/newfile.py", "0", "1 passed", [("t", "pass")], "")]
+    gl2 = os.path.join(tmp, "git2.txt")
+    with open(gl2, "w") as fh:
+        fh.write("tests/pytest/ok.py\ntests/pytest/newfile.py\n")
+    durs = os.path.join(tmp, "dur.json")
+    with open(durs, "w") as fh:
+        json.dump({"tests/pytest/ok.py": 10.0}, fh)
+    assigned = []
+    for i in (1, 2):
+        p = run([PY, os.path.join(HERE, "suite_files.py"), "--tree", REPO, "--shard", f"{i}/2",
+                 "--durations", durs, "--files", "tests/pytest/ok.py", "tests/pytest/newfile.py"])
+        assigned += [l.split("\t")[0] for l in p.stdout.splitlines() if l]
+    check("suite_files assigns a file absent from durations (former cycle 4)",
+          sorted(assigned) == ["tests/pytest/newfile.py", "tests/pytest/ok.py"], str(assigned))
+    c2 = {"collected": ["tests/pytest/ok.py", "tests/pytest/newfile.py"], "module_skipped": [], "errored": []}
+    make_dir(os.path.join(art2, "suite-suite-s1-shard1"), okrows[:1], collected=c2)
+    make_dir(os.path.join(art2, "suite-suite-s1-shard2"), okrows[1:])
+    r = agg("suite", art2, 2, gl2, exit5)
+    check("aggregate all-green suite exits 0", r.returncode == 0, r.stdout[-300:])
+
+    # missing DONE, missing shard, duplicate, file in no shard
+    art3 = os.path.join(tmp, "a3")
+    make_dir(os.path.join(art3, "suite-suite-s1-shard1"), okrows[:1], collected=c2, done=False)
+    r = agg("suite", art3, 2, gl2, exit5)
+    check("aggregate reports missing DONE and missing shard",
+          "missing-shard: suite-suite-s1-shard1" in r.stdout and "missing-shard: suite-suite-s1-shard2" in r.stdout
+          and r.returncode == 1, r.stdout[-400:])
+    art4 = os.path.join(tmp, "a4")
+    make_dir(os.path.join(art4, "suite-suite-s1-shard1"), okrows, collected=c2)
+    make_dir(os.path.join(art4, "suite-suite-s1-shard2"), okrows[:1])
+    r = agg("suite", art4, 2, gl2, exit5)
+    check("aggregate reports a file in two shards", "union-mismatch: tests/pytest/ok.py (in" in r.stdout)
+    art5 = os.path.join(tmp, "a5")
+    make_dir(os.path.join(art5, "suite-suite-s1-shard1"), okrows[:1], collected=c2)
+    make_dir(os.path.join(art5, "suite-suite-s1-shard2"), [])
+    r = agg("suite", art5, 2, gl2, exit5)
+    check("aggregate reports a file in no shard", "union-mismatch: tests/pytest/newfile.py (in no shard)" in r.stdout)
+    # derisk and sweep only record; unknown mode fails closed
+    art6 = os.path.join(tmp, "a6")
+    for s in (0, 1):
+        for i in (1, 2):
+            make_dir(os.path.join(art6, f"suite-derisk-s{s}-shard{i}"),
+                     [rows[1]] if i == 1 else [okrows[0]], collected=c2 if (s, i) == (1, 1) else None)
+    r = agg("derisk", art6, 4, gl2, exit5)
+    check("aggregate derisk records without failing", r.returncode == 0 and "failed:" in r.stdout, r.stdout[-300:])
+    art7 = os.path.join(tmp, "a7")
+    os.makedirs(os.path.join(art7, "sweep-x"))
+    with open(os.path.join(art7, "sweep-x", "summary.tsv"), "w") as fh:
+        fh.write("tests/pytest/a.py::t\t19\t20\n")
+    exp = os.path.join(tmp, "sweep_expected.txt")
+    with open(exp, "w") as fh:
+        fh.write("tests/pytest/a.py::t\ntests/pytest/b.py::u\n")
+    r = agg("sweep", art7, 0, gl2, exit5, ["--sweep-expected", exp])
+    check("aggregate sweep records rates and missing tables without failing",
+          r.returncode == 0 and "19/20 passed" in r.stdout and "missing table: tests/pytest/b.py::u" in r.stdout,
+          r.stdout[-300:])
+    r = agg("", art2, 2, gl2, exit5)
+    check("aggregate empty mode fails closed", r.returncode == 1 and "unusable-mode" in r.stdout)
+    r = agg("bogus", art2, 2, gl2, exit5)
+    check("aggregate unknown mode fails closed", r.returncode == 1)
+
+
+# ------------------------------------------------------------------ ci_matrix.py
+def test_ci_matrix():
+    sys.path.insert(0, HERE)
+    import ci_matrix as cm
+    s = cm.compute("", 4)
+    check("ci_matrix empty mode -> suite", s["mode"] == "suite")
+    check("ci_matrix suite: seeded shards only",
+          s["suite_matrix"]["include"] == [{"shard": i, "seeding": 1} for i in range(1, 5)])
+    d = cm.compute("derisk", 3)
+    check("ci_matrix derisk: seeding {0,1} x shards", len(d["suite_matrix"]["include"]) == 6
+          and d["expected_shards"] == 6)
+    sw = cm.compute("sweep", 3, os.path.join(HERE, "sweep_tests.txt"))
+    check("ci_matrix sweep: one job per listed test, no shards",
+          len(sw["sweep_matrix"]["include"]) == 6 and not sw["run_suite"] and sw["run_sweep"])
+    tmp = tempfile.mkdtemp(prefix="selftest_cim_")
+    empty = os.path.join(tmp, "empty.txt")
+    open(empty, "w").close()
+    se = cm.compute("sweep", 3, empty)
+    check("ci_matrix sweep with an empty list: no sweep job", not se["run_sweep"])
+    rr = cm.compute("rerun", 3, nodeids="a::b c::d", reps=3, rlimit="off")
+    check("ci_matrix rerun: one job with node ids, reps, rlimit",
+          rr["rerun_matrix"]["include"] == [{"nodeids": "a::b c::d", "reps": 3, "rlimit": "off"}])
+    p = run([PY, os.path.join(HERE, "ci_matrix.py"), "--mode", "nope", "--shards", "2"])
+    check("ci_matrix unknown mode exits 2", p.returncode == 2)
+
+
+# ------------------------------------------------------------------ shards
+def test_shards():
+    allf = run(["git", "-C", REPO, "ls-files", "--", ":(glob)tests/pytest/**/test_*.py"]).stdout.split()
+    found = run(["find", os.path.join(REPO, "tests", "pytest"), "-name", "test_*.py"]).stdout.split()
+    check("git list count equals find count", len(allf) == len(found), f"{len(allf)} vs {len(found)}")
+    for n in (1, 3, 4, 7):
+        got = []
+        for i in range(1, n + 1):
+            p = run([PY, os.path.join(HERE, "suite_files.py"), "--tree", REPO, "--shard", f"{i}/{n}",
+                     "--durations", os.path.join(HERE, "durations.json")])
+            got += [l.split("\t")[0] for l in p.stdout.splitlines() if l]
+        check(f"shards N={n}: disjoint and union == git list",
+              len(got) == len(set(got)) and sorted(got) == sorted(allf))
+
+
+# ------------------------------------------------------------------ runcap
+ALLOC = "b=bytearray(600*2**20); b[::4096]=b'x'*len(b[::4096]); time.sleep(60)"
+
+
+def runcap(code, mb=300, timeout=40):
+    t0 = time.time()
+    p = run([PY, os.path.join(HERE, "runcap.py"), "--mb", str(mb), "--timeout", str(timeout), "--",
+             PY, "-c", code])
+    return p, time.time() - t0
+
+
+def test_runcap():
+    p, _ = runcap("import subprocess,sys,time\n"
+                  f"subprocess.Popen([sys.executable,'-c',\"import time; {ALLOC}\"],start_new_session=True)\n"
+                  "time.sleep(60)\n")
+    check("runcap kills a new-session over-cap grandchild", p.returncode == 137 and "KILLED: RSS" in p.stderr,
+          p.stderr[-200:])
+    p, _ = runcap("import subprocess,sys,time\n"
+                  "subprocess.Popen([sys.executable,'-c',\"import time; time.sleep(2); "
+                  "b=bytearray(600*2**20); time.sleep(60)\"])\ntime.sleep(1.0)\n")
+    check("runcap kills an orphan (seen before its parent exited)",
+          p.returncode == 0 and "leftover descendant" in p.stderr, p.stderr[-200:])
+    p, _ = runcap("import subprocess,sys\nsubprocess.Popen([sys.executable,'-c','import time; time.sleep(3)'])\n"
+                  "sys.exit(3)\n")
+    check("runcap preserves exit code 3 with an orphan present", p.returncode == 3)
+    p, dt = runcap("import subprocess,sys,time\n"
+                   "for _ in range(400):\n"
+                   "    subprocess.Popen([sys.executable,'-c','import time; time.sleep(30)']); time.sleep(0.02)\n",
+                   mb=4000, timeout=3)
+    time.sleep(1)
+    left = run(["ps", "-A", "-o", "command="]).stdout.count("time.sleep(30)")
+    check("runcap kill loop terminates while the child keeps forking, nothing left",
+          p.returncode == 137 and dt < 60 and left == 0, f"rc {p.returncode} {dt:.0f}s left {left}")
+    if sys.platform == "darwin":
+        check("runcap reports 'rlimit not applied' on macOS", "rlimit not applied" in p.stderr)
+
+
+def main():
+    old = None
+    if "--old-compare" in sys.argv:
+        old = sys.argv[sys.argv.index("--old-compare") + 1]
+    test_compare(old)
+    test_aggregate()
+    test_ci_matrix()
+    test_shards()
+    if "--skip-runcap" not in sys.argv:
+        test_runcap()
+    print(f"\n{len(FAILS)} failed check(s)" + (": " + ", ".join(FAILS) if FAILS else ""))
+    sys.exit(1 if FAILS else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -130,3 +130,104 @@ added since declared new (Plan A's two, plus five from bug fixes 1-5).
   The OI-121 determinism measurement follows.
 - `scripts/gate/sweep_tests.txt` (for Batch 2's Linux sweep) starts with
   the 6 tests above.
+
+## Batch 1: tooling, seeding code (opt-in), notebook tools (2026-11-29)
+
+**Built** (plan §2.1-2.6, §5 Batch 1, §11), on `refactor/p0a-prerequisites`:
+- `scripts/gate/`:
+  - runners: `run_suite.sh`, `rerun.sh`, `suite_files.py`, `runcap.py`,
+    `sweep.py`;
+  - comparison: `compare.py` (`--subset`, `--allow-change`);
+  - CI pieces: `ci_matrix.py`, `aggregate.py`, `collect_files.py`;
+  - durations: `make_durations.py` and `durations.json` (provisional, from
+    `.gate_master_p0a` junit times, 206 files);
+  - lists: `exit5_allow.txt`, `sweep_tests.txt` (the 6 Batch 0 tests),
+    `file_timeouts.txt` (empty), `reward_sample_sites.txt` (empty, search
+    recorded);
+  - checks: `check_collection.py`, `invocations_gate.py`,
+    `selftest_tools.py`.
+- `scripts/`: `check_md_links.py`, `list_sample_sites.py`, `nbscan.py`
+  with `nbscan_patterns/core_ssot.py`, `nbsmoke.py` with `nbsmoke_exec.py`,
+  `nbsmoke_skip.txt` and `nbsmoke_selftest.py`, and `README.md` (new).
+- Tests: `tests/pytest/_seeding_plugin.py` (DEFAULT "0", seeding off), the
+  global registration in `conftest.py`, and `test_seeding_design.py`.
+  `CLAUDE.md` ("Tests") points to the gate tools.
+
+**Gates.** All PASS.
+
+- **Tool self-test** (`selftest_tools.py --old-compare <gate_compare.py>`):
+  0 failed checks.
+  - `compare.py` on synthetic directories: regression, disappeared test,
+    undeclared or declared new file, unusable on one side or both (with and
+    without `--ack-unusable`), exit-5 file, missing DONE. Every case gives
+    the expected verdict and output line-for-line IDENTICAL to the old
+    `gate_compare.py`, apart from the renamed hint text. `--subset` and
+    `--allow-change` behave as specified.
+  - `aggregate.py`: each reason (killed, a self-SIGKILL as unusable, rc 1
+    with no failure, rc 0 with failures, module-skipped,
+    exit5-not-allowed, failed) appears exactly once for its file, in
+    precedence order. Also checked: allow-listed files; the collection
+    mismatch; missing DONE and missing shard; a file in two shards or in
+    none; `derisk` and `sweep` record without failing; empty and unknown
+    modes fail closed; an all-green suite passes. The two former CI cycles
+    are covered too: a plain failing test, and a new file absent from
+    durations, which is still assigned.
+  - `ci_matrix.py`: an empty mode resolves to `suite` (seeded shards
+    only); `derisk` gives 2N jobs; `sweep` one job per listed test, and no
+    job for an empty list; `rerun` one job; an unknown mode exits 2.
+  - Shards: disjoint, and their union equals the git list for
+    N ∈ {1, 3, 4, 7}. The git list count equals `find`'s (207).
+  - runcap:
+    - kills a new-session over-cap grandchild and an orphan;
+    - preserves exit code 3 with an orphan present;
+    - terminates while its child keeps forking, leaving nothing behind;
+    - prints "rlimit not applied" on macOS.
+- **`run_suite.sh` vs `gate2.sh`** on 5 files: status lines identical apart
+  from timings.
+- **Collection cross-check** on the clean tree: git 207 = 204 collected +
+  3 allow-listed; no module skips, no collection errors.
+- **Invocations:** `pytest tests`, `pytest tests/pytest`, a single file and
+  bare `pytest` each collect and pass both seeding sentinels (node-id body
+  stream, session fixture) with seeding on.
+- **Seeding design** (`test_seeding_design.py`): 9/9 pass with seeding on,
+  including the cross-run check (whole file vs isolated, two processes). All
+  skip with seeding off (the committed default).
+- **Seeding switch:**
+  - with seeding OFF, the 29 sampling files (`list_sample_sites.py
+    --test-files`) give exactly the baseline outcomes (`compare.py
+    --subset`: 483 passed, the same 4 OI-060 failures, no flips);
+  - with seeding ON, the full Batch 0 run (same plugin code) shows no
+    outcome change.
+- **nbscan** reproduces `experiments/core_ssot/review5/nbscan.py`'s output
+  exactly on the committed notebooks.
+- **nbsmoke self-test:** 14/14 checks pass. Covered:
+  - a passing notebook reading a sibling file;
+  - a candidate-only failure reported as NEW;
+  - a failure on both sides reported as also with the baseline, with the
+    unverified count;
+  - a per-cell timeout;
+  - a kernel over the memory cap killed;
+  - `skip-execution` honoured;
+  - the network skip list;
+  - the docs-root copy rule;
+  - source-hash keys for a notebook without ids;
+  - an inserted cell reported as new;
+  - `~/.phasic_cache` untouched;
+  - nothing written under `--src`.
+- **Link checker:** exactly the 37 known broken links (22 atlas, 10
+  OPEN-ITEMS, 5 PROJECT-OVERVIEW); the atlas renders 22 links.
+- **Sample sites:** no unseeded numpy generator under `tests/`; the 0b
+  list is present (empty). `--test-files` lists 29 files: `test_mcmc.py`
+  is rightly excluded, because its sampler calls are all commented out.
+
+**Problems found by the gates and fixed:**
+- `aggregate.py` counted an allow-listed exit-5 file that is not in the git
+  list as a collection mismatch. The rule now flags only git-listed files
+  that are not covered, and covered files that are not git-listed.
+- A bug in the design test itself: pytest's progress dots shared a line
+  with the reported value.
+
+**Not part of Batch 1:**
+- the CI workflow (Batch 2);
+- the link fixes and branch archiving (Batch 4);
+- switching seeding on by default (Batch 3).

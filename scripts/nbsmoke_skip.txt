@@ -1,0 +1,3 @@
+# Notebooks nbsmoke.py does not run (plan §2.2): today only those needing the
+# network. Paths relative to docs/pages.
+tutorial/model-hub.ipynb
