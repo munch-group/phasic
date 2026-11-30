@@ -7239,8 +7239,18 @@ static void add_mpfr_command(
     // Format as scientific notation: "X.YYYeZZ"
     if (str != NULL && str[0] != '\0') {
         size_t len = strlen(str);
-        size_t final_len = len + 20;
+        /* mantissa "d.ddd" takes len + 1 chars; the exponent "e%ld" at most
+         * 1 + 20 (LONG_MIN) chars; plus the terminator (OI-129: the old
+         * len + 20 buffer passed snprintf a bound of 20 with only 19 bytes
+         * left, which glibc's _FORTIFY_SOURCE=3 aborts on). */
+        size_t final_len = len + 1 + 21 + 1;
         char *formatted = (char *)malloc(final_len);
+        if (formatted == NULL) {
+            mpfr_free_str(str);
+            (*commands)[*command_index].multiplier_str = NULL;
+            (*command_index)++;
+            return;
+        }
 
         int offset = 0;
         if (str[0] == '-') {
@@ -7252,7 +7262,8 @@ static void add_mpfr_command(
             formatted[offset] = str[offset];
             formatted[offset + 1] = '.';
             strcpy(formatted + offset + 2, str + offset + 1);
-            snprintf(formatted + strlen(formatted), 20, "e%ld", (long)(exp - 1));
+            size_t used = strlen(formatted);
+            snprintf(formatted + used, final_len - used, "e%ld", (long)(exp - 1));
         } else {
             strcpy(formatted, "0");
         }
