@@ -438,3 +438,58 @@ master -- src/` is empty.
 `mode=suite` (must be green) and `mode=sweep` (Linux pass rates after the
 OI-126 fix); then the probe cycles 2, 3, 5, 6 on throwaway branches from that
 tip; then one Opus implementation review; merge with permission; D-3.
+
+### Batch 4 CI results and follow-up (2026-11-30)
+
+**Group 2 on `1bd8cbf4`** (user dispatches; artifacts in
+`/Users/kmt/phasic/.ci_p0a_balance/`):
+- `mode=suite`, run 46437548050: **green**. 5 shards (16-23 min each), aggregate
+  "mode: suite", "summary: 0 problem line(s)", so DONE, union and collection
+  checks passed; every strict Linux xfail held (incl. the OI-125 pin).
+- `mode=sweep`, run 46437568474, Linux pass rates (Batch 2 -> now): Erlang-2
+  (OI-126) 15/20 -> **20/20**; `test_basic_convergence` 18/20 (OI-125, pinned);
+  `test_positive_constraint` 19/20; reward_validation partial coverage 19/20;
+  bit identity theta0 20/20; svgd API parity 20/20. CTest/equivalence jobs
+  skipped as intended. All meet §2.4's 19/20 except the pinned OI-125 test.
+
+**Probe cycles** (throwaway branches from `1bd8cbf4`, one probe commit each):
+
+| Cycle | Run | Aggregate | Verdict |
+|---|---|---|---|
+| 2 empty file | 46443840325 | `exit5-not-allowed` + the listed `collection-mismatch`, probe file only | pass |
+| 3 self-SIGKILL | 46443945460 | `unusable`, probe file only | pass |
+| 5 push path | 46443773924 | mode suite; `failed`, probe file only; conclusion failure | pass |
+| 6 killed file | 46443968392 | `killed` for the probe AND `killed: tests/pytest/inference/test_exact_grad_callback_mode.py` | **fail (extra line)** |
+
+None of 2, 3, 6 was cancelled (per-dispatch concurrency key works).
+
+**The extra cycle-6 line (OI-134).** `test_callback_svgd_frontdoor_default_runs_exact`
+ran past pytest-timeout's 600 s; the timeout fired inside a `jax.pure_callback`
+(logged as "jax.pure_callback failed") without stopping the work, and runcap
+killed the file at 2400 s. The same code took 216 s in the green run. Local
+probe (a pytest plugin timing every callback-mode forward and recording theta):
+the first 120 forwards (building the default `DataPrior(sd=5)`) sit at theta
+~1.3-1.5; the 6 SVGD particles then start at 5e4-5e6, and each forward there
+costs 1-1.5 s on macOS (slow band), 236 forwards = 67 of 73 s. The particles
+are deterministic under seeding (two local runs identical), so the Linux stall
+past 600 s is not explained by the draw. User decision (2026-11-30): give the
+test an explicit `GaussPrior(ci=[0.2, 10], lower=0.0)`, keeping its assertions
+(the name's "default" is the default `exact_moment_grad`): 3.6 s, 14/14 passed
+twice; register the slow band and the stall as OI-134.
+
+**Shard balance and `durations.json`.** In the green run the shards' summed
+file times were 20.1 / 17.7 / 15.6 / 16.8 / 20.6 min (job wall 21/18/16/17/23);
+`durations.json` predicted 14.8 min for each multi-file shard because it summed
+junit test times, which leave out per-file process start, imports and
+collection (the 113-file shard ran ~40% over). `make_durations.py` gained
+`--wall` (the runcap wall time per file; KILLED files left out; junit fallback),
+and `durations.json` was regenerated with it from the green run (207 files,
+90.8 min vs 79.2 min of junit time; wall >= junit for every file), with one
+hand edit: `test_exact_grad_callback_mode.py` 225 -> 20 s (estimate after the
+OI-134 test change). Predicted with today's times, the four multi-file shards
+come out at 16.8 min each; the floor is `test_model_selection.py` alone, 20.1
+min. `selftest_tools.py`: 0 failed checks. User decision: commit with this
+fix, then rerun group 2 and ALL cycles from the new tip (§4.3 "Reruns").
+
+**Registered:** OI-134 (above), OI-135 (parallel local shards, user option
+(a); pytest-xdist rejected for gates).

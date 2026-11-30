@@ -328,9 +328,15 @@ def test_callback_svgd_frontdoor_default_runs_exact(monkeypatch):
     h = _CollectingHandler(); h.setLevel(logging.INFO)
     prev = lg.level
     lg.addHandler(h); lg.setLevel(logging.INFO)
+    # Explicit prior near the data scale (OI-134): the default DataPrior(sd=5)
+    # starts the particles at 1e5-5e6 for rates near 1.5, deep in the
+    # unguarded continuous-PDF slow band, so this 2-iteration fit took 70-340 s
+    # and once stalled past 600 s on Linux CI. "default" in this test's name
+    # is the default exact_moment_grad, which is unchanged.
     try:
         fit = g.svgd(np.asarray([0.5, 1.0, 1.5, 2.0]), callback=CB_LIN,
-                     theta_dim=2, n_iterations=2, n_particles=6)
+                     theta_dim=2, n_iterations=2, n_particles=6,
+                     prior=phasic.GaussPrior(ci=[0.2, 10.0], lower=0.0))
     finally:
         lg.removeHandler(h); lg.setLevel(prev)
     assert np.all(np.isfinite(np.asarray(fit.particles)))
