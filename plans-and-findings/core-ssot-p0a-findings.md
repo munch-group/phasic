@@ -383,3 +383,58 @@ estimates ~1.0-1.3 and ~2.0-3.4 (truth 1, 3). Not frozen chains (OI-010).
   `test_basic_convergence`; it passes at the suite's seed.
 - OI-121: a bit-identity assertion on a natively non-reproducible path;
   tolerance vs fixing OI-022 first.
+
+## Batch 4 (local part): decision fixes, CI on push/PR, links, records (2026-11-30)
+
+**User decisions (2026-11-30) on the Batch 3 reports, folded into Batch 4:**
+- **OI-126, 1(a):** `TestErlang2Posterior::test_two_param_recovery` asserts
+  R-hat on the per-sample sorted pair (MCMC.rhat's formula on the
+  unconstrained chains; softplus is monotone, so sorting commutes). macOS
+  sweep: **20 of 20** (`/Users/kmt/phasic/.sweep_p0a_b4_erlang`; 16 of 20
+  before). Docstring corrected (the ordering is not identifiable).
+- **OI-121, 2(b):** probe first: 30 same-theta calls of the ZI model in one
+  process gave 2-3 distinct pmf arrays (the ZI probability was stable), so
+  the flake is the native forward (OI-022), not the arithmetic under test.
+  `test_log_prob_unified_bit_identity.py` now wraps `svgd.model` in
+  `_SharedForward` (first result per theta replayed to both sides). 10 of 10
+  whole-file runs pass; setting `_PMF_LOG_OFFSET` to 1e-9 at run time makes
+  all 6 tests fail (diffs ~1e-6), so bit identity still guards the sum. The
+  tolerance fallback (a) was not needed.
+- **OI-125, 3(b):** new strict xfail
+  `test_svgd_correctness.py::test_basic_convergence_oi125_pinned_seed`,
+  asserting SVGD against the EXACT conjugate posterior (mean within 3 exact
+  sd; sd within a factor 2), at the plugin seed of `test_basic_convergence`
+  plus offset 13 (macOS) / 17 (Linux): the data come from the C sampler,
+  which differs by platform. macOS: xfailed 3 of 3; with `--runxfail` it
+  fails on "SVGD mean 6.646 vs exact 4.736 (sd 0.333)", the Batch 0 sweep's
+  offset-13 numbers exactly. The Linux pin is checked by the suite dispatch
+  (an XPASS would fail it, strict). Re-reading the sweep logs: Linux offset 2
+  is NOT an SVGD failure (SVGD 4.207 vs exact 4.184; the test's
+  truth-based 15% tolerance fails on unlucky data); Linux offset 17 is the
+  worst (SVGD 85.2 / sd 100.6 vs exact 4.49 / 0.32).
+
+**CI (OI-062):** `setup` runs on every event; `python-suite` runs when the
+resolved matrix asks for it (`run_suite`); `aggregate` runs when setup
+succeeded and the run was not cancelled. Sweep, rerun and linux-probes stay
+dispatch-only. YAML parses; `ci_matrix.py --mode ""` (a push) resolves to
+`suite`, 5 seeded shards; `aggregate.py` prints the resolved mode (cycle 5).
+
+**Links (OI-113, D-5):** `check_md_links.py` 37 -> **0** broken; markdown-it
+renders exactly 24 atlas links (stray backticks at atlas lines 51/88 fixed,
+redundant prefix dropped); the 9 OI-067 links point to `scripts/gate/`,
+`.git` and PROJECT-OVERVIEW's 5 scratch links are plain text.
+
+**Records (§2.8):** register rows OI-022 (0b note), 062, 067, 113, 121, 125,
+126 updated; master plan §5 row 0a: implemented on the branch, DONE at the
+merge. OI-111 (D-3 branch archiving) runs after the merge.
+
+**Gate** (`/Users/kmt/phasic/.gate_p0a_b4` vs `.gate_master_p0a`, macOS):
+**GATE PASS**, 3344 passed / 0 failed / 113 skipped-or-xfailed (baseline
+3331 / 4 / 112); allowed: the 3 renamed `test_ci_methods` ids and the new
+OI-125 xfail (junit `pytest.xfail`, ran 88 s); 67.1 vs 64.8 min. `git diff
+master -- src/` is empty.
+
+**Still to do (Batch 4, needs the user):** push the branch; dispatch
+`mode=suite` (must be green) and `mode=sweep` (Linux pass rates after the
+OI-126 fix); then the probe cycles 2, 3, 5, 6 on throwaway branches from that
+tip; then one Opus implementation review; merge with permission; D-3.

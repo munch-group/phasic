@@ -199,11 +199,37 @@ THETAS = [
 ]
 
 
+class _SharedForward:
+    """Wraps svgd.model so that both sides of a bit-identity comparison sum the
+    SAME model output (OI-121).
+
+    The native forward is not bit-reproducible between calls in one process
+    (OI-022: edges ordered by memory address); a phase 0a Batch 4 probe saw 2-3
+    distinct pmf arrays in 30 calls at one theta. Without sharing, the two
+    sides could differ in the last bit although the arithmetic under test (the
+    log-likelihood sum and the zero-inflation term) is identical. The first
+    result per theta is replayed; other attributes delegate to the model."""
+
+    def __init__(self, model):
+        self._model = model
+        self._cache = {}
+
+    def __call__(self, theta, times, rewards=None):
+        key = np.asarray(theta).tobytes()
+        if key not in self._cache:
+            self._cache[key] = self._model(theta, times, rewards=rewards)
+        return self._cache[key]
+
+    def __getattr__(self, name):
+        return getattr(self._model, name)
+
+
 @pytest.mark.parametrize("theta", THETAS)
-def test_log_prob_unified_bit_identity_zi(zi_svgd_and_pmf, theta):
+def test_log_prob_unified_bit_identity_zi(zi_svgd_and_pmf, theta, monkeypatch):
     """ZI sparse: _log_prob_unified must equal the legacy expression
     bit-identically."""
     svgd, sparse_obs, rewards = zi_svgd_and_pmf
+    monkeypatch.setattr(svgd, "model", _SharedForward(svgd.model))
     actual = float(svgd._log_prob_unified(theta, rewards=jnp.asarray(rewards)))
     expected = _reference_log_prob_unified(svgd, theta, rewards=jnp.asarray(rewards))
 
@@ -213,10 +239,11 @@ def test_log_prob_unified_bit_identity_zi(zi_svgd_and_pmf, theta):
 
 
 @pytest.mark.parametrize("theta", THETAS)
-def test_log_prob_unified_bit_identity_non_zi(non_zi_svgd, theta):
+def test_log_prob_unified_bit_identity_non_zi(non_zi_svgd, theta, monkeypatch):
     """Non-ZI dense: _log_prob_unified must equal the legacy
     expression bit-identically."""
     svgd, obs = non_zi_svgd
+    monkeypatch.setattr(svgd, "model", _SharedForward(svgd.model))
     actual = float(svgd._log_prob_unified(theta))
     expected = _reference_log_prob_unified(svgd, theta)
 

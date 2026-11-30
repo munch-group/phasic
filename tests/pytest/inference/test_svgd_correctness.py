@@ -254,6 +254,64 @@ def test_basic_convergence():
     print(f"    (mean within 15%; std reported {svgd.theta_std[0]:.3f} not asserted)")
 
 
+# OI-125 pin: a data set on which test_basic_convergence's SVGD fit fails
+# against the EXACT conjugate posterior. The data come from Graph.sample, which
+# reseeds the C rand() from Python's random, and the C rand() differs between
+# Apple libc and glibc, so the failing seed offset is platform-specific (phase
+# 0a sweeps): macOS offsets 13 and 19, Linux 17 (Linux offset 2 fails
+# test_basic_convergence only through its truth-based tolerance; SVGD matches
+# the exact posterior mean there). Offset k reproduces the sweep exactly: the
+# seeding plugin seeds the body with crc32(node id) + k.
+_BASIC_NODEID = "tests/pytest/inference/test_svgd_correctness.py::test_basic_convergence"
+_OI125_OFFSET = {"darwin": 13, "linux": 17}
+
+
+@pytest.mark.skipif(not (sys.platform == "darwin" or sys.platform.startswith("linux")),
+                    reason="OI-125 pin: failing seed measured on macOS and Linux only")
+@pytest.mark.xfail(strict=True, reason=(
+    "OI-125: SVGD convergence defect. On this data set the exact posterior "
+    "is Gamma (mean 4.74 / sd 0.33 on macOS; 4.49 / 0.32 on Linux) but SVGD "
+    "returned mean 6.65 / sd 4.31 (macOS) and 85.2 / sd 100.6 (Linux): some "
+    "particles do not converge. Same SVGD settings as test_basic_convergence."))
+def test_basic_convergence_oi125_pinned_seed():
+    import random
+    import zlib
+    platform = "linux" if sys.platform.startswith("linux") else sys.platform
+    seed = (zlib.crc32(_BASIC_NODEID.encode("utf-8")) + _OI125_OFFSET[platform]) % 2 ** 32
+    random.seed(seed)
+    np.random.seed(seed)
+
+    true_theta, n_samples = 5.0, 200
+    data = generate_test_data(true_theta, n_samples)
+    alpha_post = 2.0 + n_samples
+    beta_post = 1.0 + np.sum(data)
+    exact_mean = alpha_post / beta_post
+    exact_sd = np.sqrt(alpha_post) / beta_post
+
+    graph = build_exponential_graph()
+    model = Graph.pmf_and_moments_from_graph(graph, nr_moments=2, discrete=False, theta_dim=1)
+
+    def uninformative_prior(phi):
+        return -0.5 * jnp.sum((phi / 10.0) ** 2)
+
+    from phasic import ExpStepSize
+    svgd = SVGD(
+        model=model, observed_data=data, prior=uninformative_prior, theta_dim=1,
+        n_particles=100, n_iterations=2000,
+        learning_rate=ExpStepSize(first_step=0.01, last_step=0.001, tau=500.0),
+        parallel='vmap', seed=42, verbose=False,
+    )
+    svgd.optimize()
+    mean, sd = float(svgd.theta_mean[0]), float(svgd.theta_std[0])
+
+    # The correctness claim: SVGD approximates the exact posterior. At the
+    # suite's seed (offset 0, macOS) this holds: 4.54 / 0.27 vs 4.48 / 0.32.
+    assert abs(mean - exact_mean) < 3 * exact_sd, (
+        f"SVGD mean {mean:.3f} vs exact {exact_mean:.3f} (sd {exact_sd:.3f})")
+    assert 0.5 * exact_sd < sd < 2.0 * exact_sd, (
+        f"SVGD sd {sd:.3f} vs exact {exact_sd:.3f}")
+
+
 def test_log_transformation():
     """
     Test 2: Log Transformation

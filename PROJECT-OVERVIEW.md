@@ -262,7 +262,7 @@ fixed rate, 18.3 s → 1.7 s with a rate callback. Follow-ups are item 11 in
 
 ### 1g. Joint-probability likelihood correctness (19–20 November)
 
-Started from your reproducer [docs/pages/tutorial/test.py](docs/pages/tutorial/test.py): a two-epoch
+Started from your reproducer docs/pages/tutorial/test.py: a two-epoch
 model with both epochs' rates tied estimated a coalescence rate of 6.44
 where the truth was 5.0, while the same data fitted without epochs
 recovered 5.0. Three fixes, each on its own branch, merged into master
@@ -363,7 +363,7 @@ Several schemes reuse the same letters. **Collisions are marked ⚠.**
 
 | Label | Meaning | Defined in |
 |---|---|---|
-| **B3** | The whole exact-gradient programme. Originally step 3 of a five-step plan B0–B4 for fixing finite-difference gradients (B0 pin the bug with a test, B1 guard against negative rates, B2 build a verification harness, B3 replace the FD backward passes, B4 adversarial verification) | [plans-and-findings/b3-derisking-strategy.md](plans-and-findings/b3-derisking-strategy.md); decoder in [tmp.md](tmp.md) |
+| **B3** | The whole exact-gradient programme. Originally step 3 of a five-step plan B0–B4 for fixing finite-difference gradients (B0 pin the bug with a test, B1 guard against negative rates, B2 build a verification harness, B3 replace the FD backward passes, B4 adversarial verification) | [plans-and-findings/b3-derisking-strategy.md](plans-and-findings/b3-derisking-strategy.md); decoder in tmp.md |
 | **Batch 0** | Merge three near-identical C gradient functions into one shared core | [plans-and-findings/b3-batch0-plan.md](plans-and-findings/b3-batch0-plan.md) |
 | **Batch A** ⚠ | (Aug) Exact moments gradient with `rewards`. ⚠ In July "Batch A / A1–A4" was an unrelated audit-fix batch, and "A1–A3" are also the Category-A bug fixes | [plans-and-findings/b3-batchA-plan.md](plans-and-findings/b3-batchA-plan.md) |
 | **Batch B / C** | Exact gradient for `weight_mode='formula'` / `'callback'` | [plans-and-findings/b3-batchB-plan.md](plans-and-findings/b3-batchB-plan.md), [plans-and-findings/b3-batchC-plan.md](plans-and-findings/b3-batchC-plan.md) |
@@ -380,7 +380,7 @@ Several schemes reuse the same letters. **Collisions are marked ⚠.**
 | **Deferred 4 (D4)** | High-precision (MPFR) gradients for badly conditioned cases; parked | [plans-and-findings/deferred-4-mpfr-conditioning-floor-plan.md](plans-and-findings/deferred-4-mpfr-conditioning-floor-plan.md), [plans-and-findings/b3-d4-sweep-findings.md](plans-and-findings/b3-d4-sweep-findings.md) |
 | **E0–E5** | Numbered experiments *inside* each deferred plan; the numbers restart in every plan | the deferred plans |
 | **CC-1, CC-2** | "Cheap checks" in the master plan. CC-2 = the conditioning sweep that led to parking Deferred 4 | [plans-and-findings/b3-exact-gradient-master-plan.md](plans-and-findings/b3-exact-gradient-master-plan.md) §15 |
-| **Phase 1–4** ⚠ | (B3) Ordering groups of batches in the master plan; all complete. ⚠ In July: the four phases of the numerical audit (forward values, gradients, invariants, weak tests) | master plan §15 / [tmp.md](tmp.md) |
+| **Phase 1–4** ⚠ | (B3) Ordering groups of batches in the master plan; all complete. ⚠ In July: the four phases of the numerical audit (forward values, gradients, invariants, weak tests) | master plan §15 / tmp.md |
 | **Tier 1–3** ⚠ | (B3) Three candidate strategies: exact differentiation via the trace / smarter FD step (abandoned) / C adjoint (chosen). ⚠ In the recovery tests, Tiers 0–2 mean sampler check / likelihood-peak check / full SVGD fit. ⚠ "Batch D Tier-1" and "SVGD plumbing Tier 3" mean yet another thing | [plans-and-findings/b3-derisking-strategy.md](plans-and-findings/b3-derisking-strategy.md); test file docstring |
 | **G0–G5** | Checklist every batch passed: baseline current, own tests, targeted tests, full suite vs ledger, adversarial diff review, merge record | [plans-and-findings/b3-execution-process.md](plans-and-findings/b3-execution-process.md) §4 |
 | **§16b items 1–14** | The master plan's list of unscheduled loose ends | master plan §16b |
@@ -390,7 +390,7 @@ Several schemes reuse the same letters. **Collisions are marked ⚠.**
 | **Leaf 1–5** | Branches of `Graph.svgd()`'s internal routing: 1 multi-epoch, 2 joint-probability, 3 multi-feature rewards, 4 single rewards, 5 plain moments | [plans-and-findings/exact-fd-atlas-svgd-reachability.md](plans-and-findings/exact-fd-atlas-svgd-reachability.md) |
 | **DR-A, DR-D** | Early "de-risk" experiments: DR-A an analytic gradient oracle, DR-D a scale-aware FD step (dead end) | [plans-and-findings/b3-experiment-findings.md](plans-and-findings/b3-experiment-findings.md) |
 | **F-001…** ⚠ | Audit findings. ⚠ Also "F1–F7" (audit phase-1 findings), "F-P1…" (reviewer findings inside plans) | [plans-and-findings/audit-differential-findings.md](plans-and-findings/audit-differential-findings.md) |
-| **N1–N12, G1–G2, P2-x** | Defects found during the July audit (N), its headline findings (G), its early claims (P2) | [tmp.md](tmp.md) |
+| **N1–N12, G1–G2, P2-x** | Defects found during the July audit (N), its headline findings (G), its early claims (P2) | tmp.md |
 | **WS-A … WS-G** | Workstreams of the Stage-3 refactor: A safety-net test gates, B dead-code removal, C splitting Python god-objects (the Graph class, svgd.py), D thinning the pybind layer, E C++ single-source promotions, F splitting the C core, G doctrine document + CI guards | [plans-and-findings/stage3-refactor-plan.md](plans-and-findings/stage3-refactor-plan.md) §7 |
 | **Stage-3 steps 0–20** | The refactor's ordered commit sequence; step 11 = discretize to C++ | [plans-and-findings/stage3-refactor-plan.md](plans-and-findings/stage3-refactor-plan.md) §8 |
 | **Q1–Q13, Q-CODEGEN** | Decisions recorded in the refactor plan; Q4 = "C++ API is a product, its ports become the single source of truth"; Q13 = freeze the public C symbols | [plans-and-findings/stage3-refactor-plan.md](plans-and-findings/stage3-refactor-plan.md) §9 |
@@ -507,7 +507,7 @@ meanings in the decoder. History.
 | [plans-and-findings/sojourn-fix.md](plans-and-findings/sojourn-fix.md) | Cut memory of sojourn-time computation from O(n·k) to O(n) (shipped) |
 | [plans-and-findings/tree_toplogy_encoding.md](plans-and-findings/tree_toplogy_encoding.md) | Encoding tree topologies as states |
 | [plans-and-findings/MCMC_TODO.md](plans-and-findings/MCMC_TODO.md) | April 2026 to-do list for the MCMC class (moved from [docs/](docs/)). Since done: plots (posterior, chains, autocorrelation), vmap chains, thinning. Still open: warm restart (OI-084); its claim of 27 passing tests in [test_mcmc.py](tests/pytest/test_mcmc.py) is outdated (all commented out, OI-066) |
-| [tmp.md](tmp.md) (git-ignored) | An earlier decoder of the July audit labels |
+| tmp.md (git-ignored) | An earlier decoder of the July audit labels |
 | [experiments/](experiments/) (58 scripts) | Scripts behind the findings files (`dr_*.py`) |
 
 ---

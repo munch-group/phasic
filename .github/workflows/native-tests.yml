@@ -8,9 +8,11 @@ name: native-tests
 
 #   3. (phase 0a, plans-and-findings/core-ssot-p0a-prerequisites-plan.md) the broad
 #      pytest suite in shards, a seed sweep, reruns and Linux probes, collected by an
-#      aggregate job. In Batch 2 these jobs run ONLY on workflow_dispatch:
+#      aggregate job. The suite shards and the aggregate run on every push, pull
+#      request and dispatch: a push or pull_request has no inputs, so its mode
+#      resolves to 'suite', and the aggregate fails the run on any reason line.
+#      The other modes are dispatch-only:
 #        gh workflow run native-tests.yml --ref <branch> -f mode=derisk|sweep|rerun|suite
-#      A push or pull_request has no inputs; its mode resolves to 'suite'.
 
 on:
   push:
@@ -109,7 +111,6 @@ jobs:
   setup:
     name: Resolve mode and matrices
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch'      # Batch 2: dispatch only
     outputs:
       mode: ${{ steps.m.outputs.mode }}
       shards: ${{ steps.m.outputs.shards }}
@@ -137,7 +138,7 @@ jobs:
   python-suite:
     name: Suite shard ${{ matrix.shard }} (seeding ${{ matrix.seeding }})
     needs: setup
-    if: github.event_name == 'workflow_dispatch' && needs.setup.outputs.run_suite == 'true'
+    if: needs.setup.outputs.run_suite == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
@@ -256,7 +257,7 @@ jobs:
   aggregate:
     name: Aggregate
     needs: [setup, python-suite, sweep, rerun]
-    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+    if: ${{ !cancelled() && needs.setup.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
