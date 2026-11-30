@@ -39,7 +39,7 @@ bash scripts/gate/rerun.sh --out RESULT_DIR tests/pytest/test_x.py
 ## Test seeding
 
 `tests/pytest/_seeding_plugin.py` seeds Python `random` and `np.random` per
-fixture and per test body (`PHASIC_TEST_SEEDING=1` turns it on;
+fixture and per test body (on by default; `PHASIC_TEST_SEEDING=0` turns it off;
 `PHASIC_TEST_SEED_OFFSET` shifts every seed). `scripts/list_sample_sites.py`
 checks for unseeded numpy generators and lists the sampling test files.
 

@@ -33,6 +33,29 @@ from phasic import Graph, _fd_steps  # noqa: E402
 
 import _fd_golden_cells as C  # noqa: E402
 
+import sys  # noqa: E402
+
+# Linux-only failures found by phase 0a's Linux CI and reproduced 9 of 9
+# (plans-and-findings/core-ssot-p0a-findings.md, Batch 2); strict, so a fix
+# turns them into a visible XPASS.
+IS_LINUX = sys.platform.startswith("linux")
+LINUX_JIT_XFAIL = pytest.mark.xfail(
+    IS_LINUX, strict=True,
+    reason="OI-127: the JIT compile of src/c/phasic.c used by pmf_from_cpp / "
+           "moments_from_graph fails on Linux (implicit declaration of clock_gettime)")
+LINUX_LASTBIT_XFAIL = pytest.mark.xfail(
+    IS_LINUX, strict=True,
+    reason="OI-132: on Linux the real and emulated-master gradients of the exposure "
+           "epoch model under jit(vmap) differ in the last bit (deterministic)")
+
+
+def _emul_marks(name, mode):
+    if name in ("cpp", "mfg"):
+        return [LINUX_JIT_XFAIL]
+    if name == "dc_exp" and mode == "jitvmap":
+        return [LINUX_LASTBIT_XFAIL]
+    return []
+
 TIMES = jnp.asarray(C.TIMES)
 
 
@@ -63,8 +86,9 @@ _EMUL = [(n, t, m) for n, t in C.CELLS for m in ("eager", "jitvmap")
          if not (n == "cpp" and m == "jitvmap")]
 
 
-@pytest.mark.parametrize("name,theta,mode", _EMUL,
-                         ids=[f"{n}-{','.join(map(str, t))}-{m}" for n, t, m in _EMUL])
+@pytest.mark.parametrize("name,theta,mode", [
+    pytest.param(n, t, m, id=f"{n}-{','.join(map(str, t))}-{m}", marks=_emul_marks(n, m))
+    for n, t, m in _EMUL])
 def test_undeclared_gradients_equal_an_emulated_master(name, theta, mode, monkeypatch):
     """Platform-independent form of goal 2 (review m5): with every undeclared
     slot forced to today's rule -- master's traced program -- the gradient
@@ -166,6 +190,7 @@ def test_param_domains_length_is_checked_at_first_trace():
         jax.grad(lambda t: jnp.sum(m(t, TIMES)))(jnp.asarray([0.7, 1.3]))
 
 
+@LINUX_JIT_XFAIL
 def test_builders_attach_their_domains_and_refusal():
     d = ["positive", "fixed"]
     pam = Graph.pmf_and_moments_from_graph(C.beside(), theta_dim=2, param_domains=d)
@@ -251,9 +276,10 @@ _CRASH.append(("mfg", "linear", False, False))
 
 
 @pytest.mark.parametrize("v", [5e-8, 0.0])
-@pytest.mark.parametrize("builder,mode,disc,rw", _CRASH,
-                         ids=[f"{b}-{m}-{'dph' if d else 'cont'}{'-rw' if r else ''}"
-                              for b, m, d, r in _CRASH])
+@pytest.mark.parametrize("builder,mode,disc,rw", [
+    pytest.param(b, m, d, r, id=f"{b}-{m}-{'dph' if d else 'cont'}{'-rw' if r else ''}",
+                 marks=[LINUX_JIT_XFAIL] if b == "mfg" else [])
+    for b, m, d, r in _CRASH])
 def test_no_crash_in_the_band_on_every_site(builder, mode, disc, rw, v):
     """§4.4: an undeclared slot at 5e-8 or 0 no longer makes a probe cross zero
     on any refusing site; log mode at exactly 0 keeps today's primal error
@@ -274,6 +300,7 @@ def test_no_crash_in_the_band_on_every_site(builder, mode, disc, rw, v):
         assert abs(ref) > 1e-3, "the reference must not be trivially 0"
 
 
+@LINUX_JIT_XFAIL
 def test_no_crash_on_pmf_from_cpp_in_the_band():
     L = C.loss_of(C.build("cpp"))
     for v in (5e-8, 0.0):
@@ -408,6 +435,7 @@ def _closed_moments(th):
     return jnp.stack([m1, m2])
 
 
+@LINUX_JIT_XFAIL
 @pytest.mark.parametrize("scale", [1e-6, 1.0, 1e3])
 def test_declared_positive_moments_gradient_matches_closed_form(scale):
     """Elimination family, full rule (s = 3e-5), on moments_from_graph (no
@@ -564,6 +592,7 @@ def test_tied_master_gradient_is_the_sum_of_per_epoch_partials():
     assert gt[2] == 0.0
 
 
+@LINUX_JIT_XFAIL
 def test_fixed_domain_is_never_probed_on_sites_without_fixed_information(probe_spy):
     """§4.6: pmf_from_graph, moments_from_graph, reward_visit_probability have
     no fixed-slot argument; the 'fixed' domain value skips them."""

@@ -285,7 +285,7 @@ The root `Makefile` is a standalone one-off compile of an experimental file (`ja
 process per file, with `scripts/gate/run_suite.sh --out <dir outside any
 worktree>`, and compare runs with `scripts/gate/compare.py`; see
 `scripts/README.md`. Test seeding is in `tests/pytest/_seeding_plugin.py`
-(`PHASIC_TEST_SEEDING=1`). On macOS no memory rlimit applies, so runcap's RSS
+(on by default; `PHASIC_TEST_SEEDING=0` turns it off). On macOS no memory rlimit applies, so runcap's RSS
 watchdog is the only cap there.
 
 ```bash

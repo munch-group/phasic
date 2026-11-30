@@ -30,7 +30,7 @@ import zlib
 import numpy as np
 import pytest
 
-DEFAULT = "0"
+DEFAULT = "1"  # on by default from phase 0a Batch 3
 
 
 def enabled() -> bool:

@@ -17,8 +17,8 @@ import phasic  # noqa: F401  -- MUST be first; enables jax_enable_x64 process-wi
 # Deterministic test seeding (phase 0a, OI-061; plan §2.4). Registered as a
 # GLOBAL plugin, not through `pytest_plugins` (refused in a non-root conftest)
 # and not by importing the hook functions (that would not fire for session- or
-# package-scoped fixtures). Seeding is off unless PHASIC_TEST_SEEDING=1 (see
-# _seeding_plugin.DEFAULT).
+# package-scoped fixtures). Seeding is ON by default; PHASIC_TEST_SEEDING=0
+# turns it off (see _seeding_plugin.DEFAULT).
 import _seeding_plugin  # noqa: E402
 
 

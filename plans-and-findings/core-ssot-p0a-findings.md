@@ -329,3 +329,57 @@ artifacts in `/Users/kmt/phasic/.ci_p0a_rerun/`):
 | E (OI-131) | non-strict xfail on Linux, strict on macOS (as approved) |
 | F (OI-132) | strict xfail on Linux (deterministic) |
 | G (OI-133) | test fix in Batch 3 |
+
+## Batch 3: test fixes, Linux markers, seeding on by default (2026-11-30)
+
+**Changes** (tests and docs only; no library code):
+- OI-060: `inference/test_plot_ci.py` asserts the plot TITLE
+  (`MAP and 95% KDE HPD`, `MAP and 95% HPD`, `MAP and 95% CI`); the
+  `test_ci_methods` parametrize ids changed with it.
+- OI-133: `test_fd_domain_steps_batch2.py::test_band_rule_trade_off_on_an_offset_slot`
+  attaches a handler to the `phasic._fd_steps` logger instead of `caplog`.
+- Linux markers, as approved (table in the Batch 2 follow-up), all
+  conditioned on `sys.platform.startswith("linux")`:
+  - A (OI-127, JIT compile): strict xfail on the cpp/mfg `_EMUL` and `_CRASH`
+    cases and four whole tests of `test_fd_domain_steps.py`;
+  - B (OI-128, 1-ulp pins): strict xfail per case (`case_params`, 20 of the 22
+    cases) in the discretize pins and cpp gates, and on
+    `test_epoch_output_matches_record`;
+  - D (OI-130, >12 GB): `skipif` on the two `test_svgd_divergence_robustness.py` tests;
+  - E (OI-131): the recovery xfail is `strict=not linux`;
+  - F (OI-132): strict xfail on the dc_exp jit(vmap) `_EMUL` case.
+  Test ids are unchanged; on macOS every marked test still runs and passes.
+- Seeding ON by default: `_seeding_plugin.DEFAULT = "1"`; `conftest.py`,
+  `scripts/README.md` and `CLAUDE.md` updated. CI already sets
+  `PHASIC_TEST_SEEDING` explicitly per shard, so CI is unchanged.
+- The worktree build was stale (2026-11-28, before the OI-129 merge) and was
+  rebuilt with `pixi run install-dev` before the gate; no tracked file changed.
+
+**Gates** (macOS):
+
+| Gate | Result |
+|---|---|
+| Full local gate `/Users/kmt/phasic/.gate_p0a_b3` vs `.gate_master_p0a` (`--new-file tests/pytest/test_seeding_design.py`, `--allow-change` the 3 renamed `test_ci_methods` ids) | **GATE PASS**: 3344 passed / 0 failed (baseline 3331 / 4; the 4 OI-060 tests now pass); 9 new seeding design tests pass; 63.3 vs 64.8 min |
+| Seeding design gates | 9 passed (inside the full gate, seeding by default) |
+| Determinism (`/Users/kmt/phasic/.gate_p0a_b3_determinism`): 5 whole-file + 5 isolated runs of the 6 `sweep_tests.txt` tests | all isolated runs passed (30/30); whole-file runs passed 24/25: one run of `test_log_prob_unified_bit_identity.py` failed `[theta2]` by 1.1e-13 (OI-121) |
+| OI-121 re-measured | see above: still flaky in the last bit; native, not seeding |
+| `list_sample_sites.py` | 0 problems; the hand-kept 0b list is present (empty by design) |
+| Seed-sweep pass rates (§2.4) | from Batch 0 (macOS) and Batch 2 (Linux); unchanged by this batch's code |
+
+**OI-126 cause settled: label switching.** Probe
+(a throwaway script: the test body replayed with the
+plugin's body seed): at failing offsets 1 and 12, three chains sit at
+~(3, 1) and one at ~(1, 3), each stationary (first- and second-half means
+equal) with acceptance 0.28-0.29. Erlang-2 is symmetric in its two rates,
+so these are mirror-image labellings of one posterior. At offsets 7 and 17
+chains cross between the modes. R-hat on the per-sample sorted pair passes
+20 of 20 offsets (max 1.004) against 16 of 20 on raw labels; sorted
+estimates ~1.0-1.3 and ~2.0-3.4 (truth 1, 3). Not frozen chains (OI-010).
+
+**Reported to the user, not changed** (decisions):
+- OI-126: assert R-hat on the sorted samples (the proposed statistically
+  justified fix), or keep the test as is.
+- OI-125: SVGD convergence defect seen at 2 of 20 seeds of
+  `test_basic_convergence`; it passes at the suite's seed.
+- OI-121: a bit-identity assertion on a natively non-reproducible path;
+  tolerance vs fixing OI-022 first.

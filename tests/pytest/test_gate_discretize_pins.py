@@ -14,6 +14,32 @@ import pytest
 
 import _discretize_pins as pins
 
+import sys
+
+# Linux-only (phase 0a Linux CI, reproduced 9 of 9; findings, Batch 2): these
+# bit-exact pins were recorded on macOS, and on Linux the pdf differs by 1 ulp
+# (or ~1e-17 rounding noise on structurally zero entries). The values are
+# right; the records are platform-specific. Strict, so a per-platform record or
+# an approved tolerance (refactor plan phase 1) turns them into an XPASS.
+IS_LINUX = sys.platform.startswith("linux")
+LINUX_ULP_CASES = frozenset({
+    "constant_callback", "constant_callback_zeros", "constant_fixed",
+    "constant_skip_existing", "epoch_then_discretize", "indexed_constant",
+    "indexed_param", "param_callback", "param_callback_0d_array",
+    "param_callback_kwargs", "param_callback_py_int", "param_callback_slicing",
+    "param_callback_zeros", "param_fixed", "param_fixed_theta2", "param_int_rate",
+    "param_skip_existing", "param_skip_existing_fresh", "param_two_thetas",
+    "two_param_chain"})
+LINUX_ULP_XFAIL = pytest.mark.xfail(
+    IS_LINUX, strict=True,
+    reason="OI-128: macOS-recorded bit-exact pin; Linux differs by 1 ulp / ~1e-17")
+
+
+def case_params(names):
+    """parametrize values for pins.CASES with the Linux marker on the listed cases."""
+    return [pytest.param(n, marks=[LINUX_ULP_XFAIL] if n in LINUX_ULP_CASES else [])
+            for n in names]
+
 with open(pins.RECORDS) as _f:
     REC = json.load(_f)
 
@@ -36,7 +62,7 @@ def _json(x):
     return json.loads(json.dumps(x, sort_keys=True))
 
 
-@pytest.mark.parametrize("name", sorted(pins.CASES))
+@pytest.mark.parametrize("name", case_params(sorted(pins.CASES)))
 def test_case_matches_record(name):
     build, call, theta = pins.CASES[name]
     if name in pins.EXPECTED_ERRORS:
@@ -94,6 +120,7 @@ def test_roundtrip_matches_record(name, builder):
     assert any(got["is_aux"]) and not any(want["is_aux"])
 
 
+@LINUX_ULP_XFAIL
 def test_epoch_output_matches_record():
     got = _json(pins.snapshot_graph(pins.epoch_graph()))
     assert _same(got, REC["epoch_output"])
