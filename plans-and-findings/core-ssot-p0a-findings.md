@@ -297,3 +297,35 @@ Linux. Offset 0, the suite's draw, passes for every test on both platforms.
 - The xfail markers per class need the user's approval: plan §5 Batch 2
   (strict only when deterministic, platform-conditioned) and D-2(a) (CI
   must be able to go green).
+
+### Batch 2 follow-up: reruns and the OI-129 fix (2026-11-30)
+
+**Reruns** (user dispatches, `mode=rerun`, 3 repetitions of the same seed;
+artifacts in `/Users/kmt/phasic/.ci_p0a_rerun/`):
+
+| Run(s) | rlimit | Tests | Result |
+|---|---|---|---|
+| 46369012194, 46369038295, 46369085569 (dispatched three times) | on (12 GB) | one representative per class A, B, E, F, G, plus C | **every one fails in all 9 repetitions (3 runs × 3)**: deterministic. Class F (the last-bit jit(vmap) difference) is deterministic too, not run-to-run noise |
+| 46369113708 | **off** | class D (2 tests), plus C | **D: killed by runcap's RSS watchdog at 12.2-12.6 GB in all 6 repetitions.** The earlier `bad_alloc` was NOT an rlimit artefact: these two tests really need more than 12 GB on Linux (the whole file uses ~6 GB on macOS). C still aborts without the rlimit |
+
+**OI-129 fix verified on Linux.**
+- Branch `fix/oi129-mpfr-snprintf` (`bc42abac`, from master), cherry-picked
+  onto the throwaway branch `ci-probe/oi129` (`c4f89a88`, never merged).
+- Run 46370201495: `test_mpfr_a_consumer.py` passed all 3 repetitions (16
+  passed each time, peak RSS ~330 MB).
+- The cause: `snprintf` was told it could write 20 bytes where 19 were
+  left, which glibc's `_FORTIFY_SOURCE=3` traps.
+- macOS passes with or without the fix.
+
+**Classification for the markers** (the user approved the table on
+2026-11-30, with strictness following these reruns):
+
+| Class | Marker |
+|---|---|
+| A (OI-127) | strict xfail on Linux |
+| B (OI-128) | strict xfail on Linux |
+| C (OI-129) | none needed once the fix reaches master |
+| D (OI-130) | real memory exhaustion: needs a decision (see the report to the user) |
+| E (OI-131) | non-strict xfail on Linux, strict on macOS (as approved) |
+| F (OI-132) | strict xfail on Linux (deterministic) |
+| G (OI-133) | test fix in Batch 3 |
