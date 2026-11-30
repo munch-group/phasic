@@ -493,3 +493,36 @@ fix, then rerun group 2 and ALL cycles from the new tip (§4.3 "Reruns").
 
 **Registered:** OI-134 (above), OI-135 (parallel local shards, user option
 (a); pytest-xdist rejected for gates).
+
+### Batch 4 rerun round (2026-11-30, base `bde9a648`)
+
+- `mode=suite`, run 46486769112: **green**, 0 problem lines (shards 17-33 min;
+  shard 1, `test_model_selection.py` alone, took 33 min vs 21-25 earlier).
+- Probe cycles from `bde9a648` (branches `*-r2`): cycle 5 (run 46493606111)
+  and cycle 2 (run 46497084191) **pass**. The first dispatches of cycles 2, 3
+  and 6 (46493622429, 46493648761, 46493676316) were cancelled from the user's
+  account at 19:19 UTC ("The run was canceled by @kaspermunch"), and one
+  cycle-2 re-dispatch used mode `suite,` and failed closed in setup
+  (`ci_matrix: unknown mode 'suite,'`); none of these is a pipeline result.
+- Cycles 3 (46503266335) and 6 (46503324273) printed their probe line
+  (`unusable`, `killed`) plus `killed:
+  tests/pytest/inference/test_exact_grad_formula_mode.py`:
+  `test_formula_svgd_frontdoor_default_runs_exact` (the formula-mode twin of
+  the callback test) passed pytest-timeout's 600 s inside a `jax.pure_callback`
+  in both. It passed in 152 s in run 46486769112 with the same preceding file
+  (`test_exact_grad_callback_mode.py`, 1st of shard 4; the formula file was
+  2nd), so the shared-cache / previous-file hypothesis is refuted; the stall
+  correlates with the run (probably the runner machine). Unexplained.
+- **The explicit-prior fix was wrong for these tests.** Both sample the
+  default particle initialisation on purpose: the batch E lesson
+  (`b3-batchE-plan.md`, 2026-08-14 amendment) that SVGD-facing tests must
+  sample the REAL initialisation, which is how the conditioning-gate defect
+  was found. User decision (2026-11-30): revert the narrow prior on the
+  callback test and mark BOTH tests `slow`, otherwise unchanged. Verified on
+  macOS: the two files under `-m "not slow"`: 27 passed, 2 deselected (7 s);
+  the two slow tests on their own: both pass with the default prior (callback
+  72 s, formula 165 s). `durations.json`: the two files' entries set to their
+  Linux wall time minus the slow test (9.2 s and 9.8 s); predicted shards
+  16.2-16.3 min, floor 20.1 min.
+- Next: a new suite dispatch on the new tip, then all four probe cycles again
+  (`*-r3`) from it.
