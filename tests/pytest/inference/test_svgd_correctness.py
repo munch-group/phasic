@@ -268,7 +268,7 @@ _OI125_OFFSET = {"darwin": 13, "linux": 17}
 
 @pytest.mark.skipif(not (sys.platform == "darwin" or sys.platform.startswith("linux")),
                     reason="OI-125 pin: failing seed measured on macOS and Linux only")
-@pytest.mark.xfail(strict=True, reason=(
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
     "OI-125: SVGD convergence defect. On this data set the exact posterior "
     "is Gamma (mean 4.74 / sd 0.33 on macOS; 4.49 / 0.32 on Linux) but SVGD "
     "returned mean 6.65 / sd 4.31 (macOS) and 85.2 / sd 100.6 (Linux): some "
@@ -303,6 +303,9 @@ def test_basic_convergence_oi125_pinned_seed():
     )
     svgd.optimize()
     mean, sd = float(svgd.theta_mean[0]), float(svgd.theta_std[0])
+    # Printed so the CI log shows WHY the pin fails (review m2).
+    print(f"OI-125 pin ({platform}): SVGD mean {mean:.3f} sd {sd:.3f}; "
+          f"exact mean {exact_mean:.3f} sd {exact_sd:.3f}")
 
     # The correctness claim: SVGD approximates the exact posterior. At the
     # suite's seed (offset 0, macOS) this holds: 4.54 / 0.27 vs 4.48 / 0.32.

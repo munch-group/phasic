@@ -213,10 +213,16 @@ class _SharedForward:
     def __init__(self, model):
         self._model = model
         self._cache = {}
+        self.hits = 0
 
     def __call__(self, theta, times, rewards=None):
-        key = np.asarray(theta).tobytes()
-        if key not in self._cache:
+        # Keyed on every argument (review m10): a second call at the same theta
+        # with other times or rewards must not get the first call's array.
+        key = (np.asarray(theta).tobytes(), id(times),
+               None if rewards is None else np.asarray(rewards).tobytes())
+        if key in self._cache:
+            self.hits += 1
+        else:
             self._cache[key] = self._model(theta, times, rewards=rewards)
         return self._cache[key]
 
@@ -229,9 +235,11 @@ def test_log_prob_unified_bit_identity_zi(zi_svgd_and_pmf, theta, monkeypatch):
     """ZI sparse: _log_prob_unified must equal the legacy expression
     bit-identically."""
     svgd, sparse_obs, rewards = zi_svgd_and_pmf
-    monkeypatch.setattr(svgd, "model", _SharedForward(svgd.model))
+    shared = _SharedForward(svgd.model)
+    monkeypatch.setattr(svgd, "model", shared)
     actual = float(svgd._log_prob_unified(theta, rewards=jnp.asarray(rewards)))
     expected = _reference_log_prob_unified(svgd, theta, rewards=jnp.asarray(rewards))
+    assert shared.hits >= 1, "both sides must sum the SAME model output"
 
     assert actual == expected, (
         f"ZI: actual {actual!r} != expected {expected!r} (diff={actual-expected:g})"
@@ -243,9 +251,11 @@ def test_log_prob_unified_bit_identity_non_zi(non_zi_svgd, theta, monkeypatch):
     """Non-ZI dense: _log_prob_unified must equal the legacy
     expression bit-identically."""
     svgd, obs = non_zi_svgd
-    monkeypatch.setattr(svgd, "model", _SharedForward(svgd.model))
+    shared = _SharedForward(svgd.model)
+    monkeypatch.setattr(svgd, "model", shared)
     actual = float(svgd._log_prob_unified(theta))
     expected = _reference_log_prob_unified(svgd, theta)
+    assert shared.hits >= 1, "both sides must sum the SAME model output"
 
     assert actual == expected, (
         f"non-ZI: actual {actual!r} != expected {expected!r} "

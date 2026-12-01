@@ -22,7 +22,11 @@ It prints the resolved mode first, then one line per problem:
     exit5-not-allowed: <f>  rc 5 and the file not in the exit-5 allow-list
     failed: <f>             a failed or errored testcase
   cross-file:
-    missing-shard: <name>   expected shard without DONE (or absent)
+    missing-shard: <name>   expected shard without DONE (or absent); the
+                            seeding groups come from the mode (suite {1},
+                            derisk {0, 1}), not from the artifacts present
+    unexpected-shard: <name>  a shard artifact of a seeding group the mode
+                            does not have
     union-mismatch: <f>     a git-listed file in no shard, a file in two
                             shards, or a shard file not in the git list
     collection-mismatch: <f>  git list != collected U module_skipped U allow-list
@@ -111,7 +115,12 @@ def aggregate_suite(mode, root, expected, gl, allow5, problems):
         m = SHARD_RE.match(name)
         if m and m.group("mode") == mode:
             shards[name] = (int(m.group("seeding")), int(m.group("shard")))
-    groups = sorted({s for s, _ in shards.values()}) or ([1] if mode == "suite" else [0, 1])
+    # The seeding groups come from the MODE, not from the artifacts present, so a
+    # wholly missing group is reported as missing (phase 0a review, m8).
+    groups = [1] if mode == "suite" else [0, 1]
+    for name, (s, _) in shards.items():
+        if s not in groups:
+            problems.append(f"unexpected-shard: {name}")
     per_group = expected // max(1, len(groups)) if expected else None
     collect = None
     for name in shards:

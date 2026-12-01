@@ -70,7 +70,7 @@ def test_rate_blowup_penalty_shapes():
 
 # --------------------------------------------------------------------------- integration
 # OI-130: on Linux CI these two tests need more than 12 GB of real memory
-# (deterministic in 9 of 9 reruns), so they are skipped there. They still
+# (deterministic: killed in 6 of 6 reruns without the rlimit), so they are skipped there. They still
 # run, and pass, on macOS.
 LINUX_MEMORY_SKIP = pytest.mark.skipif(
     sys.platform.startswith("linux"),

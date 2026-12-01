@@ -8,9 +8,10 @@ name: native-tests
 
 #   3. (phase 0a, plans-and-findings/core-ssot-p0a-prerequisites-plan.md) the broad
 #      pytest suite in shards, a seed sweep, reruns and Linux probes, collected by an
-#      aggregate job. The suite shards and the aggregate run on every push, pull
-#      request and dispatch: a push or pull_request has no inputs, so its mode
-#      resolves to 'suite', and the aggregate fails the run on any reason line.
+#      aggregate job. The suite shards and the aggregate run on pushes to master
+#      and stage* branches, on every pull request, and on dispatch: a push or
+#      pull_request has no inputs, so its mode resolves to 'suite', and the
+#      aggregate fails the run on any reason line.
 #      The other modes are dispatch-only:
 #        gh workflow run native-tests.yml --ref <branch> -f mode=derisk|sweep|rerun|suite
 

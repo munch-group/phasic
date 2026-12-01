@@ -526,3 +526,78 @@ fix, then rerun group 2 and ALL cycles from the new tip (§4.3 "Reruns").
   16.2-16.3 min, floor 20.1 min.
 - Next: a new suite dispatch on the new tip, then all four probe cycles again
   (`*-r3`) from it.
+
+### Batch 4 final CI round (2026-11-30, base `39631e2d`)
+
+- `mode=suite`, run 46521843288 on `39631e2d`: **green**, 0 problem lines
+  (shards 18-26 min).
+- Probe cycles from `39631e2d` (branches `*-r3`, one probe commit each, parent
+  `39631e2d`), all **pass**, each printing exactly its expected line:
+  c2 46527176901 (`exit5-not-allowed` + the listed `collection-mismatch`),
+  c3 46527197067 (`unusable`), c5 46527167201 (push event, mode suite,
+  `failed`, conclusion failure), c6 46527211850 (`killed`). c2, c3 and c6 were
+  dispatched back to back and none was cancelled.
+- Correction to earlier sections (review m1): "on every push" is inexact. The
+  suite runs on pushes to master and `stage*` branches, on every pull request
+  and on dispatch (`push: branches: [master, "stage*"]`); plan §2.5 promised
+  push and PR events, not every branch.
+
+### Implementation review (2026-12-01)
+
+One Opus review of the whole phase (diff `master...39631e2d`), run with nothing
+else running; full report:
+[core-ssot-p0a-implementation-review.md](core-ssot-p0a-implementation-review.md).
+Verdict **CHANGES REQUIRED**: no blockers, 1 major, 12 minors, 10 nits. The CI
+pipeline held up: no way found for a suite run to go green with a file failed,
+killed, missing, run twice or unusable.
+
+User decision (2026-12-01): fix M1 and the cheap minors; register a slow CI
+tier instead of building it. Done in this commit:
+- **M1** (major): runcap left its child running, unwatched, when runcap itself
+  got SIGINT/SIGTERM (the child runs in its own session). runcap now traps
+  SIGINT, SIGTERM and SIGHUP, kills the whole tree, prints
+  `KILLED: signal N` and exits 128+N; any other exception also kills the tree.
+  Reproduced before the fix (a `sleep` child survived with ppid 1) and
+  verified after (rc 130, no survivor). New self-test cases (SIGINT, SIGTERM)
+  FAIL on the old runcap (survivors found) and pass on the new one; they wait()
+  rather than communicate(), because survivors holding the pipes made
+  communicate() hide them.
+- **m2**: the OI-125 pin has `raises=AssertionError` and prints its numbers.
+  The Linux discretize-pin coverage gap is stated in OI-128 (`raises=` cannot
+  separate a regression from the 1-ulp difference there).
+- **m10**: `_SharedForward` keys on theta, `times` identity and rewards; both
+  bit-identity tests now assert the cache was hit (sharing still happens:
+  6/6 pass).
+- **m9**: `list_sample_sites.py` walks each file's syntax tree: any
+  default_rng / RandomState / SeedSequence / bit-generator call with a missing
+  or None seed (multi-line and keyword forms included); 16 synthetic cases
+  right; the real tree still has 0 problems.
+- **m8**: `aggregate.py` takes the seeding groups from the mode, reports a
+  missing group by its own shard names, and reports an `unexpected-shard`;
+  two new self-test cases.
+- **m1, m3, m6, m12, nit 3**: records corrected (workflow header, OI-062,
+  the slow tests' comments and OI-134, OI-129 moved to Closed with
+  `9a5b8ca7`, master plan "v8", the OI-130 evidence count).
+- **m7** (plan §11.11): phase 0a's affected-notebook list is EMPTY:
+  `git diff master -- src/ docs/` is 0 lines, and `scripts/nbscan.py`'s labels
+  are those of later phases (P2 trace API, P4 moments, P5, P6 StateIndexer and
+  graph_cache, P7 add_epoch, P8 joint, P12 user C++), with no 0a pattern.
+- **m11**: deviation from §11.2 recorded: run_suite writes an untracked test
+  file's warning to stderr and `untracked.txt`, not as a status line (a status
+  line would break the aggregate and compare parsers).
+- Registered: **OI-136** (slow CI tier, m3) and **OI-137** (the remaining
+  minor follow-ups and the nits).
+- `selftest_tools.py`: 0 failed checks.
+- **Local gate on this content (review m4)**, `/Users/kmt/phasic/.gate_p0a_final`
+  vs `.gate_master_p0a`, macOS: **GATE PASS**, 3342 passed / 0 failed / 113
+  skipped-or-xfailed (baseline 3331 / 4 / 112). Allowed changes (6, declared
+  with `--allow-change`): the 3 renamed `test_ci_methods` ids, the OI-125 pin
+  (xfail), and the two OI-134 tests now marked `slow`
+  (`test_callback_svgd_frontdoor_default_runs_exact`,
+  `test_formula_svgd_frontdoor_default_runs_exact`, deselected). Test time
+  61.0 vs 64.8 min. Wall time 141 min instead of ~79: the Mac was in clamshell
+  sleep from 10:15:33 and from 11:08:13 (`pmset -g log`); runcap times by the
+  wall clock, so e.g. `test_weight_state_propagation.py` shows 946 s while
+  pytest reports "3 passed in 0.02s". Outcomes are unaffected. Side effect,
+  registered in OI-137: a long sleep can make runcap's wall-clock timeout kill
+  a healthy file.

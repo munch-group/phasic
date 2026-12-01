@@ -16,11 +16,13 @@ Checks, on synthetic inputs only (no test suite run):
   a file absent from durations is still assigned;
 - runcap.py: kills a new-session over-cap grandchild, kills an orphan,
   preserves rc 3 with an orphan, terminates while its child keeps forking,
+  kills the whole tree and exits 128+N when it gets SIGINT or SIGTERM itself,
   prints "rlimit not applied" where the OS refuses.
 Exit 1 on any failed check.
 """
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -29,6 +31,8 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 PY = sys.executable
+# runcap under test (override to check that a self-test case can fail on an old version)
+RUNCAP = os.environ.get("SELFTEST_RUNCAP", os.path.join(HERE, "runcap.py"))
 FAILS = []
 
 
@@ -227,6 +231,22 @@ def test_aggregate():
                      [rows[1]] if i == 1 else [okrows[0]], collected=c2 if (s, i) == (1, 1) else None)
     r = agg("derisk", art6, 4, gl2, exit5)
     check("aggregate derisk records without failing", r.returncode == 0 and "failed:" in r.stdout, r.stdout[-300:])
+    # a wholly missing seeding group is reported by its own shard names (review m8)
+    art6b = os.path.join(tmp, "a6b")
+    for i in (1, 2):
+        make_dir(os.path.join(art6b, f"suite-derisk-s1-shard{i}"), [okrows[0]] if i == 1 else [],
+                 collected=c2 if i == 1 else None)
+    r = agg("derisk", art6b, 4, gl2, exit5)
+    check("aggregate derisk names the missing seeding group's shards",
+          "missing-shard: suite-derisk-s0-shard1" in r.stdout
+          and "missing-shard: suite-derisk-s0-shard2" in r.stdout
+          and "missing-shard: suite-derisk-s1-shard3" not in r.stdout, r.stdout[-300:])
+    art6c = os.path.join(tmp, "a6c")
+    make_dir(os.path.join(art6c, "suite-suite-s1-shard1"), okrows, collected=c2)
+    make_dir(os.path.join(art6c, "suite-suite-s0-shard1"), okrows)
+    r = agg("suite", art6c, 1, gl2, exit5)
+    check("aggregate suite fails on a shard of a seeding group it does not have",
+          r.returncode != 0 and "unexpected-shard: suite-suite-s0-shard1" in r.stdout, r.stdout[-300:])
     art7 = os.path.join(tmp, "a7")
     os.makedirs(os.path.join(art7, "sweep-x"))
     with open(os.path.join(art7, "sweep-x", "summary.tsv"), "w") as fh:
@@ -320,6 +340,38 @@ def test_runcap():
     left = run(["ps", "-A", "-o", "command="]).stdout.count("time.sleep(30)")
     check("runcap kill loop terminates while the child keeps forking, nothing left",
           p.returncode == 137 and dt < 60 and left == 0, f"rc {p.returncode} {dt:.0f}s left {left}")
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        # a unique sleep duration tags the tree (a plain `sleep` child survives an
+        # interrupted runcap without the fix: it is in its own session)
+        dur = f"{57 + int(sig)}.{os.getpid() % 1000:03d}"
+        tag = f"sleep {dur}"
+        errf = tempfile.TemporaryFile()
+        rp = subprocess.Popen([PY, RUNCAP, "--mb", "4000", "--timeout", "120", "--no-rlimit", "--",
+                               "sh", "-c", f"sleep {dur} & sleep {dur}; wait"],
+                              stdout=subprocess.DEVNULL, stderr=errf)
+        time.sleep(3)
+        rp.send_signal(sig)
+        # wait(), not communicate(): survivors would hold a pipe open and make
+        # communicate() wait for them, hiding them from the count below
+        try:
+            rp.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            rp.kill()
+            rp.wait()
+        time.sleep(1)
+        errf.seek(0)
+        err = errf.read().decode(errors="replace")
+        left = sum(1 for l in run(["ps", "-A", "-o", "command="]).stdout.splitlines() if l.strip() == tag)
+        check(f"runcap kills its whole tree and exits 128+N on its own {sig.name}",
+              rp.returncode == 128 + int(sig) and f"KILLED: signal {int(sig)}" in err and left == 0,
+              f"rc {rp.returncode} left {left} {err[-160:]}")
+        errf.close()
+        for line in run(["ps", "-A", "-o", "pid=,command="]).stdout.splitlines():
+            if line.split(None, 1)[1:] == [tag]:
+                try:
+                    os.kill(int(line.split()[0]), signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
     p, _ = runcap(f"import time\n{ALLOC}\n", mb=300, timeout=40, rlimit=True)
     if sys.platform == "darwin":
         check("runcap reports 'rlimit not applied' on macOS", "rlimit not applied" in p.stderr)

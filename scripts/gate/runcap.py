@@ -21,6 +21,11 @@ usage: runcap.py [--mb N] [--timeout S] [--no-rlimit] -- cmd ...
 - Exit code: the main child's, or 137 after a kill. The last stderr line is
   "[runcap] exit RC, peak RSS M MB, Ts" (plus ", peak VSZ V MB" on Linux) or
   "[runcap] KILLED: reason".
+- If runcap itself gets SIGINT, SIGTERM or SIGHUP (Ctrl-C, `timeout`, a closed
+  terminal), it kills the whole tree first and exits 128+N with
+  "[runcap] KILLED: signal N". The child runs in its own session, so without
+  this it would keep running unwatched (phase 0a review, M1). Any other
+  unexpected exception in runcap also kills the tree before propagating.
 """
 import ctypes
 import os
@@ -152,7 +157,37 @@ def kill_tree(me, main_pid, seen):
     return len(stopped)
 
 
+class _Interrupted(Exception):
+    def __init__(self, signum):
+        super().__init__(signum)
+        self.signum = signum
+
+
+def _on_signal(signum, frame):
+    raise _Interrupted(signum)
+
+
+TRAPPED = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+
+
+def _cleanup(me, child, seen):
+    """Kill the whole tree after runcap itself was interrupted."""
+    for s in TRAPPED:
+        signal.signal(s, signal.SIG_IGN)
+    if child is None:
+        return
+    kill_tree(me, child.pid, seen)
+    try:
+        child.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        pass
+    if IS_LINUX:
+        reap_orphans(me, child.pid, scan({me}))
+
+
 def main():
+    for s in TRAPPED:
+        signal.signal(s, _on_signal)
     mb, timeout, rlimit, cmd = parse_args(sys.argv[1:])
     limit = mb * 1024 * 1024
     me = os.getpid()
@@ -164,9 +199,24 @@ def main():
         except OSError:
             log("subreaper not set")
 
-    child = subprocess.Popen(cmd, preexec_fn=make_preexec(limit, rlimit))
-    t0 = time.time()
     seen = {}
+    child = None
+    try:
+        child = subprocess.Popen(cmd, preexec_fn=make_preexec(limit, rlimit))
+        watch(me, child, limit, mb, timeout, seen)
+    except _Interrupted as e:
+        _cleanup(me, child, seen)
+        log(f"KILLED: signal {e.signum}")
+        sys.exit(128 + e.signum)
+    except SystemExit:
+        raise
+    except BaseException:
+        _cleanup(me, child, seen)
+        raise
+
+
+def watch(me, child, limit, mb, timeout, seen):
+    t0 = time.time()
     peak_rss = peak_vsz = 0
     reason = None
     while child.poll() is None:
