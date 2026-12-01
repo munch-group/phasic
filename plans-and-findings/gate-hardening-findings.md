@@ -267,4 +267,15 @@ kill`, then exit 0).
 Re-gate: the partial local gate and probe cycle 6 are not repeated, because
 the fixes touch only runcap's blind and kill paths, which the self-tests cover
 and healthy runs do not take. CI: one `mode=derisk` dispatch on the fix
-commit, the only CI job that runs `selftest_tools.py` (pending, user).
+commit, the only CI job that runs `selftest_tools.py`.
+
+- **Result:** `mode=derisk`, run 46734048305 on `e0b5aaef`: **green**.
+  Aggregate prints `mode: derisk` and `summary: 0 problem line(s)`; 10 shards
+  (seeding 0 and 1) took 17-34 min.
+- **Linux self-test:** `linux-probes` ran `selftest_tools.py` on Ubuntu:
+  **69 ok, 0 failed checks** (the 66 of the first derisk run plus
+  (vii)-(ix)), with (i)-(ix) all ok. This includes the session-id fallback
+  next to the Linux subreaper (vii).
+- **JAX probe:** `exit 0, peak RSS 592 MB, 9s`.
+- **Batch 1 (with the review fixes): gate MET.** It is ready to merge when the
+  user permits.
