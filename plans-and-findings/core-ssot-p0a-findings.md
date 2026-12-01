@@ -601,3 +601,112 @@ tier instead of building it. Done in this commit:
   pytest reports "3 passed in 0.02s". Outcomes are unaffected. Side effect,
   registered in OI-137: a long sleep can make runcap's wall-clock timeout kill
   a healthy file.
+
+## Post-merge close-out (2026-12-01)
+
+**Merge.** The user merged `refactor/p0a-prerequisites` (`59ddf1a0`) into master with
+`--no-ff` (merge commit `c5065991`), pushed master, and deleted the 17 probe
+branches on GitHub (`git ls-remote` shows none).
+
+**Final CI round on `59ddf1a0`** (the merged branch tip): `mode=suite` run
+46634674931 green, 0 problem lines (shards 16-25 min); probe cycles from
+`59ddf1a0` (branches `*-r4`), each printing exactly its expected line: c2
+46641975270 (`exit5-not-allowed` + listed `collection-mismatch`), c3
+46642069996 (`unusable`), c5 46641920188 (push, mode suite, `failed`), c6
+46642085672 (`killed`). Together with the local gate on the same content
+(GATE PASS, above) and the review's M1 fixed, plan §6 is met.
+
+### D-3 / OI-111: stale local branches (list and evidence BEFORE any change)
+
+Recomputed on master `c5065991` (read-only script; refs shared by all worktrees):
+72 local branches; **47 candidates** (32 merged by ancestry, 15 squash-merged with a cumulative patch-id match against master's non-merge commits since 2026-07-01, the method of `experiments/core_ssot/p0a_review1/patchid_probe.sh`); 1 kept (no patch-id match); 24 excluded. This matches the plan's count of 2026-11-27 (48 = 32 + 16, of which 15 matched and `derisk/batchH-final-epoch` is kept). No `archive/*` tag existed before.
+
+Each candidate gets a LOCAL lightweight tag `archive/<branch>` at its tip (never
+pushed, per D-3), the tag is checked to equal the tip, then the branch is deleted
+with `git branch -D`.
+
+| Branch | Tip | Evidence |
+|---|---|---|
+| `b3-discrete-theta-adjoint` | `ce9b297620` | squash-merged: cumulative patch-id of 8 commit(s) = master commit c0cb9de1 |
+| `b3/batch0-skeleton` | `f84ef1dd80` | squash-merged: cumulative patch-id of 6 commit(s) = master commit d2cca7ab |
+| `b3/batchA-rewards` | `1ee12b3f1e` | squash-merged: cumulative patch-id of 2 commit(s) = master commit 798ddcaa |
+| `b3/batchB-formula` | `d6bb0c9900` | squash-merged: cumulative patch-id of 6 commit(s) = master commit c6cc38b9 |
+| `b3/batchC-callback` | `88e5cc687e` | squash-merged: cumulative patch-id of 6 commit(s) = master commit 35a17364 |
+| `b3/batchD-tier1` | `89f040d191` | squash-merged: cumulative patch-id of 8 commit(s) = master commit 164e2758 |
+| `b3/batchE-baked-exact` | `5ecf0245ed` | squash-merged: cumulative patch-id of 5 commit(s) = master commit c475a78c |
+| `b3/batchF-static-dispatch` | `05fcc5beba` | squash-merged: cumulative patch-id of 3 commit(s) = master commit eaf86e82 |
+| `b3/batchG1-svgd-daisy-plumbing` | `f808aaf06e` | squash-merged: cumulative patch-id of 4 commit(s) = master commit 0c052cfe |
+| `b3/batchG2-multivariate` | `c7dbd79d21` | squash-merged: cumulative patch-id of 5 commit(s) = master commit f73d0650 |
+| `b3/batchH-final-epoch` | `088259dadd` | squash-merged: cumulative patch-id of 10 commit(s) = master commit ecd708fc |
+| `b3/d1-e2-synthetic-guard` | `e19fb5320f` | squash-merged: cumulative patch-id of 5 commit(s) = master commit dac5fe8c |
+| `batch2/free-epoch-model` | `9e7d213230` | merged by ancestry |
+| `chore/disable-pmf-from-graph-parameterized` | `f7ea75ceaa` | merged by ancestry |
+| `derisk/d1-scc-adjoint` | `540df3eb6b` | squash-merged: cumulative patch-id of 9 commit(s) = master commit a5bb71e1 |
+| `derisk/d4-mpfr-sweep` | `a0d7cb3e57` | squash-merged: cumulative patch-id of 2 commit(s) = master commit 7371a369 |
+| `derisk/discretize-cpp` | `2de18c3992` | merged by ancestry |
+| `derisk/svgd-lrt-fix-a` | `2f60ea372c` | merged by ancestry |
+| `fd-b3-derisk` | `1508fc4e82` | merged by ancestry |
+| `fd-b3-experiments` | `c4e7384243` | squash-merged: cumulative patch-id of 17 commit(s) = master commit a8906862 |
+| `fix/category-a-defects` | `fc5458c7ce` | merged by ancestry |
+| `fix/constant-parameterized-consistency` | `a39afc1770` | merged by ancestry |
+| `fix/dph-was-dph-consistency` | `2f60ea372c` | merged by ancestry |
+| `fix/epoch-build-cost` | `fd531db514` | merged by ancestry |
+| `fix/epoch-default-prior` | `504c6c953e` | merged by ancestry |
+| `fix/epoch-layout-notice` | `d38e5cc68e` | merged by ancestry |
+| `fix/epoch-normalization` | `656beb41b4` | merged by ancestry |
+| `fix/epoch-tuple-prior` | `bfc5dc6e92` | merged by ancestry |
+| `fix/fd-domain-steps` | `db452c1f28` | merged by ancestry |
+| `fix/ffi-cache-eviction` | `eab00e7b88` | merged by ancestry |
+| `fix/ffi-stale-graph-cache` | `607fdbfc70` | merged by ancestry |
+| `fix/from-serialized-find-vertex` | `abb91b48da` | merged by ancestry |
+| `fix/gauss-prior-lower` | `70242ee5a6` | merged by ancestry |
+| `fix/is-discrete-propagation` | `7c775bcb3a` | merged by ancestry |
+| `fix/jacobian-precond-notice` | `e065abe710` | merged by ancestry |
+| `fix/joint-prob-callback` | `62c6cea744` | merged by ancestry |
+| `fix/joint-prob-tickets-1` | `44f2992473` | merged by ancestry |
+| `fix/probmatch-input-check` | `1e488fdc32` | merged by ancestry |
+| `fix/svgd-compiled-cache` | `a1b61cca25` | merged by ancestry |
+| `fix/svgd-robustness-and-lrt` | `2524bc342d` | merged by ancestry |
+| `fix/theta-mean-constrained` | `bc851e2cb6` | merged by ancestry |
+| `fix/tl-destructor-order` | `2dc4f60f02` | merged by ancestry |
+| `fix/tot-reward-trash` | `86e1f8ac24` | merged by ancestry |
+| `fix/vertex-is-aux-init` | `cc808272da` | merged by ancestry |
+| `numerical-refactor-fd-weight-mode` | `dec3a244ba` | merged by ancestry |
+| `plan/svgd-lrt-canonical` | `3a35cb0b03` | merged by ancestry |
+| `refactor/discretize-cpp-ssot` | `6ba3f701da` | merged by ancestry |
+
+Kept: `derisk/batchH-final-epoch` (no patch-id match (5 unmerged commit(s))).
+Excluded: master; the branches checked out in worktrees (`exp/fd-step-prototype`, `fix/discrete-negative-pmf`, `fix/fixed-value-under-positive`, `fix/graph-cache-stale`, `fix/single-betaprior-transform`, `refactor/p0a-prerequisites`); and the 17 local phase 0a probe branches (`ci-probe/*`, `stage-ci-probe-*`), which plan §11.11 deletes separately (throwaway commits, never merged).
+
+
+**D-3 applied (2026-12-01).** All 47 candidates: tag `archive/<branch>` created at the
+recorded tip, tag == tip verified, branch deleted with `git branch -D`; an
+independent re-check afterwards found every tag equal to its recorded tip and no
+archived branch left (0 problems). 47 `archive/*` tags exist, all local (not
+pushed). Restore a branch with `git branch <name> archive/<name>`.
+
+**Probe branches (§11.11).** The 17 local probe branches were deleted (tips
+below, recoverable until git gc):
+
+- `ci-probe/oi129` `c4f89a88e3`
+- `ci-probe/p0a-c2` `7e6d270152`
+- `ci-probe/p0a-c2-r2` `079b57405c`
+- `ci-probe/p0a-c2-r3` `57ac31fb32`
+- `ci-probe/p0a-c2-r4` `dd2e77e8f6`
+- `ci-probe/p0a-c3` `76c9c0a35e`
+- `ci-probe/p0a-c3-r2` `f4008a1262`
+- `ci-probe/p0a-c3-r3` `6e1be72615`
+- `ci-probe/p0a-c3-r4` `3e2210d669`
+- `ci-probe/p0a-c6` `05e8c44d07`
+- `ci-probe/p0a-c6-r2` `29ffb03d3a`
+- `ci-probe/p0a-c6-r3` `82f4242a7e`
+- `ci-probe/p0a-c6-r4` `6f56f54b9a`
+- `stage-ci-probe-p0a-c5` `a9fa146352`
+- `stage-ci-probe-p0a-c5-r2` `100ce5d9e1`
+- `stage-ci-probe-p0a-c5-r3` `a0045e647e`
+- `stage-ci-probe-p0a-c5-r4` `567fc30b3a`
+
+Local branches left: master, `derisk/batchH-final-epoch` (kept, no patch-id
+match), the five kept worktrees' branches, `refactor/p0a-prerequisites` (merged;
+checked out in this phase's worktree) and `p0a-closeout` (this close-out).
+
