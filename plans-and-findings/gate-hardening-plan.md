@@ -1,17 +1,26 @@
 # Gate hardening before phase 0b (OI-137 items, OI-135 measurement)
 
-Status: **v2, 2026-12-01: plan review folded in; Batch 1 ready for sign-off; Batch 2 needs its own review.** Base: master `4e4c0047`
+Status: **v2, 2026-12-01. Batch 1 SIGNED OFF by the user (2026-12-01), to be built in a fresh session. Batch 2 (design v2) needs its own review before it is built.** Base: master `4e4c0047`
 (phase 0a merged and closed out). Worktree:
 `/Users/kmt/phasic/.claude/worktrees/gate-hardening`, branch
 `worktree-gate-hardening`.
 
 ## 0. Copy-paste prompt for a fresh session
 
-> Read `plans-and-findings/gate-hardening-plan.md` (this file),
+> Enter the existing worktree with EnterWorktree
+> path=/Users/kmt/phasic/.claude/worktrees/gate-hardening (branch
+> `worktree-gate-hardening`, plan commits on top of master `4e4c0047`). Read
+> `plans-and-findings/gate-hardening-plan.md` (v2; §5 Batch 1 is SIGNED OFF),
+> its review `plans-and-findings/gate-hardening-plan-review.md`,
 > `OPEN-ITEMS.md` rows OI-135 and OI-137, `scripts/README.md`, and the end of
 > `plans-and-findings/core-ssot-p0a-findings.md` (the review and close-out
-> sections). Then implement the batch named in §5 that is not yet DONE, in the
-> worktree named above (enter it with EnterWorktree path=...). Rules: memory-cap
+> sections). Then implement §5 **Batch 1** exactly as specified (runcap clock
+> and blind watchdog with a `ps`-free process-group kill; run_suite/rerun/
+> compare fixes and `source.txt`; self-tests (i)-(vi), each first shown to fail
+> on the old tools from `git archive 4e4c0047 scripts/gate`), run its gate, write
+> `plans-and-findings/gate-hardening-findings.md`, commit named paths only, and
+> hand me the push and dispatch commands (suite, derisk, cycle-6 probe). Do NOT
+> build Batch 2: it needs its own design review first. Rules: memory-cap
 > every run with `scripts/gate/runcap.py` (on macOS only the RSS watchdog
 > protects); one heavy run at a time; never run a reviewer alongside a test
 > run; never edit notebooks; never `git add -A`; keep gate result directories
