@@ -678,3 +678,35 @@ with `git branch -D`.
 Kept: `derisk/batchH-final-epoch` (no patch-id match (5 unmerged commit(s))).
 Excluded: master; the branches checked out in worktrees (`exp/fd-step-prototype`, `fix/discrete-negative-pmf`, `fix/fixed-value-under-positive`, `fix/graph-cache-stale`, `fix/single-betaprior-transform`, `refactor/p0a-prerequisites`); and the 17 local phase 0a probe branches (`ci-probe/*`, `stage-ci-probe-*`), which plan §11.11 deletes separately (throwaway commits, never merged).
 
+
+**D-3 applied (2026-12-01).** All 47 candidates: tag `archive/<branch>` created at the
+recorded tip, tag == tip verified, branch deleted with `git branch -D`; an
+independent re-check afterwards found every tag equal to its recorded tip and no
+archived branch left (0 problems). 47 `archive/*` tags exist, all local (not
+pushed). Restore a branch with `git branch <name> archive/<name>`.
+
+**Probe branches (§11.11).** The 17 local probe branches were deleted (tips
+below, recoverable until git gc):
+
+- `ci-probe/oi129` `c4f89a88e3`
+- `ci-probe/p0a-c2` `7e6d270152`
+- `ci-probe/p0a-c2-r2` `079b57405c`
+- `ci-probe/p0a-c2-r3` `57ac31fb32`
+- `ci-probe/p0a-c2-r4` `dd2e77e8f6`
+- `ci-probe/p0a-c3` `76c9c0a35e`
+- `ci-probe/p0a-c3-r2` `f4008a1262`
+- `ci-probe/p0a-c3-r3` `6e1be72615`
+- `ci-probe/p0a-c3-r4` `3e2210d669`
+- `ci-probe/p0a-c6` `05e8c44d07`
+- `ci-probe/p0a-c6-r2` `29ffb03d3a`
+- `ci-probe/p0a-c6-r3` `82f4242a7e`
+- `ci-probe/p0a-c6-r4` `6f56f54b9a`
+- `stage-ci-probe-p0a-c5` `a9fa146352`
+- `stage-ci-probe-p0a-c5-r2` `100ce5d9e1`
+- `stage-ci-probe-p0a-c5-r3` `a0045e647e`
+- `stage-ci-probe-p0a-c5-r4` `567fc30b3a`
+
+Local branches left: master, `derisk/batchH-final-epoch` (kept, no patch-id
+match), the five kept worktrees' branches, `refactor/p0a-prerequisites` (merged;
+checked out in this phase's worktree) and `p0a-closeout` (this close-out).
+
