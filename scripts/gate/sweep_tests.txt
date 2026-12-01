@@ -1,0 +1,7 @@
+# Node ids for the CI seed sweep (mode=sweep, plan §2.5); from phase 0a Batch 0.
+tests/pytest/inference/test_mcmc_accuracy.py::TestErlang2Posterior::test_two_param_recovery
+tests/pytest/inference/test_svgd_correctness.py::test_basic_convergence
+tests/pytest/inference/test_svgd_correctness.py::test_positive_constraint
+tests/pytest/test_reward_validation.py::test_svgd_runs_silently_on_partial_coverage_with_introspection
+tests/pytest/inference/test_log_prob_unified_bit_identity.py::test_log_prob_unified_bit_identity_zi[theta0]
+tests/pytest/inference/test_svgd_api_parity.py::test_graph_svgd_and_direct_svgd_agree

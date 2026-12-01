@@ -1,0 +1,6 @@
+# Test files allowed to exit 5 (no tests collected) in a run_suite.sh run (plan §2.5).
+# Any other exit-5 file is reported as exit5-not-allowed. These three contain no
+# active tests (commented out or empty).
+tests/pytest/test_mcmc.py
+tests/pytest/test_svgd.py
+tests/pytest/test_trace_recording.py

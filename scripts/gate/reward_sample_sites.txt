@@ -1,0 +1,10 @@
+# Sample sites on REWARD-TRANSFORMED graphs (graphs returned by reward_transform()),
+# whose seeded draws stay address-dependent until phase 0b fixes the edge order
+# ("0b-dependent"; phase 0a plan §2.4). One line per site: <file>:<line>  <note>.
+#
+# Kept by hand: static detection is not attempted. Searched 2026-11-29 (phase 0a
+# Batch 1): every tests/pytest file that calls both reward_transform() and a
+# sampler (test_reward_validation, test_discrete_row_sum,
+# test_notebook_model_recovery, test_graph) samples from the ORIGINAL graph, not
+# from a reward-transformed one, so the list is empty today. Add a line when a
+# test starts sampling from a reward_transform() result.

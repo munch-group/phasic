@@ -109,18 +109,23 @@ class TestPlotCi:
         assert len(line) == len(fitted_svgd.history)
         assert line[-1] == pytest.approx(
             fitted_svgd.map_estimate_from_particles()[0][0], rel=1e-12)
-        assert ax.get_ylabel().startswith("MAP")
+        # OI-060: plot_ci puts this text in the TITLE (the y-label is
+        # 'Parameter value'), e.g. 'MAP and 95% HPD'.
+        assert ax.get_title().startswith("MAP")
 
     def test_mean_line(self, fitted_svgd):
         ax = fitted_svgd.plot_ci(return_fig=True, estimate="mean")
         assert ax.lines[0].get_ydata()[-1] == pytest.approx(
             float(fitted_svgd.get_results()["theta_mean"][0]), rel=1e-12)
 
-    @pytest.mark.parametrize("ci_method,label", [
-        ("kde", "HDR"), ("hpd", "HPD"), ("percentile", "CI")])
-    def test_ci_methods(self, fitted_svgd, ci_method, label):
+    @pytest.mark.parametrize("ci_method,title", [
+        ("kde", "MAP and 95% KDE HPD"), ("hpd", "MAP and 95% HPD"),
+        ("percentile", "MAP and 95% CI")])
+    def test_ci_methods(self, fitted_svgd, ci_method, title):
+        # OI-060: the exact title (a substring check would let "HPD" match
+        # "KDE HPD"); plot_ci sets it from the estimate, level and method.
         ax = fitted_svgd.plot_ci(return_fig=True, ci_method=ci_method)
-        assert label in ax.get_ylabel()
+        assert ax.get_title() == title
 
     def test_rejects_unknown_options(self, fitted_svgd):
         with pytest.raises(ValueError, match="estimate"):

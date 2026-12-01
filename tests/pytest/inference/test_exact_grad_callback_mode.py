@@ -308,6 +308,14 @@ def test_callback_vmap_jit_composition():
     np.testing.assert_array_equal(g_jit, g_vmap)
 
 
+# slow (OI-134): the default particle initialisation (log-scale, sd=5) is
+# sampled on purpose (batch E lesson: SVGD-facing tests sample the REAL
+# initialisation), and it puts particles at 1e5-5e6 for rates near 1.5, deep in
+# the unguarded continuous-PDF slow band: 70-340 s for 2 iterations, and stalls
+# past 40 min on some Linux CI runners. Kept unchanged, but out of the CI suite
+# and the local gate (both -m "not slow"): it runs only by hand
+# (pytest -m slow) until a slow CI tier exists (OI-136).
+@pytest.mark.slow
 def test_callback_svgd_frontdoor_default_runs_exact(monkeypatch):
     """Front-door svgd with callback= (explicit theta_dim REQUIRED for
     callback mode -- _resolve_inference_theta_dim raises otherwise),

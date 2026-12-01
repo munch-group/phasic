@@ -1,0 +1,2 @@
+# Per-file wall-clock limits for run_suite.sh (plan §2.1): <test file> <seconds>
+# Overrides --file-timeout for that file. Reasons go in a comment on the same line.

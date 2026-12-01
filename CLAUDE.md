@@ -281,6 +281,13 @@ The root `Makefile` is a standalone one-off compile of an experimental file (`ja
 
 ## Tests
 
+**Suite gate and seeding (phase 0a):** run the suite memory-capped, one
+process per file, with `scripts/gate/run_suite.sh --out <dir outside any
+worktree>`, and compare runs with `scripts/gate/compare.py`; see
+`scripts/README.md`. Test seeding is in `tests/pytest/_seeding_plugin.py`
+(on by default; `PHASIC_TEST_SEEDING=0` turns it off). On macOS no memory rlimit applies, so runcap's RSS
+watchdog is the only cap there.
+
 ```bash
 pixi run test                                        # full suite (also converts tutorial notebooks to scripts first)
 pixi run pytest tests/pytest/                        # pytest only

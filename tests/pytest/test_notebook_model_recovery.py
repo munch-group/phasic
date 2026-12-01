@@ -59,6 +59,7 @@ property of the fit rather than something a test should freeze.
 """
 import os
 import random
+import sys
 from functools import partial
 from itertools import combinations_with_replacement
 
@@ -481,7 +482,10 @@ def test_reward_transformed_likelihood_peaks_at_truth(nr_samples,
     assert_truth_is_local_max(graph, REWARD_TRUE, data, rewards=rewards)
 
 
-@pytest.mark.xfail(strict=True, reason=(
+# OI-131: on Linux CI this test XPASSes (the posterior covers the truth there),
+# so the xfail is strict on macOS only.
+@pytest.mark.xfail(strict=not sys.platform.startswith("linux"), reason=(
+    "OI-131 (strict off Linux only). "
     "SETTLED DEFECT, not a budget limit (b3-budget-vs-defect-findings.md "
     "section 1). With an off-truth prior the posterior is UNDER-DISPERSED "
     "and its 95% HPD misses the true 7.0. More ITERATIONS make it WORSE: "

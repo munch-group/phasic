@@ -333,6 +333,13 @@ def test_formula_vmap_jit_composition():
     np.testing.assert_array_equal(g_jit, g_vmap)
 
 
+# slow (OI-134): the default particle initialisation is sampled on purpose (the
+# E lesson below) and puts particles deep in the unguarded continuous-PDF slow
+# band: ~150 s for 2 iterations on Linux, and it stalled past 40 min on some
+# Linux CI runners. Kept unchanged, but out of the CI suite and the local
+# gate (both -m "not slow"): it runs only by hand (pytest -m slow) until a slow
+# CI tier exists (OI-136).
+@pytest.mark.slow
 def test_formula_svgd_frontdoor_default_runs_exact(monkeypatch):
     """Front-door svgd on an ALIGNED formula graph, default kwarg (the E
     lesson: real particle-init distribution): fit completes finite, the

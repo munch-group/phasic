@@ -16,7 +16,7 @@ import pytest
 
 from phasic import Graph
 import _discretize_pins as pins
-from test_gate_discretize_pins import REC, _json, _same
+from test_gate_discretize_pins import REC, _json, _same, case_params
 
 PYTHON_SIDE = {"is_discrete", "indexer_state_length", "has_callback", "attrs",
                "last_callback_vertices_length"}
@@ -60,7 +60,7 @@ def via_cpp(monkeypatch):
     monkeypatch.setattr(Graph, "discretize", _shim)
 
 
-@pytest.mark.parametrize("name", sorted(pins.CASES))
+@pytest.mark.parametrize("name", case_params(sorted(pins.CASES)))
 def test_case_through_cpp(via_cpp, name):
     build, call, theta = pins.CASES[name]
     if name in pins.EXPECTED_ERRORS:

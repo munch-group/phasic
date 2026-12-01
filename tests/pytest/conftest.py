@@ -13,3 +13,15 @@ of the cross-backend gates -- locks JAX into float32 and trips the x64
 assertion in ``_gate_backend.py`` (a collection error).
 """
 import phasic  # noqa: F401  -- MUST be first; enables jax_enable_x64 process-wide
+
+# Deterministic test seeding (phase 0a, OI-061; plan §2.4). Registered as a
+# GLOBAL plugin, not through `pytest_plugins` (refused in a non-root conftest)
+# and not by importing the hook functions (that would not fire for session- or
+# package-scoped fixtures). Seeding is ON by default; PHASIC_TEST_SEEDING=0
+# turns it off (see _seeding_plugin.DEFAULT).
+import _seeding_plugin  # noqa: E402
+
+
+def pytest_configure(config):
+    if not config.pluginmanager.is_registered(_seeding_plugin):
+        config.pluginmanager.register(_seeding_plugin, "phasic_seeding")

@@ -122,11 +122,15 @@ class TestErlang2Posterior:
     """MCMC on Erlang-2 should recover both rate parameters."""
 
     def test_two_param_recovery(self):
-        """Both parameters recovered: ordering correct and R-hat acceptable.
+        """Both parameters recovered: positive, finite, and chains converged.
 
-        Erlang-2 parameters are weakly identifiable (rates are partially
-        exchangeable), so we check that the posterior means are in the
-        right ballpark and ordering rather than exact recovery.
+        The two rates are NOT identifiable by label: the distribution with
+        rates (a, b) equals the one with (b, a), so the posterior has two
+        mirror-image modes and a chain may settle in either. R-hat on the raw
+        labels then flags healthy chains that merely chose different labels
+        (OI-126: 4 of 20 seeds, R-hat up to 5.5). Convergence is therefore
+        checked on the label-invariant order statistics: per sample the
+        smaller and the larger rate (20 of 20 seeds pass, max R-hat 1.004).
         """
         true_theta = [1.0, 3.0]
         n_obs = 500
@@ -154,9 +158,17 @@ class TestErlang2Posterior:
         # Both should be positive and finite
         assert all(e > 0 and np.isfinite(e) for e in est), f"Estimates should be positive: {est}"
 
-        # R-hat should indicate convergence
-        rhat = results['rhat']
-        assert np.all(rhat < 1.2), f"R-hat {rhat} should all be < 1.2"
+        # R-hat on the per-sample sorted pair, with MCMC.rhat's formula on the
+        # same unconstrained chains (softplus is monotone, so sorting commutes
+        # with the transform).
+        phi = np.sort(np.asarray(mcmc._chains_phi), axis=2)
+        n = phi.shape[1]
+        W = phi.var(axis=1, ddof=1).mean(axis=0)
+        B = n * phi.mean(axis=1).var(axis=0, ddof=1)
+        rhat = np.sqrt(((n - 1) / n * W + B / n) / W)
+        assert np.all(rhat < 1.2), (
+            f"R-hat of the sorted rates {rhat} should all be < 1.2 "
+            f"(raw-label R-hat {results['rhat']})")
 
 
 # ---------------------------------------------------------------------------

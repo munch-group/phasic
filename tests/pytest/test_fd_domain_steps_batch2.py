@@ -499,7 +499,7 @@ def test_band_rule_on_a_refusing_model_is_exact_at_a_pole(v):
     assert m._fd_stats.tie == 0
 
 
-def test_band_rule_trade_off_on_an_offset_slot(caplog):
+def test_band_rule_trade_off_on_an_offset_slot():
     """§4.3 / §4.5 trade-off, pinned (measured with s = 3e-5,
     batch2/m1_measure.log): on a refusing (formula) model an 'unconstrained'
     offset slot loses accuracy as it shrinks: 1.5e-5 relative at 5e-8,
@@ -511,10 +511,28 @@ def test_band_rule_trade_off_on_an_offset_slot(caplog):
     assert abs(g[1] / exact(5e-8) - 1) < 1e-4
     g, _ = _mean_grad(_offset("formula"), [1.0, 1e-9], ["unconstrained"] * 2)
     assert 1e-5 < abs(g[1] / exact(1e-9) - 1) < 5e-3
-    with caplog.at_level("WARNING"):
+    # OI-133: capture from the phasic._fd_steps logger itself. caplog's root
+    # handler misses it on Linux (the warning reaches stderr but does not
+    # propagate to the root logger there).
+    import logging
+
+    class _Collect(logging.Handler):
+        def __init__(self):
+            super().__init__(logging.WARNING)
+            self.messages = []
+
+        def emit(self, record):
+            self.messages.append(record.getMessage())
+
+    log = _fd_steps._logger()
+    h = _Collect()
+    log.addHandler(h)
+    try:
         g, m = _mean_grad(_offset("formula"), [1.0, 1e-13], ["unconstrained"] * 2)
+    finally:
+        log.removeHandler(h)
     assert g[1] == 0.0 and m._fd_stats.tie >= 1
-    assert "forward tie" in caplog.text
+    assert any("forward tie" in msg for msg in h.messages), h.messages
 
 
 @pytest.mark.parametrize("v", [5e-8, 1e-9, 1e-13])
