@@ -180,6 +180,31 @@ What these show about the old tools:
     the home directory and timed out on a OneDrive path, so the run was a
     collection error (exit 4). It was discarded and the file moved into the
     tree.
-- **CI: pending (user push and dispatches):** `mode=suite`, `mode=derisk`
-  (the only CI job that runs `selftest_tools.py`, so the only Linux check of
-  (i)-(vi)), and probe cycle 6 on a throwaway branch. Results go here.
+- **CI (user push and dispatches, 2026-12-01, on `a18a0d12`): all three as
+  expected.**
+  - `mode=suite`, run 46715170331: **green**. Aggregate prints `mode: suite`
+    and `summary: 0 problem line(s)`. CTest and the equivalence gates are
+    green; shards took 13-26 min.
+  - `mode=derisk`, run 46715205410: **green**. Aggregate prints
+    `mode: derisk` and `summary: 0 problem line(s)` (10 shards, seeding 0
+    and 1).
+    - `linux-probes` ran `selftest_tools.py` on Ubuntu: **66 ok, 0 failed
+      checks**, with (i)-(vi) all ok. That is 75 locally minus the 9
+      `--old-compare` checks, which CI does not run.
+    - This is the first Linux run of the blind watchdog, the group kill next
+      to the subreaper, the sitecustomize clock trick and the throwaway-repo
+      cases.
+    - The JAX/SVGD probe under RLIMIT_DATA 12 GB: `exit 0, peak RSS 590 MB, 9s`.
+  - Probe cycle 6, branch `ci-probe/gh-c6` (commit `539d0916` = the phase 0a
+    probe commit `6f56f54b9a` cherry-picked onto `a18a0d12`), run 46715316807
+    with `mode=suite`: conclusion **failure** as intended. Aggregate prints
+    exactly `killed: tests/pytest/test_zz_ci_probe_c6_sleep.py` and
+    `summary: 1 problem line(s)`. Everything else is green (5 shards,
+    CTest, equivalence gates). So the monotonic timeout still kills a file on
+    Linux, through the unmodified pipeline.
+  - Cleanup still to do (user): delete the remote and local branch
+    `ci-probe/gh-c6` and its worktree.
+- **Batch 1 gate: MET** (plan §5, local and CI). Next: the short Batch 1
+  implementation review (plan §5 Records: one of its own if Batch 2 is
+  deferred, otherwise folded into the Batch 2 design review), then a merge to
+  master when the user permits.

@@ -1,6 +1,6 @@
 # Gate hardening before phase 0b (OI-137 items, OI-135 measurement)
 
-Status: **v2, 2026-12-01. Batch 1 SIGNED OFF by the user (2026-12-01) and IMPLEMENTED (local gate passed; CI part pending; record and deviations in `gate-hardening-findings.md`). Batch 2 (design v2) needs its own review before it is built.** Base: master `4e4c0047`
+Status: **v2, 2026-12-01. Batch 1 SIGNED OFF by the user (2026-12-01) and IMPLEMENTED, gate MET (local, and CI 2026-12-01: suite 46715170331 green, derisk 46715205410 green with selftest 66/0 on Linux, cycle-6 probe 46715316807 printing exactly its `killed` line; record and deviations in `gate-hardening-findings.md`). Batch 2 (design v2) needs its own review before it is built.** Base: master `4e4c0047`
 (phase 0a merged and closed out). Worktree:
 `/Users/kmt/phasic/.claude/worktrees/gate-hardening`, branch
 `worktree-gate-hardening`.
