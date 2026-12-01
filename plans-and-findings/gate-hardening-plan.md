@@ -1,6 +1,6 @@
 # Gate hardening before phase 0b (OI-137 items, OI-135 measurement)
 
-Status: **DRAFT v1, 2026-12-01, not signed off.** Base: master `4e4c0047`
+Status: **v2, 2026-12-01: plan review folded in; Batch 1 ready for sign-off; Batch 2 needs its own review.** Base: master `4e4c0047`
 (phase 0a merged and closed out). Worktree:
 `/Users/kmt/phasic/.claude/worktrees/gate-hardening`, branch
 `worktree-gate-hardening`.
@@ -91,71 +91,169 @@ planned.** The options are kept below as the record.
 
 ### Batch 1: runcap and gate-script fixes (S)
 
-Changes:
-- runcap: `time.monotonic()` for the timeout and the reported seconds (G-1);
-  blind-watchdog handling per G-2. The docstring states both.
-- `run_suite.sh`: the `mkdir -p` moves after the linked-worktree refusal; it
-  writes `$OUT/source.txt` with `git rev-parse HEAD`, the branch, and a hash
-  of `git status --porcelain` (plus "dirty"/"clean").
-- `rerun.sh`: fixed-string match on the first field (awk `$1 != f`).
-- `compare.py`: prints both directories' `source.txt` (or "unknown" for older
-  runs) above the verdict; no change to the PASS/FAIL logic.
-- `selftest_tools.py`: new cases, each shown to FAIL on the old code first:
-  (i) a `ps` shim on `PATH` that fails makes runcap exit 137 with
-  `KILLED: watchdog blind` and leaves nothing running (needs runcap to call
-  `ps` by name, which it does); (ii) runcap's timeout uses the monotonic
-  clock (checked by running runcap with a `sitecustomize.py` on `PYTHONPATH`
-  that makes `time.time()` jump forward by an hour: with the fix, no kill; on
-  the old code, a timeout kill);
-  (iii) `run_suite.sh --out` inside a linked worktree creates no directory;
-  (iv) `rerun.sh` on a path containing `.` replaces only its own status line;
-  (v) `source.txt` is written and printed by `compare.py`.
+**runcap (G-1, G-2, and the plan review's majors 1-3):**
+- **Clock (G-1).** The timeout and the reported seconds use
+  `time.monotonic()`. The exit-line format `[runcap] exit N, peak RSS M MB, Ts`
+  is unchanged (`make_durations.py:44` parses it). The docstring
+  (runcap.py:15) and the `file_timeouts.txt` header stop saying "wall clock".
+- **`ps` can fail in three ways; all count as a BLIND scan.** `scan()` catches
+  `OSError` from starting `ps` (missing binary, fork failure under memory
+  pressure), gives `ps` a timeout (`communicate(timeout=10)`, killing a hung
+  `ps`), and a scan whose output does not list the main child's pid while
+  `Popen.poll()` says it is alive is blind too. (An exited, unreaped child is
+  still listed by macOS `ps`, so a child exiting between `poll()` and `scan()`
+  is not blind; the review checked this.)
+- **Fail closed (G-2).** On the first blind scan, log
+  `[runcap] WARNING: watchdog blind (<cause>)`. The word KILLED must not appear
+  in a warning: `run_suite.sh:76`, `aggregate.py:84-87` and `compare.py:44`
+  match it. After 10 consecutive blind scans (about 5 s or more), kill and exit
+  137 with `[runcap] KILLED: watchdog blind`.
+- **A kill path that does not depend on `ps`.** `kill_tree` finds its targets
+  only through `scan()` (runcap.py:132-155), so with `ps` unusable it kills
+  nothing. Every kill path (timeout, RSS, signal, blind, unexpected exception,
+  leftover pass) first sends SIGKILL to the child's process group
+  (`os.killpg(child.pid, SIGKILL)`; the child is a session and group leader
+  through `os.setsid()`), then runs the `ps`-based `kill_tree` for descendants
+  that left the group (new sessions, orphans), skipping it with a logged
+  message if the scan is blind. The leftover pass and `_cleanup` log when they
+  had to fall back (review minor 7).
 
-Gate:
-- `selftest_tools.py`: 0 failed checks; the new cases fail on `4e4c0047`.
-- A partial local gate (`run_suite.sh --files` on ~10 files incl. the probe
-  of a killed file via `file_timeouts.txt`, in a scratch out dir) compared
-  with the same files of `.gate_p0a_final`: identical outcomes.
-- CI (user push + dispatch): `mode=suite` green, and a repeat of phase 0a
-  probe cycle 6 (a file killed by its timeout) on a throwaway branch, since
-  runcap's kill path changed. Cycles 2, 3, 5 do not exercise runcap's timing
+**Gate scripts:**
+- `run_suite.sh`: the `mkdir -p` moves after the linked-worktree refusal.
+- **Provenance (`source.txt`, OI-137 (8)).** run_suite writes
+  `$OUT/source.txt` at START and appends at END: `git -C "$TREE" rev-parse
+  HEAD`, the branch, a hash of `git -C "$TREE" diff HEAD` plus the names and
+  contents of untracked files under `tests/` and `scripts/`, and a hash of the
+  INSTALLED package (the files under the pixi env's
+  `site-packages/phasic/`, which is what the tests import; the source tree is
+  not, per CLAUDE.md). `rerun.sh` appends its own record with the rerun files.
+- `rerun.sh`: removes a file's status line with
+  `awk -F'\t' '$1 != ENVIRON["F"]'` (fixed string; `ENVIRON`, not `-v`,
+  because `-v` interprets backslash escapes).
+- `compare.py`: prints each directory's `source.txt` lines ONLY when the file
+  exists, so the `--old-compare` line-for-line check in `selftest_tools.py`
+  (lines 108-111) still holds for old directories. PASS/FAIL logic unchanged.
+
+**Self-tests, each shown to FAIL on the old tools first.** Mechanism: extract
+the old tools with `git archive 4e4c0047 scripts/gate | tar -x -C <tmp>`; every
+new case runs against a tools directory given by env `SELFTEST_TOOLS`
+(default: the current `scripts/gate`), extending the existing
+`SELFTEST_RUNCAP`; the failing output on the old tools is pasted into the
+findings.
+- (i) `ps` broken: a `ps` shim on `PATH` that exits 1, and a `PATH` with no
+  `ps` at all. Expected: exit 137, `KILLED: watchdog blind`, nothing left
+  running (the review reproduced the old runcap crashing with
+  `FileNotFoundError` and leaving the child running with ppid 1).
+- (ii) clock: a `sitecustomize.py` on `PYTHONPATH` that makes `time.time()`
+  jump by +3600 s once 1 s of REAL time has passed (not after a call count;
+  a constant offset does not trip the old code). Child `sleep 2`, timeout
+  10 s. Old: `KILLED: timeout`; new: exit 0. (Patching `time.time` does not
+  touch `time.monotonic`.)
+- (iii) a throwaway git repo with its own linked worktree, `--tree` pointing
+  at it, and an `--out` inside that worktree whose PARENT does not exist:
+  refused, and no directory created (old: the parent is created).
+- (iv) `rerun.sh` with a `pixi` shim on `PATH` and a real regex collision
+  (status lines for `tests/pytest/test_a.py` and `tests/pytest/test_aXpy`):
+  only the rerun file's line is replaced.
+- (v) `source.txt` written at start and end, appended by `rerun.sh`, printed
+  by `compare.py`; the `--old-compare` check still passes.
+- (vi) a hung `ps` (a shim that sleeps): blind after its 10 s timeout,
+  warning logged, no crash.
+
+**Batch 1 gate:**
+- `selftest_tools.py`: 0 failed checks; (i)-(vi) fail on the old tools
+  (output in the findings).
+- A partial local gate on ~10 files (`run_suite.sh --files ...`, scratch out
+  dir outside worktrees) compared with `.gate_p0a_final` using `--subset`.
+  "Identical" means: compare.py PASS, zero "other outcome changes", and equal
+  passed / failed / skipped counts. A killed-file probe runs SEPARATELY with
+  `--file-timeout 5` on a sleeping test (no tracked file edited); it must end
+  `KILLED: timeout` with nothing left running.
+- CI (user push + dispatches): `mode=suite` green; one `mode=derisk` dispatch,
+  because `selftest_tools.py` runs in CI only in the derisk-only
+  `linux-probes` job (native-tests.yml:241-254), so the new runcap behaviour
+  is otherwise never self-tested on Linux; and phase 0a probe cycle 6 (a file
+  killed by its timeout) repeated on a throwaway branch. Cycles 2, 3 and 5 do
+  not exercise runcap's timing or kill paths beyond what the self-tests cover,
   and are not repeated.
+- Rollback: Batch 1 is scripts-only; revert its merge commit.
 
-### Batch 2: parallel local gate, measured (M)
+### Batch 2: parallel local gate, measured (M) — design v2, needs its own review
 
-- New `scripts/gate/run_parallel.sh --out DIR --lanes N` (default N=3):
-  - files whose recorded peak RSS (new field in `durations.json`? no: a
-    separate `scripts/gate/peaks.json`, generated like `durations.json` from
-    a serial gate) is above 2 GB run in ONE serial "heavy" lane; the rest are
-    split over N lanes by duration (reuse `suite_files.py`);
-  - each lane is an ordinary `run_suite.sh` into `DIR/lane<k>`;
-  - a global guard (a small Python watchdog) sums the RSS of all lanes and
-    kills everything above a total cap (default 12 GB), exit 137;
-  - `OMP_NUM_THREADS` per lane = cores / (lanes + 1);
-  - a merge step writes `DIR/merged/` (status.tsv, xml, logs, DONE) so
-    `compare.py` reads it as one run.
-- Measurement: one full parallel gate on master content, compared with
-  `.gate_p0a_final`; record wall time, peak total RSS, and any outcome change.
-  Repeat once to check determinism.
-- Gate: identical outcomes to the serial gate (compare.py PASS with no
-  allowed changes); total RSS never above the cap; selftest cases for the
-  merge step and the global guard.
-- Then the user decides G-3 (adopt as the default local gate, keep opt-in, or
-  drop).
+The plan review (majors 7-9, minors 8-10) found the v1 design unsafe; this is
+the revised design. **Before it is built, this section gets one more focused
+review** (it is new design; Batch 1 does not depend on it).
+
+- **One process tree under one runcap.** `run_parallel.sh` itself runs under
+  runcap with the machine budget as its cap (default 12 GB; on macOS the RSS
+  watchdog is the only cap). runcap already follows `setsid` children and
+  orphans, traps SIGINT/SIGTERM/SIGHUP and, after Batch 1, kills by process
+  group without `ps`. So lanes cannot outlive an interrupted launcher (the
+  phase 0a M1 failure mode). Inside, each file still runs under its own
+  per-file runcap, as in run_suite.
+- **Admission by predicted peak, not a kill-everything race.** A scheduler
+  starts the next file only if the sum of the predicted peaks of the running
+  files plus its own fits the budget. Predicted peaks come from
+  `scripts/gate/peaks.json` (per-file peak RSS from a macOS serial gate,
+  generated like `durations.json` from the runcap "peak RSS" lines; files
+  missing from it count as heavy, i.e. run alone; it goes stale as phase 0b
+  changes memory and is regenerated with each new baseline). The outer runcap
+  cap remains as the last resort. Peaks reconciled first: the plan's 4954 MB
+  (gate `.gate_p0a_final`) vs OI-135's 6.9 GB (an older gate) — use the max
+  of recent gates per file.
+- **Shared state.** Files that wipe or write shared caches run in an
+  EXCLUSIVE slot (nothing else running): at least
+  `test_svgd_correctness.py` (deletes `~/.phasic_cache/traces` and the JAX
+  cache at import, lines 41-65), files calling `phasic.clear_caches()`
+  (e.g. `test_slurm_multi_node_ffi.py:311`), and `test_pull_push_cache.py`
+  (fixed `/tmp` path, line 508). The list is found by a grep recorded in the
+  findings and kept in `scripts/gate/exclusive_files.txt`. Alternative if the
+  list proves long: a per-lane `HOME` and cache directories; decide from the
+  grep.
+- **Threads.** Both the parallel run and its serial baseline use the SAME
+  `OMP_NUM_THREADS` (e.g. 3), so a difference cannot come from thread count.
+  XLA's own thread pools are not limited by it; the measurement records CPU
+  load, and any pytest-timeout hit is reported, not hidden.
+- **Merge step.** Lanes write into `DIR/lane<k>`; the merged directory is
+  built by COPYING (rerun.sh runs `rm -f`/`mv` there): `status.tsv` (order
+  irrelevant; compare.py keys by file), xml and log files, `untracked.txt`,
+  `source.txt`, the `.run_suite_out` marker, and `DONE` only when every lane
+  has `DONE` and the outer runcap did not fire. `DIR` itself gets the marker
+  and the linked-worktree refusal.
+- **Measurement and gate.** A fresh SERIAL baseline on the same commit and
+  installed build with the same thread setting, then the parallel run, then
+  the parallel run again (determinism). "Identical" as in Batch 1. Record wall
+  time, the heavy files' critical path, peak total RSS, `pixi run` start-up
+  contention, and watchdog CPU cost. Then the user decides G-3.
 
 ### Records and review
 
 - Findings in `plans-and-findings/gate-hardening-findings.md`; OI-137 items
   (2), (3), (8), (9), (11) and OI-135 updated or closed in `OPEN-ITEMS.md`;
   `scripts/README.md` updated.
+- Batch 1: implementation review folded into the Batch 2 design review, or one
+  short review of its own if Batch 2 is deferred.
 - One Opus implementation review after Batch 2 (not alongside any test run).
 - Merge to master with `--no-ff` when the user permits; the user pushes.
 
 ## 6. Risks
 
-- A monotonic timeout lets a run continue across a sleep: intended.
-- A `ps` hiccup could now kill a healthy file (G-2 (a)); 10 consecutive
-  blind scans (5 s) makes a transient failure very unlikely to trigger it.
-- Parallel lanes change timing and CPU contention: timing-sensitive tests
-  may behave differently; the Batch 2 gate requires identical outcomes, and
-  any difference is reported, not hidden.
+- A monotonic timeout lets a run continue across a sleep: intended. It fixes
+  only runcap's clock: pytest-timeout's 600 s per-test net
+  (`pyproject.toml:102`) may still count a sleep and fail a test that slept
+  through it [not tested]; avoid sleeping the machine during gates, or
+  extend this later.
+- A blind-watchdog kill could hit a healthy file if `ps` is unavailable for
+  about 5 s; accepted (G-2: a run without its memory cap is worse).
+- Parallel lanes change CPU contention: timing-sensitive tests may differ;
+  the Batch 2 gate requires identical outcomes against a same-settings serial
+  baseline, and reports any difference.
+
+## 7. Review dispositions
+
+- v1 → v2 (2026-12-01): one Opus plan review, verdict SIGN OFF WITH CHANGES
+  (9 majors, 10 minors, 5 nits; report kept at
+  `plans-and-findings/gate-hardening-plan-review.md`). Majors 1-6 and minors
+  1-7 folded into Batch 1; majors 7-9 and minors 8-10 redesigned Batch 2,
+  which gets its own review before it is built; nits 1-5 folded (contention,
+  watchdog CPU, rollback, "about 5 s or more", the honest clock caveat).
