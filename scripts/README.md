@@ -37,10 +37,13 @@ bash scripts/gate/rerun.sh --out RESULT_DIR tests/pytest/test_x.py
   the reported seconds use a monotonic clock, so a machine sleep does not
   count (pytest-timeout's 600 s per test may still count it). If `ps` fails,
   hangs (10 s) or stops listing the running child, the watchdog is blind:
-  runcap warns at once (`WARNING: watchdog blind`) and after 10 consecutive
-  blind scans kills the tree and exits 137 with `KILLED: watchdog blind`.
-  Every kill signals the child's process group (no `ps` needed) as well as
-  the descendants `ps` finds outside it.
+  runcap warns at once (`WARNING: watchdog blind`) and, once the episode has
+  lasted 5 s and at least 2 scans, kills the tree and exits 137 with
+  `KILLED: watchdog blind`. Every kill signals the child's process group (no
+  `ps` needed) as well as the descendants `ps` finds outside it; when `ps` is
+  blind, every descendant seen earlier that is still in its recorded session
+  is killed by pid (no `ps` needed). Only a descendant that left the group and
+  was never seen by a working scan can escape.
 - `compare.py`: the per-test comparison; `--subset`, `--allow-change NODEID`.
 - `sweep.py`: run test node ids once per seed offset (seeding forced on).
 - `suite_files.py`, `make_durations.py` / `durations.json`: file list,

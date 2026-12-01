@@ -3,7 +3,7 @@
 
 usage: selftest_tools.py [--old-compare PATH] [--skip-runcap] [--only NAME[,NAME...]]
 
-NAME: compare, aggregate, ci_matrix, shards, runcap, i, ii, iii, iv, v, vi.
+NAME: compare, aggregate, ci_matrix, shards, runcap, i, ii, iii, iv, v, vi, vii, viii, ix.
 Env SELFTEST_TOOLS: the tools directory under test for the runcap cases and
 (i)-(vi) (default: this directory), e.g. the old tools extracted with
 `git archive <commit> scripts/gate | tar -x -C DIR` (DIR/scripts/gate), to
@@ -32,7 +32,11 @@ Checks, on synthetic inputs only (no test suite run):
   replaces only the rerun file's status line (regex collision); (v)
   source.txt written at start and end, appended by rerun.sh, printed by
   compare.py; (vi) a hung `ps` makes the scan blind after its timeout, with a
-  warning and no crash.
+  warning and no crash; and from the Batch 1 implementation review: (vii) a
+  new-session descendant seen before `ps` went blind is killed (session-id
+  fallback); (viii) with a hung `ps` the blind kill comes after 2 scans;
+  (ix) the ps walk ends when a recorded pid was reused.
+  Temporary directories are removed at the end.
 Exit 1 on any failed check.
 """
 import json
@@ -52,6 +56,15 @@ PY = sys.executable
 TOOLS = os.path.abspath(os.environ.get("SELFTEST_TOOLS", HERE))
 RUNCAP = os.environ.get("SELFTEST_RUNCAP", os.path.join(TOOLS, "runcap.py"))
 FAILS = []
+SCRATCH = []
+PS_TIMEOUT = 10   # runcap.PS_TIMEOUT (not imported: the tools under test may be another version)
+
+
+def scratch(prefix):
+    """A temporary directory, removed at the end of the run."""
+    d = tempfile.mkdtemp(prefix=prefix)
+    SCRATCH.append(d)
+    return d
 
 
 def check(name, cond, detail=""):
@@ -97,7 +110,7 @@ def run(cmd, **kw):
 
 # ------------------------------------------------------------------ compare.py
 def test_compare(old):
-    tmp = tempfile.mkdtemp(prefix="selftest_cmp_")
+    tmp = scratch(prefix="selftest_cmp_")
     A = ("tests/pytest/a.py", "0", "2 passed", [("t1", "pass"), ("t2", "pass")], "")
     cases = {
         "identical": ([A], [A], []),
@@ -157,7 +170,7 @@ def agg(mode, art, expected, gl, exit5, extra=()):
 
 
 def test_aggregate():
-    tmp = tempfile.mkdtemp(prefix="selftest_agg_")
+    tmp = scratch(prefix="selftest_agg_")
     files = {
         "ok": ("tests/pytest/ok.py", "0", "1 passed", [("t", "pass")], ""),
         "failed": ("tests/pytest/failed.py", "1", "1 failed", [("t", "fail")], ""),
@@ -296,7 +309,7 @@ def test_ci_matrix():
     sw = cm.compute("sweep", 3, os.path.join(HERE, "sweep_tests.txt"))
     check("ci_matrix sweep: one job per listed test, no shards",
           len(sw["sweep_matrix"]["include"]) == 6 and not sw["run_suite"] and sw["run_sweep"])
-    tmp = tempfile.mkdtemp(prefix="selftest_cim_")
+    tmp = scratch(prefix="selftest_cim_")
     empty = os.path.join(tmp, "empty.txt")
     open(empty, "w").close()
     se = cm.compute("sweep", 3, empty)
@@ -491,7 +504,7 @@ def pixi_env(tmp, **extra):
 
 def case_i():
     """(i) ps broken: fail closed, nothing left running."""
-    tmp = tempfile.mkdtemp(prefix="selftest_i_")
+    tmp = scratch(prefix="selftest_i_")
     variants = [("a ps shim that exits 1", "#!/bin/sh\nexit 1\n", 0o755),
                 ("no ps on PATH", None, None),
                 ("a ps that is not executable", "#!/bin/sh\nexit 0\n", 0o644)]
@@ -524,7 +537,7 @@ sys.stderr.write("[selftest] time.time() jumps +3600 s after 1 s\\n")
 
 def case_ii():
     """(ii) a wall-clock jump does not count toward the timeout."""
-    tmp = tempfile.mkdtemp(prefix="selftest_ii_")
+    tmp = scratch(prefix="selftest_ii_")
     with open(os.path.join(tmp, "sitecustomize.py"), "w") as fh:
         fh.write(SITECUSTOMIZE)
     env = dict(os.environ, PYTHONPATH=tmp + os.pathsep + os.environ.get("PYTHONPATH", ""))
@@ -538,7 +551,7 @@ def case_ii():
 
 def case_iii():
     """(iii) a refused --out inside a linked worktree creates nothing."""
-    tmp = tempfile.mkdtemp(prefix="selftest_iii_")
+    tmp = scratch(prefix="selftest_iii_")
     repo = tools_repo(tmp)
     wt = os.path.join(tmp, "wt")
     git_c(repo, "worktree", "add", "-q", "--detach", wt)
@@ -553,7 +566,7 @@ def case_iii():
 
 def case_iv():
     """(iv) rerun.sh replaces only the rerun file's status line."""
-    tmp = tempfile.mkdtemp(prefix="selftest_iv_")
+    tmp = scratch(prefix="selftest_iv_")
     repo = tools_repo(tmp)
     out = os.path.join(tmp, "out")
     rows = [("tests/pytest/test_a.py", "1", "1 failed", [("t", "fail")], ""),
@@ -574,7 +587,7 @@ def case_iv():
 
 def case_v():
     """(v) source.txt: start and end records, rerun record, printed by compare.py."""
-    tmp = tempfile.mkdtemp(prefix="selftest_v_")
+    tmp = scratch(prefix="selftest_v_")
     repo = tools_repo(tmp)
     head = git_c(repo, "rev-parse", "HEAD").stdout.strip()
     fake = os.path.join(tmp, "fakeenv", "phasic")
@@ -613,7 +626,7 @@ def case_v():
 
 def case_vi():
     """(vi) a hung ps: blind after its timeout, a warning, no crash."""
-    tmp = tempfile.mkdtemp(prefix="selftest_vi_")
+    tmp = scratch(prefix="selftest_vi_")
     d = os.path.join(tmp, "bin")
     os.makedirs(d)
     dur = f"30.{os.getpid() % 1000:03d}"
@@ -623,14 +636,95 @@ def case_vi():
     time.sleep(1)
     left = len(survivors(f"/bin/sleep {dur}"))
     check("(vi) hung ps: 'WARNING: watchdog blind (ps did not finish within 10s)', exit 0, "
-          "no traceback, under 45 s, no hung ps left",
+          f"no traceback, under {4.5 * PS_TIMEOUT:.0f} s, no hung ps left",
           rc == 0 and "WARNING: watchdog blind (ps did not finish within 10s)" in err
-          and "Traceback" not in err and "KILLED" not in err and dt < 45 and left == 0,
+          and "Traceback" not in err and "KILLED" not in err and dt < 4.5 * PS_TIMEOUT and left == 0,
           f"rc {rc} {dt:.0f}s left {left} {err[-300:]!r}")
     kill_survivors(f"/bin/sleep {dur}")
 
 
-HARDENING = {"i": case_i, "ii": case_ii, "iii": case_iii, "iv": case_iv, "v": case_v, "vi": case_vi}
+def case_vii():
+    """(vii) review m1: a new-session descendant seen before ps went blind is
+    killed by the session-id fallback."""
+    tmp = scratch(prefix="selftest_vii_")
+    d = os.path.join(tmp, "bin")
+    os.makedirs(d)
+    real_ps = shutil.which("ps")
+    cnt = os.path.join(tmp, "count")
+    # the real ps for the first 6 scans (about 3 s), then a ps that exits 1
+    write_exe(os.path.join(d, "ps"),
+              f"#!/bin/sh\nread n < '{cnt}' 2>/dev/null || n=0\nn=$((n+1))\necho $n > '{cnt}'\n"
+              f"[ $n -le 6 ] && exec {real_ps} \"$@\"\nexit 1\n")
+    dur_s, dur_g = f"42.{os.getpid() % 1000:03d}1", f"42.{os.getpid() % 1000:03d}2"
+    code = ("import subprocess,time\n"
+            f"subprocess.Popen(['/bin/sleep','{dur_s}'],start_new_session=True)\n"
+            f"subprocess.Popen(['/bin/sleep','{dur_g}'])\n"
+            "time.sleep(60)\n")
+    rc, err, dt = run_bg([PY, RUNCAP, "--mb", "4000", "--timeout", "120", "--no-rlimit", "--", PY, "-c", code],
+                         dict(os.environ, PATH=d), 90)
+    time.sleep(1)
+    ls, lg = len(survivors(f"/bin/sleep {dur_s}")), len(survivors(f"/bin/sleep {dur_g}"))
+    check("(vii) blind kill also kills a new-session descendant seen before ps went blind",
+          rc == 137 and "KILLED: watchdog blind" in err and ls == 0 and lg == 0,
+          f"rc {rc} {dt:.0f}s left new-session {ls} in-group {lg} {err[-300:]!r}")
+    kill_survivors(f"/bin/sleep {dur_s}")
+    kill_survivors(f"/bin/sleep {dur_g}")
+
+
+def case_viii():
+    """(viii) review m2: with a hung ps the fail-closed kill comes after 2 hung
+    scans, not 10."""
+    tmp = scratch(prefix="selftest_viii_")
+    d = os.path.join(tmp, "bin")
+    os.makedirs(d)
+    write_exe(os.path.join(d, "ps"), f"#!/bin/sh\n/bin/sleep 29.{os.getpid() % 1000:03d}\n")
+    dur = f"200.{os.getpid() % 1000:03d}"
+    rc, err, dt = run_bg([PY, RUNCAP, "--mb", "4000", "--timeout", "300", "--no-rlimit", "--",
+                          "/bin/sleep", dur], dict(os.environ, PATH=d), 200)
+    time.sleep(1)
+    left = len(survivors(f"/bin/sleep {dur}")) + len(survivors(f"/bin/sleep 29.{os.getpid() % 1000:03d}"))
+    check(f"(viii) hung ps: 'KILLED: watchdog blind' within {3.5 * PS_TIMEOUT:.0f} s (2 hung scans), nothing left",
+          rc == 137 and "KILLED: watchdog blind" in err and dt < 3.5 * PS_TIMEOUT and left == 0,
+          f"rc {rc} {dt:.0f}s left {left} {err[-300:]!r}")
+    kill_survivors(f"/bin/sleep {dur}")
+    kill_survivors(f"/bin/sleep 29.{os.getpid() % 1000:03d}")
+
+
+M3_SCRIPT = r'''
+import importlib.util, os, subprocess, sys
+spec = importlib.util.spec_from_file_location("rc", sys.argv[1]); rc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rc)
+child = subprocess.Popen(["/bin/sleep", sys.argv[2]], start_new_session=True)
+me = os.getpid(); FAKE = 4000001   # never a real pid; never signalled (its start time "changed")
+procs = {child.pid: (me, 1, 1, "t-child"), FAKE: (child.pid, 1, 1, "t-new")}
+seen = {child.pid: "t-child", FAKE: "t-old"}
+new_api = hasattr(rc, "terminate")
+rc.scan = (lambda exclude, c=None: (dict(procs), None)) if new_api else (lambda exclude: dict(procs))
+rc.kill_tree(me, child if new_api else child.pid, seen)
+child.wait()
+print("walk returned")
+'''
+
+
+def case_ix():
+    """(ix) review m3: the ps walk ends when a recorded pid was reused (start
+    time changed) instead of looping forever."""
+    tmp = scratch(prefix="selftest_ix_")
+    script = os.path.join(tmp, "m3.py")
+    with open(script, "w") as fh:
+        fh.write(M3_SCRIPT)
+    dur = f"33.{os.getpid() % 1000:03d}"
+    try:
+        p = run([PY, script, RUNCAP, dur], timeout=20)
+        ok, detail = p.returncode == 0 and "walk returned" in p.stdout, p.stderr[-300:]
+    except subprocess.TimeoutExpired:
+        ok, detail = False, "kill_tree did not return within 20 s"
+    kill_survivors(f"/bin/sleep {dur}")
+    check("(ix) the ps walk returns when a recorded pid's start time changed (pid reuse)", ok, detail)
+
+
+HARDENING = {"i": case_i, "ii": case_ii, "iii": case_iii, "iv": case_iv, "v": case_v, "vi": case_vi,
+             "vii": case_vii, "viii": case_viii, "ix": case_ix}
 
 
 def main():
@@ -659,6 +753,8 @@ def main():
         for name, fn in HARDENING.items():
             if want(name):
                 fn()
+    for d in SCRATCH:
+        shutil.rmtree(d, ignore_errors=True)
     print(f"\n{len(FAILS)} failed check(s)" + (": " + ", ".join(FAILS) if FAILS else ""))
     sys.exit(1 if FAILS else 0)
 

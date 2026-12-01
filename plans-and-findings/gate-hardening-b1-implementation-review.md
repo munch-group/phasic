@@ -164,4 +164,6 @@ The reviewer left nothing running. Its scratch files are in the job scratch
 directory; no repository file was changed.
 
 ## Disposition
-Pending the user's decision (2026-12-01).
+User decision 2026-12-01: (a), fix m1-m4 and nits 1, 3 and 4. Done; see
+`gate-hardening-findings.md`, "Implementation review and fixes". Nit 2 is
+harmless and nits 5 and 6 are pre-existing; none of the three was changed.

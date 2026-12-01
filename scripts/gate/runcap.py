@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Memory- and time-capped runner (phase 0a, plan §2.1 and §11.1; gate
-hardening Batch 1, plans-and-findings/gate-hardening-plan.md §5).
+hardening Batch 1, plans-and-findings/gate-hardening-plan.md §5, with the
+fixes of its implementation review, gate-hardening-b1-implementation-review.md).
 
 usage: runcap.py [--mb N] [--timeout S] [--no-rlimit] -- cmd ...
 
@@ -12,7 +13,8 @@ usage: runcap.py [--mb N] [--timeout S] [--no-rlimit] -- cmd ...
 - Every 0.5 s it scans `ps -A` (LC_ALL=C) and tracks every descendant ever
   seen, keyed by (pid, start time), EXCLUDING its own `ps` processes; the
   descendant set is the closure from {runcap, main child} plus every pid seen
-  so far, so children of reparented orphans are kept. It sums their RSS and
+  so far, so children of reparented orphans are kept. It also records each
+  seen pid's session id (os.getsid, no `ps` needed). It sums their RSS and
   kills the whole set when the sum exceeds N MB or the elapsed time exceeds
   S seconds. Time is `time.monotonic()`, which does not advance while the
   machine sleeps (macOS mach_absolute_time, Linux CLOCK_MONOTONIC), so a
@@ -23,23 +25,27 @@ usage: runcap.py [--mb N] [--timeout S] [--no-rlimit] -- cmd ...
   says the child is running (an exited but unreaped child is a zombie and is
   still listed, so a child exiting between poll() and the scan is not blind).
   The first blind scan of an episode logs "[runcap] WARNING: watchdog blind
-  (cause)"; a usable scan ends the episode. After 10 consecutive blind scans
-  (about 5 s or more) runcap kills the tree and exits 137 with
-  "[runcap] KILLED: watchdog blind": without `ps` there is no memory cap,
-  and on macOS the watchdog is the only one (fail closed).
+  (cause)"; a usable scan ends the episode. Once an episode has lasted 5 s of
+  monotonic time and at least 2 consecutive scans (about 10 scans when `ps`
+  fails at once, 2 scans of 10 s when it hangs), runcap kills the tree and
+  exits 137 with "[runcap] KILLED: watchdog blind": without `ps` there is no
+  memory cap, and on macOS the watchdog is the only one (fail closed).
 - Kill (every path: RSS, timeout, blind, signal, unexpected exception, the
   leftover pass): (1) SIGSTOP the main child's process group (the child is a
   session and group leader through setsid), which needs no `ps` and keeps
   the group from forking or exiting while the tree is walked; (2) the
   ps-based walk: repeat {SIGSTOP every live descendant; rescan} until no new
   pid appears, then SIGKILL them. A pid is signalled only if the scan shows it
-  with the start time first recorded for it. The walk finds descendants that
-  left the group (new sessions, orphans). It stops, with a logged message,
-  at a blind scan; pids it had already stopped are still killed (they were
-  verified when stopped and cannot exit while stopped); (3) SIGKILL the
-  process group (no `ps` needed). Residual: while `ps` is blind, a
-  descendant that left the group and was never seen by a usable scan cannot
-  be found.
+  with the start time first recorded for it; a pid whose start time changed
+  (reused) is skipped once and for all. The walk finds descendants that left
+  the group (new sessions, orphans). When a scan is blind, or the kill is for
+  a blind watchdog, the walk is skipped (logged); pids it had already stopped
+  are still killed (verified when stopped; a stopped process cannot exit by
+  itself), and every seen pid whose os.getsid() still equals the session id
+  recorded for it is SIGKILLed (no `ps` needed; the session id guards against
+  pid reuse); (3) SIGKILL the process group (no `ps` needed). Residual: while
+  `ps` is blind, a descendant that left the group and was never seen by a
+  usable scan cannot be found.
 - Reaping: never waitpid(-1) (it can reap the main child and lose its exit
   code); orphans are reaped by pid, the main child only through Popen.
 - Exit code: the main child's, or 137 after a kill. The last stderr line is
@@ -50,7 +56,8 @@ usage: runcap.py [--mb N] [--timeout S] [--no-rlimit] -- cmd ...
   terminal), it kills the whole tree first and exits 128+N with
   "[runcap] KILLED: signal N". The child runs in its own session, so without
   this it would keep running unwatched (phase 0a review, M1). Any other
-  unexpected exception in runcap also kills the tree before propagating.
+  unexpected exception in runcap also kills the tree before propagating. A
+  `ps` that is running when the signal arrives is killed too.
 """
 import ctypes
 import os
@@ -62,9 +69,11 @@ import time
 
 POLL = 0.5
 PS_TIMEOUT = 10      # seconds before a hung `ps` is killed and the scan counts as blind
-BLIND_LIMIT = 10     # consecutive blind scans before the fail-closed kill
+BLIND_SECONDS = 5    # a blind episode this long (monotonic) ...
+BLIND_MIN_SCANS = 2  # ... and with at least this many consecutive blind scans is killed
 IS_LINUX = sys.platform.startswith("linux")
 PR_SET_CHILD_SUBREAPER = 36
+SIDS = {}            # pid -> session id recorded when the pid was first seen
 
 
 def log(msg):
@@ -139,6 +148,9 @@ def scan(exclude, child=None):
     except subprocess.TimeoutExpired:
         _kill_ps(p)
         return {}, f"ps did not finish within {PS_TIMEOUT}s"
+    except BaseException:        # e.g. a trapped signal: do not leak this ps
+        _kill_ps(p)
+        raise
     procs = {}
     for line in out.splitlines():
         parts = line.split(None, 4)
@@ -154,6 +166,17 @@ def scan(exclude, child=None):
     if child is not None and child.pid not in procs and child.poll() is None:
         return procs, f"ps output does not list the running child (pid {child.pid})"
     return procs, None
+
+
+def record(seen, pid, st):
+    """Track a descendant: its start time (for the ps-based walk) and its
+    session id (for the ps-free fallback)."""
+    seen.setdefault(pid, st)
+    if pid not in SIDS and seen[pid] == st:
+        try:
+            SIDS[pid] = os.getsid(pid)
+        except OSError:
+            pass
 
 
 def descendants(procs, roots, seen):
@@ -185,26 +208,28 @@ def reap_orphans(me, main_pid, procs):
 
 
 def kill_tree(me, child, seen):
-    """The ps-based walk (kill step 2). Returns (number stopped, cause): cause
+    """The ps-based walk (kill step 2). Returns (stopped pids, cause): cause
     is None, or why a scan was blind (the walk then stops)."""
     stopped = {}
+    skipped = set()   # start time differs from the recorded one: pid reused, never signalled
     cause = None
     while True:
         procs, cause = scan({me}, child)
         if cause is not None:
             break
         targets = descendants(procs, {me, child.pid}, seen)
-        new = [p for p in targets if p not in stopped and p != me]
+        new = [p for p in targets if p not in stopped and p not in skipped and p != me]
         for pid in new:
             st = procs[pid][3]
-            seen.setdefault(pid, st)
+            record(seen, pid, st)
             if seen[pid] != st:
+                skipped.add(pid)
                 continue
             try:
                 os.kill(pid, signal.SIGSTOP)
                 stopped[pid] = st
-            except ProcessLookupError:
-                pass
+            except (ProcessLookupError, PermissionError):
+                skipped.add(pid)
         if not new:
             break
     if cause is None:
@@ -216,9 +241,9 @@ def kill_tree(me, child, seen):
             continue
         try:
             os.kill(pid, signal.SIGKILL)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):
             pass
-    return len(stopped), cause
+    return stopped, cause
 
 
 def signal_group(pgid, sig):
@@ -230,15 +255,37 @@ def signal_group(pgid, sig):
         return False
 
 
-def terminate(me, child, seen, what):
-    """Every kill path: group SIGSTOP, ps-based walk, group SIGKILL (module
-    docstring). Returns (group reached, number stopped by the walk)."""
+def kill_seen_by_session(me, done):
+    """ps-free fallback: SIGKILL every seen pid still in the session recorded
+    for it (a reused pid is in another session). Returns how many were hit."""
+    own = os.getsid(0)
+    n = 0
+    for pid, sid in list(SIDS.items()):
+        if pid == me or pid in done or sid == own:
+            continue
+        try:
+            if os.getsid(pid) != sid:
+                continue
+            os.kill(pid, signal.SIGKILL)
+            n += 1
+        except OSError:
+            pass
+    return n
+
+
+def terminate(me, child, seen, what, blind=None):
+    """Every kill path: group SIGSTOP, ps-based walk (skipped when `blind`
+    gives a cause, or when a scan turns out blind) with the session fallback,
+    group SIGKILL (module docstring). Returns (group reached, number stopped
+    by the walk)."""
     hit = signal_group(child.pid, signal.SIGSTOP)
-    n, cause = kill_tree(me, child, seen)
+    stopped, cause = ({}, blind) if blind is not None else kill_tree(me, child, seen)
     if cause is not None:
-        log(f"{what}: watchdog blind ({cause}); falling back to the process-group kill")
+        n = kill_seen_by_session(me, set(stopped))
+        log(f"{what}: watchdog blind ({cause}); falling back to the process-group kill"
+            + (f" and {n} seen process(es) by session id" if n else ""))
     signal_group(child.pid, signal.SIGKILL)
-    return hit, n
+    return hit, len(stopped)
 
 
 class _Interrupted(Exception):
@@ -308,21 +355,26 @@ def watch(me, child, limit, mb, timeout, seen):
     peak_rss = peak_vsz = 0
     reason = None
     blind = 0
+    blind_since = None
+    last_cause = None
     while child.poll() is None:
+        t_scan = time.monotonic()
         procs, cause = scan({me}, child)
         if cause is not None:
             blind += 1
+            last_cause = cause
             if blind == 1:
+                blind_since = t_scan
                 log(f"WARNING: watchdog blind ({cause})")
-            if blind >= BLIND_LIMIT:
+            if blind >= BLIND_MIN_SCANS and time.monotonic() - blind_since >= BLIND_SECONDS:
                 reason = "watchdog blind"
         else:
             if blind:
                 log(f"watchdog sees again after {blind} blind scan(s)")
-                blind = 0
+                blind, blind_since = 0, None
             desc = descendants(procs, {me, child.pid}, seen)
             for pid in desc:
-                seen.setdefault(pid, procs[pid][3])
+                record(seen, pid, procs[pid][3])
             rss = sum(procs[p][1] for p in desc) * 1024
             vsz = sum(procs[p][2] for p in desc) * 1024
             peak_rss, peak_vsz = max(peak_rss, rss), max(peak_vsz, vsz)
@@ -337,12 +389,13 @@ def watch(me, child, limit, mb, timeout, seen):
         time.sleep(POLL)
 
     if reason:
-        terminate(me, child, seen, "kill")
+        # a blind watchdog kills without another (possibly hung) ps walk
+        terminate(me, child, seen, "kill", blind=last_cause if reason == "watchdog blind" else None)
         try:
             child.wait(timeout=30)
         except subprocess.TimeoutExpired:
             pass
-        if IS_LINUX:
+        if IS_LINUX and reason != "watchdog blind":
             reap_orphans(me, child.pid, scan({me})[0])
         log(f"KILLED: {reason}")
         sys.exit(137)
@@ -350,16 +403,17 @@ def watch(me, child, limit, mb, timeout, seen):
     rc = child.returncode
     # Leftover descendants (orphans of the finished main child) are stopped and
     # killed, so nothing outlives the cap's accounting. Members of the child's
-    # process group are found without `ps`; a blind scan falls back to that.
+    # process group are found without `ps`; a blind scan falls back to that
+    # and to the session-id fallback, without a second ps walk.
     procs, cause = scan({me}, child)
     left = set() if cause is not None else descendants(procs, {me}, seen) - {child.pid}
     if cause is not None or left or signal_group(child.pid, 0):
-        hit, n = terminate(me, child, seen, "leftover pass")
+        hit, n = terminate(me, child, seen, "leftover pass", blind=cause)
         if n:
             log(f"killed {n} leftover descendant(s) after the main child exited")
         elif hit:
             log("killed leftover descendant(s) in the child's process group after the main child exited")
-        if IS_LINUX:
+        if IS_LINUX and cause is None:
             reap_orphans(me, child.pid, scan({me})[0])
     tail = f", peak VSZ {peak_vsz / 2**20:.0f} MB" if IS_LINUX else ""
     log(f"exit {rc}, peak RSS {peak_rss / 2**20:.0f} MB, {time.monotonic() - t0:.0f}s{tail}")

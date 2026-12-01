@@ -204,7 +204,67 @@ What these show about the old tools:
     Linux, through the unmodified pipeline.
   - Cleanup still to do (user): delete the remote and local branch
     `ci-probe/gh-c6` and its worktree.
-- **Batch 1 gate: MET** (plan §5, local and CI). Next: the short Batch 1
+- **Batch 1 gate: MET** (plan §5, local and CI; later re-checked after the
+  review fixes, see the next section). Next: the short Batch 1
   implementation review (plan §5 Records: one of its own if Batch 2 is
   deferred, otherwise folded into the Batch 2 design review), then a merge to
   master when the user permits.
+
+### Implementation review and fixes (2026-12-01)
+
+Review: [gate-hardening-b1-implementation-review.md](gate-hardening-b1-implementation-review.md),
+one Opus reviewer. Verdict SIGN OFF WITH CHANGES: 0 major, 4 minor, 6 nits;
+the three declared deviations were judged sound. User decision: (a), fix m1-m4
+and nits 1, 3, 4. Changes (scripts only):
+
+- **m1** (a new-session descendant that was seen before `ps` went blind
+  survived a blind kill; the residual was stated too narrowly).
+  - runcap now records `os.getsid(pid)` when it first sees a descendant.
+  - When the kill is blind, it SIGKILLs every seen pid whose session id is
+    still the recorded one. No `ps` is needed, and the session id guards
+    against a reused pid. runcap's own session is excluded.
+  - The residual is now as the findings state it: only a descendant that left
+    the group and was never seen by a usable scan can escape.
+- **m2** (a hung `ps` delayed the fail-closed kill to about 105 s).
+  - The blind limit is now time-based: an episode of at least 5 s of
+    monotonic time and at least 2 consecutive blind scans. That is about 10
+    scans when `ps` fails at once, and 2 scans (about 20 s) when it hangs. The
+    2-scan minimum means one slow `ps` alone never kills a file.
+  - A blind kill, and a leftover pass whose scan was blind, skip the second
+    `ps` walk (and, on Linux, the reaping scan).
+- **m3** (an infinite loop in the `ps` walk when a recorded pid was reused).
+  Such pids go into a `skipped` set and are never offered again.
+  `PermissionError` is handled next to `ProcessLookupError`.
+- **m4** (self-test (vi) had only about 5 s of margin on Linux). The bound is
+  `4.5 * PS_TIMEOUT` (45 s); after the m2 fix the path takes about 20.6 s.
+- **nit 1**: `scan()` kills its `ps` on any exception (e.g. a trapped signal)
+  before re-raising.
+- **nit 3**: the self-test removes its temporary directories.
+- **nit 4**: the OI-137 note now says "run_suite/rerun outputs" (`sweep.py`
+  outputs have no `source.txt`).
+- Not changed: nit 2 (a spurious lowercase "killed leftover" log line on
+  Linux, harmless), nits 5 and 6 (pre-existing).
+
+New self-test cases, each first shown to FAIL on the Batch 1 tools
+(`git archive a18a0d12 scripts/gate`):
+
+```
+FAIL (vii) blind kill also kills a new-session descendant seen before ps went blind  [rc 137 8s left new-session 1 in-group 0 ...]
+FAIL (viii) hung ps: 'KILLED: watchdog blind' within 35 s (2 hung scans), nothing left  [rc 137 115s left 0 ...]
+FAIL (ix) the ps walk returns when a recorded pid's start time changed (pid reuse)  [kill_tree did not return within 20 s]
+```
+
+(ix) calls `kill_tree` in-process with a fake `scan()` that reports one real
+child and one fake pid whose start time changed; the fake pid is never
+signalled.
+
+Self-test on the fixed tools, with `--old-compare`: **78 ok, 0 failed** (96 s,
+peak 1077 MB). Nothing was left running and no temporary directories remained.
+A direct run with a hung `ps` and a child `sleep 3` takes 20.6 s
+(`leftover pass: watchdog blind (...); falling back to the process-group
+kill`, then exit 0).
+
+Re-gate: the partial local gate and probe cycle 6 are not repeated, because
+the fixes touch only runcap's blind and kill paths, which the self-tests cover
+and healthy runs do not take. CI: one `mode=derisk` dispatch on the fix
+commit, the only CI job that runs `selftest_tools.py` (pending, user).
