@@ -1,9 +1,12 @@
 # Refactor phase 0b: determinism (rule R14, address order → index order)
 
-**Status: v2.1, 2026-12-02 (v2 + the user's clarification on duplicate edges, D-9 reframed). Review 1 (Opus, adversarial, of v1 at `13725c8d`):
-CHANGES REQUIRED, 1 blocker, 5 majors, 10 minors; all folded in (§12).
-Awaiting the user's decisions D-1..D-9 (§5) and sign-off. No library code
-changed.** Review report: `experiments/core_ssot/p0b_review1/REPORT.md`.
+**Status: v2.1, 2026-12-02. SIGNED OFF by the user on 2026-12-02, with
+ALL decisions as recommended: D-1 (a), D-2 (a), D-3 (a), D-4 (a), D-5
+resolved by D-9 (b), D-6 (a), D-7 (a), D-8 (a), D-9 (b).** One adversarial
+review round (Opus, of v1 at `13725c8d`: CHANGES REQUIRED, 1 blocker, 5
+majors, 10 minors, all folded in, §12), plus the user's clarification on
+duplicate edges (v2.1). No library code changed. Review report:
+`experiments/core_ssot/p0b_review1/REPORT.md`.
 
 **Read first: decision D-9.** A vertex must have at most one edge to each
 other vertex (user, 2026-12-02). The library means to enforce this:
@@ -512,7 +515,9 @@ All in `src/c/phasic.c`, mirroring `8e79ac68`.
 
 ## 5. Decisions for the user
 
-Each has feasible options and a recommendation.
+**All DECIDED by the user on 2026-12-02, each as recommended:** D-1 (a),
+D-2 (a), D-3 (a), D-4 (a), D-5 resolved by D-9 (b), D-6 (a), D-7 (a),
+D-8 (a), D-9 (b). The options are kept below as the record.
 
 - **D-9, the broken duplicate-edge check (OI-138, §2.5).** New from review
   1, reframed after the user's clarification (2026-12-02): at most one edge
