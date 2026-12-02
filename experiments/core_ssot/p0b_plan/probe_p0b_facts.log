@@ -1,0 +1,27 @@
+[runcap] rlimit not applied
+K=16 coag_vertices=136 island_vertices=351
+  const.expectation                                    distinct 3 of 16
+  const.variance                                       distinct 5 of 16
+  const.moments3                                       distinct 10 of 16
+  const.expectation(rw)                                distinct 4 of 16
+  const.expected_sojourn_time                          distinct 16 of 16
+  const_cyclic.expectation                             distinct 6 of 16
+  const_cyclic.variance                                distinct 5 of 16
+  const_cyclic_dyn.expectation                         distinct 2 of 16
+  rt.edge_order                                        distinct 11 of 16
+  rt.structure+weights                                 distinct 11 of 16
+  rt.serialize                                         distinct 11 of 16
+  rt.expectation                                       distinct 3 of 16
+  rt.pdf                                               distinct 7 of 16
+  rt.sample(seeded)                                    distinct 11 of 16
+  discretized_const.expectation_discrete(rewards)      distinct 2 of 16
+  discretized_const.pdf                                distinct 1 of 16
+  param.expectation (control)                          distinct 1 of 16
+  param.variance (control)                             distinct 1 of 16
+  ffi.pam_linear_rw forward                            distinct 2 of 16
+  ffi.multivar forward                                 distinct 3 of 16
+  ffi.pam_linear forward (control)                     distinct 1 of 16
+  ffi.pam_linear_rw grad eager                         distinct 4 of 6
+  dc_exp grad eager (OI-132 model)                     distinct 1 of 6
+  dc_exp grad jitvmap (OI-132 model)                   distinct 1 of 6
+[runcap] exit 0, peak RSS 728 MB, 26s
