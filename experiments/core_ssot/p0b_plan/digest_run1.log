@@ -1,0 +1,25 @@
+  const.expectation                                    ff92606f0360d438
+  const.variance                                       2aa3062615661266
+  const.moments3                                       c7902a30fb2a06c2
+  const.expectation(rw)                                9f2887b5ab8e929a
+  const.expected_sojourn_time                          32bb279c307bed68
+  const_cyclic.expectation                             31b77b8a29c73e51
+  const_cyclic.variance                                0f505c418b29d8f6
+  const_cyclic_dyn.expectation                         5db4189e84e68f7c
+  rt.edge_order                                        0f40fc2240ed9f6b
+  rt.structure+weights                                 62e312b701278088
+  rt.serialize                                         deaffa154ce51691
+  rt.expectation                                       9f2887b5ab8e929a
+  rt.pdf                                               4ff0601d5280b9c0
+  rt.sample(seeded)                                    03d088e3544c42e7
+  discretized_const.expectation_discrete(rewards)      fef120a51388abd7
+  discretized_const.pdf                                b80de5d138758541
+  param.expectation (control)                          f10b78a27997a003
+  param.variance (control)                             2aa3062615661266
+  ffi.pam_linear_rw forward                            193bd6e0cb0e0078
+  ffi.multivar forward                                 fd267db53b5ff483
+  ffi.pam_linear forward (control)                     545f47eeb608e322
+  ffi.pam_linear_rw grad eager                         9648e98b32d09d25
+  dc_exp grad eager (OI-132 model)                     299ebef4800718c4
+  dc_exp grad jitvmap (OI-132 model)                   c74f5d632c1135bb
+[runcap] exit 0, peak RSS 561 MB, 9s
