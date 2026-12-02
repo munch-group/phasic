@@ -19,8 +19,9 @@ GATE PASS requires ALL of:
  - every test that PASSED in the baseline PASSED in the candidate;
  - no test disappeared;
  - every NEW test passed.
-Also printed (informational): every other outcome change, tests failing on
-both sides, tests above 540 s, total test time."""
+Also printed (informational): each directory's source.txt (commit, branch,
+tree diff, installed package; only when the file exists), every other outcome
+change, tests failing on both sides, tests above 540 s, total test time."""
 import sys, os, xml.etree.ElementTree as ET
 args = sys.argv[1:]
 def take(flag):
@@ -52,6 +53,14 @@ def load(d):
                  else 'skipped' if 'skipped' in kinds else 'passed')
             tests[tid] = (o, float(tc.get('time') or 0), f)
     return tests, bad, status
+def show_source(label, d):
+    # provenance (gate hardening, OI-137 (8)); printed only when the run wrote
+    # source.txt, so the output for older directories is unchanged
+    p = os.path.join(d, 'source.txt')
+    if os.path.exists(p):
+        print(f'source of {label} ({p}):')
+        for line in open(p): print('   ', line.rstrip('\n'))
+show_source('baseline', bdir); show_source('candidate', cdir)
 ok = True
 def fail(msg):
     global ok; ok = False; print('FAIL:', msg)
