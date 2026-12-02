@@ -1,16 +1,18 @@
 # Refactor phase 0b: determinism (rule R14, address order → index order)
 
-**Status: v2, 2026-12-02. Review 1 (Opus, adversarial, of v1 at `13725c8d`):
+**Status: v2.1, 2026-12-02 (v2 + the user's clarification on duplicate edges, D-9 reframed). Review 1 (Opus, adversarial, of v1 at `13725c8d`):
 CHANGES REQUIRED, 1 blocker, 5 majors, 10 minors; all folded in (§12).
 Awaiting the user's decisions D-1..D-9 (§5) and sign-off. No library code
 changed.** Review report: `experiments/core_ssot/p0b_review1/REPORT.md`.
 
-**Read first: decision D-9.** Review 1 found that graphs with non-adjacent
-parallel edges (two edges from one vertex to the same target) get WRONG
-constant-model read-outs on master today: 37% low on a 5-vertex cyclic
-graph. `Graph(callback)` keeps such duplicates. This is registered as
-OI-138. 0b's new tie-break changes those wrong numbers by tens of percent, so
-the user must decide how 0b treats such graphs (§2.5, D-9).
+**Read first: decision D-9.** A vertex must have at most one edge to each
+other vertex (user, 2026-12-02). The library means to enforce this:
+validation raises "Multiple edges to the same vertex!". But the check is
+broken: it catches only duplicates that are adjacent in the edge list. Review
+1 found that a non-adjacent duplicate passes and, inside a cycle, gives WRONG
+constant-model read-outs (37% low on a 5-vertex cyclic graph). This is
+registered as OI-138. 0b's new tie-break would change those wrong numbers, so
+D-9 proposes fixing the check in 0b (§2.5).
 
 This is a sub-plan of [core-engine-ssot-plan.md](core-engine-ssot-plan.md)
 v2.17, §5 row 0b:
@@ -330,9 +332,23 @@ patterns.
   its test keeps passing is invisible to it, so the gate also needs the
   numeric census (Batch 0.4) to enforce "only listed changes".
 
-### 2.5 Parallel edges: wrong results today (review 1 B1; OI-138)
+### 2.5 Duplicate edges: broken validation, wrong results (review 1 B1; OI-138)
 
-- **Wrong today.** A cyclic 5-vertex graph with A->B listed twice,
+- **The invariant** (user, 2026-12-02): a vertex has at most one edge to each
+  other vertex.
+- **Where it is enforced** (`probe_dup_edges.py/.log`, this plan):
+  - neither `add_edge` nor `Graph(callback)` checks it; both build the
+    graph with the duplicate;
+  - `ptd_validate_graph` checks at the first read-out and raises "Multiple
+    edges to the same vertex!" (:4817), but only for duplicates ADJACENT in
+    the edge list. It sorts a copy (by address) and then checks the unsorted
+    array (:4787-4792).
+  - 1->2, 1->2, 1->3 raises (via `add_edge` and via a callback);
+    1->2, 1->3, 1->2 passes.
+  - On that ACYCLIC graph the passed-through duplicate happens to give the
+    right expectation (1.2857, same as with the rates summed); inside a
+    cycle it does not (below).
+- **Wrong inside a cycle.** A cyclic 5-vertex graph with A->B listed twice,
   non-adjacent, passes validation (§2.1). `expectation()` gives 1.673
   against an exact 2.657 (37% low; the exact value is a dense solve with
   the parallel edges summed). Listing the 2.0 edge first gives 1.936; with
@@ -395,7 +411,8 @@ perturbation, on one platform. Cross-platform bit identity is phase 1 (D15).
    - every output that differs between base and fixed build is ATTRIBUTED
      by rules (i)/(ii) AND within the magnitude bound (iii);
    - every control is bit-identical;
-   - OI-138 parallel-edge graphs are reported separately per D-9;
+   - under D-9 (a) only: duplicate-edge graphs (OI-138) are reported
+     separately; under D-9 (b) they raise and are not computed;
    - the magnitude table is in the findings.
 
    Any unattributed change stops the phase for the user.
@@ -471,9 +488,10 @@ All in `src/c/phasic.c`, mirroring `8e79ac68`.
 5. **Expected effects (claims Batch 0 verifies).**
    - **Tape length unchanged, order permuted.** The number of commands is
      order-independent (§2.1; review 1), so tape LENGTH is unchanged and
-     only the sequence is permuted. Read-outs change in the last digits,
-     EXCEPT for graphs with non-adjacent parallel edges (§2.5), whose
-     already-wrong numbers change by up to tens of percent.
+     only the sequence is permuted. Read-outs change in the last digits.
+     Graphs with non-adjacent duplicate edges (§2.5) raise under D-9 (b);
+     only under D-9 (a) would their already-wrong numbers move, by up to
+     tens of percent.
    - **Continuous reward transform.** Same vertices and edge set; weights
      change in the last digits. The returned graph's edges are ordered by
      target index: the new-graph index `new_indicesGtoN[i]` (:6553-6572)
@@ -488,31 +506,36 @@ All in `src/c/phasic.c`, mirroring `8e79ac68`.
      (Batch 0.3).
 6. **Out of the change:** `_dyn`'s degree ordering, the self-loop handling,
    the parent-list processing order (deterministic once child order is), any
-   other file, and OI-138's mass loss itself unless D-9 (b) or (c) is chosen.
+   other file except as D-9 / D-5 decide (validation), and OI-138's mass
+   loss inside the elimination itself (unreachable once validation rejects
+   every duplicate, D-9 (b)).
 
 ## 5. Decisions for the user
 
 Each has feasible options and a recommendation.
 
-- **D-9, graphs with non-adjacent parallel edges (OI-138, §2.5).** New
-  from review 1; it must be read before D-1 and D-5.
-  - **(a) recommended for 0b itself.** Keep the plan's tie-break. Exclude
-    parallel-edge graphs from census attribution and list them separately as
-    "wrong before and after". The gate's parallel-edge case asserts
-    determinism only, labelled OI-138. Batch 0 measures the blast radius:
-    which tests, notebooks and census models build such graphs; whether the
-    reward transform and the parameterized builders share the defect; and
-    the size of the error. Batch 0.10 then brings the user a concrete choice
-    between (b) and (c), so an approved fix can still land in 0b's Batch 2,
-    since it touches the same lines.
-  - (b) Reject ALL duplicate targets at validation (a sorted check), so
-    adjacent and non-adjacent duplicates both raise. This is a behaviour
-    change: callbacks that return one target twice start failing.
-  - (c) Sum parallel edges when the four functions fill their lists. Results
-    become correct and order-independent. It is a numeric change for those
-    graphs only, which needs approval, and it leaves validation's adjacent
-    check in place (adjacent duplicates still raise; non-adjacent are
-    summed).
+- **D-9, the broken duplicate-edge check (OI-138, §2.5).** New from review
+  1, reframed after the user's clarification (2026-12-02): at most one edge
+  per target is the invariant. Read this before D-1 and D-5.
+  - **(b) recommended: fix the check in 0b.** `ptd_validate_graph` checks the
+    sorted copy, sorted by target INDEX (not address), so every duplicate
+    raises with today's message. This also replaces D-5's dead address sort.
+    It touches validation only; the four functions then never see a
+    duplicate, so their tie-break no longer matters for results.
+    - Behaviour change: graphs that slip through today (non-adjacent
+      duplicates, from `add_edge` or from callbacks) start raising at their
+      first read-out. Batch 0 lists every test, notebook and census model
+      that builds one, and the user sees that list (Batch 0.10) before Batch
+      2.
+    - Gate: a new test that both duplicate orders raise, via `add_edge` and
+      via a callback. The gate's parallel-edge determinism case is dropped.
+    - Not in scope: raising at construction time instead of at the first
+      read-out (an earlier, friendlier error; phase 3, construction).
+  - (a) Leave the check broken in 0b and register OI-138 for phase 3.
+    Duplicate graphs are excluded from census attribution as "wrong before
+    and after", and their numbers move with 0b's tie-break.
+  - (c) Sum duplicate edges instead of rejecting them. This contradicts the
+    invariant, so it is not recommended.
 - **D-1, downstream consequences of the listed changes.** Last-digit
   changes are amplified downstream: FD gradients by about 1/(2·step)
   (measured up to 9.6e-8 relative, §2.2), and from there SVGD/MCMC fits and
@@ -552,15 +575,13 @@ Each has feasible options and a recommendation.
     elimination driver), which rewrites these builders anyway.
   - (b) convert them in 0b to the same sentinel objects. Gate: parameterized
     tapes byte-identical.
-- **D-5, `ptd_validate_graph`'s unused address sort** (:4769-4792). Its
-  duplicate-check gap is D-9's business.
-  - **(d) recommended (added from review 1 m6):** delete the dead
-    `memcpy` + `qsort` (:4787-4789) and `edge_cmp`. There is no behaviour
-    change, since the sorted copy is never read. It removes a comparator that
-    never returns 0 (undefined behaviour for `qsort`, exercised exactly on
-    duplicate edges) and an O(E log E) cost on every per-theta FFI reward
-    transform, and it makes "no address comparator in phasic.c" literally
-    true. If D-9 (b) is chosen, the new sorted check replaces it instead.
+- **D-5, `ptd_validate_graph`'s unused address sort** (:4769-4792).
+  **Resolved by D-9 (b)** if that is chosen: the sort becomes an index sort
+  and its result is used. Only if D-9 (a) is chosen:
+  - **(d) recommended (from review 1 m6):** delete the dead `memcpy` +
+    `qsort` (:4787-4789) and `edge_cmp`. There is no behaviour change. It
+    removes a comparator that never returns 0 (undefined behaviour for
+    `qsort`) and an O(E log E) cost on every per-theta FFI reward transform.
   - (a) leave it, and register it.
   - (b) switch only the comparator to index order (the copy stays unused).
 - **D-6, retrofitting the harness into existing bit-identity gates** (master
@@ -761,7 +782,8 @@ Order matters: 0.1 needs the unmodified build.
     revised from it. Before Batch 1, the user gets:
     - the candidate allow-change list;
     - the census table, including every D-1 consequence;
-    - the OI-138 blast radius with the concrete D-9 (b)/(c) proposal;
+    - the OI-138 list: every test, notebook and census model that builds a
+      duplicate-edge graph, i.e. what starts raising under D-9 (b);
     - the D-3 Linux cases;
     - any accuracy or benchmark failure.
 
@@ -799,8 +821,10 @@ Order matters: 0.1 needs the unmodified build.
   - discretized constant `expectation_discrete`;
   - FFI `pmf_and_moments_from_graph` with 1-D and 2-D rewards (forward and
     eager FD gradient);
-  - a hand-built constant graph with non-adjacent PARALLEL edges:
-    determinism only, labelled OI-138 (per D-9);
+  - duplicate edges (OI-138, D-9 (b)): both orders (adjacent and
+    non-adjacent), via `add_edge` and via a callback, raise "Multiple edges
+    to the same vertex!" at the first read-out (under D-9 (a) instead: a
+    determinism-only case labelled OI-138);
   - the continuous transform's target-index edge order (§3 item 3);
   - controls (parameterized read-outs, FFI without rewards);
   - two fresh subprocesses.
@@ -988,9 +1012,10 @@ whose callbacks return duplicate targets (OI-138) may change by more; Batch
 - **A bug in the fix that keeps the structure** (e.g. wrong `orig`): caught
   by the census magnitude bound (iii) and the accuracy check, not by
   attribution alone.
-- **OI-138 graphs in users' models**: their numbers change by tens of
-  percent with 0b, wrong before and after (D-9). This is reported, not
-  hidden.
+- **OI-138 graphs in users' models**: under D-9 (b) a model whose callback
+  returns one target twice (non-adjacently) starts raising instead of
+  computing, possibly wrongly. Batch 0 lists the known cases; the error
+  message names the vertex and state.
 - **Sentinel misuse**: an accidental dereference would read a zeroed static
   object silently. Mitigated by the never-dereferenced proof (§2.1), the
   `MallocScribble` run and ASan in phase 1.
@@ -1013,7 +1038,8 @@ whose callbacks return duplicate targets (OI-138) may change by more; Batch
 
 - Cross-platform bit identity, D15, OI-128 and OI-132 (phase 1, per D-3 (a)).
 - The parameterized builders, unless D-4 says otherwise.
-- OI-138's fix, unless D-9 (b) or (c) is approved after Batch 0.
+- OI-138's fix if D-9 (a) is chosen; raising at construction time instead
+  of the first read-out (phase 3) in either case.
 - Retrofitting the harness into existing gates (phase 1, per D-6 (a)).
 - Any change to the FFI, Python or C++ wrappers, or to the merge algorithm
   beyond §4.
@@ -1049,3 +1075,15 @@ C11 validity, and the `compare.py` and workflow inputs.
 | m8 citations | Corrected (:7432, :7802, :8198, :6631; `api/cpp/phasiccpp.h:1472-1485`; golden capture route and provenance; `test_gate_discretize_cpp.py`). |
 | m9 notebook lists | B4 pattern added (13 cells, 2 notebooks); B1 limitation stated; nbsmoke `--src` matches the scan. |
 | m10 operational gaps | Worktree/environment table, base-env command, `pyproject`/`pixi.lock` restore, explicit census waiver list. |
+
+### User clarification (2026-12-02): at most one edge per target
+
+The user stated that a vertex should have at most one edge to each other
+vertex. Measured (`experiments/core_ssot/p0b_plan/probe_dup_edges.log`):
+neither `add_edge` nor `Graph(callback)` checks; validation raises only for
+ADJACENT duplicates because it checks the unsorted array instead of its
+sorted copy; a non-adjacent duplicate passes (right by chance on an acyclic
+graph, wrong inside a cycle). OI-138 reframed as a broken validation check;
+D-9 now recommends (b) fixing the check (index-sorted, so every duplicate
+raises), which also resolves D-5; summing duplicates (old (c)) is no longer
+recommended because it contradicts the invariant.
