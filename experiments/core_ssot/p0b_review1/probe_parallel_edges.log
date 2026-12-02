@@ -1,0 +1,14 @@
+[runcap] rlimit not applied
+A dup (1.0 first)          dyn=False phasic=1.6727135298563867           exact=2.657142857142857
+A dup (1.0 first)          dyn=True  phasic=2.563001974983541            exact=2.657142857142857
+A dup (2.0 first)          dyn=False phasic=1.9356258870537606           exact=2.657142857142857
+A dup (2.0 first)          dyn=True  phasic=2.3671497584541057           exact=2.657142857142857
+A summed (control)         dyn=False phasic=2.6571428571428566           exact=2.657142857142857
+A summed (control)         dyn=True  phasic=2.6571428571428566           exact=2.657142857142857
+B dup to A (0.3 first)     dyn=False phasic=2.632280701754386            exact=2.7894736842105257
+B dup to A (0.3 first)     dyn=True  phasic=2.1799999999999997           exact=2.7894736842105257
+B dup to A (0.4 first)     dyn=False phasic=2.632280701754386            exact=2.7894736842105257
+B dup to A (0.4 first)     dyn=True  phasic=2.022222222222222            exact=2.7894736842105257
+B summed (control)         dyn=False phasic=2.7894736842105257           exact=2.7894736842105257
+B summed (control)         dyn=True  phasic=2.7894736842105257           exact=2.7894736842105257
+[runcap] exit 0, peak RSS 322 MB, 6s

@@ -1,12 +1,3 @@
- WARN Skipped running the post-link scripts because `run-post-link-scripts` = `false`
-	- bin/.librsvg-pre-unlink.sh
-
-To enable them, run:
-	pixi config set --local run-post-link-scripts insecure
-
-More info:
-	https://pixi.sh/latest/reference/pixi_configuration/#run-post-link-scripts
-
 B1 reward_transform: 31 cells in 11 notebooks
     benchmarks/R/benchmarks.ipynb [51]
     benchmarks/R/benchmarks/benchmarks_benchmarks_kingman_params.ipynb [49]
@@ -25,6 +16,9 @@ B2 rewards given to a model/fit: 7 cells in 5 notebooks
     popgen/old-moran-coalescent-derived.ipynb [25]
     tutorial/_maybe_trash_method-of-moments.ipynb [46]
     tutorial/svgd-multi-feature.ipynb [15, 30]
+B4 moment-matching estimators: 13 cells in 2 notebooks
+    tutorial/_maybe_trash_method-of-moments.ipynb [9, 28, 37, 43, 49, 53, 66, 74, 75]
+    tutorial/method-of-moments.ipynb [8, 17, 29, 35]
 B3 moment read-outs: 93 cells in 23 notebooks
     getting_started.ipynb [9, 10, 16, 20]
     popgen/coalescent-selection.ipynb [14, 16, 23, 26]
