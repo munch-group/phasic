@@ -8,3 +8,9 @@
 # test_notebook_model_recovery, test_graph) samples from the ORIGINAL graph, not
 # from a reward-transformed one, so the list is empty today. Add a line when a
 # test starts sampling from a reward_transform() result.
+#
+# Phase 0b Batch 2: the R14 gate samples from reward-transformed graphs ON
+# PURPOSE (it asserts that their seeded draws are one bit pattern under heap
+# perturbation once the edge order is by target index).
+tests/pytest/test_gate_r14_determinism.py:147  rt_cont_sample: seeded sample(20) of a continuous reward_transform() result (via seeded_sample, :108-110)
+tests/pytest/test_gate_r14_determinism.py:154  rt_disc_sample: seeded sample(20) of a discrete reward_transform() result (via seeded_sample, :108-110)
