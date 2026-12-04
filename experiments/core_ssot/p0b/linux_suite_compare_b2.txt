@@ -1,0 +1,7 @@
+baseline : 3214 passed, 0 failed/error, 241 skipped/xfailed, 3455 total, 207 files
+candidate: 3270 passed, 0 failed/error, 241 skipped/xfailed, 3511 total, 209 files
+new tests: 56 (in files: ['tests/pytest/test_gate_r14_determinism.py', 'tests/pytest/test_heap_perturb_selftest.py'])
+tests above 540 s in candidate (project timeout 600):
+    576s (baseline 300s) tests.pytest.inference.test_svgd_exposure::test_exposure_shifts_posterior_inverse_to_alpha
+test time: baseline 90.0 min, candidate 97.2 min
+GATE PASS

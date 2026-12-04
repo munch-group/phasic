@@ -556,4 +556,33 @@ commit `7197dfad`; from here it is kept on the plan branch.
   same pre-existing `test_jax_integration` 9) / 77 skipped of 3511; test time
   66.5 vs 66.6 min. No `--allow-change` needed.
   (`experiments/core_ssot/p0b/suite_compare_b2.txt`)
-- Pending: CI `suite` on the tip (user dispatch, §6.3).
+- **CI `suite` on the tip** (run 47410111289, `7a8ec871` = fix + findings;
+  user dispatch §6.3): every job green (5 shards, CTest, FFI-vs-pybind
+  gates, aggregate). Per-test comparison with master's last green run
+  46886818386: **GATE PASS, no outcome change** (master 3214 / 0 / 241,
+  tip 3270 / 0 / 241; no test above 540 s this time;
+  `experiments/core_ssot/p0b/linux_suite_compare_b2.txt`). The three
+  re-recorded FD cells are compared bitwise only on macOS (the goldens'
+  platform); on Linux their in-process emulated-master comparison is now
+  bitwise too, and passes.
+
+# Batch 3 (records, notebooks, review, final CI)
+
+## Records
+
+- `OPEN-ITEMS.md`: OI-015, OI-022, OI-023, OI-138 moved to Closed (fix
+  `badaab3b`, merge pending); Tier 2 priorities marked DONE; OI-128 and
+  OI-132 updated per D-3 (unchanged, not address order); new rows:
+  OI-139 (parameterized builders' pointer-arithmetic sentinels, D-4 a, for
+  phase 13), OI-140 (reversed `memcpy` of the starting state in the reward
+  transform, §2.1 side observation, impact unverified), OI-141 (`test_c`
+  `test_pmf` macOS RNG fragility), OI-142 (`test_svgd_exposure` near the
+  600 s timeout on slow Linux runners), OI-143 (unseeded data in
+  `_maybe_trash_method-of-moments`), OI-144 (near-flat moment-matching
+  prior, one dataset). D-5 needs no row (resolved by D-9 b).
+- Master plan §5 row 0b: implemented, merge pending.
+- `CLAUDE.md`: "Index order, never address order" note pointing at the gate.
+- Notebook scan (`scripts/nbscan.py --src /Users/kmt/phasic --patterns
+  scripts/nbscan_patterns/core_ssot_p0b.py`) on the final tree: output
+  identical to the plan-time scan (`p0b_plan/nbscan_p0b.log`), so plan §9's
+  cell list stands unchanged.

@@ -239,6 +239,19 @@ touches another thread_local must do the same. Reproducer:
 `tests/pytest/test_thread_local_teardown.py` (reliable on macOS/libc++
 only).
 
+**Index order, never address order** (refactor phase 0b, rule R14,
+2026-12). Never order, merge or compare vertices or edges by pointer
+address in the C core: heap layout varies run to run, so results differ
+in the last bits (and reward-transformed graphs in edge order, serialize
+and seeded samples). Sort by `vertex->index` (`ptd_vtx_order_key`,
+`ptd_edge_order_key`/`ptd_edge_order_cmp`, ties by original position)
+and use the static order sentinels. Guarded by
+`tests/pytest/test_gate_r14_determinism.py` (one bit pattern under the
+heap-perturbation harness `tests/pytest/_heap_perturb.py`). The two
+parameterized builders still use pointer-arithmetic sentinels (OI-139).
+A graph has at most one edge from a vertex to each other vertex;
+duplicates raise "Multiple edges to the same vertex!" (OI-138).
+
 ## Priors under positive_params; default epoch prior (2026-11-23)
 
 Merged `070728cd` + `357329ef` (plan `plans-and-findings/epoch-default-prior-and-truncated-gauss-plan.md`).
