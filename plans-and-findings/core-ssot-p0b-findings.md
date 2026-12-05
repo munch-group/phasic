@@ -681,3 +681,13 @@ Findings and dispositions:
   side x 9 repetitions: **N=9 1.005 (min 0.999), N=10 0.979 (min 0.991)**; the
   single-pass 8% came from an unusually fast base pass (0.711 s vs its usual
   0.76 s). **Passes the 5% rule.**
+- **Final CI on the tip** (run 47546173613, `5634c690`): every job green
+  (CTest + coverage, FFI-vs-pybind equivalence gates, 5 suite shards,
+  aggregate). Per-test comparison against master's last green run
+  46886818386 (`/Users/kmt/phasic/.gate_p0b_linux_b3/compare.txt`):
+  **GATE PASS, no outcome change**; 3271 passed / 0 failed / 241 skipped of
+  3512, the 57 new tests pass; 82.9 vs 90.0 min. The Linux-only 545 s
+  `test_svgd_exposure` case (OI-142) stayed under 540 s this time.
+- **Not re-run after the review fixes:** the D-8 notebook smoke. The SCC
+  rewrite gives identical SCC output and a bit-identical census, so the
+  notebook result carries over.
