@@ -1,13 +1,15 @@
 # Refactor phase 0c: cheap core fixes
 
-**Status: v4, 2026-12-05. Not signed off. No library code changed.** Three
+**Status: v5, 2026-12-06. Not signed off. No library code changed.** Four
 adversarial review rounds (Opus): round 1 of v1 at `b513683a` (CHANGES
 REQUIRED, 1 blocker, 6 majors, 15 minors); round 2 of v2 at `e10b11c6`
 (CHANGES REQUIRED, 0 blockers, 3 majors, 10 minors; the pointer-member
 design found sound); round 3 of v3 at `76668d0e` (CHANGES REQUIRED, 0
 blockers, 1 major, 8 minors; the major is procedural: how Plan A's grid is
-rerun). All folded in (§12); reports
-`experiments/core_ssot/p0c_review{1,2,3}/REPORT.md`. Decisions D-1 .. D-10
+rerun); round 4 of v4 at `fd8ac4d3`, narrow, round-3 changes only (CHANGES
+REQUIRED, 0 blockers, 1 major, 4 minors; the major again procedural: the
+grid's tip run had no JIT sources). All folded in (§12); reports
+`experiments/core_ssot/p0c_review{1,2,3,4}/REPORT.md`. Decisions D-1 .. D-10
 (§5) are open for the user.
 
 **Read first: decision D-2 (the `phasic::Vertex` copy-assignment fix).**
@@ -100,7 +102,9 @@ Labels used below, in plain words:
 > Batches 1-4 are re-evaluated from those findings, and the Batch 0.9 items
 > go to the user BEFORE Batch 1 starts. Keep every gate result directory
 > outside worktrees, under `/Users/kmt/phasic/.gate_*`. Run every local
-> gate with `PHASIC_SOURCE_DIR` UNSET, base and tip alike (§8). Memory-cap
+> gate with `PHASIC_SOURCE_DIR` UNSET, base and tip alike (§8); the one
+> exception is Plan A's grid on a tree without the installed JIT tree,
+> which sets it to that worktree (Batch 0.3 (ii)). Memory-cap
 > every run with `scripts/gate/runcap.py` (on macOS only its RSS watchdog
 > protects); one heavy run at a time; never run a reviewer alongside a test
 > run. Run `pixi run install-dev` after every source change; never commit
@@ -485,12 +489,15 @@ Read from source on `d13ec650` unless marked measured or guess.
    `std::vector<Vertex>::erase` / `sort` behave as D-2 decides: a committed
    standalone ASan build script (`scripts/asan/build_cpp_api_asan.sh`, after
    review 1's `build_vertex_assign.sh`) runs the cases, each with its own
-   assertion, and reports PASS/FAIL per case. On the tip every case passes
-   ASan-clean; on the base every case fails (positive control, checked PER
-   CASE): the memory cases (`prev = v`, `erase`, `sort`) by an ASan report,
-   the behaviour cases (cross-graph assignment leaves the left graph
-   unchanged, `update_weight` after `e1 = e2` writes e2's edge) by their
-   assertion, since ASan is silent on them (review 3 m5). The cppimport
+   assertion, each in its OWN process (case chosen by argv, since ASan
+   aborts at its first report), and reports PASS/FAIL per case. On the tip
+   every case passes ASan-clean; on the base every case fails (positive
+   control, checked PER CASE), where a failure is an ASan report OR a
+   failed assertion OR an abnormal exit, whichever comes first (the
+   behaviour cases, cross-graph assignment leaving the left graph unchanged
+   and `update_weight` after `e1 = e2` writing e2's edge, are wrong values
+   that ASan may not see, but on the base they may also trip ASan) (review
+   3 m5, review 4 m3). The cppimport
    fixture runs the same cases.
 4. **OI-089 (`pmf_from_cpp` part) and OI-127.** The JIT source set is
    installed in the repo layout next to the extension; one source rule
@@ -505,7 +512,10 @@ Read from source on `d13ec650` unless marked measured or guess.
    elimination (D-6); the double free gone; every allocation checked.
    The multivariate FFI handler validates native graphs like the 1-D
    handlers (D-6); non-finite rewards and rewards above INT_MAX refused
-   on the FFI routes. Plan A's grid rerun on
+   on the GraphBuilder routes (the 1-D and multivariate FFI handlers,
+   `graph_builder_ffi.cpp:746`, `:819`, `:1020`, `:1071`, and pybind
+   `compute_pmf_and_moments`, `graph_builder.cpp:955`, `:993`), the only
+   callers of `rewards_to_int_or_throw`. Plan A's grid rerun on
    base and tip with every changed cell listed under D-6, PLUS dedicated
    cells for the routes the grid does not reach (direct transform,
    multivariate FFI, continuous misuse).
@@ -696,7 +706,8 @@ Each with options; the recommendation first.
   `compute_pmf_multivariate_ffi` (both return a pmf today, measured); a
   continuous graph passed to `reward_transform_discrete` with rates above 1
   now raises; negative rewards raise instead of segfaulting; a NaN reward
-  on the FFI routes now raises (today it returns the reward-0 pmf on macOS
+  on the GraphBuilder routes (FFI and pybind `compute_pmf_and_moments`,
+  §3 item 5) now raises (today it returns the reward-0 pmf on macOS
   arm64, measured, and is undefined behaviour elsewhere); Plan A grid
   cells whose message changes are listed after Batch 0.3. (b) As (a) but validate was_dph graphs too:
   additionally refuses fresh `joint_prob_graph(discrete=True)` graphs before
@@ -749,7 +760,8 @@ merge into master is `--no-ff`, on the user's word.
   at `d13ec650`, own environment), for the local base gate, Plan A's grid,
   nbsmoke and bitwise comparisons; removed at the end of the phase.
 - Every gate result directory: `/Users/kmt/phasic/.gate_p0c_*`. Every local
-  gate with `PHASIC_SOURCE_DIR` unset.
+  gate with `PHASIC_SOURCE_DIR` unset; the one exception is Plan A's grid
+  on a tree without the installed JIT tree (0.3 (ii)).
 
 ### Batch 0: de-risk (`p0c-derisk`, never merged)
 
@@ -779,9 +791,10 @@ merge into master is `--no-ff`, on the user's word.
   source tree). Prototype D-2 (a); cases: `prev = v`, cross-graph
   `Vertex`/`Edge`/`ParameterizedEdge` assignment (left graph unchanged),
   `update_weight` after `e1 = e2`, `std::vector<Vertex>::erase` and `sort`.
-  Each case carries its own assertion and the script reports per case;
-  every case FAILS on the base tree (memory cases by ASan, behaviour cases
-  by their assertion; checked per case) and passes on the prototype; the
+  Each case carries its own assertion and runs in its own process (argv
+  selects it); the script reports per case; every case FAILS on the base
+  tree (an ASan report, a failed assertion or an abnormal exit; checked
+  per case) and passes on the prototype; the
   cppimport fixture runs the same cases; existing cppimport tests and the
   docs modules (read-only copies, `*.so` and `.rendered.*` deleted first)
   build and run.
@@ -793,24 +806,34 @@ merge into master is `--no-ff`, on the user's word.
   `/Users/kmt/phasic/.gate_p0c_grid_{base,tip}` (the copies' jsonl files
   deleted first, so g1's append starts empty; the committed files are
   never touched) and run the COPIED g1, g2, g3 there: the per-(kind, mode)
-  loops of `run_g1.sh` / `run_g2.sh` reproduced in a committed driver, one
-  process per cell under `scripts/gate/runcap.py`, with the worktree's
+  loops of `run_g1.sh` / `run_g2.sh` reproduced in a committed driver,
+  `scripts/gate/plan_a_grid.py` (arguments: worktree, output directory,
+  `PHASIC_SOURCE_DIR` value or none), one process per cell under `scripts/gate/runcap.py`, with the worktree's
   interpreter by absolute path (`<worktree>/.pixi/envs/default/bin/python`;
   never `pixi run`, which would pick the main checkout's environment). Each output directory records
   `phasic.__file__` and the `provenance.py` hash, and the comparison is
-  refused unless they name the base and the prototype worktrees. The BASE
-  run has `PHASIC_SOURCE_DIR` set to the base worktree (a recorded
-  exception: its JIT cells need the sources); the prototype run has it
-  unset; list every changed cell. Plus dedicated cells the
-  grid does not reach: invalid native row and negative / NaN / > INT_MAX reward
-  through the direct transform (pybind and C++ API), through
-  `compute_pmf_multivariate_ffi`, and a continuous graph passed to
-  `reward_transform_discrete`. (iii) Run the prototype over every discrete model the suite
+  refused unless they name the base and the prototype worktrees and the
+  `PHASIC_SOURCE_DIR` value each run used. Source rule for grid runs
+  (review 4 M1): a tree WITHOUT the installed JIT tree (§4.3) gets
+  `PHASIC_SOURCE_DIR` set to that same worktree, because otherwise its
+  JIT cells (`pmf_from_cpp` cont/dph, `moments_from_graph` cont/linear;
+  `build: ok` on master) refuse for want of sources and show as spurious
+  changes (measured: `experiments/core_ssot/p0c_review4/probe_jit_root_unset.log`);
+  this covers the base, this prototype (0.4 comes later) and the Batch 1
+  tip, each a recorded exception to the unset rule. Only a tree with the
+  JIT tree in (Batch 2 on) runs the grid unset. List every changed cell.
+  Plus dedicated cells the grid does not reach: an invalid native row and
+  a negative reward through the direct transform (pybind and C++ API;
+  it takes integers only, so NaN and > INT_MAX cannot be expressed there);
+  invalid native row and negative / NaN / > INT_MAX reward through
+  `compute_pmf_multivariate_ffi`, the 1-D FFI handlers and pybind
+  `compute_pmf_and_moments` (review 4 m1); and a continuous graph passed
+  to `reward_transform_discrete`. (iii) Run the prototype over every discrete model the suite
   builds plus fresh `joint_prob_graph(discrete=True)` and `discretize()`
   results, and over the one existing suite case of the continuous-misuse
   class, `tests/cpp/testcpp.cpp:194-225` (a normalised CONTINUOUS graph
   passed to `dph_reward_transform`; expected to pass within
-  `PTD_DPH_ROW_SUM_TOL`, `phasic.c:6879`) (review 3 m7): count new refusals; any refusal of a model the suite treats as
+  `PTD_DPH_ROW_SUM_TOL`, defined at `phasic.c:6816`, tested at `:6880`) (review 3 m7): count new refusals; any refusal of a model the suite treats as
   valid goes to the user. (iv) Measure the added check's cost at ~60k
   vertices (report if > 5% of the transform).
 - **0.4 JIT.** Prototype §4.3. (i) Local, variable unset: the 36 tests in
@@ -849,11 +872,14 @@ merge into master is `--no-ff`, on the user's word.
 ### Batch 1: native fixes and gate tooling (`refactor/p0c-core-fixes`)
 
 The 0.0 gate-tool changes (`provenance.py`, `compare.py` and its
-self-test) and `scripts/asan/build_cpp_api_asan.sh`; G5 fingerprint (§4.1)
+self-test), `scripts/asan/build_cpp_api_asan.sh` and the grid driver
+`scripts/gate/plan_a_grid.py` (0.3 (ii)) (review 4 m2); G5 fingerprint (§4.1)
 first; then OI-088, OI-118,
 the discrete reward transform (§4.2) with tests: pytest (moments closed
-forms at k = 12, 13, 20, 21, 25; negative, NaN, +-inf and > INT_MAX reward, invalid
-native row on the direct transform and on `compute_pmf_multivariate_ffi`,
+forms at k = 12, 13, 20, 21, 25; negative reward and invalid native row
+on the direct transform; negative, NaN, +-inf and > INT_MAX reward and
+invalid native row on `compute_pmf_multivariate_ffi`, a 1-D FFI handler
+and pybind `compute_pmf_and_moments`,
 continuous misuse, fresh joint graph accepted, was_dph accepted, messages),
 cppimport fixture (D-2 cases), CTest (C++ moments, D-2 cases, D-10 pins)
 plus the ASan script with its per-case base-must-fail check, the G5 rebuild test.
@@ -870,6 +896,10 @@ passes); new tests: changed tree recompiles (`pmf_from_cpp`,
 (`monkeypatch.delenv`), one library for both `discrete` variants,
 `_jit_source_root()` returns a `Path` in both branches, a missing compiler
 (`shutil.which` monkeypatched to None) raises the clear `RuntimeError`.
+Plan A's grid rerun on the Batch 2 tip with `PHASIC_SOURCE_DIR` unset
+(0.3 (ii) driver): every cell's outcome and message equal the Batch 1
+tip's run (source variable set); any difference is listed and goes to the
+user (review 4 M1).
 
 ### Batch 3: serialize reader
 
@@ -890,8 +920,8 @@ cppimport notebook compiles against the environment under test (§2.1).
 | After | Local (variable unset) | Linux CI | Other |
 |---|---|---|---|
 | Batch 0 | base gate; targeted probes; ASan | one dispatch on the derisk branch (0.4) | findings to the user |
-| Batch 1 | full gate vs `.gate_p0c_base` | `suite` dispatch, per-test compare vs master | CTest; Plan A grid on tip |
-| Batch 2 | full gate vs base, `compare.py --expect-change expect_change_local.tsv` | `suite` dispatch, `--expect-change expect_change_linux.tsv` | the gate itself fails on any unlisted change (0.0) |
+| Batch 1 | full gate vs `.gate_p0c_base` | `suite` dispatch, per-test compare vs master | CTest; Plan A grid on tip (source variable set to the tip, 0.3 (ii)) |
+| Batch 2 | full gate vs base, `compare.py --expect-change expect_change_local.tsv` | `suite` dispatch, `--expect-change expect_change_linux.tsv` | the gate itself fails on any unlisted change (0.0); Plan A grid unset, equal to Batch 1's |
 | Batch 3 | targeted (serialize, graph cache) | — | — |
 | Batch 4 | full gate on the reviewed tip | `suite` dispatch on the final tip | nbsmoke (D-8); review |
 
@@ -1055,3 +1085,32 @@ NaN probe log) against source before folding them in.
 - **m7** (`testcpp.cpp:194-225`, continuous misuse in the suite) → 0.3 (iii).
 - **m8** (golden cells do not prove file equality) → §4.3 Tests reworded,
   0.4 (iii) byte comparison.
+
+### Round 4 (Opus, adversarial, narrow, v4 at `fd8ac4d3`): CHANGES REQUIRED
+
+Report: `experiments/core_ssot/p0c_review4/REPORT.md`. Scope: the round-3
+changes only. 0 blockers, 1 major, 4 minors. Round-3 findings: M1, m1-m4,
+m6-m8 RESOLVED; m5 PARTLY (becomes m3 here). Checked and found sound: the
+copied grid scripts are self-contained; nothing under `~/.phasic_cache`
+couples the base and tip runs (JIT libraries go to a per-process
+directory); the absolute interpreter loses no pixi activation; NaN is the
+only reward refused after the change that passes today; the five
+`_ensure_source_dir` calls; the `Path` return; dropping
+`-I{root}/include` is safe; `testcpp.cpp:194-225` is a real CTest case.
+The main session checked M1 (the probe log, `__init__.py:606-617`) and
+the m1, m4 citations against source before folding them in.
+
+- **M1** (the grid's prototype run and the Batch 1 tip, with
+  `PHASIC_SOURCE_DIR` unset, have no JIT sources yet, so the three JIT
+  cells refuse and show as spurious changes) → 0.3 (ii) source rule (set
+  to the tested worktree on any tree without the JIT tree, recorded and
+  checked), worktrees section, §8, and a Batch 2 grid rerun unset that must
+  equal Batch 1's.
+- **m1** (the NaN / INT_MAX refusal also applies on pybind
+  `compute_pmf_and_moments`; the direct transform cannot take NaN) → §3
+  item 5, D-6 (a), 0.3 (ii) cells, Batch 1 tests.
+- **m2** (the grid driver not carried into Batch 1) → named
+  `scripts/gate/plan_a_grid.py`, added to Batch 1's carried list.
+- **m3** (ASan aborts at the first report; per-case needs one process
+  each; a behaviour case may also trip ASan on the base) → §3 item 3, 0.2.
+- **m4** (tolerance citation) → `phasic.c:6816` / `:6880`.
