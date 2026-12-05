@@ -1,0 +1,6 @@
+[runcap] rlimit not applied
+(nr_samples)
+discretize: was_dph= True V= 10 {'nonabs': 9, 'bad': 0, 'bad_start': 0, 'max_sum': 1.0, 'neg': 0}
+discretize reward_transform_discrete(all 0): OK
+discretize reward_transform_discrete(all 1): OK
+[runcap] exit 0, peak RSS 367 MB, 4s

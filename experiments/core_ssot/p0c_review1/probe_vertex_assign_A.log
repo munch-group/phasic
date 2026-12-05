@@ -1,0 +1,3 @@
+[runcap] rlimit not applied
+A same-graph: g.vertices_length=4 (expect 4)
+[runcap] exit 0, peak RSS 0 MB, 1s

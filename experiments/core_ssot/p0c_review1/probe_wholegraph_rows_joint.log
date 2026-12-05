@@ -1,0 +1,20 @@
+[runcap] rlimit not applied
+n=2 fresh joint: was_dph=True V=10 {'nonabs': 9, 'bad': 3, 'bad_start': 0, 'max_sum': 3.0, 'neg': 0}
+n=2 fresh reward_transform_discrete(all 0): OK
+n=2 fresh reward_transform_discrete(all 1): RAISED RuntimeError Expected vertex with index 1 (state 2 0 0 0) to have outgoing rate <= 1. Is '3'. Are you sure this is a discrete phase-type distribution? 
+n=2 updated joint [1,0.5]: {'nonabs': 9, 'bad': 0, 'bad_start': 0, 'max_sum': 1.0, 'neg': 0}
+n=2 updated reward_transform_discrete(all 0): OK
+n=2 updated reward_transform_discrete(all 1): OK
+n=3 fresh joint: was_dph=True V=25 {'nonabs': 24, 'bad': 12, 'bad_start': 0, 'max_sum': 6.0, 'neg': 0}
+n=3 fresh reward_transform_discrete(all 0): OK
+n=3 fresh reward_transform_discrete(all 1): RAISED RuntimeError Expected vertex with index 1 (state 3 0 0 0 0 0) to have outgoing rate <= 1. Is '6'. Are you sure this is a discrete phase-type distribution? 
+n=3 updated joint [1,0.5]: {'nonabs': 24, 'bad': 0, 'bad_start': 0, 'max_sum': 1.0, 'neg': 0}
+n=3 updated reward_transform_discrete(all 0): OK
+n=3 updated reward_transform_discrete(all 1): OK
+n=4 fresh joint: was_dph=True V=79 {'nonabs': 78, 'bad': 48, 'bad_start': 0, 'max_sum': 10.0, 'neg': 0}
+n=4 fresh reward_transform_discrete(all 0): OK
+n=4 fresh reward_transform_discrete(all 1): RAISED RuntimeError Expected vertex with index 1 (state 4 0 0 0 0 0 0 0) to have outgoing rate <= 1. Is '10'. Are you sure this is a discrete phase-type distribution? 
+n=4 updated joint [1,0.5]: {'nonabs': 78, 'bad': 0, 'bad_start': 0, 'max_sum': 1.0, 'neg': 0}
+n=4 updated reward_transform_discrete(all 0): OK
+n=4 updated reward_transform_discrete(all 1): OK
+[runcap] exit 0, peak RSS 360 MB, 5s

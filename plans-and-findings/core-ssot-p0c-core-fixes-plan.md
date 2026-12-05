@@ -1,7 +1,19 @@
 # Refactor phase 0c: cheap core fixes
 
-**Status: v1 DRAFT, 2026-12-05. Not reviewed, not signed off. No library
-code changed.** Decisions D-1 .. D-10 (§5) are open for the user.
+**Status: v2, 2026-12-05. Not signed off. No library code changed.** One
+adversarial review round (Opus, of v1 at `b513683a`: CHANGES REQUIRED, 1
+blocker, 6 majors, 15 minors, all folded in, §12; report
+`experiments/core_ssot/p0c_review1/REPORT.md`). Decisions D-1 .. D-10 (§5)
+are open for the user.
+
+**Read first: decision D-2 (the `phasic::Vertex` copy-assignment fix).**
+Review 1 found that v1's fix (`graph = o.graph;`, the same line `Edge` uses)
+would make `a = b`, with `a` and `b` from two DIFFERENT graphs, silently
+turn `a`'s whole graph into a second handle on `b`'s graph (measured), and
+that `Edge` assignment already does exactly that today. `Vertex::graph` and
+`Edge::graph` are references to the user's `Graph` object, so assigning
+"through" them assigns the user's graph. v2 recommends making those members
+pointers, so assignment rebinds and never touches a graph.
 
 This is a sub-plan of [core-engine-ssot-plan.md](core-engine-ssot-plan.md)
 v2.17, §5 row 0c:
@@ -20,27 +32,38 @@ v2.17, §5 row 0c:
 > clear error elsewhere), after enumerating every producer of dicts fed to
 > `from_serialized`.
 
-Size: S relative to 0d, M in absolute terms (master plan). This draft finds
-three of the seven items smaller than the master plan assumed (OI-033 is
-already fixed; the secure directory exists; there is no cross-process
-library cache to key) and one larger (installing the JIT sources turns 43
-skipped tests on Linux CI into running tests, §2.4). It also adds OI-127,
-which the `pmf_from_cpp` work cannot avoid (§2.4).
+Master plan §4 adds: 0c "checks against Plan A's Batch 0 grid" (the
+refusal grid) and "makes TODAY's serialize reader reject unknown versions
+and keys".
+
+Size: S relative to 0d, M in absolute terms. Against the master plan's
+assumptions: OI-033 is already fixed (pins only); the secure directory
+exists; there is no cross-process library cache. Larger than assumed: the
+copy-assignment fix is a small API redesign (D-2); the JIT source rule
+moves 33 skipped Linux tests to running (§2.4); OI-127 joins (the Linux JIT
+compile, without which `pmf_from_cpp` cannot be tested on Linux); a
+negative-reward segfault joins the reward-transform item (§2.5).
 
 The master plan's rule R6 (no deliberate numeric change during the
 refactor) applies. This phase changes numbers only where a result is wrong
-today (OI-088, OI-019); each such change is a listed change for the user to
-approve (D-1, D-6). Anything else that changes a number stops the batch.
+today (OI-088) and changes refusals only where a model is invalid today
+(OI-019, negative rewards); each is a listed change for the user to approve
+(D-1, D-6). Anything else that changes a number or a refusal stops the
+batch.
 
 Labels used below, in plain words:
 - **R6**: no deliberate numeric change. **R7**: the master plan's rule for
   the two user-C++ routes (`pmf_from_cpp` keeps working; `load_cpp_builder`
-  is disabled from 0d until phase 12).
-- **G5**: requirement 5 of the phase-3 cppimport guard (decision D20):
-  header or layout-option changes force cppimport to rebuild the docs
-  modules without editing them.
+  is disabled from 0d until phase 12). **D15**: the approved build-wide
+  `-ffp-contract=off`, applied in phase 1, not here. **D20**: the cppimport
+  route is kept as a guarded same-install route; **G5** is its requirement
+  that header or layout-option changes rebuild the docs modules unedited.
 - **Plan A**: the FD-domain-steps plan; its `model_refuses()` says which
-  models refuse a negative probe.
+  models refuse a negative probe; its Batch 0 refusal grid records, per
+  cell, whether the forward refuses and with which message.
+- **was_dph**: the C flag of graphs made by `discretize()` or
+  `joint_prob_graph` (rows may be un-normalised; auto-normalised per theta).
+  **Native DPH**: a discrete graph built directly with probabilities.
 - **OI-019**: the discrete reward transform skips validation of
   zero-reward vertices. **OI-020**: its `vertices` array and a misleading
   "Failed to clone edge" error. **OI-033**: C++ `discretize` checks.
@@ -53,10 +76,10 @@ Labels used below, in plain words:
 ## 0. Copy-paste prompt for the implementing session
 
 > Read `plans-and-findings/core-ssot-p0c-core-fixes-plan.md` in full
-> (including §12 and any `experiments/core_ssot/p0c_review*/REPORT.md`),
-> then `plans-and-findings/core-engine-ssot-plan.md` §2 (R6, R7, R13 with
-> D20's G1-G8), §4 and §5, `OPEN-ITEMS.md` (Priorities, rows OI-019,
-> OI-020, OI-033, OI-088, OI-089, OI-118, OI-127), `scripts/README.md` and
+> (including §12 and `experiments/core_ssot/p0c_review*/REPORT.md`), then
+> `plans-and-findings/core-engine-ssot-plan.md` §2 (R6, R7, R13 with D20's
+> G1-G8), §4 and §5, `OPEN-ITEMS.md` (Priorities, rows OI-019, OI-020,
+> OI-033, OI-088, OI-089, OI-118, OI-127), `scripts/README.md` and
 > `CLAUDE.md`. The plan, its decisions as the user made them (§5) and its
 > evidence live on branch `plan/p0c-core-fixes` (worktree
 > `/Users/kmt/phasic/.claude/worktrees/p0c-plan`). Implementation runs on
@@ -71,46 +94,49 @@ Labels used below, in plain words:
 > writes its findings to `plans-and-findings/core-ssot-p0c-findings.md`.
 > Batches 1-4 are re-evaluated from those findings, and the Batch 0.9 items
 > go to the user BEFORE Batch 1 starts. Keep every gate result directory
-> outside worktrees, under `/Users/kmt/phasic/.gate_*`. Memory-cap every
-> run with `scripts/gate/runcap.py` (on macOS only its RSS watchdog
+> outside worktrees, under `/Users/kmt/phasic/.gate_*`. Run every local
+> gate with `PHASIC_SOURCE_DIR` UNSET, base and tip alike (§8). Memory-cap
+> every run with `scripts/gate/runcap.py` (on macOS only its RSS watchdog
 > protects); one heavy run at a time; never run a reviewer alongside a test
 > run. Run `pixi run install-dev` after every source change; never commit
 > `pyproject.toml` or `pixi.lock` unless intended. Never `git add -A`;
 > commit named paths. Never edit notebooks: list cells for the user.
-> Ground every code claim (file:line, or say it is a guess). Any numeric
-> change outside the approved listed changes (D-1, D-6) stops the batch and
-> goes to the user. One Opus implementation review for the phase. GitHub
-> (§6): the assistant may push branches other than master/main and run
-> `gh workflow run`; it never pushes master/main, never takes a
-> destructive GitHub action (no deleting branches, tags, runs, artifacts,
-> PRs or issues; the user deletes branches), and merges into master with
-> `--no-ff` only when the user says so.
+> Ground every code claim (file:line, or say it is a guess). Any numeric or
+> refusal change outside the approved listed changes (D-1, D-6) stops the
+> batch and goes to the user. One Opus implementation review for the
+> phase. GitHub (§6): the assistant may push branches other than
+> master/main and run `gh workflow run`; it never pushes master/main, never
+> takes a destructive GitHub action (no deleting branches, tags, runs,
+> artifacts, PRs or issues; the user deletes branches), and merges into
+> master with `--no-ff` only when the user says so.
 
 ## 1. State snapshot (2026-12-05)
 
 - **master** = `d13ec650` (merge of phase 0b, determinism), pushed by the
-  user. CI on the push: run 47556603186 in progress when this draft was
-  written (to be checked before Batch 0). The last completed master runs:
-  46886818386 (`7be49b8f`) green; run 47546173613 on the 0b tip
-  `5634c690` green, no outcome change.
-- **Phase 0b** merged and closed: R14 (index order) in the four C
-  functions, the duplicate-edge check, the iterative SCC search, the
-  heap-perturbation harness (`tests/pytest/_heap_perturb.py`).
+  user. CI on the push: run 47556603186 (to be confirmed green in Batch
+  0.1). Run 47546173613 on the 0b tip `5634c690` (same `src/` and
+  `tests/`) is green with no outcome change against master.
+- **Phase 0b** merged and closed (index order in the four C functions,
+  the duplicate-edge check, the iterative SCC search, the heap-perturbation
+  harness `tests/pytest/_heap_perturb.py`).
 - **Plan branch** `plan/p0c-core-fixes` from `d13ec650`, worktree
-  `/Users/kmt/phasic/.claude/worktrees/p0c-plan` (no pixi environment of its
-  own; plan probes ran in the main checkout's environment, whose installed
-  package is the user's last `install-dev`, read-only use).
+  `/Users/kmt/phasic/.claude/worktrees/p0c-plan`, pushed. No pixi
+  environment of its own; plan and review probes ran with the main
+  checkout's environment (read-only use) or a standalone ASan build of a
+  source copy.
 - **Main checkout** `/Users/kmt/phasic`: the user's uncommitted notebook
   edits and untracked files. Not touched by this phase.
-- **Evidence** (`experiments/core_ssot/p0c_plan/`):
-  `probe_dph_reward_transform.py` + `.log` (OI-019, §2.5),
-  `nbscan_p0c.log` (§9), pattern file
-  `scripts/nbscan_patterns/core_ssot_p0c.py`.
-- **Baselines available.** Local full gate on `74e7f30e` (`src/` and
-  `tests/` identical to master `d13ec650`; to be verified by diff in Batch
-  0.1): `/Users/kmt/phasic/.gate_p0b_b3`. Linux: CI run 47546173613
-  (`5634c690`, same `src/` and `tests/`), merged per-test results in
-  `/Users/kmt/phasic/.gate_p0b_linux_b3/merged`.
+- **Evidence:** `experiments/core_ssot/p0c_plan/`
+  (`probe_dph_reward_transform.py` + `.log`, `nbscan_p0c.log`; pattern
+  file `scripts/nbscan_patterns/core_ssot_p0c.py`);
+  `experiments/core_ssot/p0c_review1/` (`REPORT.md`, the ASan
+  `probe_vertex_assign*`, `probe_wholegraph_rows*`,
+  `probe_dlopen_same_path*`, `probe_factorial_exact*`).
+- **Baselines.** Linux: CI run 47546173613, merged per-test results in
+  `/Users/kmt/phasic/.gate_p0b_linux_b3/merged` (no `PHASIC_SOURCE_DIR` on
+  CI). Local: `/Users/kmt/phasic/.gate_p0b_b3` was taken WITH
+  `PHASIC_SOURCE_DIR` set (the 0b gate rule), so it is NOT the 0c base;
+  Batch 0.1 retakes the local base without it.
 
 ## 2. Facts this plan rests on
 
@@ -119,9 +145,10 @@ Read from source on `d13ec650` unless marked measured or guess.
 ### 2.1 G5: cppimport modules do not see header changes
 
 - The extension build installs `phasic.h`, `phasic_hash.h`,
-  `phasic_log.h` into `phasic/include/c`, `phasiccpp.h`, `scc_graph.h`,
-  `user_model.h`, `scc_graph.cpp` and `phasiccpp.cpp` into
-  `phasic/include/cpp` (`CMakeLists.txt:365-386`).
+  `phasic_log.h` into `phasic/include/c`, and `phasiccpp.h`,
+  `scc_graph.h`, `user_model.h`, `scc_graph.cpp`, `phasiccpp.cpp` into
+  `phasic/include/cpp` (`CMakeLists.txt:365-386`), next to the extension
+  (`:359`).
 - The docs modules list only the installed `phasiccpp.cpp` as a source
   (`docs/pages/tutorial/cpp_state_spaces.cpp:95`,
   `cpp_callback_construction.cpp:112`), no `cfg["dependencies"]`. The test
@@ -129,478 +156,571 @@ Read from source on `d13ec650` unless marked measured or guess.
   `phasiccpp.cpp` and `phasiccpp.h` as dependencies;
   `_cpp_from_callback_fixture.cpp:97` does not.
 - cppimport's checksum covers `cfg["dependencies"]`, the extra sources and
-  the module file itself (`cppimport/checksum.py`, `checksum_save`). So a
-  change to `phasiccpp.h` or `phasic.h` alone leaves the docs modules'
-  cached `.so` in place, compiled against the old layout (read from
-  source).
-- Layout options in the installed headers: only `PHASIC_B3_VALIDATORS`
-  (`phasic.h:263`, `:476`; `phasiccpp.h:540`). It is a PRIVATE compile
-  definition of the extension (`CMakeLists.txt:327`); cppimport modules
-  never see it. Phase 3 (G2) fixes that with an installed
-  `phasic_build_config.h`; 0c only records the setting in the fingerprint.
-- `phasiccpp.cpp` and the headers use CRLF line endings (`file`), so the
-  generated copy must keep them byte-for-byte below its fingerprint line.
+  the module file (`cppimport/checksum.py`, `checksum_save`; confirmed by
+  review 1). A change to a header alone leaves the docs modules' cached
+  `.so` in place.
+- The only layout option in the installed headers is
+  `PHASIC_B3_VALIDATORS` (`phasic.h:263`, `:476`; `phasiccpp.h:540`), set
+  privately on the extension and on libphasic / libphasiccpp
+  (`CMakeLists.txt:45-46`, `:71-72`, `:327`). Phase 3 (G2) makes it
+  visible to modules; 0c only records it in the fingerprint.
+- Line endings: `phasic.h` LF, `phasiccpp.cpp` mixed CRLF/LF (review 1).
+  `__FILE__` appears in the error macros `phasic.h:1558`, `:1575`, so a
+  `#line` directive would change printed messages.
+- `pyproject.toml` sets no scikit-build-core build directory, so each
+  `pip install` (hence `install-dev`) configures in a fresh temporary
+  directory and any generation step reruns (review 1 m6; Batch 0.5
+  confirms).
 
 ### 2.2 OI-088: factorial
 
-- `static int fac(int n)` (`src/cpp/phasic_pybind.cpp:82-88`), used once:
-  `res[i] = fac(i + 1) * rewards2[0]` in `_moments` (`:266`). 13! overflows
-  a 32-bit `int`. Bound as `moments` (`:1832`). `expectation`, `variance`
-  and `covariance` call `_moments` with power 1 or 2 only (`:279`, `:352`,
-  `:376-425`), so only `moments(k)` with k >= 13 is wrong (measured by
-  review 1: 13th moment of Exp(1) 1.93e9 instead of 6.23e9).
-- The C++ API has its own copy: `phasic::Graph::moments` uses a `long`
-  factorial (`api/cpp/phasiccpp.h:762-766`), exact to 20! and wrong from
-  k = 21 (read from source; 21! > 2^63). The master plan's phase-4 row
-  already names "gates at k >= 13 and k >= 21".
-- `GraphBuilder::factorial` (`src/cpp/parameterized/graph_builder.cpp:636-642`)
-  is a sequential double product, the FFI path's rule.
-- **Bit identity below the overflow.** Every n! with n <= 18 is an exact
-  double (18! < 2^53), so replacing the `int`/`long` product by the
-  sequential double product gives the same factor bits for k <= 12 (pybind)
-  and k <= 18 (C++), hence identical results there. Changes: pybind k >= 13
-  and C++ k >= 21 (from wrong to right) (reasoning, to be measured in
-  Batch 0.7).
+- `static int fac(int n)` (`src/cpp/phasic_pybind.cpp:82-88`), used once in
+  `_moments` (`:266`), bound as `moments` (`:1832`). `expectation`,
+  `variance`, `covariance` call `_moments` with power 1 or 2 only (`:279`,
+  `:352`, `:376-425`). 13! overflows `int`: only `moments(k)`, k >= 13, is
+  wrong (review 1 of the master plan measured 1.93e9 for the 13th moment
+  of Exp(1), true 6.23e9).
+- The C++ API copy, `phasic::Graph::moments`, uses a `long` factorial
+  (`api/cpp/phasiccpp.h:762-766`): wrong from k = 21 on Linux/macOS (64-bit
+  `long`) and from k = 13 on Windows (32-bit `long`).
+- `GraphBuilder::factorial` (`graph_builder.cpp:636-642`) is a sequential
+  double product.
+- **Bit identity (measured, `p0c_review1/probe_factorial_exact.log`):**
+  every n! up to 22! is exact as a sequential double product, and
+  `(double)` of the exact integer equals it, so the double helper gives
+  identical results for pybind k <= 12 and C++ k <= 20 (64-bit `long`).
+- Other factorial copies left for phase 4: `__init__.py:8210` (the
+  `moments_from_graph` generated wrapper), `ptd_dph_factorial`
+  (`phasic.c:11685`), `d_factorial` (`graph_builder.cpp:804`),
+  `math.factorial` in Python.
 - Notebooks call `moments(k)` with k <= 10 only (§9).
 
-### 2.3 OI-118: `Vertex` copy-assignment
+### 2.3 OI-118: `Vertex` copy-assignment (corrected by review 1)
 
-- `Vertex::operator=` (`phasiccpp.h:2008-2013`) does
-  `graph = Graph(o.graph.rf_graph)`. That temporary is built by the private
-  constructor `Graph(struct rf_graph*)` (`:1909-1912`), which does NOT
-  allocate its own `rf_graph` struct: it shares `o.graph`'s and bumps the
-  reference count. `Graph::operator=` (`:1837-1890`) copies from it
-  correctly, but the temporary's destructor then frees "this instance's
-  rf_graph struct (each copy allocates its own)" (`:353-354`), which is
-  `o.graph`'s struct. `o` is left with a dangling `rf_graph`: a
-  use-after-free on its next use or destruction (read from source; matches
-  the measured segfault, `experiments/core_ssot/review12/p_vertex_assign_crash.log`,
-  reproducer `model_crash.cpp`: `prev = v`).
-- `:2010` is the private constructor's only use (searched `api/cpp`,
-  `src/cpp`).
-- `Edge::operator=` and `ParameterizedEdge::operator=` (`:2125-2131`,
-  `:2195-2202`) assign `graph = o.graph` (the correct public copy
-  assignment). The likely fix is the same line in `Vertex::operator=`
-  (D-2).
-- `phasiccpp.h` is compiled into every cppimport module, hence G5 first.
+- `Vertex::graph`, `Edge::graph` (inherited by `ParameterizedEdge`) are
+  REFERENCES to the user's `Graph` object: `Graph &graph;`
+  (`phasiccpp.h:2053`, `:2069`). Assigning through them calls
+  `Graph::operator=` on the user's graph; it never rebinds the member.
+- `Vertex::operator=` (`:2008-2013`) does
+  `graph = Graph(o.graph.rf_graph);`. The temporary is built by the private
+  constructor `Graph(struct rf_graph*)` (`:1909-1912`), which shares the
+  source graph's `rf_graph` struct instead of allocating one. When `prev`
+  and `v` belong to the same graph `g`, `Graph::operator=` (`:1837-1890`)
+  runs with `this->rf_graph == temporary.rf_graph`: it frees the struct
+  (`:1862`) and then reads it (`:1868`), a heap-use-after-free (measured
+  under ASan, `p0c_review1/probe_vertex_assign_orig.log`); the
+  temporary's destructor (`:353-354`) would free it again. That is the
+  segfault (`experiments/core_ssot/review12/p_vertex_assign_crash.log`).
+- `:2010` is the private constructor's only use.
+- `Edge::operator=` / `ParameterizedEdge::operator=` (`:2125-2131`,
+  `:2195-2202`) do `graph = o.graph;`. Within one graph that is `g = g`, a
+  no-op. Across two graphs it makes the left graph a handle on the right
+  graph; if that was the last reference to the left graph's data, the data
+  is destroyed (`:1849-1860`) and every `Vertex`/`Edge` still held from it
+  dangles, with no error. Measured for v1's proposed `Vertex` fix
+  (`probe_vertex_assign_B.log`: g1 goes from 2 vertices to g2's 3); the
+  same holds for `Edge` today (read from source).
+- Copy assignment is reached implicitly by standard containers (`erase`,
+  `insert`, `sort`, `swap`) on `std::vector<Vertex>` (the standard
+  library's contract).
+- A related leak, not a crash (review 1 m12): each `Graph` copy holds its
+  own copies of the four lazily created context pointers (`:255-266`,
+  `:1867-1878`); a context created on one copy leaks unless that copy is
+  the last reference. Recorded as a new OI row (Batch 4); out of scope.
 
-### 2.4 OI-089 and OI-127: `pmf_from_cpp`'s JIT
+### 2.4 OI-089 and OI-127: the JIT
 
 - **Directory: already secure.** `_secure_artifact_dir()`
-  (`src/phasic/__init__.py:623-643`) is a per-process `mkdtemp` (0700,
-  unguessable). `_compile_wrapper_library` writes the library there
-  (`:1175`). The predictable `/tmp` path of OI-089 is `load_cpp_builder`'s
+  (`src/phasic/__init__.py:623-643`), a per-process `mkdtemp`. The
+  predictable `/tmp` path of OI-089 is `load_cpp_builder`'s
   (`phasic_pybind.cpp:5164`), which 0d disables.
-- **Cache: in-process only.** `_lib_cache` (`:331`) is keyed on the user
-  file's stem, an 8-hex md5 prefix of its text, and `discrete`
-  (`:4684-4685`); every new process recompiles (fresh `mkdtemp`). The key
-  ignores the phasic sources, the flags, the compiler and any file the
-  user's file includes; the two `discrete` keys compile the same wrapper
-  twice into the same path (`lib_name` has no `discrete`, and the second
-  compile unlinks the first library, `:1178-1179`, while it is loaded;
-  harmless on POSIX, read from source).
-- **Source rule.** `_get_package_dir()` (`:606-616`): `PHASIC_SOURCE_DIR` if
-  set, else `Path(__file__).parent.parent.parent`, which is a real tree
-  only under an editable install. On this repo's installs (a copy in
-  `site-packages`) it resolves to `.../lib/python3.13`, so every JIT route
-  needs `PHASIC_SOURCE_DIR` (measured in the main environment).
-- **Three JIT callers share `_compile_wrapper_library`:** `pmf_from_cpp`
-  (`:4687`), the `pmf_from_graph` C++ wrapper (`:4538`) and
-  `moments_from_graph(use_ffi=...)`'s generated wrapper (`:8260`). A new
-  source rule changes all three.
+- **Live JIT callers of `_compile_wrapper_library` (`:1168`):**
+  `pmf_from_cpp` (`:4687`, in-process `_lib_cache` keyed on the user file's
+  stem + an 8-hex md5 of its text + `discrete`, `:4684-4685`) and
+  `moments_from_graph(use_ffi=...)`'s generated wrapper (`:8260`, NO cache:
+  compiles on every call to `moments_<sha256(wrapper)[:16]>`, `:8259`). The
+  third call site (`:4538`) is inside `pmf_from_graph_parameterized`,
+  which raises at `:4422`: dead code.
+- **Same path, old code (measured, macOS,
+  `p0c_review1/probe_dlopen_same_path.log`):** a library rebuilt at the same
+  path inside one process loads the OLD code (glibc is documented to behave
+  the same; not measured). `_compile_wrapper_library` unlinks and rebuilds
+  at the same path (`:1175-1179`), so any key not embedded in the file name
+  can serve stale code in-process.
+- **Source rule.** `_get_package_dir()` (`:606-616`): `PHASIC_SOURCE_DIR`
+  if set, else `Path(__file__).parent.parent.parent`, a real tree only
+  under an editable install. On this repo's copy installs it resolves to
+  `.../lib/python3.13` (measured).
+- **Editable installs (guess, from scikit-build-core's documented default
+  "redirect" mode; `pyproject.toml` sets no editable options):** Python
+  files load from `src/phasic` while CMake-installed files (the extension,
+  `include/`) stay in `site-packages/phasic`. A rule anchored on
+  `phasic.__file__` would miss the installed tree; one anchored on the
+  extension module's file does not (review 1 M6). Conda builds run
+  `pip install .` (`meta.yaml:64`).
 - **Sources compiled** (`:1197-1205`): `phasiccpp.cpp`, `scc_graph.cpp`,
   `phasic.c`, `phasic_hash.c`, `phasic_log.c`, `scc_synthetic.c`,
-  `scc_compose.c`. They include each other by RELATIVE paths:
-  `src/c/phasic.h` and `src/cpp/phasiccpp.h` are one-line shims
-  (`#include "../../api/c/phasic.h"`), and the C files include
-  `../../api/c/phasic_hash.h`. An installed JIT source set must therefore
-  keep the repo's `api/{c,cpp}` + `src/{c,cpp}` layout; flattening it into
-  `include/c` breaks the includes (read from source).
-- **Flags** (`:1249-1261`): C with `cc -O3 -fPIC -std=c11`, C++ with
-  `g++ -O3 -fPIC -std=c++14`. CMake builds C++17 (`CMakeLists.txt:4`) and
-  C with the compiler's default dialect (no `C_STANDARD` set). Strict
-  `-std=c11` hides POSIX `clock_gettime` on glibc, which is OI-127
-  (`phasic.c:76`; Linux CI run 46309140849). macOS's headers expose it
-  regardless.
-- **Tests that depend on the sources** (measured, Linux CI run
-  47546173613): 43 tests SKIP today because the sources are not on disk —
-  26 in `inference/test_jax_integration.py`, 11 in
-  `test_gate_trace_ffi_equivalence.py`, 5 in
-  `inference/test_moments_from_graph_vmap.py`, 1 in
-  `test_weight_mode_probe_and_guards.py`. Seven test functions in
-  `test_fd_domain_steps.py` carry a strict Linux xfail for OI-127
-  (`LINUX_JIT_XFAIL`, `:42-45`), reached because
-  `_fd_golden_cells._ensure_source_dir()` sets `PHASIC_SOURCE_DIR`
-  (`tests/pytest/_fd_golden_cells.py:41-44`).
-- **Unexplained (Batch 0.4):** run alone, `test_jax_integration.py` skips
-  locally too (measured: "sources not on disk"), yet the local 0b gate log
-  shows it RUNNING (9 failed, 7 passed, 10 skipped,
-  `/Users/kmt/phasic/.gate_p0b_b3/tests_pytest_inference_test_jax_integration.py.log`).
-  Something in the gate's environment provides the sources; it must be
-  found before the skip-to-run flip can be gated.
+  `scc_compose.c`, which include each other by RELATIVE paths
+  (`src/c/phasic.h` and `src/cpp/phasiccpp.h` are one-line shims to
+  `../../api/...`; the C files include `../../api/c/phasic_hash.h`). The
+  installed set must keep the `api/{c,cpp}` + `src/{c,cpp}` layout (~0.95 MB
+  uncompressed).
+- **Flags** (`:1249-1261`): C `cc -O3 -fPIC -std=c11`, C++
+  `g++ -O3 -fPIC -std=c++14`. CMake builds C with the compiler default
+  (GNU dialect) and C++ as gnu++17 (`CMakeLists.txt:4`, extensions on).
+  Strict `-std=c11` hides `clock_gettime` on glibc: OI-127 (`phasic.c:76`;
+  Linux CI run 46309140849). Under GCC, ISO dialects default to
+  `-ffp-contract=off` and GNU dialects to `fast` (GCC docs, not measured);
+  clang (macOS) defaults to `on` either way (guess, to be confirmed by the
+  bitwise golden check, Batch 0.4).
+- **Missing-files error text** (`:1207-1219`) tells users to
+  `pip install -e .`, which the new rule makes wrong.
+- **Why the JIT tests ran in the local 0b gate (review 1 M4).** The 0b plan
+  required `PHASIC_SOURCE_DIR` set to the matching worktree for every gate
+  run (core-ssot-p0b-determinism-plan.md:658). Nothing else sets it
+  (`run_suite.sh`, `conftest.py`, activation scripts), and
+  `scripts/gate/provenance.py` records no environment, so the gate record
+  does not show it. CI never sets it.
+- **Tests gated on the sources (measured, Linux CI run 47546173613):** four
+  modules skip with "sources not on disk": guards at
+  `inference/test_jax_integration.py:30-45`,
+  `test_gate_trace_ffi_equivalence.py:58-62`,
+  `inference/test_moments_from_graph_vmap.py:24-31`,
+  `test_weight_mode_probe_and_guards.py:43-52`. They call
+  `_get_package_dir()` and check the REPO layout
+  (`src/cpp/phasiccpp.cpp`), so they flip only if rewritten to the new rule
+  (and fail at collection if the function is removed). 33 tests change from
+  skip to run (10 in `test_jax_integration.py` keep their own skip marks).
+  Locally, with the variable set (0b gate), `test_jax_integration.py` gave 9
+  failures: 4 `ValueError`s ("needs a parameterized model"), 3
+  `AttributeError`s (`pdf_batch`, `dph_pmf_batch`, `moments_batch`), 2
+  pybind `TypeError`s; several do not touch the JIT (review 1 m4).
+- **OI-127's xfails:** `LINUX_JIT_XFAIL` (strict, `test_fd_domain_steps.py:42-45`)
+  covers 11 Linux tests. They reach the JIT because
+  `_fd_golden_cells._ensure_source_dir()` setdefaults `PHASIC_SOURCE_DIR`
+  to the checkout (`tests/pytest/_fd_golden_cells.py:41-44`), so the golden
+  cells always compile from the checkout, never from an installed tree.
 
-### 2.5 OI-019 / OI-020: the discrete reward transform
+### 2.5 OI-019 / OI-020 and negative rewards: the discrete reward transform
 
 - `ptd_graph_dph_reward_transform` (`src/c/phasic.c:6907`) validates only
-  vertices with reward > `REWARD_EPSILON` (`:6913-6928`). Zero-reward
-  vertices are eliminated by `_ptd_graph_reward_transform` without a check.
-- **Measured (this plan,
-  `experiments/core_ssot/p0c_plan/probe_dph_reward_transform.log`, main
-  environment):** a zero-reward vertex with row sum 1.5 returns a clean pmf
-  (no error); a NEGATIVE weight on a zero-reward vertex also returns a
-  clean pmf (no error). OI-019 confirmed; its scope includes negative
-  weights.
-- **OI-020 as recorded is stale and one part is a new defect.** The
-  success path frees `vertices` (`:6988`, since 2020). The bug-4 fix
-  (`800bd220`, 2026-11-24) added `free(vertices)` to the error path of the
-  second check (`:7007-7012`), which runs AFTER `:6988`: a double free
-  whenever that check fails (read from source). The probe's reward-2 case
-  did not reach it (the merged row stayed valid); Batch 0.3 builds a case
-  that does, under ASan. The "Failed to clone edge" message
-  (`phasic.c:1344`) was not reproduced by the probe's negative-weight case
-  (it returned a pmf instead); Batch 0.3 finds the path that gives it.
+  vertices with reward > `REWARD_EPSILON` (`:6913-6928`).
+- **Measured (`p0c_plan/probe_dph_reward_transform.log`, main
+  environment):** a zero-reward vertex with row sum 1.5 returns a clean pmf;
+  a NEGATIVE weight on a zero-reward vertex also returns a clean pmf. Both on
+  native DPH graphs (was_dph false).
+- **Negative rewards segfault (measured,
+  `p0c_review1/probe_wholegraph_rows_negreward.log`):** rewards [0, -1, 0]
+  through the public `Graph.reward_transform_discrete` exit with -11. The
+  first loop skips them (`:6913`); `calloc` gets a huge count (`:7021`),
+  returns NULL, and `:7026` dereferences it. Only the FFI path rejects
+  negative rewards first (`rewards_to_int_or_throw`,
+  `graph_builder.cpp:786-800`). Also unchecked: the inner transform's result
+  (`:6957` → `:6969`) and every `calloc` in the function.
+- **The double free (read from source; confirmed by review 1).** The
+  success path frees `vertices` (`:6988`, since 2020). Commit `800bd220`
+  (2026-11-24) added `free(vertices)` to the error path of the second check
+  (`:7007-7012`), which runs after `:6988`. OI-020's "leak on success" is
+  stale. The second check reports a TRANSFORMED-graph vertex index (review
+  1 m11). The "Failed to clone edge" message (`phasic.c:1344`) was not
+  reproduced; Batch 0.3 finds its path or records it as unreachable.
+- **The was_dph exemption (review 1 M1).** Every other whole-graph discrete
+  row check skips was_dph graphs: `_validate_native_dph`
+  (`phasic_pybind.cpp:336-346`, comment: they "may hold un-normalised rows
+  the elimination does not depend on", bug4-discrete-rowsum-plan.md §2.3),
+  `graph_builder.cpp:941-944`, `graph_builder_ffi.cpp:736`, `:812`
+  (cited from review 1). Fresh `joint_prob_graph(discrete=True)` graphs
+  have rows that fail the rule before `update_weights` (measured,
+  `probe_wholegraph_rows_joint.log`: n=2 3 of 9 rows, max sum 3; n=3 12 of
+  24, 6; n=4 48 of 78, 10), and today's transform accepts them; a
+  `discretize()` result has no invalid rows
+  (`probe_wholegraph_rows_discretize.log`). Validating was_dph graphs would
+  refuse fresh joint graphs.
+- **The starting vertex** is already checked by the existing whole-graph
+  rule `ptd_dph_validate_row_sums` (`phasic.c:6898`); valid in every probe.
+  Absorbing vertices pass the check (an empty row).
+- **Callers (review 1 M5):** `graph_builder.cpp:955`, `:993`;
+  `graph_builder_ffi.cpp:746`, `:819`, `:1020`, `:1071`; the pybind binding
+  `phasic_pybind.cpp:2741`; `phasic::Graph::dph_reward_transform` and `_p`
+  (`phasiccpp.h:1472-1492`). On the FFI per-theta routes native graphs are
+  already validated whole before the transform, so a native-only check adds
+  refusals only on direct pybind / C++ API calls.
+- **Plan A.** `model_refuses()` cannot change: `build_info` already returns
+  refuses=True for every discrete model (`_fd_steps.py:119-131`) and
+  `model_refuses` is `refuses or has_rewards` (`:134-138`). What can change
+  is the MESSAGE a refusing cell gives (the transform may now refuse
+  first). Master plan §4 asks 0c to check against Plan A's Batch 0 grid
+  (scripts g1/g2/g3, fd-domain-steps-findings.md §3).
 - Python: `Graph.reward_transform` dispatches on `is_discrete` to the
-  binding `reward_transform_discrete` (`__init__.py:3646-3657`), which
-  accepts only INTEGER rewards: a float array raises a pybind `TypeError`
-  (measured). Not in scope; recorded for OI follow-up (§11).
-- Master plan §4 lists 0c among the phases that move a refusal ("0c
-  (discrete reward-transform validation)"): any route that calls this
-  function per theta (to be enumerated in Batch 0.3) changes what Plan A's
-  `model_refuses()` must say.
+  binding `reward_transform_discrete` (`__init__.py:3646-3657`), which takes
+  only INTEGER rewards; a float array raises a pybind `TypeError` (measured).
+  Out of scope; new OI row (Batch 4).
 
 ### 2.6 OI-033: already fixed
 
-- The scalar rate check is finite and > 0 (`phasiccpp.cpp:492-500`,
-  `discretize_check_rate`); the "(0, 1)" rule was removed (header comment
-  `phasiccpp.h:1120-1122`). The callback overload rejects non-finite and
-  negative rates (`phasiccpp.cpp:633-639`) and an empty callback
-  (`:679-680`). Both landed in `fcd70289` (C++ discretize at parity,
-  merged 2026-10-15).
-- `joint_prob_graph`'s rate coefficient (the former `mutation_rate`) is
-  checked: a real number, finite and > 0 (`__init__.py:11310-11320`).
-- Pins exist for discretize messages (`tests/pytest/_discretize_pins.py`,
-  `test_discrete_row_sum.py`); none found for `event_rate_coefficient`
-  (searched `tests/`). 0c adds the missing pins and closes the row.
+- The scalar rate check is finite and > 0 (`phasiccpp.cpp:492-500`); the
+  callback overload rejects non-finite and negative rates
+  (`phasiccpp.cpp:633-639`) and an empty callback (`:679-680`); both from
+  `fcd70289` (merged 2026-10-15).
+- `joint_prob_graph`'s rate coefficient is checked
+  (`__init__.py:11310-11320`) and pinned
+  (`tests/pytest/test_event_rate_coefficient.py:77-91`: 0, -1, inf, NaN,
+  bool, str, also through the deprecated alias).
+- Python-level discretize messages are pinned
+  (`tests/pytest/_discretize_pins.py`, `test_discrete_row_sum.py`). Missing:
+  pins through the C++ API itself (CTest).
 
 ### 2.7 The serialize reader
 
-- `serialize()` writes 16 keys and no version: `states`,
-  `vertex_indices`, `edges`, `start_edges`, `param_edges`,
+- `serialize()` writes 16 keys (15 outside formula mode), no version:
+  `states`, `vertex_indices`, `edges`, `start_edges`, `param_edges`,
   `start_param_edges`, `constant_edges`, `param_length`, `state_length`,
   `n_vertices`, `dyn_ordering`, `is_discrete`, `was_dph`, `is_aux`,
-  `weight_mode`, `weight_formula_tape` (`src/phasic/_graph_serialize.py`,
-  `serialize`, incl. `:248-253`).
+  `weight_mode`, `weight_formula_tape` (`_graph_serialize.py`, `serialize`,
+  incl. `:248-253`). No key has ever been removed (review 1).
 - `from_serialized` (`:257`) requires 8 keys (`:323-331`), reads the rest
-  with `.get` defaults (`:643`, `:698-734`) and ignores any other key.
-- Callers: `graph_cache.py:347` and the retired
-  `hierarchical_trace_cache.py` (`:442`, `:730`, `:758`, `:864`; deleted in
-  phase 2). The master plan's producers to enumerate:
-  `serialize_scc_synth` (`distributed_scc.py:77`), `compute_repository`,
-  `_apply_weight_callback` (`__init__.py:965`), plus the graph cache's own
-  entries.
-- **The graph cache is already loud.** A load checks a format constant
-  (`graph_cache.py:322-326`, `GRAPH_CACHE_FORMAT`) and turns any
-  `from_serialized` failure into `GraphCacheLoadError` with "ways out"
-  (`:341-353`, `_LOAD_WAYS_OUT` `:67-71`); nothing catches it
-  (`__init__.py:1981`). That is the graph-cache-stale fix's design
-  (plans-and-findings/bug5-graph-cache-plan.md). The master plan's 0c row
-  says "cache MISS" for unknown keys; the two disagree (D-9).
+  with `.get` defaults (`:643`, `:698-734`), ignores any other key.
+- Readers of serialize-like dicts (review 1 m10): `from_serialized`, called
+  by `graph_cache.py:347` and the retired `hierarchical_trace_cache.py`
+  (phase 2 deletes it); `deserialize_scc_synth`
+  (`distributed_scc.py:140-175`, its own `.get` reader of
+  `serialize_scc_synth`'s SLURM work units); GraphBuilder's JSON parser
+  (fed by `_apply_weight_callback`, `__init__.py:965`). `compute_repository`
+  uses neither.
+- **The graph cache is already loud.** A load checks `GRAPH_CACHE_FORMAT`
+  (`graph_cache.py:322-326`) and turns any `from_serialized` failure into
+  `GraphCacheLoadError` with "ways out" (`:341-353`, `:67-71`); nothing
+  catches it (`__init__.py:1981`). That is the graph-cache-stale fix's
+  design (bug5-graph-cache-plan.md); the master plan's 0c row says "cache
+  MISS" (D-9).
 
 ## 3. Goal and definition of done
 
 0c is done when, on a merge to master:
 
-1. **G5.** The installed `phasiccpp.cpp` starts with a fingerprint line
-   covering every installed header and the `PHASIC_B3_VALIDATORS` setting;
-   a header-only change rebuilds the docs modules and the test fixtures on
-   next import, and an unchanged install does not (tested).
-2. **OI-088.** `moments(k)` is right for k >= 13 through pybind and for
-   k >= 21 through the C++ API (D-1), bit-identical below; tests at
-   k = 12, 13, 20, 21, 25 against closed forms.
-3. **OI-118.** `prev = v` in C++ works (cppimport fixture and CTest), under
-   ASan with no error.
-4. **OI-089 (`pmf_from_cpp` part) and OI-127.** The complete JIT source set
-   is installed in the repo layout; one source rule (installed tree,
-   `PHASIC_SOURCE_DIR` override); the in-process cache key covers the user
-   source, every compiled source and header, the flags and the compiler
-   identity; the JIT compiles on Linux. Tests: a changed source tree
-   recompiles; `pmf_from_cpp` works with `PHASIC_SOURCE_DIR` unset on a
-   non-editable install; its forward values are bit-identical to today's
-   (FD golden cells).
-5. **OI-019 / OI-020.** The discrete reward transform validates every row
-   before eliminating; the double free is gone; the error names the vertex
-   and the bad weight. Refusal changes listed and approved (D-6), Plan A's
-   `model_refuses()` updated if a per-theta route is affected.
-6. **OI-033.** Pins for the remaining checks; row closed.
-7. **Serialize.** `from_serialized` rejects unknown keys (and a `version`
-   key it does not know) with a clear error; the graph cache follows D-9.
-8. **Gates (§8):** local suite no new failures against the base baseline;
-   Linux CI no new failures against master; the tests that change from
-   skip to run (§2.4) are accounted for per test (D-7); notebooks of §9
-   smoke-tested; one Opus implementation review.
+1. **G5.** The installed `phasiccpp.cpp` ends with a fingerprint line
+   covering every installed header, `scc_graph.cpp` and the
+   `PHASIC_B3_VALIDATORS` setting; the rest of the file is byte-identical
+   to the source; a header-only change rebuilds the docs modules and the
+   test fixtures on next import, an unchanged install does not (tested).
+2. **OI-088.** `moments(k)` right for k >= 13 (pybind) and the C++ API
+   right for k >= 21 (and k >= 13 where `long` is 32-bit) (D-1),
+   bit-identical below; tests at k = 12, 13, 20, 21, 25 against closed
+   forms.
+3. **OI-118.** `prev = v`, cross-graph assignment of `Vertex`, `Edge` and
+   `ParameterizedEdge`, and `std::vector<Vertex>::erase` behave as D-2
+   decides, ASan clean (cppimport fixture and CTest).
+4. **OI-089 (`pmf_from_cpp` part) and OI-127.** The JIT source set is
+   installed in the repo layout next to the extension; one source rule
+   (installed tree, `PHASIC_SOURCE_DIR` override); every live JIT caller's
+   library file name embeds the full key; the JIT compiles on Linux.
+   Tests: a changed source tree recompiles (`pmf_from_cpp` and
+   `moments_from_graph`); both work with `PHASIC_SOURCE_DIR` deleted from
+   the environment; `pmf_from_cpp` forward values bit-identical to the FD
+   golden cells (macOS), the OI-127 xfails removed (Linux).
+5. **Discrete reward transform.** Negative rewards rejected with a clear
+   error (no segfault); invalid rows of native DPH graphs rejected before
+   elimination (D-6); the double free gone; every allocation checked.
+   Plan A's grid rerun on base and tip, every changed cell listed under
+   D-6.
+6. **OI-033.** CTest pins through the C++ API; row closed.
+7. **Serialize.** `from_serialized` rejects unknown keys (incl. a `version`
+   key) with a clear error; the graph cache follows D-9; the SLURM work-unit
+   reader's scope stated (§4.4).
+8. **Gates (§8):** local suite (variable unset, base and tip) no new
+   failures; Linux CI no new failures against master; every test whose
+   outcome changes is in the D-7 table; notebooks of §9 smoke-tested
+   (D-8); one Opus implementation review.
 9. **Records:** OPEN-ITEMS rows OI-019, OI-020, OI-033, OI-088, OI-118,
-   OI-127 closed or updated, OI-089 narrowed to its 0d/12 parts; master
-   plan row 0c; findings file.
+   OI-127 closed or updated; OI-089 narrowed to its 0d/12 parts; new rows
+   (Graph context-pointer leak; integer-only discrete reward binding; the
+   D-7 pre-existing failures; the remaining factorial copies for phase 4);
+   master plan row 0c (and its "cache MISS" wording if D-9 (a)); findings
+   file; `provenance.py` records `PHASIC_SOURCE_DIR` and the compiler path.
 
 ## 4. The change (design)
 
 ### 4.1 G5 fingerprint (build only)
 
-A CMake step generates `${CMAKE_BINARY_DIR}/generated/phasiccpp.cpp`:
-line 1 `// phasic-api-fingerprint: sha256=<hex> validators=<0|1>`, line 2
-`#line 1 "phasiccpp.cpp"`, then the source bytes unchanged (CRLF kept).
-The hash covers the installed headers in a fixed order (`phasic.h`,
-`phasic_hash.h`, `phasic_log.h`, `phasiccpp.h`, `scc_graph.h`,
-`user_model.h`) and `scc_graph.cpp`. The `install(FILES ...)` for
+A CMake step writes `${CMAKE_BINARY_DIR}/generated/phasiccpp.cpp` as the
+source bytes unchanged (copied byte-exactly with `cmake -E cat` or
+`file(COPY)`; the file has ~960 semicolons that CMake list handling would
+mangle) followed by ONE final line
+`// phasic-api-fingerprint: sha256=<hex> validators=<0|1>` (no `#line`, so
+`__FILE__` and line numbers in messages are unchanged). The hash covers,
+in a fixed order, `api/c/phasic.h`, `api/c/phasic_hash.h`,
+`src/c/phasic_log.h`, `api/cpp/phasiccpp.h`, `api/cpp/scc_graph.h`,
+`api/cpp/user_model.h`, `api/cpp/scc_graph.cpp`. `install(FILES ...)` for
 `phasic/include/cpp` installs the generated file instead of
 `src/cpp/phasiccpp.cpp`. Regeneration: an `add_custom_command` whose
-`DEPENDS` lists the hashed files (or `CMAKE_CONFIGURE_DEPENDS`; Batch 0.5
-picks the one scikit-build-core actually reruns). The JIT tree (§4.3)
-keeps the raw source. `#line 1` keeps compiler diagnostics on the original
-line numbers.
+`DEPENDS` lists the hashed files (every `install-dev` configures fresh,
+§2.1). The JIT tree (§4.3) keeps raw sources.
 
 ### 4.2 Native fixes
 
 - **OI-088 (D-1):** one `static inline double phasic_factorial(int n)`
-  (sequential double product, as `GraphBuilder::factorial`) used by
-  `_moments` and `phasic::Graph::moments`; `fac()` deleted.
-- **OI-118 (D-2):** `Vertex::operator=` assigns `graph = o.graph;`; the
-  private constructor `Graph(struct rf_graph*)` is deleted (its only use
-  goes).
-- **OI-019 / OI-020 (D-6):** at the top of `ptd_graph_dph_reward_transform`,
-  `ptd_dph_check_vertex` on every vertex except absorbing ones (the
-  starting vertex included only if Batch 0.3 shows its row is held to the
-  same rule elsewhere, e.g. `ptd_dph_validate_row_sums`, `phasic.c:6898`,
-  checks all vertices). The `free(vertices)` in the second check's error
-  path (`:7010`) is removed. The error message is the existing
-  `ptd_dph_check_vertex` one.
+  (sequential double product, as `GraphBuilder::factorial`) in a shared
+  header, used by `_moments` (pybind) and `phasic::Graph::moments`; `fac()`
+  deleted.
+- **OI-118 (D-2):** (a) `Vertex`, `Edge` and `ParameterizedEdge` hold
+  `Graph *graph` instead of `Graph &graph`; constructors take the address;
+  `operator=` copies the pointer and the vertex/edge fields; no `Graph` is
+  assigned. The private constructor `Graph(struct rf_graph*)` is deleted.
+  Every member use (`graph.` → `graph->`) changes mechanically inside
+  `phasiccpp.h` / `phasiccpp.cpp`; the public API (method names,
+  signatures) is unchanged.
+- **Discrete reward transform (D-6):** at the top of
+  `ptd_graph_dph_reward_transform`: reject a negative reward (message
+  naming the vertex index and state); if `!graph->was_dph`, run
+  `ptd_dph_validate_row_sums` (all vertices, the starting vertex included,
+  absorbing vertices pass). NULL checks on the inner transform's result and
+  every `calloc`, each with a `ptd_err` message. The `free(vertices)` at
+  `:7010` removed. The second check's message names the transformed-graph
+  index as such (or maps it back via `new_graph_indices`; Batch 0.3
+  decides which is possible).
 
-### 4.3 The JIT source set and rule (D-3, D-4, D-5)
+### 4.3 The JIT source set and rule (D-3, D-4, D-5, D-7)
 
 - **Install:** `phasic/include/jit/` mirrors the repo layout:
-  `api/c/{phasic.h,phasic_hash.h}`, `api/cpp/{phasiccpp.h,scc_graph.h,scc_graph.cpp,user_model.h}`,
+  `api/c/{phasic.h,phasic_hash.h}`,
+  `api/cpp/{phasiccpp.h,scc_graph.h,scc_graph.cpp,user_model.h}`,
   `src/c/{phasic.c,phasic_hash.c,phasic_log.c,phasic_log.h,phasic.h,scc_synthetic.c,scc_compose.c}`,
   `src/cpp/{phasiccpp.cpp,phasiccpp.h}` (raw copies). `include/c` and
   `include/cpp` stay as they are (D20 depends on them).
 - **Rule:** `_jit_source_root()` returns `PHASIC_SOURCE_DIR` if set
   (developer override, logged once at INFO), else
-  `Path(phasic.__file__).parent / "include" / "jit"`; missing files raise
-  the existing `RuntimeError` naming both. `_get_package_dir()`'s
-  `__file__`-relative default goes (an editable install has the installed
-  tree too, Batch 0.4 checks).
-- **Key:** the in-process `_lib_cache` key becomes sha256 over (the
-  wrapper code, which embeds the user file's absolute path; the user file's
-  bytes; every compiled source and every header in the JIT tree; the exact
-  compile and link argument lists; `cc --version` and `g++ --version`
-  output, read once per process). `lib_name` gets `discrete` folded in so
-  the two variants stop sharing a path. Scope: per process, as today
-  (D-4).
-- **Flags (D-5):** C without `-std=c11` (the compiler's default dialect,
-  as CMake builds it) or `-std=gnu11`; C++ `-std=c++17` as CMake. Batch 0.4
-  checks `pmf_from_cpp` forward values bit-identical against the FD golden
-  cells on macOS and that Linux compiles.
+  `Path(phasic.phasic_pybind.__file__).parent / "include" / "jit"` (the
+  extension's directory: right for wheel, conda and editable installs).
+  `_get_package_dir()` becomes a thin alias of `_jit_source_root()` so the
+  four test guards and any external caller keep working; the guards are
+  also rewritten to check the JIT tree's files, not the repo-only
+  `src/cpp/phasiccpp.cpp` (Batch 2). Missing files raise a `RuntimeError`
+  naming the resolved root and `PHASIC_SOURCE_DIR`, without the
+  `pip install -e .` advice.
+- **Key (D-4):** `_compile_wrapper_library` computes the key itself: sha256
+  over the wrapper code (which embeds the user file's absolute path), the
+  user file's bytes when there is one, the bytes of every file in the
+  DEFINED source and header list (not a directory walk), the exact compile
+  and link argument lists, and the resolved compiler paths
+  (`shutil.which('cc')`, `shutil.which('g++')`) and their `--version`
+  output (read once per process). The library file name embeds the key, so
+  no two different builds share a path in a process. `pmf_from_cpp`'s
+  `_lib_cache` keys on the same digest; `discrete` drops out of the key (one
+  library holds both functions). Files the user's model `#include`s are not
+  covered: documented in `pmf_from_cpp`'s docstring.
+- **Flags (D-5):** C compiled with the compiler's default dialect (no
+  `-std`, as CMake), C++ with `-std=gnu++17` (as CMake).
+- **Tests and the golden cells (D-7):** the four skip guards rewritten;
+  `_fd_golden_cells._ensure_source_dir()` removed, so the golden cells
+  compile from the INSTALLED tree and their bitwise check proves the
+  installed set equals the checkout's; the OI-127 xfail markers removed.
 
 ### 4.4 Serialize reader (D-9)
 
 `from_serialized` keeps a module constant `_KNOWN_SERIALIZE_KEYS` (the 16
-of §2.7 plus any extra key Batch 0.6 finds a producer writing) and raises
+of §2.7 plus any key Batch 0.6 finds a producer writing) and raises
 `ValueError` naming the unknown keys, with a sentence that the dict may
 come from a newer phasic. A `version` key is unknown today and so rejected
-(phase 5 introduces it). The graph cache already wraps that error
-(`GraphCacheLoadError`); D-9 decides whether it stays loud or becomes a
-miss.
+(phase 5 introduces it). The nested `weight_formula_tape` dict is not
+checked key by key (it is validated by its own loader). Scope:
+`from_serialized` only; `deserialize_scc_synth` (the SLURM work-unit
+reader) and GraphBuilder's JSON parser are out of scope (in-process or
+same-version exchange; phase 5 owns the schema). The graph cache wraps the
+`ValueError` as today (`GraphCacheLoadError`) under D-9 (a).
 
 ## 5. Decisions for the user
 
 Each with options; the recommendation first.
 
-- **D-1 OI-088 scope.** (a) Fix both factorials (pybind k >= 13, C++ API
-  k >= 21) with one shared double-product helper (recommended: the same
-  defect class, one rule, the C++ fix rides on G5 anyway). (b) Fix only the
-  pybind `fac()` (the OI row's literal scope); the C++ k >= 21 defect gets a
-  new OI row and waits for phase 4. Listed change either way: `moments(k)`
-  values for k >= 13 (pybind) [and k >= 21 (C++)], wrong today.
-- **D-2 OI-118 fix.** (a) `graph = o.graph;` and delete the private
-  aliasing constructor (recommended: matches `Edge`/`ParameterizedEdge`,
-  removes the only way to alias an `rf_graph` struct). (b) Keep the
-  constructor but make it allocate its own struct (keeps a constructor
-  nothing else uses).
+- **D-1 Factorial fix scope (OI-088).** (a) Fix both factorials (pybind
+  wrong from k = 13; C++ API wrong from k = 21, from k = 13 on Windows)
+  with one shared double-product helper (recommended). (b) Fix only the
+  pybind one; new OI row for the C++ API. Listed change: `moments(k)`
+  values for k >= 13 (pybind) [and k >= 21 C++], wrong today; k <= 12
+  (pybind) and k <= 20 (C++) bit-identical (measured exactness).
+- **D-2 `Vertex` / `Edge` assignment (OI-118).** (a) Make the `graph`
+  member of `Vertex`, `Edge` and `ParameterizedEdge` a pointer, so
+  assignment rebinds the handle and never assigns a graph (recommended:
+  fixes the crash and Edge's existing cross-graph overwrite; nothing is
+  overwritten; API unchanged). (b) `graph = o.graph;` (v1's fix): the crash
+  is fixed, but `a = b` across two graphs silently turns `a`'s graph into
+  `b`'s (and may destroy the old one under other live handles); listed as
+  a behaviour change, Edge unchanged. (c) Assign only within one graph:
+  raise `std::invalid_argument` when the graphs differ (also for Edge).
+  The private aliasing constructor is deleted under every option.
 - **D-3 Where the JIT sources live.** (a) A mirrored tree
-  `phasic/include/jit/` with the repo layout (recommended: the relative
-  includes work unchanged, `include/c` and `include/cpp` untouched).
-  (b) Flatten into `include/c` / `include/cpp` and rewrite the relative
-  includes (touches every C file's include lines and the two shims).
-- **D-4 Library cache.** (a) Keep the per-process compile; extend the
-  in-process key (recommended: no new on-disk artifact, no new trust
-  question; each process pays one compile, as today). (b) Add a persistent
-  per-user cache keyed on the full key (faster repeat processes; adds a
-  directory-ownership and planting surface, i.e. the OI-089 problem in a
-  new place).
-- **D-5 OI-127 fix.** (a) JIT flags mirror CMake's dialects (C default or
-  `gnu11`, C++17) (recommended: no change to the extension's build; the
-  same rule the master plan's phase 1 (D15) wants: the JIT compiles like
-  the extension). (b) `#define _POSIX_C_SOURCE 199309L` at the top of
-  `phasic.c` (changes the extension's translation unit too; R6 risk is
-  nil but it is a change to every build).
-- **D-6 OI-019 refusal change.** (a) Validate every non-absorbing row
-  before the transform (recommended): graphs that today return a pdf from
-  an invalid row (measured: row sum 1.5 and a negative weight) raise the
-  existing `ptd_dph_check_vertex` error instead. Listed change: those
-  models now refuse; if a per-theta route calls this function (Batch 0.3),
-  Plan A's `model_refuses()` changes in the same commit. (b) Validate only
-  zero-reward rows (same refusals; one more branch). (c) Leave as is and
-  reword OI-019 (keeps a silent wrong answer).
-- **D-7 Tests that change from skip to run (§2.4).** Installing the
-  sources makes 43 Linux tests run (and possibly local ones, Batch 0.4).
-  Some fail today when they run (locally 9 in `test_jax_integration.py`,
-  all "needs a parameterized model" `ValueError`s, i.e. stale tests, not
-  JIT faults). (a) Every test that starts running is classified in Batch 0:
-  passes, or fails for a pre-existing reason, which gets an OI row and a
-  strict xfail naming it, in the same commit (recommended: the suite gate
-  stays "no new failures" and every hidden defect is registered). (b) Keep
-  the skip conditions keyed on `PHASIC_SOURCE_DIR` so nothing changes
-  outcome (hides the installed route from the suite: the definition of
-  done 4 test would be the only one exercising it). (c) Fix the stale tests
-  in 0c (scope growth).
-- **D-8 Notebook check.** (a) An nbsmoke run of the §9 notebooks with
-  C2/C4 hits (discrete reward transforms; the cppimport notebook),
-  base vs tip (recommended: the cppimport rebuild and the new refusal are
-  the two user-visible changes). (b) All notebooks (killed by memory
-  pressure in 0b). (c) None.
+  `phasic/include/jit/` in the repo layout, located through the extension
+  module's directory (recommended). (b) Flatten into `include/c` /
+  `include/cpp` and rewrite the relative includes in the C files and shims.
+- **D-4 Library cache.** (a) Per-process compile as today; the full key in
+  every library file name (recommended: no new on-disk artifact or trust
+  question). (b) A persistent per-user cache keyed on the same digest
+  (faster repeat processes; a new directory-ownership and planting
+  surface).
+- **D-5 The Linux JIT compile (OI-127).** (a) The JIT compiles like CMake:
+  C in the compiler's default dialect, C++ `-std=gnu++17` (recommended).
+  On GCC this also moves C from ISO to GNU floating-point contraction
+  (`-ffp-contract=fast`, per GCC docs), but there is no Linux baseline to
+  change (the JIT never compiled there) and D15 (phase 1) sets contraction
+  explicitly for every build. (b) `-D_GNU_SOURCE` on the JIT C command only
+  (keeps `-std=c11`). (c) `#define _POSIX_C_SOURCE 199309L` in `phasic.c`
+  (changes every build; probably hides `strdup`, a guess).
+- **D-6 Discrete reward transform refusals (OI-019, negative rewards).**
+  (a) Reject negative rewards everywhere and validate every row of NATIVE
+  DPH graphs (was_dph graphs exempt, as every other discrete row check)
+  (recommended). Listed change: native DPH graphs with an invalid row
+  (incl. a zero-reward row or a negative weight) now raise on the direct
+  pybind / C++ API transform instead of returning a pmf; negative rewards
+  raise instead of segfaulting; Plan A grid cells whose message changes
+  are listed after Batch 0.3. (b) As (a) but validate was_dph graphs too:
+  additionally refuses fresh `joint_prob_graph(discrete=True)` graphs before
+  `update_weights` (measured invalid rows). (c) Only the negative-reward
+  check and the double free; OI-019 stays open.
+- **D-7 Tests whose outcome changes (the JIT source rule).** With the guards
+  rewritten and gates run without `PHASIC_SOURCE_DIR`, 33 tests move from
+  skip to run on Linux and locally, the 11 OI-127 xfails become passes on
+  Linux, and the golden cells compile from the installed tree. (a) Each
+  newly running test is classified in Batch 0: passes, or fails for a
+  pre-existing reason, which gets an OI row and a strict xfail naming it in
+  the same commit; `_ensure_source_dir` is removed (recommended). (b) Keep
+  `_ensure_source_dir` (golden cells keep compiling from the checkout; the
+  installed tree is exercised only by the new tests). (c) Fix the stale
+  tests in 0c (scope growth).
+- **D-8 Notebook check.** (a) nbsmoke of the §9 notebooks with discrete
+  reward transforms or cppimport modules, base vs tip (recommended).
+  (b) All notebooks. (c) None.
 - **D-9 Unknown serialize keys.** (a) `from_serialized` raises
   `ValueError`; the graph cache keeps its loud `GraphCacheLoadError` with
-  ways out (recommended: matches the graph-cache-stale fix's design and
-  the no-silent-fallbacks rule; a rolled-back build stops with a clear
-  message instead of recomputing silently). The master plan's 0c row
-  ("cache MISS") is amended to match. (b) As the master plan says: a cache
-  entry with unknown keys is a miss (logged warning, recomputed,
-  overwritten); a clear error elsewhere.
-- **D-10 OI-033.** (a) Close with pins: a CTest calling the C++ API
-  (`discretize(NaN)`, `discretize(0.0)`, `discretize(2.0)` accepted, a
-  callback returning NaN or a negative rate) and a pytest pin for
-  `event_rate_coefficient` (recommended). (b) Close by reference to the
-  existing pins only.
+  ways out; the master plan's 0c row is amended to match (recommended: the
+  graph-cache-stale fix's design and the no-silent-fallbacks rule). (b) As
+  the master plan says: unknown keys in a cache entry are a miss (warning,
+  recompute, overwrite); a clear error elsewhere.
+- **D-10 OI-033 closure.** (a) CTest pins through the C++ API
+  (`discretize(NaN)`, `discretize(0.0)`, `discretize(-1.0)`,
+  `discretize(2.0)` accepted, a callback returning NaN, a negative rate, an
+  empty callback), then close (recommended; the Python pins exist). (b)
+  Close by reference to the existing Python pins.
 
 ## 6. Pushing and GitHub actions
 
-Per the project rule (memory, 2026-12-05): the assistant pushes
-`derisk/p0c-core-fixes` and `refactor/p0c-core-fixes` itself and
-dispatches CI with `gh workflow run native-tests.yml --ref <branch> -f
-mode=suite` (or `derisk` / `rerun`), then reads the run. It never pushes
-master/main and takes no destructive GitHub action; the user deletes
-remote branches. The merge into master is `--no-ff`, on the user's word.
+Per the project rule (2026-12-05): the assistant pushes
+`derisk/p0c-core-fixes` and `refactor/p0c-core-fixes` and dispatches CI
+(`gh workflow run native-tests.yml --ref <branch> -f mode=suite`, or
+`derisk` / `rerun`), then reads the run. It never pushes master/main and
+takes no destructive GitHub action; the user deletes remote branches. The
+merge into master is `--no-ff`, on the user's word.
 
 ## 7. Batches
 
 ### Worktrees and environments (all batches)
 
-- Batch 0: worktree `/Users/kmt/phasic/.claude/worktrees/p0c-derisk`,
-  branch `derisk/p0c-core-fixes` from the plan branch, own pixi
-  environment (`pixi install`, `pixi run install-dev`). Never merged.
-- Batches 1-4: worktree `/Users/kmt/phasic/.claude/worktrees/p0c-core-fixes`,
+- Batch 0: `/Users/kmt/phasic/.claude/worktrees/p0c-derisk`, branch
+  `derisk/p0c-core-fixes` from the plan branch, own pixi environment.
+  Never merged.
+- Batches 1-4: `/Users/kmt/phasic/.claude/worktrees/p0c-core-fixes`,
   branch `refactor/p0c-core-fixes` from the plan branch, own environment.
-- A base environment for A/B: the 0b plan's `p0b-base` worktree is gone;
-  Batch 0.1 creates `/Users/kmt/phasic/.claude/worktrees/p0c-base`
-  (detached at `d13ec650`, own environment) for nbsmoke and bit-identity
-  A/B; removed at the end of the phase.
-- Every gate result directory: `/Users/kmt/phasic/.gate_p0c_*`.
+- Base for A/B: `/Users/kmt/phasic/.claude/worktrees/p0c-base` (detached
+  at `d13ec650`, own environment), for the local base gate, Plan A's grid,
+  nbsmoke and bitwise comparisons; removed at the end of the phase.
+- Every gate result directory: `/Users/kmt/phasic/.gate_p0c_*`. Every local
+  gate with `PHASIC_SOURCE_DIR` unset.
 
 ### Batch 0: de-risk (`p0c-derisk`, never merged)
 
-- **0.1 Baselines.** Confirm `git diff 74e7f30e d13ec650 -- src tests` is
-  empty; if so, `.gate_p0b_b3` (local) and CI run 47546173613 (Linux) are
-  the base baselines; otherwise retake the local gate on `p0c-base`.
-  Confirm master CI run 47556603186 green.
-- **0.2 OI-118.** Reproduce `model_crash.cpp`'s `prev = v` as a cppimport
-  module and as a CTest under ASan on the base build; prototype D-2 (a);
-  ASan clean; the existing cppimport tests pass.
-- **0.3 OI-019 / OI-020.** (i) Enumerate every caller of
-  `ptd_graph_dph_reward_transform` (pybind, `phasic::Graph`, GraphBuilder /
-  FFI, samplers) and whether any runs per theta. (ii) Build a case that
-  reaches the second check's error path (`:7007`) and show the double free
-  under ASan; build the "Failed to clone edge" case. (iii) Prototype D-6 (a)
-  and run it over every discrete model the suite builds (the suite's
-  discrete files, plus fresh `joint_prob_graph` results, discrete by
-  default, and `discretize()` results): count new refusals; any refusal of
-  a model the suite treats as valid stops and goes to the user.
-- **0.4 JIT.** (i) Find what gives the local 0b gate the sources (§2.4,
-  unexplained) and list, per environment (local macOS, Linux CI), the tests
-  whose outcome depends on source availability. (ii) Prototype §4.3
-  (install tree, rule, key, flags). (iii) Locally and on Linux (CI
-  dispatch on the derisk branch, mode `derisk` or `suite`): which tests
-  change outcome, each classified for D-7. (iv) `pmf_from_cpp` forward
-  values bit-identical to the FD golden cells (macOS) and the Linux xfails
-  of OI-127 XPASS. (v) Editable install (`pip install -e .` in a scratch
-  copy, if scikit-build-core supports it here): the installed tree exists.
+- **0.1 Baselines.** Confirm master CI run 47556603186 green. Local base
+  gate on `p0c-base` with `PHASIC_SOURCE_DIR` unset
+  (`.gate_p0c_base`). Gate-tool change first (on the derisk branch, then
+  carried into Batch 1): `provenance.py` records `PHASIC_SOURCE_DIR` and
+  the resolved compiler paths.
+- **0.2 OI-118 (D-2).** Prototype D-2 (a); ASan CTest and cppimport
+  fixture: `prev = v`, cross-graph `Vertex`/`Edge`/`ParameterizedEdge`
+  assignment (left graph unchanged), `std::vector<Vertex>::erase` and
+  `sort`; existing cppimport tests and the docs modules (read-only copies)
+  still build and run.
+- **0.3 Discrete reward transform.** (i) Reproduce the double free (a
+  case reaching `:7007`) and "Failed to clone edge" under ASan, or record
+  them as unreachable with the reason. (ii) Prototype D-6 (a); run Plan A's
+  Batch 0 grid scripts (g1/g2/g3) on base and prototype and list every
+  changed cell. (iii) Run the prototype over every discrete model the suite
+  builds plus fresh `joint_prob_graph(discrete=True)` and `discretize()`
+  results: count new refusals; any refusal of a model the suite treats as
+  valid goes to the user. (iv) Measure the added check's cost at ~60k
+  vertices (report if > 5% of the transform).
+- **0.4 JIT.** Prototype §4.3. (i) Local, variable unset: the 33 tests
+  classified (pass / pre-existing failure with reason). (ii) Linux: dispatch
+  on the derisk branch; the same classification, the 11 OI-127 tests pass,
+  the D-5 flags compile. (iii) `pmf_from_cpp` golden cells bitwise on macOS
+  from the installed tree. (iv) `moments_from_graph` and `pmf_from_cpp`
+  recompile after a changed copy of the tree (via `PHASIC_SOURCE_DIR` to a
+  temp copy). (v) Editable install in a scratch clone
+  (`pip install -e .` if scikit-build-core supports it in this env): the
+  extension-anchored rule finds the tree.
 - **0.5 G5.** Prototype §4.1; show (i) after `install-dev` with a changed
-  comment in `phasiccpp.h`, `import` of `cpp_state_spaces` (a read-only
-  copy) and the two test fixtures rebuilds, (ii) a second import does not,
-  (iii) the generated file is byte-identical to the source below line 2.
-  Pick the regeneration mechanism that scikit-build-core reruns.
-- **0.6 Serialize producers.** Run every producer of §2.7 on every graph
-  kind (linear, log, formula, callback; continuous, native DPH, was_dph,
-  joint, epoch; with and without rewards) and on existing graph-cache
-  entries under `~/.phasic_cache` (read-only listing of keys; never
-  modified): record the key sets; the known set is their union.
-- **0.7 Factorial.** Measure k = 1..25 on Exp(1) and an Erlang(3) through
-  `moments` and the C++ API (CTest): bit-identical to today for k <= 12
-  (pybind) and k <= 18 (C++), equal to the closed form within 1e-12
-  relative for larger k after the fix.
+  comment in `phasiccpp.h`, importing `cpp_state_spaces` (read-only copy)
+  and both test fixtures rebuilds them; (ii) a second import does not;
+  (iii) the generated file equals the source byte-for-byte apart from the
+  final line.
+- **0.6 Serialize producers.** `serialize()` on every graph kind (linear,
+  log, formula, callback; continuous, native DPH, was_dph, joint, epoch;
+  with and without rewards) and the keys in existing graph-cache entries
+  under `~/.phasic_cache` (read-only listing): the known set is their
+  union.
+- **0.7 Factorial.** k = 1..25 on Exp(1) and Erlang(3) through `moments`
+  and the C++ API (CTest): bitwise unchanged for k <= 12 (pybind) and
+  k <= 20 (C++); within 1e-12 relative of the closed form above.
 - **0.8 Findings.** `plans-and-findings/core-ssot-p0c-findings.md`: each
-  item's result, the D-7 table (test, platform, outcome before/after,
-  reason, proposed OI), the refusal count of 0.3, the producer key sets,
-  and the re-evaluated Batches 1-4.
-- **0.9 To the user before Batch 1:** the D-7 table, any refusal of 0.3,
-  any producer key outside §2.7, and anything that contradicts §2.
+  item's result; the D-7 table (test, platform, before/after, reason,
+  proposed OI); Plan A grid changes; refusal counts; producer key sets;
+  Batches 1-4 re-evaluated.
+- **0.9 To the user before Batch 1:** the D-7 table, Plan A grid changes,
+  any new refusal of 0.3 (iii), any producer key outside §2.7, anything that
+  contradicts §2.
 
-### Batch 1: native fixes (`refactor/p0c-core-fixes`)
+### Batch 1: native fixes and gate tooling (`refactor/p0c-core-fixes`)
 
-G5 fingerprint (§4.1) first, then OI-088, OI-118, OI-019/020 (§4.2) with
-their tests: pytest (moments closed forms at k = 12, 13, 20, 21, 25; the
-discrete-transform refusals and messages; a cppimport fixture doing
-`prev = v`), CTest (C++ moments, `prev = v`, OI-033 pins of D-10), the G5
-rebuild test. Plan A `model_refuses()` updated in the same commit if 0.3
-found a per-theta route.
+`provenance.py` change; G5 fingerprint (§4.1) first; then OI-088, OI-118,
+the discrete reward transform (§4.2) with tests: pytest (moments closed
+forms at k = 12, 13, 20, 21, 25; negative reward, invalid native row,
+fresh joint graph accepted, was_dph accepted, messages), cppimport fixture
+(D-2 cases), CTest (C++ moments, D-2 cases, D-10 pins), the G5 rebuild
+test.
 
-### Batch 2: the JIT (`refactor/p0c-core-fixes`)
+### Batch 2: the JIT
 
-§4.3: install tree, rule, key, flags; the OI-127 xfail markers removed in
-the same commit; the D-7 outcome of every test that starts running (OI rows
-+ strict xfails, or passes); new tests: a changed source tree recompiles
-(copy the JIT tree to a temporary `PHASIC_SOURCE_DIR`, change a comment in
-`phasic.c`, expect a new library path); works with `PHASIC_SOURCE_DIR`
-unset; two `discrete` variants get two libraries.
+§4.3: install tree, rule, key, flags; the four guards rewritten;
+`_ensure_source_dir` removed and the OI-127 xfails removed (D-7); every
+newly running test resolved per the D-7 table (OI row + strict xfail, or
+passes); new tests: changed tree recompiles (`pmf_from_cpp`,
+`moments_from_graph`), works with `PHASIC_SOURCE_DIR` deleted
+(`monkeypatch.delenv`), one library for both `discrete` variants.
 
-### Batch 3: serialize reader and pins
+### Batch 3: serialize reader
 
-§4.4 with tests (unknown key, `version` key, every producer's dict accepted);
-the graph-cache behaviour of D-9 with its test; OI-033 pytest pin.
+§4.4 with tests (unknown key, `version` key, every Batch 0.6 producer's dict
+accepted); the graph-cache behaviour of D-9 with its test.
 
 ### Batch 4: records, notebooks, review, final CI, merge
 
-OPEN-ITEMS rows; master plan row 0c; CLAUDE.md only if a rule changed (the
-JIT source rule is worth one paragraph); findings; D-8 nbsmoke; one Opus
-implementation review (not alongside a test run); final local gate and CI
-on the tip; then to the user for the merge.
+OPEN-ITEMS rows (§3 item 9); master plan row 0c; CLAUDE.md: one paragraph
+on the JIT source rule; findings; D-8 nbsmoke; one Opus implementation
+review (not alongside a test run); final local gate and CI on the tip; then
+to the user for the merge.
 
 ## 8. Gate plan
 
-| After | Local | Linux CI | Other |
+| After | Local (variable unset) | Linux CI | Other |
 |---|---|---|---|
-| Batch 0 | targeted probes; ASan runs | one dispatch on the derisk branch (0.4) | findings to the user |
-| Batch 1 | full gate vs base (`run_suite.sh --out /Users/kmt/phasic/.gate_p0c_b1`) | `suite` dispatch, per-test compare vs master | CTest locally |
-| Batch 2 | full gate vs base | `suite` dispatch | D-7 table matches the observed changes exactly |
+| Batch 0 | base gate; targeted probes; ASan | one dispatch on the derisk branch (0.4) | findings to the user |
+| Batch 1 | full gate vs `.gate_p0c_base` | `suite` dispatch, per-test compare vs master | CTest; Plan A grid on tip |
+| Batch 2 | full gate vs base | `suite` dispatch | the observed outcome changes equal the D-7 table exactly |
 | Batch 3 | targeted (serialize, graph cache) | — | — |
 | Batch 4 | full gate on the reviewed tip | `suite` dispatch on the final tip | nbsmoke (D-8); review |
 
 Comparisons use `scripts/gate/compare.py` with `--new-file` for new test
 files. "No new failures" is the rule; every outcome change must be in the
-D-7 table or a listed change. Bit identity: the FD golden cells (which
-include `pmf_from_cpp`) stay bitwise; `moments` k <= 12 bitwise. No
-benchmark gate: no hot path changes, except the added row check in the
-discrete reward transform, which is O(edges) once per call; Batch 0.3
-measures it at ~60k vertices and reports if it exceeds 5% of the
-transform's time.
+D-7 table or a listed change (D-1, D-6). Bitwise: FD golden cells
+(including `pmf_from_cpp`), `moments` k <= 12. No benchmark gate (no hot
+path changes; 0.3 (iv) measures the added check).
 
 ## 9. Affected notebooks (generated; never edited)
 
@@ -608,51 +728,77 @@ From `experiments/core_ssot/p0c_plan/nbscan_p0c.log` (scan of the main
 checkout's `docs/pages`, patterns `scripts/nbscan_patterns/core_ssot_p0c.py`):
 
 - **C1 `moments()` (OI-088):** 9 cells in 4 notebooks; every call uses
-  k <= 10 (checked by parsing the cells), so unaffected.
+  k <= 10 (parsed), so unaffected.
 - **C2 reward transforms (OI-019):** 31 cells in 11 notebooks, among them
-  `tutorial/discrete.ipynb` [13, 29, 37, 45, 50] (discrete), and
-  `tutorial/properties.ipynb`, `parametrization.ipynb`,
-  `state-lumping.ipynb`, `svgd-multi-feature.ipynb`,
+  `tutorial/discrete.ipynb` [13, 29, 37, 45, 50], `tutorial/properties.ipynb`,
+  `parametrization.ipynb`, `state-lumping.ipynb`, `svgd-multi-feature.ipynb`,
   `time-inhomogeneous.ipynb`, `vignettes/uranium_decay.ipynb`, and R
   benchmarks (the scan cannot tell discrete from continuous). A cell
-  changes only if its graph is discrete AND has an invalid row.
+  changes only if its graph is a native DPH with an invalid row, or it
+  passes a negative reward.
 - **C3 `pmf_from_cpp` / `load_cpp_builder`:** none.
-- **C4 cppimport:** `tutorial/state-space.ipynb` [49, 51, 56, 57]: its
-  modules rebuild once after install (G5) and compile the OI-118 fix.
-- **C5 discretize / `joint_prob_graph` (OI-033 pins only):** 46 cells in 15
+- **C4 cppimport:** `tutorial/state-space.ipynb` [49, 51, 56, 57]: modules
+  rebuild once after install (G5) and compile the D-2 change.
+- **C5 discretize / `joint_prob_graph` (pins only):** 46 cells in 15
   notebooks; no behaviour change expected.
 - **C6 serialize / graph cache:** none.
 
 ## 10. Risks
 
-- **The skip-to-run flip hides more than it shows.** 43 Linux tests start
-  running; some fail for reasons unrelated to 0c. Mitigation: D-7 (a), the
-  table in Batch 0.
-- **G5 regeneration not rerun by scikit-build-core** leaves a stale
-  fingerprint. Mitigation: Batch 0.5 proves the mechanism with a
-  header-only edit.
-- **Whole-graph validation refuses a model the suite or users treat as
-  valid** (fresh joint graphs; rows at 1 + tolerance). Mitigation: Batch
-  0.3 runs it over every discrete model the suite builds; refusals go to
-  the user.
-- **The JIT flag change moves a `pmf_from_cpp` number.** Mitigation: FD
-  golden cells bitwise; a change stops the batch.
-- **Installed sources make the wheel larger** (phasic.c is large).
-  Accepted; the size is recorded in the findings.
-- **The cppimport rebuild in the docs** costs one compile per module after
-  each install: intended (that is G5).
+- **The D-2 change breaks a C++ user's code.** The members are private and
+  every public signature stays; code that relied on `Edge` assignment
+  overwriting a graph changes behaviour (listed under D-2). Mitigation:
+  0.2 builds every cppimport module and fixture in the repo.
+- **Newly running tests hide more than they show.** Mitigation: D-7 (a),
+  the Batch 0 table, exact-match gate in Batch 2.
+- **Native-only validation refuses a model the suite treats as valid.**
+  Mitigation: 0.3 (iii).
+- **The JIT flag change moves a `pmf_from_cpp` number on macOS.**
+  Mitigation: golden cells bitwise; a change stops the batch.
+- **Editable installs** (guess about scikit-build-core's mode): 0.4 (v).
 
 ## 11. Out of scope
 
-- `load_cpp_builder` (0d disables it; phase 12 rebuilds it): its `/tmp`
-  path, compile, OI-116.
-- The full cppimport guard (phase 3: G1-G4, G6-G8, `phasic_build_config.h`).
-- D15 (`-ffp-contract=off`, phase 1).
-- A persistent JIT library cache (D-4 (b)).
-- The discrete reward transform's integer-only binding (§2.5): new OI row
-  proposed in Batch 4.
-- Any version key WRITTEN by `serialize()` (phase 5).
+- `load_cpp_builder` (0d disables it; phase 12 rebuilds it).
+- The full cppimport guard (phase 3), including editable-install support
+  for cppimport modules (they read `include/cpp` from the package
+  directory, same limitation).
+- D15 (phase 1); a persistent JIT cache (D-4 (b)).
+- The other factorial copies (§2.2; phase 4), the Graph context-pointer leak
+  (§2.3), the integer-only discrete reward binding (§2.5): OI rows in
+  Batch 4.
+- Any version key WRITTEN by `serialize()` (phase 5); the SLURM work-unit
+  reader and GraphBuilder's JSON parser (§4.4).
 
 ## 12. Review dispositions
 
-(none yet)
+### Round 1 (Opus, adversarial, v1 at `b513683a`): CHANGES REQUIRED
+
+Report: `experiments/core_ssot/p0c_review1/REPORT.md`. The main session
+checked B1 and every major against source or the review's probe logs
+before folding them in.
+
+- **B1** (`Vertex` fix mis-diagnosed; v1's fix overwrites a graph across
+  graphs; Edge already does) → §2.3 rewritten; D-2 recast with the pointer
+  option recommended; tests for cross-graph and container cases.
+- **M1** (whole-graph validation refuses fresh joint graphs; was_dph
+  exemption) → §2.5; D-6 (a) is native-only, (b) is the v1 scope with its
+  refusals listed; fresh-joint case in 0.3 and Batch 1.
+- **M2** (negative reward segfault) → §2.5, §4.2, D-6, tests.
+- **M3** (`moments_from_graph` stale same-path library) → §2.4, §4.3: key in
+  every file name; tests for both callers.
+- **M4** (the local/CI difference is the 0b gate rule; guards would not
+  flip) → §2.4, §4.3, §7, §8: gates run with the variable unset, base
+  retaken, guards rewritten, `provenance.py` records the variable, D-7 (a)
+  removes `_ensure_source_dir`.
+- **M5** (Plan A grid check dropped) → §2.5, §3 item 5, 0.3 (ii): grid rerun
+  on base and tip; `model_refuses()` needs no change.
+- **M6** (editable installs) → §2.4, §4.3: rule anchored on the extension
+  module; error text rewritten; 0.4 (v).
+- **m1** → §2.2, D-1 (k <= 20, Windows, copies for phase 4). **m2** → §2.6,
+  D-10. **m3** → §2.4. **m4** → §2.4 (33 tests, 11 xfails, failure kinds).
+  **m5** → §2.1, §4.1 (fingerprint last, no `#line`, byte-exact copy).
+  **m6** → §2.1, risk dropped. **m7** → §2.5, §4.2. **m8** → §2.4, D-5.
+  **m9** → §4.3 (compiler path, defined list, `discrete`, user includes).
+  **m10** → §2.7, §4.4. **m11** → §4.2. **m12** → §2.3, §11. **m13** →
+  §3, 0.1. **m14** → §2.1. **m15** → §2.4, risk dropped.
