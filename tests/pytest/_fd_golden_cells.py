@@ -213,15 +213,17 @@ MODES = ("eager", "jit", "vmap")
 NO_VMAP = {"cpp"}
 
 
-# Reward-transform cells are NOT reproducible run to run on master (OI-022 /
-# OI-015: address-ordered reward transform). Two fresh-process captures
-# differed by up to 9.6e-8 relative in the FD gradient (forward last-bit noise
-# times 1/(2e-7)), so these compare at rtol 1e-6 instead of bitwise. At
-# [0.7, 1.3] that tolerance does NOT detect a wrongly applied band (review m5:
-# the gradient moves by < 1.3e-6 there); the 2e-7 cell does (the step would go
-# from 0.5 relative to 3e-5), and the platform-independent emulated-master
-# test in test_fd_domain_steps.py checks these cells within one process.
-NON_REPRODUCIBLE = {"pam_linear_rw", "multivar", "cdf_zero"}
+# Cells compared at NON_REPRODUCIBLE_RTOL instead of bitwise. Empty since
+# refactor phase 0b (rule R14, decision D-2 (a)). Before it, the reward-
+# transform cells pam_linear_rw, multivar and cdf_zero were NOT reproducible
+# run to run (OI-022 / OI-015: the reward transform ordered edges by vertex
+# address; two fresh-process captures differed by up to 9.6e-8 relative in
+# the FD gradient), so they compared at rtol 1e-6. After the fix (index
+# order) they were bit-identical over 3 fresh processes and the heap-
+# perturbation harness, and their goldens were re-captured
+# (experiments/core_ssot/p0b/recapture_nonrepro.py; "p0b_recaptured" in the
+# golden file).
+NON_REPRODUCIBLE = frozenset()
 NON_REPRODUCIBLE_RTOL = 1e-6
 
 

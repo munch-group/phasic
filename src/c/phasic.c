@@ -2151,70 +2151,132 @@ struct scc_state {
     bool *visited;
 };
 
+/* Tarjan's strongly connected components, ITERATIVE (refactor phase 0b,
+ * rule R14 follow-up). The recursive form used one C stack frame per vertex
+ * on the depth-first path and overflowed the stack (segfault) once that path
+ * reached a few thousand vertices; after R14 the reward transform emits
+ * edges in target-index order, which made the path ~n deep on cyclic models
+ * of ~8k vertices. This version keeps an explicit frame stack (vertex, next
+ * edge) on the heap and visits vertices and edges in EXACTLY the recursive
+ * order: a child's low link is folded into its parent when the child
+ * finishes, before the parent's next edge, as the recursion did. So the
+ * components, their order and their member order are unchanged. */
 static int strongconnect2(struct ptd_vertex *vertex, struct scc_state *state) {
-    state->scc_indices[vertex->index] = state->scc_index;
-    state->low_links[vertex->index] = state->scc_index;
-    state->visited[vertex->index] = true;
-    state->scc_index++;
-    stack_push(state->scc_stack, vertex);
-    state->scc_on_stack[vertex->index] = true;
+    size_t frames_cap = 64;
+    size_t depth = 0;
+    struct ptd_vertex **frame_vertex = (struct ptd_vertex **) malloc(frames_cap * sizeof(*frame_vertex));
+    size_t *frame_edge = (size_t *) malloc(frames_cap * sizeof(*frame_edge));
 
-    for (size_t i = 0; i < vertex->edges_length; ++i) {
-        struct ptd_edge *edge = vertex->edges[i];
+    if (frame_vertex == NULL || frame_edge == NULL) {
+        free(frame_vertex);
+        free(frame_edge);
+        return -1;
+    }
 
-        if (!state->visited[edge->to->index]) {
-            int res = strongconnect2(edge->to, state);
+#define PTD_SCC_ENTER(v) do { \
+        state->scc_indices[(v)->index] = state->scc_index; \
+        state->low_links[(v)->index] = state->scc_index; \
+        state->visited[(v)->index] = true; \
+        state->scc_index++; \
+        stack_push(state->scc_stack, (v)); \
+        state->scc_on_stack[(v)->index] = true; \
+        frame_vertex[depth] = (v); \
+        frame_edge[depth] = 0; \
+        depth++; \
+    } while (0)
 
-            if (res != 0) {
-                return res;
+    PTD_SCC_ENTER(vertex);
+
+    while (depth > 0) {
+        struct ptd_vertex *v = frame_vertex[depth - 1];
+        size_t i = frame_edge[depth - 1];
+
+        if (i < v->edges_length) {
+            struct ptd_vertex *to = v->edges[i]->to;
+            frame_edge[depth - 1] = i + 1;
+
+            if (!state->visited[to->index]) {
+                if (depth == frames_cap) {
+                    size_t new_cap = frames_cap * 2;
+                    struct ptd_vertex **nv = (struct ptd_vertex **) realloc(frame_vertex, new_cap * sizeof(*nv));
+                    if (nv == NULL) {
+                        free(frame_vertex);
+                        free(frame_edge);
+                        return -1;
+                    }
+                    frame_vertex = nv;
+                    size_t *ne = (size_t *) realloc(frame_edge, new_cap * sizeof(*ne));
+                    if (ne == NULL) {
+                        free(frame_vertex);
+                        free(frame_edge);
+                        return -1;
+                    }
+                    frame_edge = ne;
+                    frames_cap = new_cap;
+                }
+                PTD_SCC_ENTER(to);
+            } else if (state->scc_on_stack[to->index]) {
+                state->low_links[v->index] = _ptd_min(
+                                                state->low_links[v->index],
+                                                state->scc_indices[to->index]
+                                        );
+            }
+            continue;
+        }
+
+        /* v has no edges left: close its component if it is a root. */
+        if (state->low_links[v->index] == state->scc_indices[v->index]) {
+            struct ptd_vertex *w;
+            struct ptd_vector *list = vector_create();
+
+            do {
+                if (stack_empty(state->scc_stack)) {
+                    DIE_ERROR(1, "Stack is empty.\n");
+                }
+                w = (struct ptd_vertex *) stack_pop(state->scc_stack);
+                state->scc_on_stack[w->index] = false;
+
+                vector_add(list, w);
+            } while (w != v);
+
+            struct ptd_scc_vertex *scc = (struct ptd_scc_vertex *) malloc(sizeof(*scc));
+
+            if (scc == NULL) {
+                free(frame_vertex);
+                free(frame_edge);
+                return -1;
             }
 
-            state->low_links[vertex->index] = _ptd_min(
-                                                state->low_links[vertex->index],
-                                                state->low_links[edge->to->index]
-                                        );
-        } else if (state->scc_on_stack[edge->to->index]) {
-            state->low_links[vertex->index] = _ptd_min(
-                                                state->low_links[vertex->index],
-                                                state->scc_indices[edge->to->index]
+            scc->internal_vertices_length = vector_length(list);
+            scc->internal_vertices = (struct ptd_vertex **) calloc(
+                    scc->internal_vertices_length,
+                    sizeof(*(scc->internal_vertices))
+            );
+
+            for (size_t k = 0; k < scc->internal_vertices_length; ++k) {
+                scc->internal_vertices[k] = (struct ptd_vertex *) vector_get(list, k);
+            }
+
+            vector_add(state->scc_components, scc);
+            vector_destroy(list);
+        }
+
+        /* return to the parent: fold the child's low link in (the
+         * recursive version did this right after the call returned) */
+        depth--;
+        if (depth > 0) {
+            struct ptd_vertex *parent = frame_vertex[depth - 1];
+            state->low_links[parent->index] = _ptd_min(
+                                                state->low_links[parent->index],
+                                                state->low_links[v->index]
                                         );
         }
     }
 
-    if (state->low_links[vertex->index] == state->scc_indices[vertex->index]) {
-        struct ptd_vertex *w;
-        struct ptd_vector *list = vector_create();
+#undef PTD_SCC_ENTER
 
-        do {
-            if (stack_empty(state->scc_stack)) {
-                DIE_ERROR(1, "Stack is empty.\n");
-            }
-            w = (struct ptd_vertex *) stack_pop(state->scc_stack);
-            state->scc_on_stack[w->index] = false;
-
-            vector_add(list, w);
-        } while (w != vertex);
-
-        struct ptd_scc_vertex *scc = (struct ptd_scc_vertex *) malloc(sizeof(*scc));
-
-        if (scc == NULL) {
-            return -1;
-        }
-
-        scc->internal_vertices_length = vector_length(list);
-        scc->internal_vertices = (struct ptd_vertex **) calloc(
-                scc->internal_vertices_length,
-                sizeof(*(scc->internal_vertices))
-        );
-
-        for (size_t i = 0; i < scc->internal_vertices_length; ++i) {
-            scc->internal_vertices[i] = (struct ptd_vertex *) vector_get(list, i);
-        }
-
-        vector_add(state->scc_components, scc);
-        vector_destroy(list);
-    }
-
+    free(frame_vertex);
+    free(frame_edge);
     return 0;
 }
 
@@ -4766,32 +4828,86 @@ void ptd_vertex_destroy(struct ptd_vertex *vertex) {
 }
 
 
-static inline int edge_cmp(const void *a, const void *b) {
-    if ((*((struct ptd_edge **) a))->to < (*((struct ptd_edge **) b))->to) {
-        return -1;
-    } else {
-        return 1;
-    }
+/* Deterministic elimination ordering helpers.
+ *
+ * The adjacency-list sorted-merge in the parameterized builders below
+ * historically ordered by vertex POINTER ADDRESS (`child_vertex <
+ * parent_child_vertex`), which is non-reproducible run-to-run (heap layout
+ * varies) -> the elimination trace length and FP rounding wobble between
+ * runs. We order by the re-assigned vertex ->index instead (deterministic;
+ * every vertex gets a unique index in [0, vertices_length) during the
+ * SCC-topological re-indexing). dummy__ptd_min/max are fake sentinel
+ * pointers (not real vertices), so they are special-cased to -inf/+inf.
+ * Since refactor phase 0b (rule R14) the constant-rate builders and the
+ * reward transform use the same keys (with the static sentinel objects
+ * below); the parameterized builders keep their own sentinels (OI-139). */
+static inline size_t ptd_vtx_order_key(const struct ptd_vertex *v,
+                                       const struct ptd_vertex *dmin,
+                                       const struct ptd_vertex *dmax) {
+    if (v == dmin) return (size_t) 0;
+    if (v == dmax) return SIZE_MAX;
+    return (size_t) v->index + 1;
 }
 
-int ptd_validate_graph(const struct ptd_graph *graph) {
-    struct ptd_edge **edges_buffer = (struct ptd_edge **) calloc(graph->vertices_length, sizeof(*edges_buffer));
+/* Key for sorting a vertex's out-edges by target ->index; ties (parallel
+ * edges to the same target) are broken by original array position so the
+ * order is stable/deterministic. */
+struct ptd_edge_order_key { uint64_t to_index; uint32_t orig; };
+static int ptd_edge_order_cmp(const void *a, const void *b) {
+    const struct ptd_edge_order_key *x = (const struct ptd_edge_order_key *) a;
+    const struct ptd_edge_order_key *y = (const struct ptd_edge_order_key *) b;
+    if (x->to_index < y->to_index) return -1;
+    if (x->to_index > y->to_index) return 1;
+    if (x->orig < y->orig) return -1;
+    if (x->orig > y->orig) return 1;
+    return 0;
+}
 
+/* Order sentinels for the constant-rate elimination builders and the reward
+ * transform (refactor phase 0b, rule R14). Each child list is bracketed by
+ * these two objects; ptd_vtx_order_key maps them to 0 and SIZE_MAX by
+ * IDENTITY, before any dereference. They are never written or dereferenced
+ * (only their addresses are compared), so concurrent eliminations may share
+ * them. Their index is SIZE_MAX (out of range), so a stray dereference
+ * cannot alias a real vertex. Replaces the old pointer-arithmetic
+ * sentinels (vertex - 1, the highest vertex + 1), which were undefined
+ * behaviour. */
+static struct ptd_vertex ptd_order_sentinel_lo = { .index = SIZE_MAX },
+                         ptd_order_sentinel_hi = { .index = SIZE_MAX };
+
+int ptd_validate_graph(const struct ptd_graph *graph) {
     for (size_t i = 0; i < graph->vertices_length; ++i) {
         struct ptd_vertex *vertex = graph->vertices[i];
 
-        if (vertex->edges_length >= graph->vertices_length) {
-            // Definitely have a problem...
-            edges_buffer = (struct ptd_edge **) realloc(edges_buffer, vertex->edges_length * sizeof(*edges_buffer));
+        /* At most one edge from a vertex to each other vertex (OI-138,
+         * phase 0b decision D-9 (b)). Sort the edges by target INDEX (ties
+         * by position) and compare neighbours IN THE SORTED ORDER, so every
+         * duplicate is found, not only those adjacent in insertion order
+         * (the old code sorted a copy by address and then checked the
+         * unsorted array). */
+        struct ptd_edge_order_key *dup_order = NULL;
+        if (vertex->edges_length > 1) {
+            dup_order = (struct ptd_edge_order_key *) malloc(
+                    vertex->edges_length * sizeof(*dup_order));
+            if (dup_order == NULL) {
+                snprintf((char *) ptd_err, sizeof(ptd_err),
+                         "Out of memory checking the edges of vertex %zu for duplicates.\n",
+                         vertex->index);
+                return 1;
+            }
+            for (size_t j = 0; j < vertex->edges_length; ++j) {
+                dup_order[j].to_index = (uint64_t) vertex->edges[j]->to->index;
+                dup_order[j].orig = (uint32_t) j;
+            }
+            qsort(dup_order, vertex->edges_length, sizeof(*dup_order),
+                  ptd_edge_order_cmp);
         }
 
-        memcpy(edges_buffer, vertex->edges, vertex->edges_length * sizeof(*edges_buffer));
-        qsort(edges_buffer, vertex->edges_length, sizeof(*edges_buffer), edge_cmp);
-
         for (size_t j = 1; j < vertex->edges_length; ++j) {
-            if (vertex->edges[j]->to == vertex->edges[j - 1]->to) {
+            if (vertex->edges[dup_order[j].orig]->to == vertex->edges[dup_order[j - 1].orig]->to) {
                 struct ptd_vertex *from = vertex;
-                struct ptd_vertex *to = vertex->edges[j]->to;
+                struct ptd_vertex *to = vertex->edges[dup_order[j].orig]->to;
+                free(dup_order);
                 size_t debug_index_from = from->index;
                 size_t debug_index_to = to->index;
 
@@ -4820,13 +4936,11 @@ int ptd_validate_graph(const struct ptd_graph *graph) {
                         (int) debug_index_to, state_to
                 );
 
-                free(edges_buffer);
                 return 1;
             }
         }
+        free(dup_order);
     }
-
-    free(edges_buffer);
 
     return 0;
 }
@@ -6085,14 +6199,6 @@ struct arr_p {
     size_t arr_c_index;
 };
 
-static inline int arr_c_cmp(const void *a, const void *b) {
-    if ((*((struct arr_c *) a)).to < (*((struct arr_c *) b)).to) {
-        return -1;
-    } else {
-        return 1;
-    }
-}
-
 // struct ptd_clone_res _ptd_graph_expectation_dag(struct ptd_graph *graph, double *rewards) {
 
 //     struct ptd_clone_res ret;
@@ -6184,7 +6290,7 @@ static inline int arr_c_cmp(const void *a, const void *b) {
 struct ptd_graph *_ptd_graph_reward_transform(struct ptd_graph *graph, double *__rewards, size_t **new_indices_r) {
     double *rewards = (double *) calloc(graph->vertices_length, sizeof(*rewards));
 
-    struct ptd_vertex *dummy__ptd_min = (struct ptd_vertex *) 1, *dummy__ptd_max = 0;
+    struct ptd_vertex *dummy__ptd_min = &ptd_order_sentinel_lo, *dummy__ptd_max = &ptd_order_sentinel_hi;
 
     struct ptd_vertex **vertices = (struct ptd_vertex **) calloc(graph->vertices_length, sizeof(*vertices));
     size_t *original_indices = (size_t *) calloc(graph->vertices_length, sizeof(*original_indices));
@@ -6242,14 +6348,6 @@ struct ptd_graph *_ptd_graph_reward_transform(struct ptd_graph *graph, double *_
 
     for (size_t i = 0; i < vertices_length; ++i) {
         struct ptd_vertex *vertex = vertices[i];
-
-        if (vertex >= dummy__ptd_max) {
-            dummy__ptd_max = vertex + 1;
-        }
-
-        if (vertex <= dummy__ptd_min) {
-            dummy__ptd_min = vertex - 1;
-        }
 
         double rate = 0;
 
@@ -6315,16 +6413,35 @@ struct ptd_graph *_ptd_graph_reward_transform(struct ptd_graph *graph, double *_
             rate += vertex->edges[j]->weight;
         }
 
-        for (size_t j = 0; j < vertex->edges_length; ++j) {
-            vertex_edges[i][j + 1].to = vertex->edges[j]->to;
-            vertex_edges[i][j + 1].prob = vertex->edges[j]->weight / rate;
+        /* R14 (phase 0b): children in target-INDEX order, ties by original
+         * position (ptd_edge_order_cmp), as in the parameterized builders;
+         * was qsort by vertex address (arr_c_cmp). */
+        struct ptd_edge_order_key *edge_order = NULL;
+        if (vertex->edges_length > 0) {
+            edge_order = (struct ptd_edge_order_key *) malloc(
+                    vertex->edges_length * sizeof(*edge_order));
+            if (edge_order == NULL) {
+                DIE_ERROR(1, "Out of memory sorting the out-edges of vertex %zu.\n", vertex->index);
+            }
+            for (size_t j = 0; j < vertex->edges_length; ++j) {
+                edge_order[j].to_index = (uint64_t) vertex->edges[j]->to->index;
+                edge_order[j].orig = (uint32_t) j;
+            }
+            qsort(edge_order, vertex->edges_length, sizeof(*edge_order),
+                  ptd_edge_order_cmp);
         }
+
+        for (size_t jj = 0; jj < vertex->edges_length; ++jj) {
+            struct ptd_edge *e = vertex->edges[edge_order[jj].orig];
+            vertex_edges[i][jj + 1].to = e->to;
+            vertex_edges[i][jj + 1].prob = e->weight / rate;
+        }
+
+        free(edge_order);
 
         vertex_edges[i][vertex->edges_length + 1].prob = 0;
         vertex_edges[i][vertex->edges_length + 1].to = dummy__ptd_max;
         vertex_edges[i][vertex->edges_length + 1].arr_p_index = (unsigned int) ((int) -1);
-
-        qsort(vertex_edges[i], vertex_edges_length[i], sizeof(*(vertex_edges[i])), arr_c_cmp);
     }
 
 
@@ -6486,7 +6603,8 @@ struct ptd_graph *_ptd_graph_reward_transform(struct ptd_graph *graph, double *_
 
                     child_index++;
                     parent_child_index++;
-                } else if (me_to_child_v < parent_to_child_v) {
+                } else if (ptd_vtx_order_key(me_to_child_v, dummy__ptd_min, dummy__ptd_max)
+                           < ptd_vtx_order_key(parent_to_child_v, dummy__ptd_min, dummy__ptd_max)) {
                     size_t child_parents_length = vertex_parents_length[me_to_child_v->index];
 
                     if (child_parents_length >= vertex_parents_alloc_length[me_to_child_v->index]) {
@@ -7283,7 +7401,7 @@ struct ptd_desc_reward_compute *ptd_graph_ex_absorbation_time_comp_graph(struct 
         return NULL;
     }
 
-    struct ptd_vertex *dummy__ptd_min = (struct ptd_vertex *) 1, *dummy__ptd_max = 0;
+    struct ptd_vertex *dummy__ptd_min = &ptd_order_sentinel_lo, *dummy__ptd_max = &ptd_order_sentinel_hi;
 
     struct ptd_vertex **vertices = (struct ptd_vertex **) calloc(graph->vertices_length, sizeof(*vertices));
     size_t *original_indices = (size_t *) calloc(graph->vertices_length, sizeof(*original_indices));
@@ -7330,14 +7448,6 @@ struct ptd_desc_reward_compute *ptd_graph_ex_absorbation_time_comp_graph(struct 
 
     for (size_t i = 0; i < vertices_length; ++i) {
         struct ptd_vertex *vertex = vertices[i];
-
-        if (vertex >= dummy__ptd_max) {
-            dummy__ptd_max = vertex + 1;
-        }
-
-        if (vertex <= dummy__ptd_min) {
-            dummy__ptd_min = vertex - 1;
-        }
 
         double rate = 0;
 
@@ -7413,16 +7523,35 @@ struct ptd_desc_reward_compute *ptd_graph_ex_absorbation_time_comp_graph(struct 
             rate += vertex->edges[j]->weight;
         }
 
-        for (size_t j = 0; j < vertex->edges_length; ++j) {
-            vertex_edges[i][j + 1].to = vertex->edges[j]->to;
-            vertex_edges[i][j + 1].prob = vertex->edges[j]->weight / rate;
+        /* R14 (phase 0b): children in target-INDEX order, ties by original
+         * position (ptd_edge_order_cmp), as in the parameterized builders;
+         * was qsort by vertex address (arr_c_cmp). */
+        struct ptd_edge_order_key *edge_order = NULL;
+        if (vertex->edges_length > 0) {
+            edge_order = (struct ptd_edge_order_key *) malloc(
+                    vertex->edges_length * sizeof(*edge_order));
+            if (edge_order == NULL) {
+                DIE_ERROR(1, "Out of memory sorting the out-edges of vertex %zu.\n", vertex->index);
+            }
+            for (size_t j = 0; j < vertex->edges_length; ++j) {
+                edge_order[j].to_index = (uint64_t) vertex->edges[j]->to->index;
+                edge_order[j].orig = (uint32_t) j;
+            }
+            qsort(edge_order, vertex->edges_length, sizeof(*edge_order),
+                  ptd_edge_order_cmp);
         }
+
+        for (size_t jj = 0; jj < vertex->edges_length; ++jj) {
+            struct ptd_edge *e = vertex->edges[edge_order[jj].orig];
+            vertex_edges[i][jj + 1].to = e->to;
+            vertex_edges[i][jj + 1].prob = e->weight / rate;
+        }
+
+        free(edge_order);
 
         vertex_edges[i][vertex->edges_length + 1].prob = 0;
         vertex_edges[i][vertex->edges_length + 1].to = dummy__ptd_max;
         vertex_edges[i][vertex->edges_length + 1].arr_p_index = (unsigned int) ((int) -1);
-
-        qsort(vertex_edges[i], vertex_edges_length[i], sizeof(*(vertex_edges[i])), arr_c_cmp);
     }
 
 
@@ -7543,7 +7672,8 @@ struct ptd_desc_reward_compute *ptd_graph_ex_absorbation_time_comp_graph(struct 
 
                     child_index++;
                     parent_child_index++;
-                } else if (me_to_child_v < parent_to_child_v) {
+                } else if (ptd_vtx_order_key(me_to_child_v, dummy__ptd_min, dummy__ptd_max)
+                           < ptd_vtx_order_key(parent_to_child_v, dummy__ptd_min, dummy__ptd_max)) {
                     size_t child_parents_length = vertex_parents_length[me_to_child_v->index];
 
                     if (child_parents_length >= vertex_parents_alloc_length[me_to_child_v->index]) {
@@ -7651,7 +7781,7 @@ struct ptd_desc_reward_compute *ptd_graph_ex_absorbation_time_comp_graph_dyn(str
         return NULL;
     }
 
-    struct ptd_vertex *dummy__ptd_min = (struct ptd_vertex *) 1, *dummy__ptd_max = 0;
+    struct ptd_vertex *dummy__ptd_min = &ptd_order_sentinel_lo, *dummy__ptd_max = &ptd_order_sentinel_hi;
 
     struct ptd_vertex **vertices = (struct ptd_vertex **) calloc(graph->vertices_length, sizeof(*vertices));
     size_t *original_indices = (size_t *) calloc(graph->vertices_length, sizeof(*original_indices));
@@ -7702,14 +7832,6 @@ struct ptd_desc_reward_compute *ptd_graph_ex_absorbation_time_comp_graph_dyn(str
 
     for (size_t i = 0; i < vertices_length; ++i) {
         struct ptd_vertex *vertex = vertices[i];
-
-        if (vertex >= dummy__ptd_max) {
-            dummy__ptd_max = vertex + 1;
-        }
-
-        if (vertex <= dummy__ptd_min) {
-            dummy__ptd_min = vertex - 1;
-        }
 
         double rate = 0;
 
@@ -7783,16 +7905,35 @@ struct ptd_desc_reward_compute *ptd_graph_ex_absorbation_time_comp_graph_dyn(str
             rate += vertex->edges[j]->weight;
         }
 
-        for (size_t j = 0; j < vertex->edges_length; ++j) {
-            vertex_edges[i][j + 1].to = vertex->edges[j]->to;
-            vertex_edges[i][j + 1].prob = vertex->edges[j]->weight / rate;
+        /* R14 (phase 0b): children in target-INDEX order, ties by original
+         * position (ptd_edge_order_cmp), as in the parameterized builders;
+         * was qsort by vertex address (arr_c_cmp). */
+        struct ptd_edge_order_key *edge_order = NULL;
+        if (vertex->edges_length > 0) {
+            edge_order = (struct ptd_edge_order_key *) malloc(
+                    vertex->edges_length * sizeof(*edge_order));
+            if (edge_order == NULL) {
+                DIE_ERROR(1, "Out of memory sorting the out-edges of vertex %zu.\n", vertex->index);
+            }
+            for (size_t j = 0; j < vertex->edges_length; ++j) {
+                edge_order[j].to_index = (uint64_t) vertex->edges[j]->to->index;
+                edge_order[j].orig = (uint32_t) j;
+            }
+            qsort(edge_order, vertex->edges_length, sizeof(*edge_order),
+                  ptd_edge_order_cmp);
         }
+
+        for (size_t jj = 0; jj < vertex->edges_length; ++jj) {
+            struct ptd_edge *e = vertex->edges[edge_order[jj].orig];
+            vertex_edges[i][jj + 1].to = e->to;
+            vertex_edges[i][jj + 1].prob = e->weight / rate;
+        }
+
+        free(edge_order);
 
         vertex_edges[i][vertex->edges_length + 1].prob = 0;
         vertex_edges[i][vertex->edges_length + 1].to = dummy__ptd_max;
         vertex_edges[i][vertex->edges_length + 1].arr_p_index = (unsigned int) ((int) -1);
-
-        qsort(vertex_edges[i], vertex_edges_length[i], sizeof(*(vertex_edges[i])), arr_c_cmp);
     }
 
 
@@ -7934,7 +8075,8 @@ struct ptd_desc_reward_compute *ptd_graph_ex_absorbation_time_comp_graph_dyn(str
 
                     child_index++;
                     parent_child_index++;
-                } else if (me_to_child_v < parent_to_child_v) {
+                } else if (ptd_vtx_order_key(me_to_child_v, dummy__ptd_min, dummy__ptd_max)
+                           < ptd_vtx_order_key(parent_to_child_v, dummy__ptd_min, dummy__ptd_max)) {
                     size_t child_parents_length = vertex_parents_length[me_to_child_v->index];
 
                     if (child_parents_length >= vertex_parents_alloc_length[me_to_child_v->index]) {
@@ -8060,7 +8202,7 @@ static struct ptd_desc_reward_compute_mpfr *ptd_graph_ex_absorbation_time_comp_g
     mpfr_init2(one, precision);
     mpfr_set_d(one, 1.0, MPFR_RNDN);
 
-    struct ptd_vertex *dummy__ptd_min = (struct ptd_vertex *) 1, *dummy__ptd_max = 0;
+    struct ptd_vertex *dummy__ptd_min = &ptd_order_sentinel_lo, *dummy__ptd_max = &ptd_order_sentinel_hi;
 
     struct ptd_vertex **vertices = (struct ptd_vertex **) calloc(graph->vertices_length, sizeof(*vertices));
     size_t *original_indices = (size_t *) calloc(graph->vertices_length, sizeof(*original_indices));
@@ -8107,14 +8249,6 @@ static struct ptd_desc_reward_compute_mpfr *ptd_graph_ex_absorbation_time_comp_g
 
     for (size_t i = 0; i < vertices_length; ++i) {
         struct ptd_vertex *vertex = vertices[i];
-
-        if (vertex >= dummy__ptd_max) {
-            dummy__ptd_max = vertex + 1;
-        }
-
-        if (vertex <= dummy__ptd_min) {
-            dummy__ptd_min = vertex - 1;
-        }
 
         mpfr_set_d(rate, 0.0, MPFR_RNDN);
         for (size_t j = 0; j < vertex->edges_length; ++j) {
@@ -8178,17 +8312,36 @@ static struct ptd_desc_reward_compute_mpfr *ptd_graph_ex_absorbation_time_comp_g
             mpfr_add_d(rate, rate, vertex->edges[j]->weight, MPFR_RNDN);
         }
 
-        for (size_t j = 0; j < vertex->edges_length; ++j) {
-            vertex_edges[i][j + 1].to = vertex->edges[j]->to;
-            mpfr_d_div(prob, vertex->edges[j]->weight, rate, MPFR_RNDN);
-            vertex_edges[i][j + 1].prob = mpfr_get_d(prob, MPFR_RNDN);
+        /* R14 (phase 0b): children in target-INDEX order, ties by original
+         * position (ptd_edge_order_cmp), as in the parameterized builders;
+         * was qsort by vertex address (arr_c_cmp). */
+        struct ptd_edge_order_key *edge_order = NULL;
+        if (vertex->edges_length > 0) {
+            edge_order = (struct ptd_edge_order_key *) malloc(
+                    vertex->edges_length * sizeof(*edge_order));
+            if (edge_order == NULL) {
+                DIE_ERROR(1, "Out of memory sorting the out-edges of vertex %zu.\n", vertex->index);
+            }
+            for (size_t j = 0; j < vertex->edges_length; ++j) {
+                edge_order[j].to_index = (uint64_t) vertex->edges[j]->to->index;
+                edge_order[j].orig = (uint32_t) j;
+            }
+            qsort(edge_order, vertex->edges_length, sizeof(*edge_order),
+                  ptd_edge_order_cmp);
         }
+
+        for (size_t jj = 0; jj < vertex->edges_length; ++jj) {
+            struct ptd_edge *e = vertex->edges[edge_order[jj].orig];
+            vertex_edges[i][jj + 1].to = e->to;
+            mpfr_d_div(prob, e->weight, rate, MPFR_RNDN);
+            vertex_edges[i][jj + 1].prob = mpfr_get_d(prob, MPFR_RNDN);
+        }
+
+        free(edge_order);
 
         vertex_edges[i][vertex->edges_length + 1].prob = 0;
         vertex_edges[i][vertex->edges_length + 1].to = dummy__ptd_max;
         vertex_edges[i][vertex->edges_length + 1].arr_p_index = (unsigned int) ((int) -1);
-
-        qsort(vertex_edges[i], vertex_edges_length[i], sizeof(*(vertex_edges[i])), arr_c_cmp);
     }
 
 
@@ -8309,7 +8462,8 @@ static struct ptd_desc_reward_compute_mpfr *ptd_graph_ex_absorbation_time_comp_g
 
                     child_index++;
                     parent_child_index++;
-                } else if (me_to_child_v < parent_to_child_v) {
+                } else if (ptd_vtx_order_key(me_to_child_v, dummy__ptd_min, dummy__ptd_max)
+                           < ptd_vtx_order_key(parent_to_child_v, dummy__ptd_min, dummy__ptd_max)) {
                     size_t child_parents_length = vertex_parents_length[me_to_child_v->index];
 
                     if (child_parents_length >= vertex_parents_alloc_length[me_to_child_v->index]) {
@@ -8537,38 +8691,6 @@ static struct ll_of_a *add_mem(struct ll_of_a *current_mem_ll, double what) {
     n->current_mem_index++;
 
     return n;
-}
-
-/* Deterministic elimination ordering helpers.
- *
- * The adjacency-list sorted-merge in the parameterized builders below
- * historically ordered by vertex POINTER ADDRESS (`child_vertex <
- * parent_child_vertex`), which is non-reproducible run-to-run (heap layout
- * varies) -> the elimination trace length and FP rounding wobble between
- * runs. We order by the re-assigned vertex ->index instead (deterministic;
- * every vertex gets a unique index in [0, vertices_length) during the
- * SCC-topological re-indexing). dummy__ptd_min/max are fake sentinel
- * pointers (not real vertices), so they are special-cased to -inf/+inf. */
-static inline size_t ptd_vtx_order_key(const struct ptd_vertex *v,
-                                       const struct ptd_vertex *dmin,
-                                       const struct ptd_vertex *dmax) {
-    if (v == dmin) return (size_t) 0;
-    if (v == dmax) return SIZE_MAX;
-    return (size_t) v->index + 1;
-}
-
-/* Key for sorting a vertex's out-edges by target ->index; ties (parallel
- * edges to the same target) are broken by original array position so the
- * order is stable/deterministic. */
-struct ptd_edge_order_key { uint64_t to_index; uint32_t orig; };
-static int ptd_edge_order_cmp(const void *a, const void *b) {
-    const struct ptd_edge_order_key *x = (const struct ptd_edge_order_key *) a;
-    const struct ptd_edge_order_key *y = (const struct ptd_edge_order_key *) b;
-    if (x->to_index < y->to_index) return -1;
-    if (x->to_index > y->to_index) return 1;
-    if (x->orig < y->orig) return -1;
-    if (x->orig > y->orig) return 1;
-    return 0;
 }
 
 struct ptd_desc_reward_compute_parameterized *ptd_graph_ex_absorbation_time_comp_graph_parameterized(
