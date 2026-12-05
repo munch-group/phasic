@@ -1,0 +1,37 @@
+C1 moments() calls: 9 cells in 4 notebooks
+    getting_started.ipynb [10]
+    tutorial/laplace.ipynb [19]
+    tutorial/properties.ipynb [9, 12, 79, 81]
+    tutorial/time-inhomogeneous.ipynb [17, 19, 21]
+C2 reward transforms (discrete or not): 31 cells in 11 notebooks
+    benchmarks/R/benchmarks.ipynb [51]
+    benchmarks/R/benchmarks/benchmarks_benchmarks_kingman_params.ipynb [49]
+    benchmarks/R/benchmarks/benchmarks_benchmarks_rabbits_params.ipynb [49]
+    benchmarks/R/running_time.ipynb [40, 44, 49, 52, 56, 60, 64, 68]
+    tutorial/discrete.ipynb [13, 29, 37, 45, 50]
+    tutorial/parametrization.ipynb [30, 31]
+    tutorial/properties.ipynb [43, 45, 47, 53, 57, 59, 61, 63]
+    tutorial/state-lumping.ipynb [15]
+    tutorial/svgd-multi-feature.ipynb [11, 14]
+    tutorial/time-inhomogeneous.ipynb [21]
+    vignettes/uranium_decay.ipynb [18]
+C3 user C++ JIT routes: 0 cells in 0 notebooks
+C4 cppimport modules: 4 cells in 1 notebooks
+    tutorial/state-space.ipynb [49, 51, 56, 57]
+C5 discretize / joint_prob_graph: 46 cells in 15 notebooks
+    popgen/coalescent-derived.ipynb [8, 26, 35, 36]
+    popgen/ghost.ipynb [4, 11]
+    popgen/old-moran-coalescent-derived.ipynb [19, 37, 46, 47]
+    popgen/smc.ipynb [7]
+    popgen/two-locus-island.ipynb [4, 6, 12, 32, 39, 40]
+    tutorial/_maybe_trash_method-of-moments.ipynb [62]
+    tutorial/discrete.ipynb [7, 17, 37, 50]
+    tutorial/finite-markov-chains.ipynb [5, 16, 24]
+    tutorial/joint-probability.ipynb [6, 12]
+    tutorial/method-of-moments.ipynb [31]
+    tutorial/model-selection.ipynb [3, 6, 24]
+    tutorial/parametrization.ipynb [24]
+    tutorial/svgd-joint-prob.ipynb [11, 38, 49, 54, 56, 61, 66, 71, 80]
+    tutorial/svgd-multi-param.ipynb [17]
+    tutorial/time-inhomogeneous.ipynb [28, 34, 39, 42]
+C6 serialize / graph cache: 0 cells in 0 notebooks
