@@ -1,0 +1,6 @@
+[runcap] rlimit not applied
+copy ext_path: /var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/p0c_r2_hmydxjns/cpp_state_spaces.cpython-313-darwin.so
+trailer deps (checked instead of the importing env): ['/Users/kmt/phasic/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/cpp/phasiccpp.cpp', '/Users/kmt/phasic/docs/pages/tutorial/cpp_state_spaces.cpp']
+is_build_needed for the COPY: True
+release_mode: False force_rebuild: False
+[runcap] exit 0, peak RSS 5 MB, 1s

@@ -1,0 +1,6 @@
+[runcap] rlimit not applied
+was_dph False n 4
+MV_FFI ok: [0.30000000000000004, 0.21000000000000002, 0.147]
+PAM_FFI raised XlaRuntimeError INTERNAL: Expected vertex with index 2 (state 2) to have outgoing rate <= 1. Is '1.5'. Are you sure this is a discrete phase-type distribution?
+
+[runcap] exit 0, peak RSS 276 MB, 4s

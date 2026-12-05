@@ -1,0 +1,4 @@
+Vertex ref 16 ptr 16 | graph offset ref 8 ptr 8
+Edge ref 32 ptr 32
+ParameterizedEdge ref 40 ptr 40
+VRef slot 1 holds &g: yes
