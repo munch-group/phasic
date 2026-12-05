@@ -1,6 +1,7 @@
 # Refactor phase 0c: cheap core fixes
 
-**Status: v5, 2026-12-06. Not signed off. No library code changed.** Four
+**Status: v6, 2026-12-06. Review PASSED (round 5: 0 blockers, 0 majors);
+not yet signed off by the user. No library code changed.** Five
 adversarial review rounds (Opus): round 1 of v1 at `b513683a` (CHANGES
 REQUIRED, 1 blocker, 6 majors, 15 minors); round 2 of v2 at `e10b11c6`
 (CHANGES REQUIRED, 0 blockers, 3 majors, 10 minors; the pointer-member
@@ -8,8 +9,10 @@ design found sound); round 3 of v3 at `76668d0e` (CHANGES REQUIRED, 0
 blockers, 1 major, 8 minors; the major is procedural: how Plan A's grid is
 rerun); round 4 of v4 at `fd8ac4d3`, narrow, round-3 changes only (CHANGES
 REQUIRED, 0 blockers, 1 major, 4 minors; the major again procedural: the
-grid's tip run had no JIT sources). All folded in (§12); reports
-`experiments/core_ssot/p0c_review{1,2,3,4}/REPORT.md`. Decisions D-1 .. D-10
+grid's tip run had no JIT sources); round 5 of v5 at `c685233f`, narrow,
+round-4 changes only (PASS, 0 blockers, 0 majors, 2 minors). All folded in
+(§12; v6 adds only round 5's two minors and its implementer note); reports
+`experiments/core_ssot/p0c_review{1,2,3,4,5}/REPORT.md`. Decisions D-1 .. D-10
 (§5) are open for the user.
 
 **Read first: decision D-2 (the `phasic::Vertex` copy-assignment fix).**
@@ -696,8 +699,9 @@ Each with options; the recommendation first.
   (d) `#define _POSIX_C_SOURCE 199309L` in `phasic.c` (changes every
   build; probably hides `strdup`, a guess).
 - **D-6 Discrete reward transform refusals (OI-019, negative rewards).**
-  (a) Reject negative rewards (and FFI rewards that are non-finite or above
-  INT_MAX) everywhere;
+  (a) Reject negative rewards (and GraphBuilder rewards, FFI and pybind
+  `compute_pmf_and_moments`, that are non-finite or above INT_MAX)
+  everywhere;
   validate every row of NATIVE DPH graphs (was_dph graphs exempt, as every
   other discrete row check), in the transform and, explicitly, in the
   multivariate FFI handler (recommended). Listed changes: native DPH graphs
@@ -708,7 +712,10 @@ Each with options; the recommendation first.
   now raises; negative rewards raise instead of segfaulting; a NaN reward
   on the GraphBuilder routes (FFI and pybind `compute_pmf_and_moments`,
   §3 item 5) now raises (today it returns the reward-0 pmf on macOS
-  arm64, measured, and is undefined behaviour elsewhere); Plan A grid
+  arm64, measured on the multivariate FFI, 1-D FFI and pybind routes, and
+  is undefined behaviour elsewhere); +inf and > INT_MAX rewards on those
+  routes raise instead of exhausting memory (+inf: killed at 1.55 GB after
+  124 s, measured) or casting with undefined behaviour; Plan A grid
   cells whose message changes are listed after Batch 0.3. (b) As (a) but validate was_dph graphs too:
   additionally refuses fresh `joint_prob_graph(discrete=True)` graphs before
   `update_weights` (measured invalid rows). (c) Only the negative-reward
@@ -794,7 +801,11 @@ merge into master is `--no-ff`, on the user's word.
   Each case carries its own assertion and runs in its own process (argv
   selects it); the script reports per case; every case FAILS on the base
   tree (an ASan report, a failed assertion or an abnormal exit; checked
-  per case) and passes on the prototype; the
+  per case) and passes on the prototype. The `sort` case uses unsorted
+  input and the `erase` case removes a middle element: a sorted vector or
+  erasing the last element does no copy-assignment and would pass on the
+  base (review 5 note; measured base failures:
+  `experiments/core_ssot/p0c_review5/build_ubsan_clean.log`); the
   cppimport fixture runs the same cases; existing cppimport tests and the
   docs modules (read-only copies, `*.so` and `.rendered.*` deleted first)
   build and run.
@@ -813,7 +824,12 @@ merge into master is `--no-ff`, on the user's word.
   never `pixi run`, which would pick the main checkout's environment). Each output directory records
   `phasic.__file__` and the `provenance.py` hash, and the comparison is
   refused unless they name the base and the prototype worktrees and the
-  `PHASIC_SOURCE_DIR` value each run used. Source rule for grid runs
+  `PHASIC_SOURCE_DIR` value each run used. The driver writes the exact
+  value it puts in the cells' environment into the output directory and
+  runs `provenance.py` with that same environment (not its own), and
+  `pixi run install-dev` is run on the tested tree immediately before
+  the grid, since with the variable set the JIT compiles the working copy
+  while Python and the extension come from the install (review 5 m2). Source rule for grid runs
   (review 4 M1): a tree WITHOUT the installed JIT tree (§4.3) gets
   `PHASIC_SOURCE_DIR` set to that same worktree, because otherwise its
   JIT cells (`pmf_from_cpp` cont/dph, `moments_from_graph` cont/linear;
@@ -827,7 +843,9 @@ merge into master is `--no-ff`, on the user's word.
   it takes integers only, so NaN and > INT_MAX cannot be expressed there);
   invalid native row and negative / NaN / > INT_MAX reward through
   `compute_pmf_multivariate_ffi`, the 1-D FFI handlers and pybind
-  `compute_pmf_and_moments` (review 4 m1); and a continuous graph passed
+  `compute_pmf_and_moments` (review 4 m1); +inf has no base cell (it
+  exhausts memory on the base) and is tested on the tip only (review 5
+  m1); and a continuous graph passed
   to `reward_transform_discrete`. (iii) Run the prototype over every discrete model the suite
   builds plus fresh `joint_prob_graph(discrete=True)` and `discretize()`
   results, and over the one existing suite case of the continuous-misuse
@@ -971,8 +989,10 @@ checkout's `docs/pages`, patterns `scripts/nbscan_patterns/core_ssot_p0c.py`):
 - **Editable installs** (guess about scikit-build-core's mode): 0.4 (v).
 - **The grid rerun tests the wrong install and shows "no change".**
   Mitigation: copied scripts, absolute per-worktree interpreters, and
-  `phasic.__file__` plus the provenance hash recorded and checked in each
-  output directory (0.3 (ii)).
+  `phasic.__file__`, the provenance hash and the exact
+  `PHASIC_SOURCE_DIR` value the cells ran with recorded and checked in
+  each output directory; `install-dev` on the tested tree right before the
+  grid (0.3 (ii)).
 
 ## 11. Out of scope
 
@@ -1114,3 +1134,24 @@ the m1, m4 citations against source before folding them in.
 - **m3** (ASan aborts at the first report; per-case needs one process
   each; a behaviour case may also trip ASan on the base) → §3 item 3, 0.2.
 - **m4** (tolerance citation) → `phasic.c:6816` / `:6880`.
+
+### Round 5 (Opus, adversarial, narrow, v5 at `c685233f`): PASS
+
+Report: `experiments/core_ssot/p0c_review5/REPORT.md`. Scope: the round-4
+changes only. 0 blockers, 0 majors, 2 minors. Round-4 findings: M1, m2,
+m3, m4 RESOLVED; m1 PARTLY (becomes m1 here). Checked and found sound:
+setting `PHASIC_SOURCE_DIR` to the worktree makes the JIT compile that
+worktree's sources and nothing else reads it; the Batch 2 grid equality
+can pass (the grid records outcome tags with no paths, and Batch 2's
+changes reach no recorded field); the six `rewards_to_int_or_throw`
+callers; NaN returns the reward-0 pmf on the pybind and 1-D FFI routes too
+(measured); the direct transform takes integers only; ASan+UBSan runs
+clean on ordinary operations and each base case fails observably per
+process (measured).
+
+- **m1** (D-6 (a) still said "FFI rewards"; +inf and > INT_MAX not in the
+  listed changes; +inf's missing base cell unexplained) → D-6 (a), 0.3 (ii).
+- **m2** (where the recorded `PHASIC_SOURCE_DIR` value comes from; a
+  committed but not reinstalled tree) → 0.3 (ii), §10.
+- **Note** (a sorted vector or erasing the last element would pass on the
+  base) → 0.2.

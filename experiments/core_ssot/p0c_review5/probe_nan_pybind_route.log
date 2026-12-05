@@ -1,0 +1,8 @@
+[runcap] rlimit not applied
+use_ffi False one ok pmf: [0.0, 0.2, 0.16] mom: [6.0, 56.0]
+use_ffi False zero ok pmf: [0.2857142857142857, 0.20408163265306123, 0.1457725947521866] mom: [3.5, 21.0]
+use_ffi False nan ok pmf: [0.2857142857142857, 0.20408163265306123, 0.1457725947521866] mom: [3.5, 21.0]
+use_ffi True one ok pmf: [0.0, 0.2, 0.16] mom: [6.0, 56.0]
+use_ffi True zero ok pmf: [0.2857142857142857, 0.20408163265306123, 0.1457725947521866] mom: [3.5, 21.0]
+use_ffi True nan ok pmf: [0.2857142857142857, 0.20408163265306123, 0.1457725947521866] mom: [3.5, 21.0]
+[runcap] exit 0, peak RSS 320 MB, 4s

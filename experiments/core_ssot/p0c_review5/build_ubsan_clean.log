@@ -1,0 +1,21 @@
+[runcap] rlimit not applied
+BUILD OK
+=== case clean
+reached clean
+moments 0.916667 1.34722 2.78819
+pdf(1)=0.491923 cdf(1)=0.654288
+rt V=4
+edges of a: 1
+done clean
+exit 0
+=== case prev
+==71991==ERROR: AddressSanitizer: heap-use-after-free on address 0x607000000110 at pc 0x000101001ad4 bp 0x00016f06c9a0 sp 0x00016f06c998
+SUMMARY: AddressSanitizer: heap-use-after-free phasiccpp.h:1868 in phasic::Graph::operator=(phasic::Graph const&)
+reached prev
+exit 134
+=== case edge_upd
+reached edge_upd
+eb[0] weight after: 3 (expect 7)
+ASSERT FAIL
+exit 3
+[runcap] exit 0, peak RSS 306 MB, 6s
