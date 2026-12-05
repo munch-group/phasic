@@ -586,3 +586,29 @@ commit `7197dfad`; from here it is kept on the plan branch.
   scripts/nbscan_patterns/core_ssot_p0b.py`) on the final tree: output
   identical to the plan-time scan (`p0b_plan/nbscan_p0b.log`), so plan §9's
   cell list stands unchanged.
+
+## Notebooks (D-8, on the fix `3be20e65`'s library = `badaab3b`)
+
+The 12 runnable D-8 notebooks from copies of the user's working copies
+(`/Users/kmt/phasic/.gate_p0b_nbsrc`, copied from the main checkout; it
+includes the user's uncommitted edits to `tutorial/state-lumping`,
+`tutorial/time-inhomogeneous` and `popgen/moran-coalescent-derived`; nbsmoke
+refuses an output directory under `--src`, hence the copy). Two runs, fix
+then base, each with its own `--env` and `PHASIC_SOURCE_DIR`
+(`/Users/kmt/phasic/.gate_p0b_nbsmoke_b3_{tip,base}`).
+
+- **No cell raises "Multiple edges to the same vertex" (OI-138 list: empty).**
+- 11 of 12: identical per-cell status counts and identical error lists
+  (cell, exception type) on both builds; all errors pre-existing
+  (environment or notebook-side, see 0.10b; OI-091, OI-092, OI-097).
+- `_maybe_trash_method-of-moments`: as in 0.10b, base timed out (1800 s)
+  in the SVGD cell `a1b9c0d0`, the fix ran it. With 2 of 2 base runs timing
+  out and 0 of 2 fix runs, the cell itself was checked
+  (`experiments/core_ssot/p0b/nb_mom_svgd_cell.py`: the notebook's cells
+  with the global seeds set first, then that cell): same data on both builds
+  (digest `5332653e5d17`), **the R14 functions never run during the fit**
+  (base counter `[0, 0, 0, 0]` before and after), the posterior mean is
+  identical on both builds (`[0.7, 0.9166763236197876]`), 146 s vs 144 s.
+  So the timeouts come from the notebook's unseeded data (OI-143, OI-144),
+  not from the fix; the 2-of-2 split is chance.
+- **No NEW failure** under D-8.
