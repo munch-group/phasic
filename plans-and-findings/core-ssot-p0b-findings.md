@@ -10,7 +10,7 @@ OI-023 / OI-015 = the non-reproducibility items 0b closes; OI-128 / OI-132 =
 the Linux 1-ulp items (D-3: phase 1); OI-138 = the broken duplicate-edge check
 (D-9 (b): fixed here); "base" = the library at the base commit.
 
-**Status: IN PROGRESS (2026-12-03).** Source line numbers cite the base
+**Status: Batches 0-3 done; review fix (iterative SCC search) gated; merge pending (2026-12-05).** Source line numbers cite the base
 commit `7be49b8f` unless stated otherwise.
 
 ## 0. Setup
@@ -127,7 +127,8 @@ gh workflow run native-tests.yml --ref derisk/p0b-determinism -f mode=rerun \
 Note: the branch tip has moved on (prototype commits); to dispatch the
 test-only state, push `57905ee6` to a separate ref, e.g.
 `git push origin 57905ee6:refs/heads/derisk/p0b-pc-linux` and dispatch with
-`--ref derisk/p0b-pc-linux`. Result: PENDING.
+`--ref derisk/p0b-pc-linux`. Result: see "0.2b Linux positive control" below
+(dispatched as `derisk/p0b-harness`, run 47176504772).
 
 ## 0.3 Prototype
 
@@ -379,7 +380,7 @@ graphviz `dot`, `phasic.set_theme`, a `NameError` in
 ## 0.10 Summary for the user (before Batch 1)
 
 1. **Candidate allow-change list (macOS): empty.** Suite gate: no outcome
-   change (0.7). Linux pending (0.8).
+   change (0.7). Linux: see 0.8 below (no outcome change, no D-3 case).
 2. **Census and D-1 consequences:** 0.4. Every change is a listed change
    and attributed; largest direct change 10 ulp; the continuous reward
    transform's weights are bit-identical (only edge order changes); the
@@ -612,3 +613,55 @@ then base, each with its own `--env` and `PHASIC_SOURCE_DIR`
   So the timeouts come from the notebook's unseeded data (OI-143, OI-144),
   not from the fix; the 2-of-2 split is chance.
 - **No NEW failure** under D-8.
+
+## Implementation review (one Opus review, 2026-12-05) and fixes
+
+Reviewer brief: adversarial review of `git diff 7be49b8f..HEAD` at `3bc5c051`
+(C correctness, downstream address dependence, vacuous-gate risk, records).
+Findings and dispositions:
+
+- **B1 (blocker), confirmed by me:** reward-transformed CYCLIC models of
+  about 7.9k vertices and more segfaulted on the fix. Two-island model,
+  `g.reward_transform(r).expectation()`: base fine up to N=300 (45,451
+  vertices); fix fine at N=120 (7,381), exit -11 from N=125. Same crash
+  through `pmf_and_moments_from_graph(..., rewards=)` (the FFI per-theta
+  reward transform). Cause: the RECURSIVE Tarjan SCC search
+  `strongconnect2` (one C stack frame per vertex on the DFS path); the
+  index-ordered transform output made that path ~n deep. The gate's
+  351-vertex models could not see it. **User decision 2026-12-05: option
+  (a), an iterative SCC search with the same visit order** (options were:
+  (a); (b) another fixed edge order that happens to keep the DFS shallow;
+  (c) drop the reward-transform part of 0b).
+  - Fix: `strongconnect2` keeps an explicit heap frame stack (vertex, next
+    edge); visit order and the low-link folding are those of the recursion.
+  - Identity: census on the new build bit-identical to the Batch 2 tip's
+    (169 identical, `compare_b2_vs_a.md` in `.gate_p0b_census`); SCC output
+    (sizes, hashes, member indices in order) identical to the recursive
+    prototype's on original and reward-transformed coalescent and island
+    graphs up to 5,151 vertices.
+  - Crash gone: N=140, 200, 300 transformed return the base values to the
+    last bits (e.g. N=140: 7.24673002814279 vs base 7.246730028142781); SCC
+    search of a transformed graph of 501,501 vertices in 92 ms.
+  - Speed (user question): on transformed graphs the recursive search on
+    the index-ordered output was 15-70% slower than base (0.27-1.35 ms vs
+    0.27-1.01 ms up to 7.4k vertices; deep recursion). The iterative one is
+    back at base's level (0.27-0.91 ms); untransformed graphs unchanged.
+  - New gate case `test_large_reward_transformed_cyclic_model` (child
+    process; 20,301-vertex transformed island: SCC search, expectation equal
+    to `g.expectation(r)` to 1e-9, FFI rewarded forward finite; 5 s). Positive
+    control: on the prototype library it fails (child exit -11), and the FFI
+    part alone also crashes there.
+- **M2 (records), confirmed by probe:** duplicate edges raise only where
+  `ptd_validate_graph` runs (constant-rate read-outs, `reward_transform`);
+  `pdf`, `sample` and parameterized read-outs treat parallel edges as summed
+  (correct values). CLAUDE.md and the OI-138 closure reworded; new OI-145.
+- **M3:** the five new allocations are NULL-checked (`DIE_ERROR` in the
+  builders, an error message and return 1 in `ptd_validate_graph`).
+- **N4:** the static sentinels get `index = SIZE_MAX`; the moved comment
+  above `ptd_vtx_order_key` updated.
+- **N5:** `recapture_nonrepro.py` names its three cells (the set it used
+  is empty now).
+- **N6:** stale status lines here fixed; OI-139 wording corrected (the
+  `vertex - 1` branch is dead).
+- **N7 (test hygiene):** no change. Seeding inside the sample cases is what
+  the plan specifies (§7 Batch 1); the per-test seeding plugin resets it.

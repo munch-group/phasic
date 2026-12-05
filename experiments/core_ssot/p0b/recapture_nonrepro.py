@@ -1,6 +1,7 @@
 """Phase 0b Batch 2, decision D-2 (a): re-capture the FD goldens of the three
 cells that were NOT reproducible before the R14 fix (``NON_REPRODUCIBLE`` in
-tests/pytest/_fd_golden_cells.py: pam_linear_rw, multivar, cdf_zero), through
+tests/pytest/_fd_golden_cells.py, now empty: pam_linear_rw, multivar, cdf_zero,
+named in CELLS below), through
 the golden file's own route (``grad_in_mode`` / ``key`` / ``to_hex``, as
 experiments/fd_domain_steps/batch1/capture_golden.py does).
 
@@ -20,6 +21,8 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# the cells that were NON_REPRODUCIBLE before the fix (that set is empty now)
+CELLS = ("pam_linear_rw", "multivar", "cdf_zero")
 TESTS = os.path.join(HERE, "..", "..", "..", "tests", "pytest")
 sys.path.insert(0, TESTS)
 
@@ -34,7 +37,7 @@ def capture(out, perturb):
     rec = {}
     try:
         for name, theta in C.CELLS:
-            if name not in C.NON_REPRODUCIBLE:
+            if name not in CELLS:
                 continue
             for mode in C.modes_for(name):
                 if st is not None:

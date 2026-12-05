@@ -15,7 +15,8 @@ addresses and must pass on both builds.
 
 Also here: duplicate edges (OI-138, decision D-9 (b)) raise at the first
 read-out whatever their position in the edge list; the continuous reward
-transform returns edges ordered by target index; two fresh processes agree.
+transform returns edges ordered by target index; two fresh processes agree;
+a reward-transformed cyclic model of 20k vertices runs (SCC search depth).
 """
 from __future__ import annotations
 
@@ -354,3 +355,56 @@ def test_two_fresh_processes_agree():
     a = hp.subprocess_digest(_SNIPPET)
     b = hp.subprocess_digest(_SNIPPET)
     assert a == b
+
+
+# ------------------------------------------------------------ scale (review B1)
+# The phase 0b implementation review found that index-ordered reward
+# transforms made the RECURSIVE Tarjan SCC search (strongconnect2) recurse ~n
+# deep and segfault on cyclic models from ~7.9k vertices (two-island N=125),
+# inside the typical 20k-60k production range; the gate's 351-vertex models
+# could not see it. strongconnect2 is iterative since. This case runs a
+# reward-transformed cyclic model of 20,301 vertices through the SCC search,
+# the constant elimination and the FFI rewarded forward, in a CHILD process,
+# so a regression shows as "died with signal 11", not as a dead test worker.
+_SCALE_SNIPPET = """
+import numpy as np, jax
+jax.config.update("jax_enable_x64", True)
+import jax.numpy as jnp
+from phasic import Graph
+import test_gate_r14_determinism as T
+
+N = 200   # 20,301 vertices
+g = Graph(T.island_cb, ipv=[([N, 0], 1.0)])
+r = T.rewards_for(g)
+t = g.reward_transform(r)
+t.scc_decomposition()
+e_rt, e_r = float(t.expectation()), float(g.expectation(r))
+assert abs(e_rt - e_r) <= 1e-9 * abs(e_r), (e_rt, e_r)
+
+def island_param(state):
+    a, b = int(state[0]), int(state[1])
+    out = []
+    if a + b <= 1:
+        return out
+    if a >= 2: out.append(([a - 1, b], [a * (a - 1) / 2, 0.0]))
+    if b >= 2: out.append(([a, b - 1], [b * (b - 1) / 2 * 0.7, 0.0]))
+    if a >= 1: out.append(([a - 1, b + 1], [0.0, a * 0.31]))
+    if b >= 1: out.append(([a + 1, b - 1], [0.0, b * 0.17]))
+    return out
+
+gp = Graph(island_param, ipv=[([N, 0], 1.0)])
+m = Graph.pmf_and_moments_from_graph(gp, nr_moments=2, theta_dim=2)
+rw = jnp.asarray(T.rewards_for(gp))
+# small rates and one time keep the uniformization cheap (rate x time);
+# the per-theta reward transform and its SCC search run regardless
+out = m(jnp.asarray([0.01, 0.01]), jnp.asarray([0.5]), rewards=rw)
+leaves = [np.asarray(x) for x in jax.tree_util.tree_leaves(out)]
+assert all(np.all(np.isfinite(x)) for x in leaves), leaves
+print(g.vertices_length(), repr(e_rt))
+"""
+
+
+def test_large_reward_transformed_cyclic_model():
+    line = hp.subprocess_digest(_SCALE_SNIPPET)
+    n = int(line.split()[0])
+    assert n >= 20000, line

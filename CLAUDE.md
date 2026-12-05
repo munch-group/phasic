@@ -249,8 +249,12 @@ and use the static order sentinels. Guarded by
 `tests/pytest/test_gate_r14_determinism.py` (one bit pattern under the
 heap-perturbation harness `tests/pytest/_heap_perturb.py`). The two
 parameterized builders still use pointer-arithmetic sentinels (OI-139).
-A graph has at most one edge from a vertex to each other vertex;
-duplicates raise "Multiple edges to the same vertex!" (OI-138).
+A graph has at most one edge from a vertex to each other vertex.
+The constant-rate read-outs (expectation, variance, moments, sojourn) and
+`reward_transform` raise "Multiple edges to the same vertex!" on any
+duplicate (OI-138); `pdf`, `sample` and parameterized read-outs do not
+check, and treat parallel edges as summed (OI-145). The SCC search
+(`strongconnect2`) is iterative: no recursion depth limit.
 
 ## Priors under positive_params; default epoch prior (2026-11-23)
 

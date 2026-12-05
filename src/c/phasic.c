@@ -2151,70 +2151,132 @@ struct scc_state {
     bool *visited;
 };
 
+/* Tarjan's strongly connected components, ITERATIVE (refactor phase 0b,
+ * rule R14 follow-up). The recursive form used one C stack frame per vertex
+ * on the depth-first path and overflowed the stack (segfault) once that path
+ * reached a few thousand vertices; after R14 the reward transform emits
+ * edges in target-index order, which made the path ~n deep on cyclic models
+ * of ~8k vertices. This version keeps an explicit frame stack (vertex, next
+ * edge) on the heap and visits vertices and edges in EXACTLY the recursive
+ * order: a child's low link is folded into its parent when the child
+ * finishes, before the parent's next edge, as the recursion did. So the
+ * components, their order and their member order are unchanged. */
 static int strongconnect2(struct ptd_vertex *vertex, struct scc_state *state) {
-    state->scc_indices[vertex->index] = state->scc_index;
-    state->low_links[vertex->index] = state->scc_index;
-    state->visited[vertex->index] = true;
-    state->scc_index++;
-    stack_push(state->scc_stack, vertex);
-    state->scc_on_stack[vertex->index] = true;
+    size_t frames_cap = 64;
+    size_t depth = 0;
+    struct ptd_vertex **frame_vertex = (struct ptd_vertex **) malloc(frames_cap * sizeof(*frame_vertex));
+    size_t *frame_edge = (size_t *) malloc(frames_cap * sizeof(*frame_edge));
 
-    for (size_t i = 0; i < vertex->edges_length; ++i) {
-        struct ptd_edge *edge = vertex->edges[i];
+    if (frame_vertex == NULL || frame_edge == NULL) {
+        free(frame_vertex);
+        free(frame_edge);
+        return -1;
+    }
 
-        if (!state->visited[edge->to->index]) {
-            int res = strongconnect2(edge->to, state);
+#define PTD_SCC_ENTER(v) do { \
+        state->scc_indices[(v)->index] = state->scc_index; \
+        state->low_links[(v)->index] = state->scc_index; \
+        state->visited[(v)->index] = true; \
+        state->scc_index++; \
+        stack_push(state->scc_stack, (v)); \
+        state->scc_on_stack[(v)->index] = true; \
+        frame_vertex[depth] = (v); \
+        frame_edge[depth] = 0; \
+        depth++; \
+    } while (0)
 
-            if (res != 0) {
-                return res;
+    PTD_SCC_ENTER(vertex);
+
+    while (depth > 0) {
+        struct ptd_vertex *v = frame_vertex[depth - 1];
+        size_t i = frame_edge[depth - 1];
+
+        if (i < v->edges_length) {
+            struct ptd_vertex *to = v->edges[i]->to;
+            frame_edge[depth - 1] = i + 1;
+
+            if (!state->visited[to->index]) {
+                if (depth == frames_cap) {
+                    size_t new_cap = frames_cap * 2;
+                    struct ptd_vertex **nv = (struct ptd_vertex **) realloc(frame_vertex, new_cap * sizeof(*nv));
+                    if (nv == NULL) {
+                        free(frame_vertex);
+                        free(frame_edge);
+                        return -1;
+                    }
+                    frame_vertex = nv;
+                    size_t *ne = (size_t *) realloc(frame_edge, new_cap * sizeof(*ne));
+                    if (ne == NULL) {
+                        free(frame_vertex);
+                        free(frame_edge);
+                        return -1;
+                    }
+                    frame_edge = ne;
+                    frames_cap = new_cap;
+                }
+                PTD_SCC_ENTER(to);
+            } else if (state->scc_on_stack[to->index]) {
+                state->low_links[v->index] = _ptd_min(
+                                                state->low_links[v->index],
+                                                state->scc_indices[to->index]
+                                        );
+            }
+            continue;
+        }
+
+        /* v has no edges left: close its component if it is a root. */
+        if (state->low_links[v->index] == state->scc_indices[v->index]) {
+            struct ptd_vertex *w;
+            struct ptd_vector *list = vector_create();
+
+            do {
+                if (stack_empty(state->scc_stack)) {
+                    DIE_ERROR(1, "Stack is empty.\n");
+                }
+                w = (struct ptd_vertex *) stack_pop(state->scc_stack);
+                state->scc_on_stack[w->index] = false;
+
+                vector_add(list, w);
+            } while (w != v);
+
+            struct ptd_scc_vertex *scc = (struct ptd_scc_vertex *) malloc(sizeof(*scc));
+
+            if (scc == NULL) {
+                free(frame_vertex);
+                free(frame_edge);
+                return -1;
             }
 
-            state->low_links[vertex->index] = _ptd_min(
-                                                state->low_links[vertex->index],
-                                                state->low_links[edge->to->index]
-                                        );
-        } else if (state->scc_on_stack[edge->to->index]) {
-            state->low_links[vertex->index] = _ptd_min(
-                                                state->low_links[vertex->index],
-                                                state->scc_indices[edge->to->index]
+            scc->internal_vertices_length = vector_length(list);
+            scc->internal_vertices = (struct ptd_vertex **) calloc(
+                    scc->internal_vertices_length,
+                    sizeof(*(scc->internal_vertices))
+            );
+
+            for (size_t k = 0; k < scc->internal_vertices_length; ++k) {
+                scc->internal_vertices[k] = (struct ptd_vertex *) vector_get(list, k);
+            }
+
+            vector_add(state->scc_components, scc);
+            vector_destroy(list);
+        }
+
+        /* return to the parent: fold the child's low link in (the
+         * recursive version did this right after the call returned) */
+        depth--;
+        if (depth > 0) {
+            struct ptd_vertex *parent = frame_vertex[depth - 1];
+            state->low_links[parent->index] = _ptd_min(
+                                                state->low_links[parent->index],
+                                                state->low_links[v->index]
                                         );
         }
     }
 
-    if (state->low_links[vertex->index] == state->scc_indices[vertex->index]) {
-        struct ptd_vertex *w;
-        struct ptd_vector *list = vector_create();
+#undef PTD_SCC_ENTER
 
-        do {
-            if (stack_empty(state->scc_stack)) {
-                DIE_ERROR(1, "Stack is empty.\n");
-            }
-            w = (struct ptd_vertex *) stack_pop(state->scc_stack);
-            state->scc_on_stack[w->index] = false;
-
-            vector_add(list, w);
-        } while (w != vertex);
-
-        struct ptd_scc_vertex *scc = (struct ptd_scc_vertex *) malloc(sizeof(*scc));
-
-        if (scc == NULL) {
-            return -1;
-        }
-
-        scc->internal_vertices_length = vector_length(list);
-        scc->internal_vertices = (struct ptd_vertex **) calloc(
-                scc->internal_vertices_length,
-                sizeof(*(scc->internal_vertices))
-        );
-
-        for (size_t i = 0; i < scc->internal_vertices_length; ++i) {
-            scc->internal_vertices[i] = (struct ptd_vertex *) vector_get(list, i);
-        }
-
-        vector_add(state->scc_components, scc);
-        vector_destroy(list);
-    }
-
+    free(frame_vertex);
+    free(frame_edge);
     return 0;
 }
 
@@ -4775,7 +4837,10 @@ void ptd_vertex_destroy(struct ptd_vertex *vertex) {
  * runs. We order by the re-assigned vertex ->index instead (deterministic;
  * every vertex gets a unique index in [0, vertices_length) during the
  * SCC-topological re-indexing). dummy__ptd_min/max are fake sentinel
- * pointers (not real vertices), so they are special-cased to -inf/+inf. */
+ * pointers (not real vertices), so they are special-cased to -inf/+inf.
+ * Since refactor phase 0b (rule R14) the constant-rate builders and the
+ * reward transform use the same keys (with the static sentinel objects
+ * below); the parameterized builders keep their own sentinels (OI-139). */
 static inline size_t ptd_vtx_order_key(const struct ptd_vertex *v,
                                        const struct ptd_vertex *dmin,
                                        const struct ptd_vertex *dmax) {
@@ -4803,9 +4868,12 @@ static int ptd_edge_order_cmp(const void *a, const void *b) {
  * these two objects; ptd_vtx_order_key maps them to 0 and SIZE_MAX by
  * IDENTITY, before any dereference. They are never written or dereferenced
  * (only their addresses are compared), so concurrent eliminations may share
- * them. Replaces the old pointer-arithmetic sentinels (vertex - 1, the
- * highest vertex + 1), which were undefined behaviour. */
-static struct ptd_vertex ptd_order_sentinel_lo, ptd_order_sentinel_hi;
+ * them. Their index is SIZE_MAX (out of range), so a stray dereference
+ * cannot alias a real vertex. Replaces the old pointer-arithmetic
+ * sentinels (vertex - 1, the highest vertex + 1), which were undefined
+ * behaviour. */
+static struct ptd_vertex ptd_order_sentinel_lo = { .index = SIZE_MAX },
+                         ptd_order_sentinel_hi = { .index = SIZE_MAX };
 
 int ptd_validate_graph(const struct ptd_graph *graph) {
     for (size_t i = 0; i < graph->vertices_length; ++i) {
@@ -4821,6 +4889,12 @@ int ptd_validate_graph(const struct ptd_graph *graph) {
         if (vertex->edges_length > 1) {
             dup_order = (struct ptd_edge_order_key *) malloc(
                     vertex->edges_length * sizeof(*dup_order));
+            if (dup_order == NULL) {
+                snprintf((char *) ptd_err, sizeof(ptd_err),
+                         "Out of memory checking the edges of vertex %zu for duplicates.\n",
+                         vertex->index);
+                return 1;
+            }
             for (size_t j = 0; j < vertex->edges_length; ++j) {
                 dup_order[j].to_index = (uint64_t) vertex->edges[j]->to->index;
                 dup_order[j].orig = (uint32_t) j;
@@ -6346,6 +6420,9 @@ struct ptd_graph *_ptd_graph_reward_transform(struct ptd_graph *graph, double *_
         if (vertex->edges_length > 0) {
             edge_order = (struct ptd_edge_order_key *) malloc(
                     vertex->edges_length * sizeof(*edge_order));
+            if (edge_order == NULL) {
+                DIE_ERROR(1, "Out of memory sorting the out-edges of vertex %zu.\n", vertex->index);
+            }
             for (size_t j = 0; j < vertex->edges_length; ++j) {
                 edge_order[j].to_index = (uint64_t) vertex->edges[j]->to->index;
                 edge_order[j].orig = (uint32_t) j;
@@ -7453,6 +7530,9 @@ struct ptd_desc_reward_compute *ptd_graph_ex_absorbation_time_comp_graph(struct 
         if (vertex->edges_length > 0) {
             edge_order = (struct ptd_edge_order_key *) malloc(
                     vertex->edges_length * sizeof(*edge_order));
+            if (edge_order == NULL) {
+                DIE_ERROR(1, "Out of memory sorting the out-edges of vertex %zu.\n", vertex->index);
+            }
             for (size_t j = 0; j < vertex->edges_length; ++j) {
                 edge_order[j].to_index = (uint64_t) vertex->edges[j]->to->index;
                 edge_order[j].orig = (uint32_t) j;
@@ -7832,6 +7912,9 @@ struct ptd_desc_reward_compute *ptd_graph_ex_absorbation_time_comp_graph_dyn(str
         if (vertex->edges_length > 0) {
             edge_order = (struct ptd_edge_order_key *) malloc(
                     vertex->edges_length * sizeof(*edge_order));
+            if (edge_order == NULL) {
+                DIE_ERROR(1, "Out of memory sorting the out-edges of vertex %zu.\n", vertex->index);
+            }
             for (size_t j = 0; j < vertex->edges_length; ++j) {
                 edge_order[j].to_index = (uint64_t) vertex->edges[j]->to->index;
                 edge_order[j].orig = (uint32_t) j;
@@ -8236,6 +8319,9 @@ static struct ptd_desc_reward_compute_mpfr *ptd_graph_ex_absorbation_time_comp_g
         if (vertex->edges_length > 0) {
             edge_order = (struct ptd_edge_order_key *) malloc(
                     vertex->edges_length * sizeof(*edge_order));
+            if (edge_order == NULL) {
+                DIE_ERROR(1, "Out of memory sorting the out-edges of vertex %zu.\n", vertex->index);
+            }
             for (size_t j = 0; j < vertex->edges_length; ++j) {
                 edge_order[j].to_index = (uint64_t) vertex->edges[j]->to->index;
                 edge_order[j].orig = (uint32_t) j;
