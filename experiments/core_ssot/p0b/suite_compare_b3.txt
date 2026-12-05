@@ -1,0 +1,43 @@
+source of baseline (/Users/kmt/phasic/.gate_base_p0b/source.txt):
+    record: start 2026-12-03T13:32:05Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0b-base
+    commit: 7be49b8f05e287ef8f69942b8a213b55facc09b7
+    branch: (detached)
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0b-base/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:e892eed43d6ebb6a (63 files)
+    record: end 2026-12-03T14:50:59Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0b-base
+    commit: 7be49b8f05e287ef8f69942b8a213b55facc09b7
+    branch: (detached)
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0b-base/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:e892eed43d6ebb6a (63 files)
+    unchanged since start
+source of candidate (/Users/kmt/phasic/.gate_p0b_b3/source.txt):
+    record: start 2026-12-05T15:07:27Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0b-determinism
+    commit: 74e7f30ecf9068084e3271c5b67fc6ee89d51f72
+    branch: refactor/p0b-determinism
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0b-determinism/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:920199c076589e3e (63 files)
+    record: end 2026-12-05T16:25:32Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0b-determinism
+    commit: 74e7f30ecf9068084e3271c5b67fc6ee89d51f72
+    branch: refactor/p0b-determinism
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0b-determinism/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:920199c076589e3e (63 files)
+    unchanged since start
+baseline : 3369 passed, 9 failed/error, 77 skipped/xfailed, 3455 total, 207 files
+candidate: 3426 passed, 9 failed/error, 77 skipped/xfailed, 3512 total, 209 files
+new tests: 57 (in files: ['tests/pytest/test_gate_r14_determinism.py', 'tests/pytest/test_heap_perturb_selftest.py'])
+failing on both sides (9) -- rerun in isolation any that construct SVGD / call .fit:
+    tests.pytest.inference.test_jax_integration.TestBatchOperations::test_dph_pmf_batch
+    tests.pytest.inference.test_jax_integration.TestBatchOperations::test_moments_batch
+    tests.pytest.inference.test_jax_integration.TestBatchOperations::test_pdf_batch
+    tests.pytest.inference.test_jax_integration.TestMomentsFromGraph::test_moments_from_graph_basic
+    tests.pytest.inference.test_jax_integration.TestMomentsFromGraph::test_moments_from_graph_higher_order
+    tests.pytest.inference.test_jax_integration.TestMultivariateSampling::test_sample_multivariate
+    tests.pytest.inference.test_jax_integration.TestMultivariateSampling::test_sample_multivariate_discrete
+    tests.pytest.inference.test_jax_integration.TestPMFAndMomentsFromGraph::test_pmf_and_moments_basic
+    tests.pytest.inference.test_jax_integration.TestPMFAndMomentsFromGraph::test_pmf_and_moments_discrete
+test time: baseline 66.6 min, candidate 65.6 min
+GATE PASS

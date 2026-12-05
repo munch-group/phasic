@@ -665,3 +665,19 @@ Findings and dispositions:
   `vertex - 1` branch is dead).
 - **N7 (test hygiene):** no change. Seeding inside the sample cases is what
   the plan specifies (§7 Batch 1); the per-test seeding plugin resets it.
+
+## Gates after the review fixes (`74e7f30e`)
+
+- **Full local gate** (`run_suite.sh --out /Users/kmt/phasic/.gate_p0b_b3`,
+  clean tree): **GATE PASS, no outcome change** against `.gate_base_p0b`;
+  3426 passed / the same 9 pre-existing failures / 77 skipped of 3512; the 57
+  new tests (incl. the scale case) pass; 65.6 vs 66.6 min
+  (`experiments/core_ssot/p0b/suite_compare_b3.txt`).
+- **Benchmark re-run** (the code now differs from the prototype; same
+  protocol as 0.6, `experiments/core_ssot/p0b/bench_b3*.jsonl`), median
+  tip / base: coalescent N=43 0.989, N=50 1.016; two-island N=20 0.990;
+  reward_transform 0.996; FFI rewarded forward 0.992; two-locus N=9 1.081 and
+  N=10 1.029 in the single pass. Two-locus re-run interleaved, 3 runs per
+  side x 9 repetitions: **N=9 1.005 (min 0.999), N=10 0.979 (min 0.991)**; the
+  single-pass 8% came from an unusually fast base pass (0.711 s vs its usual
+  0.76 s). **Passes the 5% rule.**
