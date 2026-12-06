@@ -1,0 +1,13 @@
+[runcap] rlimit not applied
+source tree: /Users/kmt/phasic/.claude/worktrees/p0c-base (d13ec650)
+build dir:   /Users/kmt/phasic/.gate_p0c_b1_asan_base
+BUILD OK
+prev_assign FAIL (ASan: heap-use-after-free on address 0x6070000000a0 at pc 0x000102)
+cross_vertex FAIL (ASan: heap-use-after-free on address 0x607000000110 at pc 0x000100)
+cross_edge FAIL (ASSERT FAIL: g1's C graph was replaced by the edge assignment)
+cross_pedge FAIL (ASSERT FAIL: g1's C graph was replaced by the parameterized-edge assignment)
+edge_update FAIL (ASSERT FAIL: b's edge weight 3, expected 7)
+vec_erase FAIL (ASan: heap-use-after-free on address 0x6070000000a0 at pc 0x000102)
+vec_sort FAIL (ASan: heap-use-after-free on address 0x6070000000a0 at pc 0x000104)
+EXPECTATION MET (every case: fail)
+[runcap] exit 0, peak RSS 311 MB, 7s

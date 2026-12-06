@@ -493,4 +493,20 @@ if(PHASIC_BUILD_TESTS)
     target_include_directories(test_cpp PRIVATE tests api/cpp src/cpp src/c)
     target_link_libraries(test_cpp PRIVATE libphasiccpp)
     add_test(NAME test_cpp COMMAND test_cpp)
+
+    # Refactor phase 0c: C++ API pins (D-1 moments, D-10 discretize) and the
+    # D-2 assignment cases, one CTest entry per case (the same cases the ASan
+    # script scripts/asan/build_cpp_api_asan.sh runs under sanitizers).
+    add_executable(test_cpp_p0c_pins tests/cpp/test_p0c_pins.cpp)
+    target_include_directories(test_cpp_p0c_pins PRIVATE api/cpp src/cpp src/c)
+    target_link_libraries(test_cpp_p0c_pins PRIVATE libphasiccpp)
+    add_test(NAME test_cpp_p0c_pins COMMAND test_cpp_p0c_pins)
+
+    add_executable(test_cpp_api_cases scripts/asan/cpp_api_cases.cpp)
+    target_include_directories(test_cpp_api_cases PRIVATE api/cpp src/cpp src/c)
+    target_link_libraries(test_cpp_api_cases PRIVATE libphasiccpp)
+    foreach(_case prev_assign cross_vertex cross_edge cross_pedge edge_update vec_erase vec_sort)
+        add_test(NAME cpp_api_${_case} COMMAND test_cpp_api_cases ${_case})
+        set_tests_properties(cpp_api_${_case} PROPERTIES PASS_REGULAR_EXPRESSION "CASE_OK ${_case}")
+    endforeach()
 endif()
