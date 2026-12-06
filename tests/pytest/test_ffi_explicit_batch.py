@@ -297,3 +297,126 @@ def test_handler_refuses_an_undersized_result_buffer():
     with pytest.raises(Exception, match="buffer holds 3 values but this call writes 192"):
         np.asarray(call(TH, TIMES1, structure_json=sj, granularity=np.int32(0),
                         discrete=False))
+
+
+# ---------------------------------------- review 7 M1: a batch on rewards
+
+def _reward_rows(g, kind, B=4):
+    """B reward vectors (integers, so the discrete transform takes them),
+    differing in the reward of vertex [1]."""
+    V = g.vertices_length()
+    a = g.find_vertex([1]).index()
+    b = g.find_vertex([2]).index()
+    R = np.zeros((B, V))
+    R[:, a] = np.arange(1, B + 1)
+    R[:, b] = 1.0
+    return jnp.asarray(R)
+
+
+@pytest.mark.parametrize("kind", ["cont", "disc"])
+def test_pmf_and_moments_vmap_over_rewards_only(kind):
+    """jax.vmap over the rewards alone (theta and times unmapped) used to
+    write row 0 and leave the other rows unwritten (zeros), with no error."""
+    g, sj, theta1 = _setup(kind)
+    th = jnp.asarray(theta1)
+    R = _reward_rows(g, kind)
+    f = lambda r: fw.compute_pmf_and_moments_ffi(sj, th, TIMES1, 2,
+                                                 discrete=(kind == "disc"), rewards=r)
+    out = jax.vmap(f)(R)
+    assert [x.shape for x in out] == [(4, 3), (4, 2)]
+    _assert_bitwise(out, _stack_rows(f, R))
+    _assert_bitwise(jax.jit(jax.vmap(f))(R), out)
+    # the rows differ, so a row-0 broadcast could not pass
+    assert len({tuple(np.asarray(out[1][i])) for i in range(4)}) == 4
+
+
+def test_pmf_and_moments_vmap_over_theta_and_rewards():
+    g, sj, theta1 = _setup("cont")
+    R = _reward_rows(g, "cont")
+    TH = _thetas(theta1, 4)
+    f = lambda th, r: fw.compute_pmf_and_moments_ffi(sj, th, TIMES1, 2, rewards=r)
+    out = jax.vmap(f)(TH, R)
+    rows = [f(TH[i], R[i]) for i in range(4)]
+    _assert_bitwise(out, jax.tree_util.tree_map(lambda *xs: jnp.stack(xs), *rows))
+
+
+def test_public_pmf_and_moments_use_ffi_vmap_over_rewards_only():
+    g, theta1 = _param_graph()
+    model = Graph.pmf_and_moments_from_graph(g, nr_moments=2, use_ffi=True)
+    th = jnp.asarray(theta1)
+    R = _reward_rows(g, "cont")
+    f = lambda r: model(th, TIMES1, rewards=r)
+    _assert_bitwise(jax.vmap(f)(R), _stack_rows(f, R))
+
+
+@pytest.mark.parametrize("n_features", ["two", "n_vertices"])
+def test_pmf_and_moments_direct_2d_rewards_refused(n_features):
+    """A direct (n_vertices, n_features) rewards matrix was read as a batch
+    of reward vectors: a length error, or silent zeros when n_features equals
+    the vertex count. It is refused with directions."""
+    g, sj, theta1 = _setup("cont")
+    V = g.vertices_length()
+    F = 2 if n_features == "two" else V
+    with pytest.raises(ValueError, match="2-D rewards cannot be combined"):
+        fw.compute_pmf_and_moments_ffi(sj, jnp.asarray(theta1), TIMES1, 2,
+                                       rewards=jnp.ones((V, F)))
+
+
+def _pam_call(B):
+    fw._register_ffi_targets()
+    return jax.ffi.ffi_call(
+        "ptd_compute_pmf_and_moments",
+        (jax.ShapeDtypeStruct((B, 3), jnp.float64), jax.ShapeDtypeStruct((B, 2), jnp.float64)),
+        vmap_method="expand_dims")
+
+
+def _pam_attrs(sj):
+    return dict(structure_json=sj, granularity=np.int32(0), discrete=False,
+                nr_moments=np.int32(2))
+
+
+def test_pmf_and_moments_handler_refuses_an_oversized_result():
+    """compute_pmf_and_moments refuses a result larger than what it writes
+    (rows it would leave unwritten), not only a smaller one."""
+    g, sj, theta1 = _setup("cont")
+    V = g.vertices_length()
+    with pytest.raises(Exception, match="buffer holds 9 values but this call writes only 3"):
+        np.asarray(_pam_call(3)(jnp.asarray(theta1), TIMES1, jnp.zeros((0,)),
+                                **_pam_attrs(sj))[0])
+
+
+def test_pmf_and_moments_handler_refuses_mismatched_batches():
+    g, sj, theta1 = _setup("cont")
+    R = _reward_rows(g, "cont", B=2)
+    with pytest.raises(Exception, match="batch sizes must match: theta=3 times=1 rewards=2"):
+        np.asarray(_pam_call(3)(_thetas(theta1, 3), TIMES1, R, **_pam_attrs(sj))[0])
+
+
+# ------------------------- review 7 m1: gradient with a batch on times
+
+@pytest.mark.parametrize("exact", [True, False])
+@pytest.mark.parametrize("B", [1, 2])
+def test_public_pmf_and_moments_use_ffi_grad_with_2d_times(B, exact):
+    """With a 1-D theta and a (B, n) times the model returns (B, n) and
+    (B, nr). Its gradient is the sum of the per-row gradients, on the exact
+    moments path and on finite differences (the exact path used to raise)."""
+    g, theta1 = _param_graph()
+    model = Graph.pmf_and_moments_from_graph(g, nr_moments=2, use_ffi=True,
+                                             exact_moment_grad=exact)
+    th = jnp.asarray(theta1)
+    TT = jnp.asarray([[1.0, 2.0, 3.0], [0.5, 1.5, 2.5]][:B])
+    W = jnp.asarray(np.arange(1.0, 1.0 + 3 * B).reshape(B, 3))
+    WM = jnp.asarray(np.arange(2.0, 2.0 + 2 * B).reshape(B, 2) * 0.1)
+
+    def loss(theta):
+        p, m = model(theta, TT)
+        return jnp.sum(p * W) + jnp.sum(m * WM)
+
+    def loss_row(theta, i):
+        p, m = model(theta, TT[i])
+        return jnp.sum(p * W[i]) + jnp.sum(m * WM[i])
+
+    got = np.asarray(jax.grad(loss)(th))
+    want = sum(np.asarray(jax.grad(loss_row)(th, i)) for i in range(B))
+    assert got.shape == th.shape
+    np.testing.assert_allclose(got, want, rtol=1e-12, atol=0)

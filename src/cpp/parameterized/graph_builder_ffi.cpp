@@ -51,6 +51,27 @@ static ffi::Error ptd_ffi_check_result_size(const char* handler, const char* wha
     return ffi::Error::Success();
 }
 
+// Review 7 M1: the same check, but refusing any size other than the exact one.
+// Used by compute_pmf_and_moments_ffi, whose wrapper declares exactly what
+// the handler writes, so a buffer larger than that (rows the handler would
+// never write, left as uninitialised memory) is refused as well.
+static ffi::Error ptd_ffi_check_result_size_exact(const char* handler, const char* what,
+                                                  size_t declared, size_t batch,
+                                                  size_t per_element) {
+    ffi::Error e = ptd_ffi_check_result_size(handler, what, declared, batch, per_element);
+    if (e.failure()) return e;
+    const size_t required = batch * per_element;
+    if (declared != required) {
+        return ffi::Error::InvalidArgument(
+            std::string(handler) + ": the " + what + " buffer holds "
+            + std::to_string(declared) + " values but this call writes only "
+            + std::to_string(required) + " (" + std::to_string(batch)
+            + " batch element(s) x " + std::to_string(per_element)
+            + "); the rest would be left unwritten.");
+    }
+    return ffi::Error::Success();
+}
+
 // ===========================================================================
 // OpenMP exception safety
 // ===========================================================================
@@ -713,34 +734,46 @@ ffi::Error ComputePmfAndMomentsFfiImpl(
     double* pmf_data = pmf_result->typed_data();
     double* moments_data = moments_result->typed_data();
 
-    {   // phase 0c, D-11: never write past either declared result
-        const size_t nb = (theta_batch_size > 1 || times_batch_size > 1)
-            ? std::max(theta_batch_size, times_batch_size) : 1;
-        ffi::Error e = ptd_ffi_check_result_size(
-            "compute_pmf_and_moments", "pmf", pmf_result->element_count(), nb, n_times);
+    // Review 7 M1: the batch comes from theta, times OR rewards. jax.vmap over
+    // rewards alone delivers theta (1,P), times (1,n), rewards (B,V); with
+    // the batch read from theta and times only, the handler wrote row 0 of a
+    // (B, ...) result and left the other rows unwritten, with no error. Every
+    // operand with a batch above 1 must agree; one of size 1 is broadcast.
+    const size_t batch_size = std::max(theta_batch_size,
+                                       std::max(times_batch_size, rewards_batch_size));
+    {
+        const size_t bs[3] = {theta_batch_size, times_batch_size, rewards_batch_size};
+        for (size_t k = 0; k < 3; k++) {
+            if (bs[k] > 1 && bs[k] != batch_size) {
+                return ffi::Error::InvalidArgument(
+                    "compute_pmf_and_moments: batch sizes must match: theta="
+                    + std::to_string(theta_batch_size) + " times="
+                    + std::to_string(times_batch_size) + " rewards="
+                    + std::to_string(rewards_batch_size));
+            }
+        }
+    }
+
+    {   // phase 0c, D-11 (exact since review 7 M1): the declared results must
+        // hold exactly what this call writes, before anything is written.
+        ffi::Error e = ptd_ffi_check_result_size_exact(
+            "compute_pmf_and_moments", "pmf", pmf_result->element_count(), batch_size, n_times);
         if (e.failure()) return e;
-        e = ptd_ffi_check_result_size(
-            "compute_pmf_and_moments", "moments", moments_result->element_count(), nb,
+        e = ptd_ffi_check_result_size_exact(
+            "compute_pmf_and_moments", "moments", moments_result->element_count(), batch_size,
             static_cast<size_t>(nr_moments));
         if (e.failure()) return e;
     }
 
-    // Check if batched (from vmap)
-    if (theta_batch_size > 1 || times_batch_size > 1) {
-        // BATCHED: Process multiple theta/times combinations
-        size_t batch_size = std::max(theta_batch_size, times_batch_size);
+    // Check if batched (from vmap, or a direct batched call)
+    if (batch_size > 1) {
+        // BATCHED: Process multiple theta/times/rewards combinations
 
         // Guard both operands for vmap "expand_dims" broadcast (see
         // ComputePmfFfiImpl); indexing a size-1 operand as data + b*len
         // for b>0 would over-read it.
         bool times_is_broadcast = (times_batch_size == 1 && batch_size > 1);
         bool theta_is_broadcast = (theta_batch_size == 1 && batch_size > 1);
-        if (theta_batch_size > 1 && times_batch_size > 1
-                && theta_batch_size != times_batch_size) {
-            return ffi::Error::InvalidArgument(
-                "Batch sizes must match: theta=" + std::to_string(theta_batch_size)
-                + " times=" + std::to_string(times_batch_size));
-        }
 
         // Process each batch element in parallel using OpenMP.
         //

@@ -1302,7 +1302,12 @@ def _compile_wrapper_library(wrapper_code: str, lib_name: str, extra_includes: l
     cc, cxx, _, _ = _jit_compilers()
     includes, cflags, cxxflags = _jit_commands(root, extra_includes)
 
-    with tempfile.NamedTemporaryFile(suffix='.cpp', delete=False, mode='w') as f:
+    # The wrapper goes into this process's 0700 artifact directory, not the
+    # shared temp directory: a quoted #include searches the including file's
+    # own directory first, so a phasiccpp.h planted in a shared /tmp would be
+    # compiled in, outside the key and the source rule (review 7 M2).
+    with tempfile.NamedTemporaryFile(suffix='.cpp', delete=False, mode='w',
+                                     dir=_secure_artifact_dir()) as f:
         f.write(wrapper_code)
         wrapper_file = f.name
 
@@ -4796,15 +4801,19 @@ extern "C" {{
         import re
         stem = re.sub(r'[^A-Za-z0-9_]', '_', cpp_path.stem)[:32]
         lib_name = f"user_model_{stem}"
-        cache_key = _jit_key(wrapper_code, cpp_path)
-        if cache_key not in _lib_cache:
-            lib_path = _compile_wrapper_library(wrapper_code, lib_name, user_file=cpp_path)
+        # The in-process cache is keyed on the library path, which embeds the
+        # key, so the key is computed once per call (review 7 m2: hashing
+        # twice let a file change between the two hashes file K2's library
+        # under K1). _compile_wrapper_library returns at once when the
+        # library already exists.
+        lib_path = _compile_wrapper_library(wrapper_code, lib_name, user_file=cpp_path)
+        if lib_path not in _lib_cache:
             # Use PyDLL instead of CDLL to manage GIL automatically
             lib = ctypes.PyDLL(lib_path)
             _setup_ctypes_signatures(lib, has_pmf=True, has_dph=True)
-            _lib_cache[cache_key] = lib
+            _lib_cache[lib_path] = lib
         else:
-            lib = _lib_cache[cache_key]
+            lib = _lib_cache[lib_path]
 
         # Select the appropriate compute function
         compute_func = lib.compute_dph_pmf if discrete else lib.compute_pmf
@@ -9587,7 +9596,13 @@ extern "C" {{
                     jax.ShapeDtypeStruct((nr_moments, param_length), jnp.float64),
                     theta, _rw_arg, vmap_method='expand_dims')
                 _exact_ok = jnp.all(jnp.isfinite(_exactJ))
-                _exact_tbm = _exactJ.T @ g_moments  # (n_params,)
+                # Phase 0c, D-11: with a 1-D theta and a 2-D times the forward
+                # returns one moments row per times row, all the same function
+                # of theta, so the cotangent rows add (review 7 m1). A 1-D
+                # cotangent is used as is (no reduction, bitwise as before).
+                _g_mom = (g_moments if jnp.ndim(g_moments) == 1 else
+                          jnp.sum(jnp.reshape(g_moments, (-1, nr_moments)), axis=0))
+                _exact_tbm = _exactJ.T @ _g_mom  # (n_params,)
 
             # Finite differences for gradient
             # Clamp lower perturbation to stay positive (theta comes from

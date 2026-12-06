@@ -1,0 +1,16 @@
+master d13ec650 install, tests from the fix tree, one process per test, PHASIC_SOURCE_DIR=p0c-base
+tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_2d_rewards_with_batched_theta_refused :: E       jaxlib._jax.XlaRuntimeError: INVALID_ARGUMENT: reward_transform: rewards length 2 must equal the number of vertices 4 1 failed in 0.53s [runcap] exit -11, peak RSS 355 MB, 4s 
+tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_vmap_over_rewards_only[cont] :: E           AssertionError:  1 failed in 0.25s [runcap] exit 1, peak RSS 350 MB, 3s 
+tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_vmap_over_rewards_only[disc] :: E           AssertionError:  1 failed in 0.22s [runcap] exit 1, peak RSS 346 MB, 3s 
+tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_vmap_over_theta_and_rewards :: 1 passed in 0.18s [runcap] exit 0, peak RSS 348 MB, 3s 
+tests/pytest/test_ffi_explicit_batch.py::test_public_pmf_and_moments_use_ffi_vmap_over_rewards_only :: E           AssertionError:  1 failed in 0.25s [runcap] exit 1, peak RSS 352 MB, 3s 
+tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_direct_2d_rewards_refused[two] :: E       jaxlib._jax.XlaRuntimeError: INTERNAL: reward_transform: rewards length 2 must equal the number of vertices 4 1 failed in 0.29s [runcap] exit 1, peak RSS 354 MB, 3s 
+tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_direct_2d_rewards_refused[n_vertices] :: E       Failed: DID NOT RAISE ValueError 1 failed in 0.17s [runcap] exit 1, peak RSS 341 MB, 3s 
+tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_handler_refuses_an_oversized_result :: 1 failed in 0.17s [runcap] exit 1, peak RSS 292 MB, 3s 
+tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_handler_refuses_mismatched_batches :: 1 failed in 0.15s [runcap] exit 1, peak RSS 290 MB, 3s 
+tests/pytest/test_ffi_explicit_batch.py::test_public_pmf_and_moments_use_ffi_grad_with_2d_times[1-True] :: 1 passed in 0.91s [runcap] exit 0, peak RSS 428 MB, 4s 
+tests/pytest/test_ffi_explicit_batch.py::test_public_pmf_and_moments_use_ffi_grad_with_2d_times[1-False] :: 1 passed in 0.76s [runcap] exit 0, peak RSS 419 MB, 4s 
+tests/pytest/test_ffi_explicit_batch.py::test_public_pmf_and_moments_use_ffi_grad_with_2d_times[2-True] :: [runcap] exit -11, peak RSS 389 MB, 3s 
+tests/pytest/test_ffi_explicit_batch.py::test_public_pmf_and_moments_use_ffi_grad_with_2d_times[2-False] :: [runcap] exit -11, peak RSS 379 MB, 3s 
+tests/pytest/test_jit_source_rule.py::test_header_planted_in_the_temp_dir_is_not_compiled :: E               RuntimeError: JIT compilation requires the phasic C/C++ source tree on disk, but the following files are missing: 1 failed in 0.20s [runcap] exit 1, peak RSS 315 MB, 3s 
+tests/pytest/test_jit_source_rule.py::test_pmf_from_cpp_computes_the_key_once_per_call :: E           AttributeError: module 'phasic' has no attribute '_jit_key' 1 failed in 0.20s [runcap] exit 1, peak RSS 315 MB, 3s 

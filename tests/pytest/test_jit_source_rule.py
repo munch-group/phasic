@@ -338,3 +338,69 @@ def test_concurrent_builders_of_one_key(tmp_path):
     listing = out["listing"]
     assert [f for f in listing if f.endswith(".tmp")] == [], listing
     assert len([f for f in listing if f.endswith(".so")]) == 2, listing
+
+
+# --------------------------------------------------------------------------
+# Review 7 M2: nothing outside the source rule is compiled in
+# --------------------------------------------------------------------------
+
+_PROBE_CODE = r"""
+#include "phasiccpp.h"
+extern "C" double probe_val(void) {
+    phasic::Graph g(1);
+    auto s = g.starting_vertex();
+    auto v = g.find_or_create_vertex({1});
+    auto a = g.find_or_create_vertex({2});
+    s.add_edge(v, 1.0);
+    v.add_edge(a, 2.0);
+    return g.expectation();
+}
+"""
+
+
+def test_header_planted_in_the_temp_dir_is_not_compiled(monkeypatch, tmp_path):
+    """The wrapper used to be written to the shared temp directory, and a
+    quoted #include searches the including file's own directory first, so a
+    phasiccpp.h planted there (world-writable /tmp on a shared node) was
+    compiled in, outside the key and the source rule. The wrapper now goes
+    into the process's own 0700 artifact directory."""
+    import ctypes
+    import secrets
+    import tempfile
+    monkeypatch.delenv("PHASIC_SOURCE_DIR", raising=False)
+    shared = tmp_path / "shared_tmp"
+    shared.mkdir()
+    (shared / "phasiccpp.h").write_text('#error "PLANTED_HEADER_WAS_USED"\n')
+    monkeypatch.setattr(tempfile, "tempdir", str(shared))
+    code = _PROBE_CODE + f"// planted-header test {secrets.token_hex(8)}\n"
+    path = phasic._compile_wrapper_library(code, "plantjit")
+    lib = ctypes.CDLL(path)
+    lib.probe_val.restype = ctypes.c_double
+    assert lib.probe_val() == 0.5
+
+
+# --------------------------------------------------------------------------
+# Review 7 m2: pmf_from_cpp computes the key once per call
+# --------------------------------------------------------------------------
+
+def test_pmf_from_cpp_computes_the_key_once_per_call(monkeypatch, tmp_path):
+    """The cache used to key on a second hash of the same inputs, so a file
+    changed between the two hashes filed one key's library under another.
+    It is now keyed on the library path, which embeds the one key."""
+    monkeypatch.delenv("PHASIC_SOURCE_DIR", raising=False)
+    calls = []
+    real = phasic._jit_key
+
+    def spy(*a, **k):
+        calls.append(a)
+        return real(*a, **k)
+
+    monkeypatch.setattr(phasic, "_jit_key", spy)
+    path = str(_write_model(tmp_path, "jit_rule_key_once"))
+    Graph.pmf_from_cpp(path)
+    assert len(calls) == 1
+    model = Graph.pmf_from_cpp(path)
+    assert len(calls) == 2
+    t = jnp.asarray([0.5, 1.0])
+    got = np.asarray(model(jnp.asarray([2.0]), t))
+    np.testing.assert_allclose(got, 2.0 * np.exp(-2.0 * np.asarray(t)), rtol=1e-2)

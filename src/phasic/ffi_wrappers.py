@@ -775,24 +775,23 @@ def compute_pmf_and_moments_ffi(structure_json: str | dict, theta: jax.Array,
     # Use len(rewards.shape) instead of ndim to work with JAX tracing
     # Phase 0c, D-11: a direct batched call (2-D theta or 2-D times) gets
     # (batch, n_times) and (batch, nr_moments) outputs.
-    _b = _explicit_batch((theta, 1), (times, 1))
-    if _b is not None and len(rewards.shape) == 2:
+    # Review 7 M1: a direct call takes 1-D rewards only. The handler reads a
+    # 2-D rewards buffer as (batch, n_vertices), which is what jax.vmap over
+    # 1-D reward vectors delivers; an (n_vertices, n_features) matrix passed
+    # directly was read the same way (a length error, or silent zeros when
+    # n_features == n_vertices), so it is refused here.
+    if len(rewards.shape) == 2:
         raise ValueError(
-            "compute_pmf_and_moments_ffi: 2-D rewards cannot be combined with a "
-            "batched (2-D) theta or times in a direct call; call it per "
-            "parameter vector under jax.vmap, or use "
-            "pmf_and_moments_from_graph_multivariate for 2-D rewards."
+            "compute_pmf_and_moments_ffi: 2-D rewards cannot be combined with "
+            "a direct call (the rewards must be one value per vertex, 1-D); "
+            "for several reward vectors use jax.vmap over 1-D vectors, or "
+            "pmf_and_moments_from_graph_multivariate for a (n_vertices, "
+            "n_features) matrix."
         )
+    _b = _explicit_batch((theta, 1), (times, 1))
     if _b is not None:
         pmf_shape = jax.ShapeDtypeStruct((_b, times.shape[-1]), jnp.float64)
         moments_shape = jax.ShapeDtypeStruct((_b, nr_moments), jnp.float64)
-    elif len(rewards.shape) == 2:
-        # 2D rewards (n_vertices, n_features): multivariate case
-        # However, this codepath is not currently used - pmf_and_moments_from_graph_multivariate()
-        # loops in Python instead. Keeping this for future optimization.
-        n_features = rewards.shape[1]
-        pmf_shape = jax.ShapeDtypeStruct((times.shape[0], n_features), jnp.float64)
-        moments_shape = jax.ShapeDtypeStruct((n_features, nr_moments), jnp.float64)
     else:
         # No rewards or 1D rewards: univariate case
         pmf_shape = jax.ShapeDtypeStruct(times.shape, jnp.float64)  # Force float64 output

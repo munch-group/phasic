@@ -1,0 +1,30 @@
+        monkeypatch.delenv("PHASIC_SOURCE_DIR", raising=False)
+        calls = []
+        real = phasic._jit_key
+    
+        def spy(*a, **k):
+            calls.append(a)
+            return real(*a, **k)
+    
+        monkeypatch.setattr(phasic, "_jit_key", spy)
+        path = str(_write_model(tmp_path, "jit_rule_key_once"))
+        Graph.pmf_from_cpp(path)
+>       assert len(calls) == 1
+E       assert 2 == 1
+E        +  where 2 = len([('\n// Include the C++ API header (which includes the C headers)\n#include "phasiccpp.h"\n\n// Include user\'s model\...s8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-748/test_pmf_from_cpp_computes_the0/jit_rule_key_once.cpp'), None)])
+
+tests/pytest/test_jit_source_rule.py:401: AssertionError
+=========================== short test summary info ============================
+FAILED tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_vmap_over_rewards_only[cont]
+FAILED tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_vmap_over_rewards_only[disc]
+FAILED tests/pytest/test_ffi_explicit_batch.py::test_public_pmf_and_moments_use_ffi_vmap_over_rewards_only
+FAILED tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_direct_2d_rewards_refused[two]
+FAILED tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_direct_2d_rewards_refused[n_vertices]
+FAILED tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_handler_refuses_an_oversized_result
+FAILED tests/pytest/test_ffi_explicit_batch.py::test_pmf_and_moments_handler_refuses_mismatched_batches
+FAILED tests/pytest/test_ffi_explicit_batch.py::test_public_pmf_and_moments_use_ffi_grad_with_2d_times[1-True]
+FAILED tests/pytest/test_ffi_explicit_batch.py::test_public_pmf_and_moments_use_ffi_grad_with_2d_times[2-True]
+FAILED tests/pytest/test_jit_source_rule.py::test_header_planted_in_the_temp_dir_is_not_compiled
+FAILED tests/pytest/test_jit_source_rule.py::test_pmf_from_cpp_computes_the_key_once_per_call
+11 failed, 4 passed, 53 deselected in 9.54s
+[runcap] exit 1, peak RSS 693 MB, 16s
