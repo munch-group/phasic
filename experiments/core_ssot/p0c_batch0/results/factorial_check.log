@@ -1,0 +1,5 @@
+pybind exp1: k with base!=tip [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]; bitwise k<=12 True; max rel err base 1.000e+00 tip 0.000e+00
+pybind erlang3: k with base!=tip [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]; bitwise k<=12 True; max rel err base 1.000e+00 tip 0.000e+00
+cpp exp1: k with base!=tip [21, 22, 23, 24, 25]; bitwise k<=20 True; max rel err base 1.000e+00 tip 0.000e+00
+cpp erlang3: k with base!=tip [21, 22, 23, 24, 25]; bitwise k<=20 True; max rel err base 1.000e+00 tip 0.000e+00
+FACTORIAL_CRITERIA_MET

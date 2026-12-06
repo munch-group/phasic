@@ -4,9 +4,15 @@ was_dph (discretize), joint_prob_graph, add_epoch; with and without a
 reward transform). Prints each kind's keys and the union; a kind that cannot
 be built is reported, not fatal."""
 import json
+import os
 import sys
 
-from phasic import Graph
+# usage: probe_serialize_producers.py [WORKTREE]  (WORKTREE/tests/pytest
+# supplies the suite's joint and epoch builders; default: this checkout)
+_WT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+sys.path.insert(0, os.path.join(_WT, "tests", "pytest"))
+
+from phasic import Graph  # noqa: E402
 
 KINDS = {}
 
@@ -68,14 +74,23 @@ def was_dph_discretize():
 
 
 @kind
-def joint_prob():
-    g = chain(); g.update_weights([1.0, 1.0])
-    return g.joint_prob_graph(reward_limit=2, tot_reward_limit=3)
+def joint_prob_continuous():
+    from test_notebook_model_recovery import coalescent_indexed
+    g, idx = coalescent_indexed(3)
+    return g.joint_prob_graph(idx, reward_limit=2, discrete=False)
+
+
+@kind
+def joint_prob_discrete():
+    from test_notebook_model_recovery import coalescent_indexed
+    g, idx = coalescent_indexed(3)
+    return g.joint_prob_graph(idx, reward_limit=2, discrete=True)
 
 
 @kind
 def epoch():
-    g = chain(); g.update_weights([1.0, 1.0]); return g.add_epoch(1.0)
+    from _discretize_pins import epoch_graph  # coal_param() -> update_weights -> add_epoch(1.0)
+    return epoch_graph()
 
 
 @kind

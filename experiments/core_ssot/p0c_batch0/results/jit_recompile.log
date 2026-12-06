@@ -1,0 +1,5 @@
+step1 new libs: ['moments_228106bbee1e806a_902dbfcaaa09833c20cdeeb2cbbd79326db004ff9187bc5305adb18ca4334ae6.so', 'user_model_fd_golden_model_a57789a2c47f3cd44b6dd2bf390167f37218544c06b6f003dc8e6079270800e4.so']
+step2 (unchanged) new libs: [] values equal: True
+step3 (changed copy) new libs: ['moments_228106bbee1e806a_0b32ec1603f086494862adba492bd8dc333b61e8cc64060ec1b0b5b3e8d716e1.so', 'user_model_fd_golden_model_41fc91fd66d107f6603798fba7d6f7494d988b7f6abcece50d69a82953d5570b.so'] values bitwise equal: True
+RECOMPILE_OK
+[runcap] exit 0, peak RSS 505 MB, 23s
