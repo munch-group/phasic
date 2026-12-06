@@ -999,6 +999,13 @@ ffi::Error ComputePmfMultivariateFfiImpl(
                                                                : (theta_data + (b * theta_len));
                     Graph g = builder->build(theta_b, theta_len);
 
+                    // A native discrete graph is validated before the feature
+                    // loop, as in the 1-D handlers (refactor phase 0c, D-6 (a)).
+                    if (is_disc && !g.c_graph()->was_dph
+                        && ptd_dph_validate_row_sums(g.c_graph()) != 0) {
+                        PTD_THROW_AND_CLEAR();
+                    }
+
                     // Get times/rewards for this batch (either indexed or broadcast)
                     const double* times_b = times_is_broadcast
                         ? times_data
@@ -1057,6 +1064,13 @@ ffi::Error ComputePmfMultivariateFfiImpl(
         } else {
             // NOT BATCHED: theta shape (n_params,), times shape (n_times, n_features)
             Graph g = builder->build(theta_data, theta_len);
+
+            // A native discrete graph is validated before the feature loop,
+            // as in the 1-D handlers (refactor phase 0c, D-6 (a)).
+            if (is_disc && !g.c_graph()->was_dph
+                && ptd_dph_validate_row_sums(g.c_graph()) != 0) {
+                PTD_THROW_AND_CLEAR();
+            }
 
             // Process each feature dimension independently (sparse mode)
             for (size_t j = 0; j < n_features; j++) {

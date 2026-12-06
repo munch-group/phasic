@@ -6909,6 +6909,35 @@ struct ptd_graph *ptd_graph_dph_reward_transform(struct ptd_graph *_graph, int *
         return NULL;
     }
 
+    /* Refactor phase 0c (decision D-6 (a)): a negative reward is refused
+     * (it used to reach the auxiliary-vertex loop below and crash). */
+    for (size_t i = 0; i < _graph->vertices_length; ++i) {
+        if (rewards[i] < 0) {
+            int debug_index;
+            char state[1024] = {'\0'};
+            char starting_vertex[] = " (starting vertex)";
+            ptd_dph_vertex_label(_graph, _graph->vertices[i], &debug_index,
+                                 starting_vertex, state, sizeof(state));
+            snprintf(
+                    (char *) ptd_err,
+                    sizeof(ptd_err),
+                    "Expected a non-negative integer reward for vertex with index %i%s (state %s). Is %d.\n",
+                    debug_index, starting_vertex, state, rewards[i]
+            );
+            return NULL;
+        }
+    }
+
+    /* Refactor phase 0c (OI-019, decision D-6 (a)): every row of a NATIVE
+     * discrete graph is validated, zero-reward and starting vertices
+     * included (a zero-reward vertex is eliminated below, so an invalid row
+     * there used to vanish silently). discretize() / joint_prob_graph()
+     * graphs (was_dph) are exempt, as in every other discrete row check:
+     * a fresh joint graph has invalid rows until update_weights. */
+    if (!_graph->was_dph && ptd_dph_validate_row_sums(_graph)) {
+        return NULL;
+    }
+
     for (size_t i = 0; i < _graph->vertices_length; ++i) {
         if (rewards[i] <= REWARD_EPSILON) {
             continue;
@@ -6929,6 +6958,11 @@ struct ptd_graph *ptd_graph_dph_reward_transform(struct ptd_graph *_graph, int *
     }
 
     double *zero_rewards = (double *) calloc(_graph->vertices_length, sizeof(*zero_rewards));
+    if (zero_rewards == NULL) {
+        snprintf((char *) ptd_err, sizeof(ptd_err),
+                 "ptd_graph_dph_reward_transform: out of memory (zero_rewards)\n");
+        return NULL;
+    }
 
     for (size_t i = 0; i < _graph->vertices_length; ++i) {
         if (rewards[i] == 0) {
@@ -6964,28 +6998,32 @@ struct ptd_graph *ptd_graph_dph_reward_transform(struct ptd_graph *_graph, int *
         ptd_avl_tree_destroy(clone_res.avl_tree);
     }
     ptd_graph_destroy(clone_res.graph);
-
-    struct ptd_vertex **vertices = (struct ptd_vertex **) calloc(
-            graph->vertices_length, sizeof(*vertices)
-    );
-
-    for (size_t i = 0; i < graph->vertices_length; ++i) {
-        vertices[i] = graph->vertices[i];
+    free(zero_rewards);
+    if (graph == NULL) {
+        /* ptd_err set by _ptd_graph_reward_transform */
+        return NULL;
     }
 
-    free(zero_rewards);
+    /* (phase 0c: a never-read copy of graph->vertices was allocated here,
+     * freed, and freed AGAIN on the error path below -- OI-020's double
+     * free. Removed.) */
 
     int *non_zero_rewards = (int *) calloc(
             graph->vertices_length, sizeof(*non_zero_rewards)
     );
+    if (non_zero_rewards == NULL) {
+        free(new_graph_indices);
+        ptd_graph_destroy(graph);
+        snprintf((char *) ptd_err, sizeof(ptd_err),
+                 "ptd_graph_dph_reward_transform: out of memory (non_zero_rewards)\n");
+        return NULL;
+    }
 
     for (size_t i = 1; i < graph->vertices_length; ++i) {
         size_t old_index = new_graph_indices[i];
 
         non_zero_rewards[i] = rewards[old_index];
     }
-
-    free(vertices);
 
     size_t old_length = graph->vertices_length;
 
@@ -7005,9 +7043,23 @@ struct ptd_graph *ptd_graph_dph_reward_transform(struct ptd_graph *_graph, int *
         }
 
         if (ptd_dph_check_vertex(graph, vertex)) {
+            /* the index in the message is the TRANSFORMED graph's; name the
+             * input graph's vertex too (phase 0c) */
+            char first[sizeof(ptd_err)];
+            size_t old_index = new_graph_indices[i];
+            if (PTD_DEBUG_1_INDEX) {
+                old_index++;
+            }
+            snprintf(first, sizeof(first), "%s", (char *) ptd_err);
+            size_t len = strlen(first);
+            if (len > 0 && first[len - 1] == '\n') {
+                first[len - 1] = '\0';
+            }
+            snprintf((char *) ptd_err, sizeof(ptd_err),
+                     "%s (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex %zu of the input graph.)\n",
+                     first, old_index);
             free(non_zero_rewards);
             free(new_graph_indices);
-            free(vertices);
             ptd_graph_destroy(graph);
             return NULL;
         }
@@ -7022,11 +7074,29 @@ struct ptd_graph *ptd_graph_dph_reward_transform(struct ptd_graph *_graph, int *
                 (size_t) non_zero_rewards[i],
                 sizeof(*auxiliary_vertices)
         );
+        if (auxiliary_vertices == NULL) {
+            free(non_zero_rewards);
+            free(new_graph_indices);
+            ptd_graph_destroy(graph);
+            snprintf((char *) ptd_err, sizeof(ptd_err),
+                     "ptd_graph_dph_reward_transform: out of memory (%d auxiliary vertices)\n",
+                     non_zero_rewards[i]);
+            return NULL;
+        }
 
         auxiliary_vertices[0] = vertex;
 
         for (int k = 1; k < non_zero_rewards[i]; ++k) {
             auxiliary_vertices[k] = ptd_vertex_create(graph);
+            if (auxiliary_vertices[k] == NULL) {
+                free(auxiliary_vertices);
+                free(non_zero_rewards);
+                free(new_graph_indices);
+                ptd_graph_destroy(graph);
+                snprintf((char *) ptd_err, sizeof(ptd_err),
+                         "ptd_graph_dph_reward_transform: failed to create an auxiliary vertex\n");
+                return NULL;
+            }
         }
 
         size_t edges_length = vertex->edges_length;
