@@ -1,6 +1,10 @@
 # Refactor phase 0c: cheap core fixes
 
-**Status: v7, 2026-12-06. v6 SIGNED OFF by the user 2026-12-06 (all ten
+**Status: v8, 2026-12-06. v8 adds decision D-11 (explicit 2-D theta into
+six FFI wrappers writes past the output buffer; found by review 6 m6,
+investigated in `experiments/core_ssot/p0c_ffi_batch/FINDINGS.md`; user
+decision 2026-12-06: fix it in Batch 1, and an explicit 2-D theta returns
+the batch; §4.5, §5 D-11). v6 SIGNED OFF by the user 2026-12-06 (all ten
 recommendations, D-1 .. D-10 option (a)); Batch 0 complete (findings on
 `derisk/p0c-core-fixes`). v7 folds in review 6 (Opus, adversarial, the
 remaining Batches 1-4 against the Batch 0 findings and the prototype; 0
@@ -89,7 +93,7 @@ Labels used below, in plain words:
   routes' source set, cache key and directory. **OI-118**: `phasic::Vertex`
   copy-assignment segfault. **OI-127**: the JIT compile fails on Linux
   (`clock_gettime`).
-- D-1 .. D-10: this plan's decisions (§5).
+- D-1 .. D-11: this plan's decisions (§5; D-11 added in v8).
 
 ## 0. Copy-paste prompt for the implementing session
 
@@ -122,7 +126,7 @@ Labels used below, in plain words:
 > `pyproject.toml` or `pixi.lock` unless intended. Never `git add -A`;
 > commit named paths. Never edit notebooks: list cells for the user.
 > Ground every code claim (file:line, or say it is a guess). Any numeric or
-> refusal change outside the approved listed changes (D-1, D-6) stops the
+> refusal change outside the approved listed changes (D-1, D-6, D-11) stops the
 > batch and goes to the user. One Opus implementation review for the
 > phase. GitHub (§6): the assistant may push branches other than
 > master/main and run `gh workflow run`; it never pushes master/main, never
@@ -539,6 +543,13 @@ Read from source on `d13ec650` unless marked measured or guess.
    an expected-change list built from the D-7 table and FAILING on any
    unlisted outcome change, with xfail as its own outcome class; notebooks of §9 smoke-tested
    (D-8); one Opus implementation review.
+9a. **D-11 (v8).** The six FFI wrappers of §4.5 return a leading batch
+   axis whenever their handler loops over a batch, so a direct call on a
+   2-D theta returns one row per theta row, bitwise equal to the
+   `jax.vmap` result; every affected handler refuses a result buffer whose
+   size does not match before writing anything; the model-level FD
+   backward refuses a 2-D theta with a clear message. The `jax.vmap` route
+   is unchanged (tested).
 9. **Records:** OPEN-ITEMS rows OI-019, OI-020, OI-033, OI-088, OI-118,
    OI-127 closed or updated; OI-089 narrowed to its 0d/12 parts; new rows
    (Graph context-pointer leak; integer-only discrete reward binding; the
@@ -676,10 +687,58 @@ reader) and GraphBuilder's JSON parser are out of scope (in-process or
 same-version exchange; phase 5 owns the schema). The graph cache wraps the
 `ValueError` as today (`GraphCacheLoadError`) under D-9 (a).
 
+### 4.5 Explicit 2-D theta in the FFI wrappers (D-11, v8)
+
+Facts (`experiments/core_ssot/p0c_ffi_batch/FINDINGS.md`, read from source
+on master `d13ec650` and measured): `compute_pmf_ffi`,
+`compute_moments_ffi`, `compute_pmf_and_moments_ffi`,
+`compute_pmf_multivariate_ffi`, `backward_probabilities_ffi` and
+`sample_path_conditioned_ffi` (`src/phasic/ffi_wrappers.py` :523-600,
+:664-667, :754-767, :914-922, :1147, :1099-1106) declare an output with no
+batch axis, while their handlers (`graph_builder_ffi.cpp` :332, :484,
+:592, :862, :1339, :1439) loop over a batch whenever an operand carries
+one and write one row per batch element. Under `jax.vmap` the wrapper
+sees per-example (1-D) operands and JAX adds the batch axis, so that route
+is correct. A direct 2-D call writes past the buffer: one returned row,
+sometimes a segfault, on the public `pmf_from_graph` model too. No phasic
+path or test reaches it (suite spy: 0 of 20,548 calls).
+
+The change:
+
+- **Wrappers.** Each of the six declares a leading batch axis exactly when
+  its handler will loop, by the handler's own rule, read from its dims
+  code: theta 2-D (all six); pmf and pmf-and-moments: times 2-D;
+  multivariate: times or rewards 3-D; backward: targets 2-D; sample-path:
+  targets or seed 2-D. Batch size = the largest leading dimension among
+  those operands (mismatches stay the handler's existing InvalidArgument).
+  Every output of a wrapper gets the axis (pmf-and-moments: both). This is
+  the precedent of `compute_sojourn_times_ffi` (:1036-1046) and the
+  daisy-chain wrappers (:1459, :1515). A leading dimension of 1 declares
+  `(1, ...)`, the handler's unbatched branch writes one row: same size.
+  1-D operands (every call under `jax.vmap`, the spy's BatchTracer lines)
+  declare exactly what they declare today.
+- **Handlers (safety net).** Each of the six handlers compares the result
+  buffer's element count with batch size x per-row size (unbatched: the
+  per-row size) BEFORE any write, and on a mismatch returns
+  `InvalidArgument` naming both counts. `BackwardProbabilitiesFfiImpl`
+  stops taking the batch size from the result dims (:1378): batch comes
+  from theta and targets, and the result is checked against it.
+- **Model-level FD backward.** The backward of the parameterized
+  `pmf_from_graph` model (`__init__.py:4273`, `n_params = theta.shape[0]`)
+  and every other model-level backward that reaches these wrappers (the
+  `pmf_and_moments_from_graph(use_ffi=True)` route, `__init__.py:9095`;
+  Batch 1 lists the exact sites by grep before editing) refuse a theta
+  that is not 1-D with `ValueError` ("... is 1-D per call; for a batch of
+  parameter vectors use jax.vmap"). Today such a call fails on a
+  confusing shape error or a length check, after a corrupt forward.
+- Out of scope: a vectorised FD backward for direct 2-D calls; the
+  import-order side finding (Batch 4 OI row, already listed).
+
 ## 5. Decisions for the user
 
 Each with options; the recommendation first. **Decided 2026-12-06: option
-(a) for every decision, D-1 .. D-10 (user sign-off).**
+(a) for every decision, D-1 .. D-10 (user sign-off). D-11 added in v8,
+decided 2026-12-06 (placement: Batch 1; behaviour: option (a)).**
 
 - **D-1 Factorial fix scope (OI-088).** (a) Fix both factorials (pybind
   wrong from k = 13; C++ API wrong from k = 21, from k = 13 on Windows)
@@ -768,6 +827,16 @@ Each with options; the recommendation first. **Decided 2026-12-06: option
   `discretize(2.0)` accepted, a callback returning NaN, a negative rate, an
   empty callback), then close (recommended; the Python pins exist). (b)
   Close by reference to the existing Python pins.
+
+- **D-11 Explicit 2-D theta into six FFI wrappers (v8; review 6 m6).**
+  Placement decided: Batch 1 of 0c (alternatives were a separate fix
+  branch merged first, or an OI row only). Behaviour: (a) wrappers declare
+  the batch, handlers guard the result size, model-level FD backward
+  refuses 2-D theta (recommended, DECIDED). (b) Wrappers refuse a 2-D
+  theta ("use jax.vmap") plus the guard. (c) Handler guard only. Listed
+  change: a direct call with a 2-D theta returns `(batch, ...)` instead of
+  one row (or a crash); no existing test changes outcome (suite spy: no
+  test makes such a call), so the Batch 1 expect-change file stays empty.
 
 ## 6. Pushing and GitHub actions
 
@@ -947,9 +1016,28 @@ v7 requirements for these tests (review 6):
 - **FFI refusal tests (m6):** call the FFI wrappers unbatched or under
   `jax.vmap`, never with an explicit 2-D theta (that form writes past the
   output buffer on the base, `experiments/core_ssot/p0c_ffi_batch/`; see
-  §12 round 6).
+  §12 round 6). D-11 fixes the form on the tip; the refusal tests still
+  avoid it so that they say nothing about D-11.
 - **Huge valid rewards (N6):** do not test them (one auxiliary vertex per
   unit; values just below INT_MAX still exhaust memory).
+- **D-11 (v8), §4.5.** Tests, in a new file
+  (`tests/pytest/test_ffi_explicit_batch.py`): for each of the six
+  wrappers, continuous and discrete where the wrapper takes `discrete`,
+  B in {1, 2, 64}: a direct 2-D call returns `(B, ...)` bitwise equal to
+  `jax.vmap` of the 1-D call, and to stacking B unbatched calls (if this
+  last comparison is not bitwise, report it and stop; do not loosen it);
+  the same under `jax.jit`; batch carried by a non-theta operand (pmf
+  times 2-D, multivariate times 3-D, backward targets 2-D, sample-path
+  seed 2-D); public routes: the parameterized `pmf_from_graph` model and
+  `pmf_and_moments_from_graph(use_ffi=True)` on a 2-D theta equal their
+  `jax.vmap`; `jax.grad` through a direct 2-D call raises the `ValueError`
+  of §4.5; the handler guard: a hand-made `jax.ffi.ffi_call` with an
+  unbatched result and a 2-D theta raises (XlaRuntimeError,
+  InvalidArgument) instead of writing. Positive control, outside the
+  suite under runcap: the guard test's call on the base crashes or
+  returns one row (as `probe_explicit_batch.py` shows); the new tests
+  fail on the base. Never call a D-11 wrapper with a 2-D theta in a test
+  that runs on the base inside the suite (it can segfault the process).
 - **Gate file (N7):** Batch 1 compares with an empty, comment-only
   `--expect-change` file (exact-match rule, no listed change expected
   beyond the new test files).
@@ -1001,7 +1089,9 @@ OI-020's text corrected; the raw `ffi_wrappers` functions failing with
 "Failed to decode all FFI handler operands" when jax is imported before
 phasic and no model has been built yet (observed during the review 6
 investigation, `experiments/core_ssot/p0c_ffi_batch/import_order_raw_base.log`; `import_order_base.log`
-shows the public route is fine)); master plan row 0c; CLAUDE.md: one paragraph
+shows the public route is fine); a row for the explicit 2-D theta FFI
+overflow, recorded as found by review 6 and fixed in 0c by D-11
+(`experiments/core_ssot/p0c_ffi_batch/FINDINGS.md`)); master plan row 0c; CLAUDE.md: one paragraph
 on the JIT source rule; findings; D-8 nbsmoke; one Opus implementation
 review (not alongside a test run); final local gate and CI on the tip; then
 to the user for the merge. The D-8 nbsmoke copies have `*.so` and
@@ -1023,8 +1113,11 @@ files and, from Batch 1 on, the xfail outcome class and `--expect-change`
 (0.0). "No new failures" is the rule; every outcome change must be in the
 expected-change list (the D-7 table and the listed changes of D-1, D-6),
 and the tool enforces it. Bitwise: FD golden cells
-(including `pmf_from_cpp`), `moments` k <= 12. No benchmark gate (no hot
-path changes; 0.3 (iv) measures the added check).
+(including `pmf_from_cpp`), `moments` k <= 12, and the D-11 vmap route
+(declared shapes unchanged for 1-D operands; the D-11 tests compare
+direct and vmap results bitwise). No benchmark gate (no hot path changes;
+0.3 (iv) measures the added check; the D-11 guard is one size comparison
+per call).
 
 ## 9. Affected notebooks (generated; never edited)
 
@@ -1068,6 +1161,12 @@ checkout's `docs/pages`, patterns `scripts/nbscan_patterns/core_ssot_p0c.py`):
   `PHASIC_SOURCE_DIR` value the cells ran with recorded and checked in
   each output directory; `install-dev` on the tested tree right before the
   grid (0.3 (ii)).
+
+- **D-11 changes a returned shape a user relied on.** Today the direct
+  2-D form returns one row written past the buffer, or crashes, so no
+  correct code relies on it; no phasic caller makes the call (suite spy).
+  The vmap route keeps its declared shapes. Mitigation: the bitwise
+  direct-vs-vmap tests and the handler guard.
 
 ## 11. Out of scope
 
@@ -1272,8 +1371,10 @@ v7 without a further review round; build the real G5 rebuild test.
   base run; so no phasic path or test reaches it. User code does: the
   public parameterized `pmf_from_graph` model called on a 2-D theta
   without vmap returned one row instead of 64 in 3 of 3 runs and
-  segfaulted in 1. Disposition of the defect itself: PENDING (user
-  decision).
+  segfaulted in 1. Disposition of the defect itself: DECIDED by the user
+  2026-12-06: fixed in Batch 1 as D-11 (v8, §4.5): the wrappers return the
+  batch, the handlers guard the result size, the model-level FD backward
+  refuses 2-D theta. Batch 4 adds the OI row (found and fixed in 0c).
 - **N1-N9** → Batch 3 (plant a graph-cache entry), Batch 1 (no huge valid
   rewards; empty Batch 1 expect-change file), Batch 2 (docstring), Batch 4
   (OI-119 extension). N3 (optionally pin `-std=gnu11`) not taken: D-5 (a)
