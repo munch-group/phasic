@@ -1,0 +1,39 @@
+base interpreter /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/bin/python; phasic /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py
+tests/pytest/test_p0c_native_fixes.py::test_moments_match_exponential_closed_form[12] :: 1 passed in 0.03s [runcap] exit 0, peak RSS 293 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_moments_match_exponential_closed_form[13] :: E             comparison failed 1 failed in 0.21s [runcap] exit 1, peak RSS 293 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_moments_match_exponential_closed_form[20] :: E             comparison failed 1 failed in 0.21s [runcap] exit 1, peak RSS 296 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_moments_match_exponential_closed_form[21] :: E             comparison failed 1 failed in 0.21s [runcap] exit 1, peak RSS 295 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_moments_match_exponential_closed_form[25] :: E             comparison failed 1 failed in 0.18s [runcap] exit 1, peak RSS 295 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_moments_below_13_bit_identical_to_integer_factorial :: 1 passed in 0.02s [runcap] exit 0, peak RSS 280 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_direct_transform_valid_unchanged :: 1 passed in 0.02s [runcap] exit 0, peak RSS 278 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_direct_transform_refuses_invalid_zero_reward_row :: 1 failed in 0.17s [runcap] exit 1, peak RSS 291 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_direct_transform_refuses_negative_reward :: [runcap] exit -11, peak RSS 276 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_continuous_misuse_zero_reward_vertex_refused :: 1 failed in 0.13s [runcap] exit 1, peak RSS 292 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_fresh_joint_graph_accepted_and_exemption_is_load_bearing[2-3-9] :: 1 failed in 0.85s [runcap] exit 1, peak RSS 354 MB, 4s 
+tests/pytest/test_p0c_native_fixes.py::test_fresh_joint_graph_accepted_and_exemption_is_load_bearing[3-12-24] :: 1 failed in 0.52s [runcap] exit 1, peak RSS 373 MB, 4s 
+tests/pytest/test_p0c_native_fixes.py::test_discretized_graph_accepted :: 1 passed in 0.42s [runcap] exit 0, peak RSS 374 MB, 4s 
+tests/pytest/test_p0c_native_fixes.py::test_route_valid_unchanged[ffi_1d] :: 1 passed in 0.09s [runcap] exit 0, peak RSS 329 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_valid_unchanged[multivariate_ffi] :: 1 passed in 0.09s [runcap] exit 0, peak RSS 326 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_valid_unchanged[pybind] :: 1 passed in 0.11s [runcap] exit 0, peak RSS 329 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_invalid_native_row[ffi_1d] :: 1 passed in 0.11s [runcap] exit 0, peak RSS 331 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_invalid_native_row[multivariate_ffi] :: 1 failed in 0.18s [runcap] exit 1, peak RSS 328 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_invalid_native_row[pybind] :: ERROR:2026-12-06 12:03:10,905:jax._src.callback:94: jax.pure_callback failed 1 passed in 0.11s [runcap] exit 0, peak RSS 335 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_unrepresentable_reward[nan-nan-ffi_1d] :: 1 failed in 0.21s [runcap] exit 1, peak RSS 330 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_unrepresentable_reward[nan-nan-multivariate_ffi] :: 1 failed in 0.17s [runcap] exit 1, peak RSS 322 MB, 4s 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_unrepresentable_reward[nan-nan-pybind] :: 1 failed in 0.19s [runcap] exit 1, peak RSS 329 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_unrepresentable_reward[inf-inf-ffi_1d] :: 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_unrepresentable_reward[inf-inf-multivariate_ffi] :: 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_unrepresentable_reward[inf-inf-pybind] :: 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_unrepresentable_reward[-inf--inf-ffi_1d] :: 1 failed in 0.21s [runcap] exit 1, peak RSS 332 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_unrepresentable_reward[-inf--inf-multivariate_ffi] :: 1 failed in 0.17s [runcap] exit 1, peak RSS 329 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_unrepresentable_reward[-inf--inf-pybind] :: ERROR:2026-12-06 12:08:46,590:jax._src.callback:94: jax.pure_callback failed ERROR:2026-12-06 12:08:46,590:jax._src.callback:94: jax.pure_callback failed ERROR    jax._src.callback:callback.py:94 jax.pure_callback failed 1 failed in 0.21s [runcap] exit 1, peak RSS 332 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_unrepresentable_reward[2147483648.0-2147483648.000000-ffi_1d] :: 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_unrepresentable_reward[2147483648.0-2147483648.000000-multivariate_ffi] :: 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_unrepresentable_reward[2147483648.0-2147483648.000000-pybind] :: 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_negative_reward[ffi_1d] :: 1 passed in 0.11s [runcap] exit 0, peak RSS 330 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_negative_reward[multivariate_ffi] :: 1 passed in 0.09s [runcap] exit 0, peak RSS 330 MB, 3s 
+tests/pytest/test_p0c_native_fixes.py::test_route_refuses_negative_reward[pybind] :: ERROR:2026-12-06 12:09:12,044:jax._src.callback:94: jax.pure_callback failed 1 passed in 0.11s [runcap] exit 0, peak RSS 331 MB, 3s 
+# Lines with no outcome (+inf, INT_MAX+1): runcap's RSS watchdog killed the
+# process ("[runcap] KILLED: RSS 3049 MB > cap 3000 MB", rechecked for
+# [inf-inf-ffi_1d]): the base allocates one auxiliary vertex per reward unit.
+# Tip: tests/pytest/test_p0c_native_fixes.py 34 passed.
