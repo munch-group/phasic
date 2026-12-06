@@ -4,6 +4,7 @@
 #include <sstream>
 #include <cmath>
 #include <limits>
+#include <climits>     // INT_MAX (phase 0c reward bound)
 #include <unordered_map>  // tl_persistent_graphs cache
 #include <memory>         // std::unique_ptr
 #include <atomic>         // instance-id counter
@@ -787,6 +788,15 @@ std::vector<int> GraphBuilder::rewards_to_int_or_throw(const std::vector<double>
     std::vector<int> out(r.size());
     for (size_t i = 0; i < r.size(); i++) {
         double v = r[i];
+        // Refactor phase 0c (D-6 (a)): NaN passed both tests below and was
+        // cast (undefined; measured: read as reward 0), +inf ran out of
+        // memory, values above INT_MAX were an undefined cast.
+        if (!std::isfinite(v) || v > static_cast<double>(INT_MAX)) {
+            throw std::runtime_error(
+                "discrete (DPH) reward transform requires finite non-negative "
+                "integer rewards no larger than " + std::to_string(INT_MAX) +
+                "; got " + std::to_string(v) + " at index " + std::to_string(i));
+        }
         double rounded = std::round(v);
         if (v < 0.0 || std::abs(v - rounded) > 1e-9) {
             throw std::runtime_error(

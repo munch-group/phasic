@@ -1839,7 +1839,7 @@ void phasic::Vertex::add_edge(Vertex &to, double weight) {
         }
     }
 
-    graph.notify_change();
+    graph->notify_change();
 
     // Constant edge: single-element coefficient array
     double coeff = weight;
@@ -1882,7 +1882,7 @@ void phasic::Vertex::add_edge_parameterized(Vertex &to, double weight, std::vect
         state[i] = edge_state[i];
     }
 
-    graph.notify_change();
+    graph->notify_change();
 
     // Unified API: use coefficient array directly
     struct ptd_edge *result = ptd_graph_add_edge(this->vertex, to.vertex, state, state_length);
@@ -1901,7 +1901,7 @@ phasic::Vertex phasic::Vertex::add_aux_vertex(double rate) {
     std::vector<int> zero_state(state_len, 0);
 
     // create the aux vertex
-    Vertex aux = graph.create_vertex(zero_state);
+    Vertex aux = graph->create_vertex(zero_state);
 
     // Edge 1: FROM aux TO this vertex with constant weight 1.0
     // Create edge manually to bypass validation (always constant weight 1.0)
@@ -1926,7 +1926,7 @@ phasic::Vertex phasic::Vertex::add_aux_vertex(double rate) {
     // Use normal add_edge for proper validation
     this->add_edge(aux, rate);
 
-    graph.notify_change();
+    graph->notify_change();
 
     return aux;
 }
@@ -1938,7 +1938,7 @@ phasic::Vertex phasic::Vertex::add_aux_vertex(std::vector<double> rate_coeffs) {
     std::vector<int> zero_state(state_len, 0);
 
     // create the aux vertex
-    Vertex aux = graph.create_vertex(zero_state);
+    Vertex aux = graph->create_vertex(zero_state);
 
     // Edge 1: FROM aux TO this vertex with constant weight 1.0
     // Create edge manually to bypass validation (always constant weight 1.0)
@@ -1963,7 +1963,7 @@ phasic::Vertex phasic::Vertex::add_aux_vertex(std::vector<double> rate_coeffs) {
     // Use normal add_edge_parameterized for proper validation
     this->add_edge_parameterized(aux, 0.0, rate_coeffs);
 
-    graph.notify_change();
+    graph->notify_change();
 
     return aux;
 }
@@ -1993,7 +1993,7 @@ phasic::Vertex phasic::Vertex::add_aux_vertex_constant(double weight) {
     std::vector<int> zero_state(state_len, 0);
 
     // create the aux vertex
-    Vertex aux = graph.create_vertex(zero_state);
+    Vertex aux = graph->create_vertex(zero_state);
 
     // Helper lambda: append a manually constructed constant edge to a
     // vertex's edge list, bypassing all add_edge validation.
@@ -2024,7 +2024,7 @@ phasic::Vertex phasic::Vertex::add_aux_vertex_constant(double weight) {
     // point of the new method.
     append_constant_edge(this->vertex, aux.vertex, weight);
 
-    graph.notify_change();
+    graph->notify_change();
 
     return aux;
 }
@@ -2052,7 +2052,7 @@ void phasic::Vertex::add_edge_constant(Vertex &to, double weight) {
         throw std::runtime_error("add_edge_constant: failed to grow edge array");
     }
 
-    graph.notify_change();
+    graph->notify_change();
 }
 
 
@@ -2070,7 +2070,7 @@ std::vector<phasic::Edge> phasic::Vertex::edges() {
         Edge edge_i(
                 this->vertex->edges[i]->to,
                 this->vertex->edges[i],
-                graph,
+                *graph,
                 this->vertex->edges[i]->weight
         );
 
@@ -2090,7 +2090,7 @@ std::vector<phasic::ParameterizedEdge> phasic::Vertex::parameterized_edges() {
             ParameterizedEdge edge_i(
                     this->vertex->edges[i]->to,
                     this->vertex->edges[i],
-                    graph,
+                    *graph,
                     this->vertex->edges[i]->weight,
                     this->vertex->edges[i]->coefficients
             );

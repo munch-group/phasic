@@ -4312,6 +4312,13 @@ class Graph(_Graph):
             def jax_model_bwd(res, g):
                 """Backward pass: compute gradients via finite differences."""
                 theta, times = res
+                # Phase 0c, D-11: the forward accepts a direct 2-D theta (one
+                # row per parameter vector); this FD backward is per vector.
+                if jnp.ndim(theta) > 1:
+                    raise ValueError(
+                        "pmf_from_graph: the gradient is computed per parameter "
+                        f"vector (theta must be 1-D, got shape {tuple(theta.shape)}); "
+                        "for a batch of parameter vectors use jax.vmap.")
                 n_params = theta.shape[0]
                 eps = 1e-7
 
@@ -9400,6 +9407,14 @@ extern "C" {{
             theta, times, rewards = res
             g_pmf, g_moments = g  # Unpack gradient tuple
 
+            # Phase 0c, D-11: the forward accepts a direct 2-D theta (one row
+            # per parameter vector); this backward is per vector.
+            if jnp.ndim(theta) > 1:
+                raise ValueError(
+                    "pmf_and_moments_from_graph: the gradient is computed per "
+                    f"parameter vector (theta must be 1-D, got shape "
+                    f"{tuple(jnp.shape(theta))}); for a batch of parameter "
+                    "vectors use jax.vmap.")
             n_params = theta.shape[0]
             eps = 1e-7
 

@@ -734,6 +734,33 @@ The change:
 - Out of scope: a vectorised FD backward for direct 2-D calls; the
   import-order side finding (Batch 4 OI row, already listed).
 
+Batch 1 implementation notes (where the build refined the text above):
+
+- **Guard rule: "smaller than", not "does not match".** The handlers
+  refuse a result buffer SMALLER than batch x per-row size (the overflow
+  condition). An exact-size check would also fire on the unused 2-D-rewards
+  branch of `compute_pmf_and_moments_ffi` (declares
+  `(n_times, n_features)`, the handler writes `n_times`), which today fails
+  later with its own error; the guard must not pre-empt it. One helper,
+  `ptd_ffi_check_result_size` (`graph_builder_ffi.cpp`).
+- **Multivariate:** the wrapper validates times and rewards as 2-D, so in a
+  direct call only theta carries a batch; a 3-D times stays a `ValueError`
+  (tested), not a batch.
+- **pmf-and-moments with 2-D rewards AND a batched theta or times:**
+  `ValueError` in the wrapper (the two meanings of a 2-D rewards operand
+  conflict; that combination overran the buffer before).
+- **The pmf-and-moments backward** (`model_bwd`) is shared by the FFI and
+  the pybind routes, so its refusal covers both; under `jax.vmap` the
+  backward sees a 1-D theta, so only a direct 2-D call is affected (it
+  failed before on a JAX shape mismatch: gradient `(B,)` for theta
+  `(B, P)`). Both refusals test `ndim > 1`, so a scalar theta fails as
+  before.
+- **Backward probabilities:** batch from theta and targets; a batched
+  result with unbatched operands keeps the old broadcast (no known caller).
+- Tests: `tests/pytest/test_ffi_explicit_batch.py` (44 tests). Positive
+  control on the base (`experiments/core_ssot/p0c_batch1/d11_positive_control_base.log`):
+  the file's process segfaults, 2 of 2 runs.
+
 ## 5. Decisions for the user
 
 Each with options; the recommendation first. **Decided 2026-12-06: option
@@ -1026,9 +1053,9 @@ v7 requirements for these tests (review 6):
   B in {1, 2, 64}: a direct 2-D call returns `(B, ...)` bitwise equal to
   `jax.vmap` of the 1-D call, and to stacking B unbatched calls (if this
   last comparison is not bitwise, report it and stop; do not loosen it);
-  the same under `jax.jit`; batch carried by a non-theta operand (pmf
-  times 2-D, multivariate times 3-D, backward targets 2-D, sample-path
-  seed 2-D); public routes: the parameterized `pmf_from_graph` model and
+  the same under `jax.jit`; batch carried by a non-theta operand (pmf and
+  pmf-and-moments times 2-D, backward targets 2-D, sample-path seed 2-D;
+  multivariate times 3-D stays refused, see the §4.5 notes); public routes: the parameterized `pmf_from_graph` model and
   `pmf_and_moments_from_graph(use_ffi=True)` on a 2-D theta equal their
   `jax.vmap`; `jax.grad` through a direct 2-D call raises the `ValueError`
   of §4.5; the handler guard: a hand-made `jax.ffi.ffi_call` with an

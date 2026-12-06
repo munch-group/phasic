@@ -79,13 +79,8 @@ static void set_c_seed() {
 }
 
 
-static int fac(int n) {
-    if (n == 0) {
-        return 1;
-    }
-
-    return n * fac(n - 1);
-}
+// (the recursive `int fac` overflowed from 13!; replaced by
+// phasic_factorial in phasiccpp.h -- refactor phase 0c, OI-088, D-1 (a))
 
 
 template<pybind11::return_value_policy Policy = pybind11::return_value_policy::reference_internal, typename Iterator, typename Sentinel, typename ValueType = typename pybind11::detail::iterator_access<Iterator>::result_type, typename ...Extra>
@@ -263,7 +258,7 @@ std::vector<double> _moments(phasic::Graph &graph, int power, const std::vector<
           }
 
           rewards2 = graph.expected_waiting_time(rewards3);
-          res[i] = fac(i + 1) * rewards2[0];
+          res[i] = phasic_factorial(i + 1) * rewards2[0];
       }
 
       return res;

@@ -28,6 +28,29 @@ namespace ffi_handlers {
 
 namespace ffi = xla::ffi;
 
+// Refactor phase 0c (D-11): refuse, BEFORE any write, a result buffer smaller
+// than what the handler is about to write. A direct call with a 2-D theta
+// once declared a one-row output while the handler wrote one row per theta
+// row, past the buffer's end. The wrappers now declare the batch; this check
+// is the safety net for any caller that does not. A LARGER buffer is not
+// refused (the unused 2-D-rewards branch of compute_pmf_and_moments_ffi
+// declares one and fails later with its own error).
+static ffi::Error ptd_ffi_check_result_size(const char* handler, const char* what,
+                                            size_t declared, size_t batch,
+                                            size_t per_element) {
+    const size_t required = batch * per_element;
+    if (declared < required) {
+        return ffi::Error::InvalidArgument(
+            std::string(handler) + ": the " + what + " buffer holds "
+            + std::to_string(declared) + " values but this call writes "
+            + std::to_string(required) + " (" + std::to_string(batch)
+            + " batch element(s) x " + std::to_string(per_element)
+            + "). A batched operand (for example a 2-D theta) needs a "
+            "batched result; the phasic wrappers declare one, or use jax.vmap.");
+    }
+    return ffi::Error::Success();
+}
+
 // ===========================================================================
 // OpenMP exception safety
 // ===========================================================================
@@ -392,6 +415,14 @@ ffi::Error ComputePmfFfiImpl(
         const double* times_data = times.typed_data();
         double* result_data = result->typed_data();
 
+        {   // phase 0c, D-11: never write past the declared result
+            const size_t nb = (theta_batch_size > 1 || times_batch_size > 1)
+                ? std::max(theta_batch_size, times_batch_size) : 1;
+            ffi::Error e = ptd_ffi_check_result_size(
+                "compute_pmf", "result", result->element_count(), nb, n_times);
+            if (e.failure()) return e;
+        }
+
         // Check if batched (from vmap)
         if (theta_batch_size > 1 || times_batch_size > 1) {
             // BATCHED: Process multiple theta/times combinations
@@ -526,6 +557,14 @@ ffi::Error ComputeMomentsFfiImpl(
 
         // Empty rewards vector (standard moments)
         std::vector<double> rewards_vec;
+
+        {   // phase 0c, D-11: never write past the declared result
+            ffi::Error e = ptd_ffi_check_result_size(
+                "compute_moments", "result", result->element_count(),
+                theta_batch_size > 1 ? theta_batch_size : 1,
+                static_cast<size_t>(nr_moments));
+            if (e.failure()) return e;
+        }
 
         // Check if batched (from vmap)
         if (theta_batch_size > 1) {
@@ -673,6 +712,18 @@ ffi::Error ComputePmfAndMomentsFfiImpl(
     const double* rewards_data = rewards.typed_data();
     double* pmf_data = pmf_result->typed_data();
     double* moments_data = moments_result->typed_data();
+
+    {   // phase 0c, D-11: never write past either declared result
+        const size_t nb = (theta_batch_size > 1 || times_batch_size > 1)
+            ? std::max(theta_batch_size, times_batch_size) : 1;
+        ffi::Error e = ptd_ffi_check_result_size(
+            "compute_pmf_and_moments", "pmf", pmf_result->element_count(), nb, n_times);
+        if (e.failure()) return e;
+        e = ptd_ffi_check_result_size(
+            "compute_pmf_and_moments", "moments", moments_result->element_count(), nb,
+            static_cast<size_t>(nr_moments));
+        if (e.failure()) return e;
+    }
 
     // Check if batched (from vmap)
     if (theta_batch_size > 1 || times_batch_size > 1) {
@@ -964,6 +1015,15 @@ ffi::Error ComputePmfMultivariateFfiImpl(
         const double* rewards_data = rewards.typed_data();
         double* result_data = result->typed_data();
 
+        {   // phase 0c, D-11: never write past the declared result
+            const size_t nb = (theta_batch_size > 1 || times_batch_size > 1 || rewards_batch_size > 1)
+                ? std::max({theta_batch_size, times_batch_size, rewards_batch_size}) : 1;
+            ffi::Error e = ptd_ffi_check_result_size(
+                "compute_pmf_multivariate", "result", result->element_count(), nb,
+                n_times * n_features);
+            if (e.failure()) return e;
+        }
+
         // Check if batched (from vmap)
         if (theta_batch_size > 1 || times_batch_size > 1 || rewards_batch_size > 1) {
             // BATCHED: Process multiple parameter combinations
@@ -998,6 +1058,13 @@ ffi::Error ComputePmfMultivariateFfiImpl(
                     const double* theta_b = theta_is_broadcast ? theta_data
                                                                : (theta_data + (b * theta_len));
                     Graph g = builder->build(theta_b, theta_len);
+
+                    // A native discrete graph is validated before the feature
+                    // loop, as in the 1-D handlers (refactor phase 0c, D-6 (a)).
+                    if (is_disc && !g.c_graph()->was_dph
+                        && ptd_dph_validate_row_sums(g.c_graph()) != 0) {
+                        PTD_THROW_AND_CLEAR();
+                    }
 
                     // Get times/rewards for this batch (either indexed or broadcast)
                     const double* times_b = times_is_broadcast
@@ -1057,6 +1124,13 @@ ffi::Error ComputePmfMultivariateFfiImpl(
         } else {
             // NOT BATCHED: theta shape (n_params,), times shape (n_times, n_features)
             Graph g = builder->build(theta_data, theta_len);
+
+            // A native discrete graph is validated before the feature loop,
+            // as in the 1-D handlers (refactor phase 0c, D-6 (a)).
+            if (is_disc && !g.c_graph()->was_dph
+                && ptd_dph_validate_row_sums(g.c_graph()) != 0) {
+                PTD_THROW_AND_CLEAR();
+            }
 
             // Process each feature dimension independently (sparse mode)
             for (size_t j = 0; j < n_features; j++) {
@@ -1376,7 +1450,20 @@ ffi::Error BackwardProbabilitiesFfiImpl(
             n_verts_declared = res_dims[res_dims.size() - 1];
         }
 
-        size_t batch_size = std::max({theta_batch_size, target_batch_size, result_batch});
+        // phase 0c, D-11: the batch comes from the operands; a result with
+        // a leading axis is checked against it below, never trusted to
+        // widen it (a 1-D result with a 2-D theta used to be overrun). A
+        // batched result with unbatched operands keeps the old broadcast.
+        size_t batch_size = std::max(theta_batch_size, target_batch_size);
+        if (batch_size == 1 && result_batch > 1) {
+            batch_size = result_batch;
+        }
+        {
+            ffi::Error e = ptd_ffi_check_result_size(
+                "backward_probabilities", "result", result->element_count(),
+                batch_size, n_verts_declared);
+            if (e.failure()) return e;
+        }
         bool theta_is_broadcast = (theta_batch_size == 1 && batch_size > 1);
         bool target_is_broadcast = (target_batch_size == 1 && batch_size > 1);
         if ((theta_batch_size > 1 && theta_batch_size != batch_size)
@@ -1470,6 +1557,17 @@ ffi::Error SamplePathConditionedFfiImpl(
         size_t target_batch = (target_dims.size() == 2) ? target_dims[0] : 1;
         size_t seed_batch = (seed_dims.size() == 2) ? seed_dims[0] : 1;
         size_t batch_size = std::max({theta_batch, target_batch, seed_batch});
+
+        {   // phase 0c, D-11: never write past either declared result
+            ffi::Error e = ptd_ffi_check_result_size(
+                "sample_path_conditioned", "indices", out_indices->element_count(),
+                batch_size, ml);
+            if (e.failure()) return e;
+            e = ptd_ffi_check_result_size(
+                "sample_path_conditioned", "times", out_times->element_count(),
+                batch_size, ml);
+            if (e.failure()) return e;
+        }
 
         if (batch_size > 1) {
             bool theta_is_broadcast = (theta_batch <= 1);

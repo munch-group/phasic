@@ -96,6 +96,26 @@ def _make_json_serializable(obj: Any) -> Any:
         return obj
 
 
+def _explicit_batch(*operands):
+    """Leading batch size of a DIRECT batched FFI call, or None.
+
+    ``operands`` are ``(array, unbatched_ndim)`` pairs: the operands whose
+    extra leading axis makes the C++ handler loop over a batch. Returns the
+    largest such leading size when any operand carries the axis, else None.
+    Under ``jax.vmap`` (``vmap_method="expand_dims"``) the wrapper sees
+    per-example operands, so this is None and the declared output is what
+    it always was; JAX adds the batch axis itself.
+
+    Refactor phase 0c, D-11: a direct call with a 2-D theta used to declare
+    an unbatched output while the handler wrote one row per theta row, past
+    the buffer's end (wrong result or segfault). Mirrors the sojourn and
+    daisy-chain wrappers, which already declared the batch.
+    """
+    shapes = [np.shape(a) for a, _ in operands]
+    sizes = [s[0] for s, (_, nd) in zip(shapes, operands) if len(s) == nd + 1]
+    return max(sizes) if sizes else None
+
+
 def _ensure_json_string(structure_json: str | dict) -> str:
     """
     Ensure structure_json is a JSON string.
@@ -585,9 +605,13 @@ def compute_pmf_ffi(structure_json: str | dict, theta: jax.Array, times: jax.Arr
     # Call JAX FFI target
     # NOTE: JSON passed as attribute (static), theta/times as buffers (batched)
     # expand_dims: vmap adds batch dimension, FFI handler loops over batch with OpenMP
+    # Phase 0c, D-11: a direct batched call (2-D theta or 2-D times) gets a
+    # (batch, n_times) output, as the handler writes one row per element.
+    _b = _explicit_batch((theta, 1), (times, 1))
+    _shape = times.shape if _b is None else (_b, times.shape[-1])
     ffi_fn = jax.ffi.ffi_call(
         "ptd_compute_pmf",
-        jax.ShapeDtypeStruct(times.shape, jnp.float64),  # Force float64 output
+        jax.ShapeDtypeStruct(_shape, jnp.float64),  # Force float64 output
         vmap_method="expand_dims"  # Batch dim added, handler processes all at once with OpenMP
     )
     result = ffi_fn(
@@ -661,9 +685,12 @@ def compute_moments_ffi(structure_json: str | dict, theta: jax.Array,
     # Call JAX FFI target
     # NOTE: JSON passed as attribute (static), theta as buffer (batched)
     # expand_dims: vmap adds batch dimension, FFI handler processes batches
+    # Phase 0c, D-11: a direct 2-D theta gets a (batch, nr_moments) output.
+    _b = _explicit_batch((theta, 1))
+    _shape = (nr_moments,) if _b is None else (_b, nr_moments)
     ffi_fn = jax.ffi.ffi_call(
         "ptd_compute_moments",
-        jax.ShapeDtypeStruct((nr_moments,), jnp.float64),
+        jax.ShapeDtypeStruct(_shape, jnp.float64),
         vmap_method="expand_dims"  # Batch dim added, handler processes all
     )
     result = ffi_fn(
@@ -746,7 +773,20 @@ def compute_pmf_and_moments_ffi(structure_json: str | dict, theta: jax.Array,
     # NOTE: For multivariate models with 2D rewards, use pmf_and_moments_from_graph_multivariate()
     # which loops over features in Python. The 1D model always returns 1D outputs.
     # Use len(rewards.shape) instead of ndim to work with JAX tracing
-    if len(rewards.shape) == 2:
+    # Phase 0c, D-11: a direct batched call (2-D theta or 2-D times) gets
+    # (batch, n_times) and (batch, nr_moments) outputs.
+    _b = _explicit_batch((theta, 1), (times, 1))
+    if _b is not None and len(rewards.shape) == 2:
+        raise ValueError(
+            "compute_pmf_and_moments_ffi: 2-D rewards cannot be combined with a "
+            "batched (2-D) theta or times in a direct call; call it per "
+            "parameter vector under jax.vmap, or use "
+            "pmf_and_moments_from_graph_multivariate for 2-D rewards."
+        )
+    if _b is not None:
+        pmf_shape = jax.ShapeDtypeStruct((_b, times.shape[-1]), jnp.float64)
+        moments_shape = jax.ShapeDtypeStruct((_b, nr_moments), jnp.float64)
+    elif len(rewards.shape) == 2:
         # 2D rewards (n_vertices, n_features): multivariate case
         # However, this codepath is not currently used - pmf_and_moments_from_graph_multivariate()
         # loops in Python instead. Keeping this for future optimization.
@@ -910,8 +950,12 @@ def compute_pmf_multivariate_ffi(structure_json: str | dict, theta: jax.Array,
         )
     rewards_for_ffi = jnp.swapaxes(rewards, 0, 1)  # -> (n_vertices, n_features)
 
-    # Output shape matches times shape
-    result_shape = jax.ShapeDtypeStruct(times.shape, jnp.float64)
+    # Output shape matches times shape; phase 0c, D-11: a direct 2-D theta
+    # gets a leading batch axis (times and rewards are validated 2-D above,
+    # so only theta can carry one here).
+    _b = _explicit_batch((theta, 1))
+    result_shape = jax.ShapeDtypeStruct(
+        times.shape if _b is None else (_b,) + tuple(times.shape), jnp.float64)
 
     # Call JAX FFI target
     # NOTE: JSON passed as attribute (static), theta/times/rewards as buffers (batched)
@@ -1095,9 +1139,13 @@ def sample_path_conditioned_ffi(
     target_vertex = jnp.atleast_1d(jnp.asarray(target_vertex, dtype=jnp.int32))
     seed = jnp.atleast_1d(jnp.asarray(seed, dtype=jnp.int32))
 
+    # Phase 0c, D-11: a direct batched call (2-D theta, target or seed)
+    # gets (batch, max_length) outputs.
+    _b = _explicit_batch((theta, 1), (target_vertex, 1), (seed, 1))
+    _shape = (max_length,) if _b is None else (_b, max_length)
     result_shapes = (
-        jax.ShapeDtypeStruct((max_length,), jnp.int32),
-        jax.ShapeDtypeStruct((max_length,), jnp.float64),
+        jax.ShapeDtypeStruct(_shape, jnp.int32),
+        jax.ShapeDtypeStruct(_shape, jnp.float64),
     )
 
     ffi_fn = jax.ffi.ffi_call(
@@ -1144,7 +1192,11 @@ def backward_probabilities_ffi(
     theta = jnp.asarray(theta, dtype=jnp.float64)
     target_vertices = jnp.atleast_1d(jnp.asarray(target_vertices, dtype=jnp.int32))
 
-    result_shape = jax.ShapeDtypeStruct((n_vertices,), jnp.float64)
+    # Phase 0c, D-11: a direct batched call (2-D theta or targets) gets a
+    # (batch, n_vertices) output.
+    _b = _explicit_batch((theta, 1), (target_vertices, 1))
+    result_shape = jax.ShapeDtypeStruct(
+        (n_vertices,) if _b is None else (_b, n_vertices), jnp.float64)
 
     ffi_fn = jax.ffi.ffi_call(
         "ptd_backward_probabilities",

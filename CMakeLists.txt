@@ -380,9 +380,37 @@ install(FILES
 # method definitions live in phasiccpp.cpp; consumers compile it alongside
 # their own translation unit since the phasic_pybind extension does not
 # re-export C++ symbols.
+# phasiccpp.cpp is installed with an API fingerprint appended (refactor
+# phase 0c, G5): cppimport modules list it as a source, so a change to any
+# installed header (which their checksum does not cover) changes this file
+# and rebuilds them on their next import. The bytes before the added line
+# are the source unchanged (cmake/phasic_api_fingerprint.cmake).
+if(PHASIC_B3_VALIDATORS)
+    set(_phasic_fp_validators 1)
+else()
+    set(_phasic_fp_validators 0)
+endif()
+set(_phasic_fp_files
+    api/c/phasic.h api/c/phasic_hash.h src/c/phasic_log.h
+    api/cpp/phasiccpp.h api/cpp/scc_graph.h api/cpp/user_model.h api/cpp/scc_graph.cpp)
+string(JOIN "|" _phasic_fp_hashed ${_phasic_fp_files})
+set(_phasic_fp_out ${CMAKE_BINARY_DIR}/generated/phasiccpp.cpp)
+add_custom_command(
+    OUTPUT ${_phasic_fp_out}
+    COMMAND ${CMAKE_COMMAND}
+        -DSRC=${CMAKE_SOURCE_DIR}/src/cpp/phasiccpp.cpp
+        -DOUT=${_phasic_fp_out}
+        -DROOT=${CMAKE_SOURCE_DIR}
+        -DHASHED=${_phasic_fp_hashed}
+        -DVALIDATORS=${_phasic_fp_validators}
+        -P ${CMAKE_SOURCE_DIR}/cmake/phasic_api_fingerprint.cmake
+    DEPENDS src/cpp/phasiccpp.cpp ${_phasic_fp_files} cmake/phasic_api_fingerprint.cmake
+    VERBATIM)
+add_custom_target(phasic_api_fingerprint ALL DEPENDS ${_phasic_fp_out})
+
 install(FILES
     api/cpp/scc_graph.cpp
-    src/cpp/phasiccpp.cpp
+    ${_phasic_fp_out}
     DESTINATION phasic/include/cpp)
 
 
