@@ -18,7 +18,8 @@ that newly run; D-9 = the serialize reader's error class; G5 = the
 cppimport fingerprint line; "base" = the library at master `d13ec650`;
 "tip" = the prototype on this branch.
 
-**Status (2026-12-06): 0.0-0.7 measured except the items marked PENDING.**
+**Status (2026-12-06): Batch 0 complete (0.0-0.9); waiting for the user
+before Batch 1.**
 
 ## Setup
 
@@ -157,9 +158,16 @@ new refusal**. Note on §2.5's wording: fresh joint graphs with all-1
 rewards ARE refused on base too (by the pre-existing check on rewarded
 vertices, "Is '3'/'6'/'10'"; matches review 1's log); "today's transform
 accepts them" holds for the zero-reward rows the new check would reach,
-which the was_dph exemption keeps accepted. Suite-wide: PENDING (derisk
-gate vs base; any discrete test that newly fails). `testcpp.cpp:194-225`
-(CTest): PENDING.
+which the was_dph exemption keeps accepted. **Suite-wide: no new
+refusal** — the local gate (0.4 (i)) and the Linux run (0.4 (ii)) change
+no outcome other than the JIT's 36 (+ 11 on Linux); no discrete test
+newly fails. **CTest** (`run_ctest.sh`, standalone Release build,
+`results/ctest.log`): `test_cpp`, which contains the continuous-misuse
+case `testcpp.cpp:194-225`, passes on base and tip. `test_c` fails on
+BOTH at `tester.cpp:3045` (located with a Debug build and an `exit`
+breakpoint): the 100 000-draw Monte Carlo pmf check with tolerance 0.001
+under macOS `rand()`; pre-existing, already OI-141; Linux CI's CTest job
+passes on the tip.
 
 **(iv) Cost at ~60k vertices.** End-to-end through Python
 (`results/transform_cost.log`, 60,001 vertices, ~96k edges): base and tip
@@ -170,18 +178,57 @@ against 59.0 ms for the transform, 0.79%**, under the 5% threshold.
 
 ## 0.4 JIT (D-3, D-4, D-5, D-7)
 
-**(i) Local classification of the 36 tests.** PENDING (derisk gate
-`/Users/kmt/phasic/.gate_p0c_derisk` running).
+**(i) Local** (`/Users/kmt/phasic/.gate_p0c_derisk` at `b3b78b3d`
+(source as tested; later commits add evidence only) vs `.gate_p0c_base`,
+both `PHASIC_SOURCE_DIR` unset; `results/gate_compare_local_*.txt`):
+**GATE PASS**, 65.2 vs 65.1 min. Base 3399 passed / 85 skipped / 28
+xfailed; tip 3426 / 9 failed / 49 / 28. **Exactly 36 outcome changes, all
+the newly running tests: 27 skipped -> passed, 9 skipped -> failed**, no
+other change. `compare.py --expect-change expect_change_local_observed.tsv`
+passes. Note: `compare.py` takes the two directories FIRST (its option
+parser consumes every following non-option argument).
 
-**(ii) Linux.** PENDING (native-tests run 47604587019, ref
-`derisk/p0c-core-fixes`, mode suite).
+**(ii) Linux** (native-tests run 47604587019 on `b3b78b3d`, mode suite,
+vs master run 47556603186 on `d13ec650`; shard artifacts merged with
+`merge_shards.py`; `results/gate_compare_linux_*.txt`): CTest, the
+FFI-vs-pybind bit-identity gates and all five shards succeed; the
+Aggregate job fails only on `test_jax_integration.py` (the 9 below).
+compare.py: **47 changes = the same 36 tests with the same outcomes as
+locally + the 11 OI-127 xfails -> passed** (the D-5 flags compile on
+glibc); nothing else. GATE PASS with `expect_change_linux_observed.tsv`.
+
+**The D-7 table (both platforms identical):**
+
+| tests | before -> after | reason | proposed |
+|---|---|---|---|
+| 11 in `test_gate_trace_ffi_equivalence.py` (trace/pybind/FFI agreement, incl. log, cyclic, formula, discrete) | skipped -> passed | — | nothing |
+| 5 in `inference/test_moments_from_graph_vmap.py` | skipped -> passed | — | nothing |
+| 3 in `inference/test_svgd_exact_moment_grad_kwarg.py::TestLeaf5Forwarding` | skipped -> passed | — | nothing |
+| 1 in `test_weight_mode_probe_and_guards.py` (`test_linear_is_correct_and_unchanged`) | skipped -> passed | — | nothing |
+| 7 in `inference/test_jax_integration.py` (`TestJAXJIT`, `TestJAXVmap`, `TestMomentsFromGraphValues` ×2, `TestPMFFromGraph` ×3) | skipped -> passed | — | nothing |
+| `test_jax_integration.py::TestMomentsFromGraph::test_moments_from_graph_basic`, `…_higher_order`; `TestPMFAndMomentsFromGraph::test_pmf_and_moments_basic`, `…_discrete` | skipped -> failed | stale test: builds a CONSTANT-rate graph for an API that requires parameterized edges ("needs a parameterized model", `__init__.py:859`) | OI-146 + strict xfail |
+| `TestBatchOperations::test_pdf_batch`, `test_dph_pmf_batch`, `test_moments_batch` | skipped -> failed | stale test: calls `Graph.pdf_batch` / `dph_pmf_batch` / `moments_batch`, which no longer exist (AttributeError) | OI-146 + strict xfail |
+| `TestMultivariateSampling::test_sample_multivariate`, `…_discrete` | skipped -> failed | stale test: passes rewards positionally; the binding's signature is `(n=1, rewards=[])` (pybind TypeError) | OI-146 + strict xfail |
+| 11 OI-127 tests in `test_fd_domain_steps.py` (Linux only) | xfailed -> passed | fixed by D-5 (no `-std=c11`) | markers removed (planned) |
+
+None of the 9 failures touches the JIT path; they were hidden by the skip
+guard. Proposed single row **OI-146** "stale tests in
+`inference/test_jax_integration.py` (constant graphs to parameterized-only
+APIs ×4, removed `*_batch` methods ×3, `sample_multivariate` positional
+rewards ×2)"; the strict xfail reasons name it. Batch-2 gate files:
+`results/expect_change_local.tsv` (36 rows) and
+`results/expect_change_linux.tsv` (47 rows), with the 9 as
+`skipped -> xfailed`; checked to FAIL on today's outcomes ("9 listed
+changes did not happen"), as they must until the xfails exist.
 
 **(iii) Golden cells and the installed tree.** The installed
 `phasic/include/jit/` (15 files) is byte-identical to the checkout's copies
-(`results/jit_tree_bytes.log`). The bitwise golden check is
-`test_fd_domain_steps.py` (`tobytes` equality, `:77`), which on the tip
-compiles from the installed tree (`_ensure_source_dir` removed): PENDING
-with the derisk gate.
+(`results/jit_tree_bytes.log`). The bitwise golden check
+`test_fd_domain_steps.py` (`tobytes` equality, `:77`) passes on the tip,
+235/235, with the JIT cells (`cpp`, `mfg`; eager, jit, vmap) compiled from
+the INSTALLED tree in the compiler's default C dialect: on macOS (clang)
+the dialect change leaves these cells bit-identical (§2.4's guess
+confirmed for clang).
 
 **(iv) Recompile after a changed tree** (`probe_jit_recompile.py`,
 `results/jit_recompile.log`; `PHASIC_SOURCE_DIR` = a temp copy of the
@@ -195,7 +242,14 @@ a new temp path compiles again (`_fd_golden_cells.build("cpp")` does this
 on every call). Correct, possibly worth a sentence in the `pmf_from_cpp`
 docstring.
 
-**(v) Editable install.** PENDING.
+**(v) Editable install** (`run_editable_check.sh`, `probe_editable.py`,
+`results/editable_check.log`): a clone of the branch, `pip install -e .`
+(no build isolation) into a venv layered on the tip's pixi interpreter.
+`phasic.__file__` is the clone's `src/phasic/__init__.py`; the extension
+and `include/jit` stay in the venv's site-packages; the extension-anchored
+rule resolves to that tree (15 files) and `moments_from_graph` compiles and
+returns [1.3333, 3.1111]. §2.4's guess (scikit-build-core "redirect" mode)
+confirmed; a `phasic.__file__`-anchored rule would have missed the tree.
 
 ## 0.5 G5 (cppimport fingerprint)
 
@@ -229,12 +283,67 @@ k <= 20; above those base is wrong (max relative error 1.0) and the tip
 matches the closed form exactly (relative error 0 for every k <= 25).
 **Criteria met.**
 
+## Related pre-existing defect (OI-119 extended, not new)
+
+The continuous reward transform has the same dropped-edge / stale-error
+behaviour, on base AND tip identically (D-6 does not touch it):
+`probe_dropped_edge_continuous.py`, `results/dropped_edge_continuous.log`.
+At w = -0.5 `Graph.reward_transform` returns a graph without the a -> d
+edge (expectation 1.111, silently wrong) and the next unrelated `add_edge`
+raises "non-positive value '-0.300000'"; at w = 0.5 both trees agree
+(expectation 2.1667). This is OI-119's class (recorded there for
+`pmf_and_moments_from_graph` with rewards); proposal: add the direct
+`Graph.reward_transform` reproduction to OI-119. OI-020's text ("a
+negative weight on a zero-reward vertex gives the misleading error
+'Failed to clone edge'") is not what the base does today (a silently wrong
+pmf and a stale error, 0.3 (i)); D-6 closes it on the discrete path.
+
 ## 0.8 Batches 1-4 re-evaluated
 
-PENDING (after the gates).
+- **Batch 1 (native fixes, gate tooling): proceed as planned.** Every
+  prototype is verified (D-1 0.7, D-2 0.2, D-6 0.3, G5 0.5). Concrete
+  inputs for its tests: the dedicated cells (0.3 (ii)) are the refusal
+  tests' cases (add the negative-weight-on-zero-reward case of 0.3 (i),
+  which must refuse, and `-inf`, which takes the negative-reward branch of
+  `rewards_to_int_or_throw`); `p0c_asan_cases_fixture.cpp` becomes the D-2
+  cppimport fixture; `probe_cpp_direct_cells.cpp` / the D-2 cases go into
+  CTest. The "G5 rebuild test" cannot rerun `install-dev` inside pytest:
+  the test checks that the installed `phasiccpp.cpp` is the source plus
+  one fingerprint line whose hash matches the installed headers, with
+  0.5's rebuild sequence as the recorded manual evidence. Local CTest will
+  keep showing `test_c` failing (OI-141); Linux CTest is the authority.
+  Batch 1's grid (tip, source variable set to the tip) is expected to
+  equal base's (0.3 (ii): 0 changed).
+- **Batch 2 (JIT): proceed, with the D-7 table above.** Add OI-146 and the
+  9 strict xfails naming it; gate with `expect_change_{local,linux}.tsv`
+  (ready). Add one sentence to `pmf_from_cpp`'s docstring: the key
+  includes the model file's path, so the same text at a new path
+  recompiles (0.4 (iv)). Plan A grid unset on the Batch 2 tip is expected
+  to equal Batch 1's (the prototype's unset grid already equals base's).
+- **Batch 3 (serialize reader): proceed unchanged.** The known key set is
+  exactly §2.7's 16 keys; there are no stored graph-cache entries here to
+  migrate.
+- **Batch 4: unchanged**, plus the OI-119 addition and the OI-020 text
+  correction above in the OPEN-ITEMS update.
 
 ## 0.9 For the user before Batch 1
 
-PENDING: the D-7 table, Plan A grid changes (none), new refusals (none so
-far), producer keys outside §2.7 (none), contradictions of §2 (none so far;
-the §2.5 wording note above).
+1. **D-7 table** (above): 27 of 36 newly running tests pass; 9 fail for
+   stale-test reasons unrelated to the JIT -> one OI row (OI-146) + 9
+   strict xfails in Batch 2, as D-7 (a) prescribes. Linux identical, plus
+   the 11 OI-127 xfails now passing.
+2. **Plan A grid changes: none** (1816 cells).
+3. **New refusals of 0.3 (iii): none** (probes, local suite, Linux suite).
+   Every refusal change is in the dedicated cells and is a listed D-6
+   change.
+4. **Producer keys outside §2.7: none.**
+5. **Contradictions of §2:** none that change the plan. Two corrections of
+   detail: §2.5's "a NEGATIVE weight on a zero-reward vertex also returns
+   a clean pmf" — the pmf is WRONG (an edge is silently dropped) and a
+   stale error is left behind (0.3 (i)); §2.5's "today's transform accepts"
+   fresh joint graphs holds for zero-reward rows only (all-1 rewards were
+   already refused). The double free of §2.5 is unreachable from public
+   input in everything tried (the tip removes it in code anyway).
+6. **Not new, for the record:** the same dropped-edge / stale-error
+   behaviour on the CONTINUOUS reward transform, base and tip alike
+   (OI-119's class; proposed: extend OI-119, no change in 0c).
