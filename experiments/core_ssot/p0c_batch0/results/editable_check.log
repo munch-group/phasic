@@ -1,0 +1,9 @@
+EDITABLE_INSTALL_OK
+phasic.__file__     : /Users/kmt/.claude/jobs/442b10a0/tmp/editable/clone/src/phasic/__init__.py
+phasic_pybind file  : /Users/kmt/.claude/jobs/442b10a0/tmp/editable/venv/lib/python3.13/site-packages/phasic/phasic_pybind.cpython-313-darwin.so
+JIT source root     : /Users/kmt/.claude/jobs/442b10a0/tmp/editable/venv/lib/python3.13/site-packages/phasic/include/jit
+python from clone   : True
+root exists, 15 files: True 15
+moments_from_graph JIT ok: [1.3333333333333333, 3.1111111111111107]
+EDITABLE_OK
+[runcap] exit 0, peak RSS 951 MB, 52s

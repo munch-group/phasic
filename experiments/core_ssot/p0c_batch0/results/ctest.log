@@ -1,0 +1,34 @@
+== p0c-base
+	To E (1.000000):
+wt2: 5.785714
+232
+EXP 1.875000
+
+    Start 2: test_cpp
+2/2 Test #2: test_cpp .........................   Passed    0.28 sec
+
+50% tests passed, 1 tests failed out of 2
+
+Total Test time (real) =   0.78 sec
+
+The following tests FAILED:
+	  1 - test_c (Failed)
+Errors while running CTest
+[runcap] exit 0, peak RSS 276 MB, 12s
+== p0c-derisk
+	To E (1.000000):
+wt2: 5.785714
+232
+EXP 1.875000
+
+    Start 2: test_cpp
+2/2 Test #2: test_cpp .........................   Passed    0.28 sec
+
+50% tests passed, 1 tests failed out of 2
+
+Total Test time (real) =   0.78 sec
+
+The following tests FAILED:
+	  1 - test_c (Failed)
+Errors while running CTest
+[runcap] exit 0, peak RSS 286 MB, 12s
