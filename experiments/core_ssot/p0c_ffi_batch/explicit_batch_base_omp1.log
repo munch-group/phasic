@@ -1,0 +1,20 @@
+cont pmf explicit | returned shape (3,) (a correct batched result would lead with 64) | exit -11
+cont pmf vmap | returned shape (64, 3) (a correct batched result would lead with 64) | exit 0
+cont moments explicit | returned shape (2,) (a correct batched result would lead with 64) | exit 0
+cont moments vmap | returned shape (64, 2) (a correct batched result would lead with 64) | exit 0
+cont pmf_and_moments explicit |  | exit -11
+cont pmf_and_moments vmap | returned shape ((64, 3), (64, 2)) (a correct batched result would lead with 64) | exit 0
+cont multivariate explicit |  | exit -11
+cont multivariate vmap | returned shape (64, 2, 2) (a correct batched result would lead with 64) | exit 0
+cont backward explicit | returned shape (4,) (a correct batched result would lead with 64) | exit -6
+cont backward vmap | returned shape (64, 4) (a correct batched result would lead with 64) | exit 0
+disc pmf explicit | returned shape (3,) (a correct batched result would lead with 64) | exit -6
+disc pmf vmap | returned shape (64, 3) (a correct batched result would lead with 64) | exit 0
+disc moments explicit |  | exit -11
+disc moments vmap | returned shape (64, 2) (a correct batched result would lead with 64) | exit 0
+disc pmf_and_moments explicit |  | exit -11
+disc pmf_and_moments vmap | returned shape ((64, 3), (64, 2)) (a correct batched result would lead with 64) | exit 0
+disc multivariate explicit |  | exit -6
+disc multivariate vmap | returned shape (64, 2, 2) (a correct batched result would lead with 64) | exit 0
+disc backward explicit |  | exit -11
+disc backward vmap | returned shape (64, 4) (a correct batched result would lead with 64) | exit 0

@@ -1266,8 +1266,13 @@ v7 without a further review round; build the real G5 rebuild test.
   handler reads a 2-D theta as a batch (pmf, moments, pmf-and-moments,
   multivariate, backward probabilities; sample-path by source reading);
   the handler writes batch rows into a one-row buffer. Under `jax.vmap`
-  all are correct. Batch 1's FFI tests avoid the form. Disposition of the
-  defect itself: PENDING (suite-wide spy run on the base and a user
+  all are correct. Batch 1's FFI tests avoid the form. Suite-wide spy run
+  on the base (`p0c_ffi_batch/FINDINGS.md`): 0 calls with a 2-D theta
+  among 20,548 wrapper calls from 21 test files, outcome identical to the
+  base run; so no phasic path or test reaches it. User code does: the
+  public parameterized `pmf_from_graph` model called on a 2-D theta
+  without vmap returned one row instead of 64 in 3 of 3 runs and
+  segfaulted in 1. Disposition of the defect itself: PENDING (user
   decision).
 - **N1-N9** → Batch 3 (plant a graph-cache entry), Batch 1 (no huge valid
   rewards; empty Batch 1 expect-change file), Batch 2 (docstring), Batch 4

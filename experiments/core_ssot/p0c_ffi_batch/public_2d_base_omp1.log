@@ -1,0 +1,18 @@
+returned shape (3,) (correct batched: leads with B)
+DONE
+[runcap] exit -11, peak RSS 354 MB, 4s
+returned shape (3,) (correct batched: leads with B)
+DONE
+[runcap] exit 0, peak RSS 315 MB, 3s
+returned shape (3,) (correct batched: leads with B)
+DONE
+[runcap] exit 0, peak RSS 318 MB, 3s
+returned shape (64, 3) (correct batched: leads with B)
+DONE
+[runcap] exit 0, peak RSS 360 MB, 3s
+returned shape (64, 3) (correct batched: leads with B)
+DONE
+[runcap] exit 0, peak RSS 313 MB, 3s
+returned shape (64, 3) (correct batched: leads with B)
+DONE
+[runcap] exit 0, peak RSS 322 MB, 3s
