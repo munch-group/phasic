@@ -1,0 +1,19 @@
+worktree /Users/kmt/phasic/.claude/worktrees/p0c-base; phasic /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py
+CELL direct_valid ok [0.285714, 0.204082, 0.145773, 0.104123]
+CELL direct_invalid_row ok [0.3, 0.21, 0.147, 0.1029]
+CELL direct_negative_reward CRASH exit 245: 
+CELL continuous_misuse RAISE RuntimeError: "Expected vertex with index 1 (state 1) to have outgoing rate <= 1. Is '3'. Are you sure this is a discrete phase-type distribution?"
+CELL mv_valid ok [0.285714, 0.204082, 0.145773]
+CELL mv_invalid_row ok [0.3, 0.21, 0.147]
+CELL mv_negative RAISE XlaRuntimeError: 'INTERNAL: discrete (DPH) reward transform requires non-negative integer rewards; got -1.000000 at index 2'
+CELL mv_nan ok [0.285714, 0.204082, 0.145773]
+CELL mv_intmax_plus CRASH exit 247: 
+CELL mv_posinf SKIPPED (exhausts memory on this tree)
+CELL ffi1d_invalid_row RAISE XlaRuntimeError: "INTERNAL: Expected vertex with index 2 (state 2) to have outgoing rate <= 1. Is '1.5'. Are you sure this is a discrete phase-type distribution?"
+CELL ffi1d_negative RAISE XlaRuntimeError: 'INTERNAL: discrete (DPH) reward transform requires non-negative integer rewards; got -1.000000 at index 2'
+CELL ffi1d_nan ok [0.285714, 0.204082, 0.145773, 3.5, 21.0]
+CELL ffi1d_intmax_plus CRASH exit 247: 
+CELL pybind_invalid_row RAISE XlaRuntimeError: 'INTERNAL: CpuCallback error calling callback: Traceback (most recent call last):\n  File "/Users/kmt/phasic/.claude/worktrees/p0c-derisk/experiments/core_ssot/p0'
+CELL pybind_negative RAISE XlaRuntimeError: 'INTERNAL: CpuCallback error calling callback: Traceback (most recent call last):\n  File "/Users/kmt/phasic/.claude/worktrees/p0c-derisk/experiments/core_ssot/p0'
+CELL pybind_nan ok [0.285714, 0.204082, 0.145773, 3.5, 21.0]
+CELL pybind_intmax_plus CRASH exit 247: 

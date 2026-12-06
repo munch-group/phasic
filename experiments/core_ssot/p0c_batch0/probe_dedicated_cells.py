@@ -37,7 +37,10 @@ def show(name, f):
         out = f()
         print(f"CELL {name} ok {np.round(np.asarray(out, dtype=float).ravel(), 6).tolist()}", flush=True)
     except Exception as e:  # noqa: BLE001 -- the outcome is the data
-        print(f"CELL {name} RAISE {type(e).__name__}: {str(e).strip()[:160]!r}", flush=True)
+        msg = str(e).strip()
+        if "Traceback" in msg:  # a host callback's traceback: report its innermost error line
+            msg = "callback -> " + [ln for ln in msg.splitlines() if ln.strip()][-1].strip()
+        print(f"CELL {name} RAISE {type(e).__name__}: {msg[:200]!r}", flush=True)
 
 
 def direct(invalid, reward_b, reward_a=1):
