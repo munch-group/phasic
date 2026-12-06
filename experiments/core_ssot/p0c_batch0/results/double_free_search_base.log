@@ -1,0 +1,292 @@
+[runcap] rlimit not applied
+TRY p=0.3 u=0.0 q=0.2 r=0.5 R=2 (b row sum 0.7)
+   -> ok V=4
+TRY p=0.3 u=0.0 q=0.2 r=0.5 R=3 (b row sum 0.7)
+   -> ok V=5
+TRY p=0.3 u=0.0 q=0.2 r=0.9 R=2 (b row sum 1.1)
+   -> ok V=4
+TRY p=0.3 u=0.0 q=0.2 r=0.9 R=3 (b row sum 1.1)
+   -> ok V=5
+TRY p=0.3 u=0.0 q=0.2 r=2.0 R=2 (b row sum 2.2)
+   -> ok V=4
+TRY p=0.3 u=0.0 q=0.2 r=2.0 R=3 (b row sum 2.2)
+   -> ok V=5
+TRY p=0.3 u=0.0 q=0.6 r=0.5 R=2 (b row sum 1.1)
+   -> ok V=4
+TRY p=0.3 u=0.0 q=0.6 r=0.5 R=3 (b row sum 1.1)
+   -> ok V=5
+TRY p=0.3 u=0.0 q=0.6 r=0.9 R=2 (b row sum 1.5)
+   -> ok V=4
+TRY p=0.3 u=0.0 q=0.6 r=0.9 R=3 (b row sum 1.5)
+   -> ok V=5
+TRY p=0.3 u=0.0 q=0.6 r=2.0 R=2 (b row sum 2.6)
+   -> ok V=4
+TRY p=0.3 u=0.0 q=0.6 r=2.0 R=3 (b row sum 2.6)
+   -> ok V=5
+TRY p=0.3 u=0.0 q=1.2 r=0.5 R=2 (b row sum 1.7)
+   -> ok V=4
+TRY p=0.3 u=0.0 q=1.2 r=0.5 R=3 (b row sum 1.7)
+   -> ok V=5
+TRY p=0.3 u=0.0 q=1.2 r=0.9 R=2 (b row sum 2.1)
+   -> ok V=4
+TRY p=0.3 u=0.0 q=1.2 r=0.9 R=3 (b row sum 2.1)
+   -> ok V=5
+TRY p=0.3 u=0.0 q=1.2 r=2.0 R=2 (b row sum 3.2)
+   -> ok V=4
+TRY p=0.3 u=0.0 q=1.2 r=2.0 R=3 (b row sum 3.2)
+   -> ok V=5
+TRY p=0.3 u=0.0 q=3.0 r=0.5 R=2 (b row sum 3.5)
+   -> ok V=4
+TRY p=0.3 u=0.0 q=3.0 r=0.5 R=3 (b row sum 3.5)
+   -> ok V=5
+TRY p=0.3 u=0.0 q=3.0 r=0.9 R=2 (b row sum 3.9)
+   -> ok V=4
+TRY p=0.3 u=0.0 q=3.0 r=0.9 R=3 (b row sum 3.9)
+   -> ok V=5
+TRY p=0.3 u=0.0 q=3.0 r=2.0 R=2 (b row sum 5.0)
+   -> ok V=4
+TRY p=0.3 u=0.0 q=3.0 r=2.0 R=3 (b row sum 5.0)
+   -> ok V=5
+TRY p=0.3 u=0.05 q=0.2 r=0.5 R=2 (b row sum 0.7)
+   -> ok V=4
+TRY p=0.3 u=0.05 q=0.2 r=0.5 R=3 (b row sum 0.7)
+   -> ok V=5
+TRY p=0.3 u=0.05 q=0.2 r=0.9 R=2 (b row sum 1.1)
+   -> ok V=4
+TRY p=0.3 u=0.05 q=0.2 r=0.9 R=3 (b row sum 1.1)
+   -> ok V=5
+TRY p=0.3 u=0.05 q=0.2 r=2.0 R=2 (b row sum 2.2)
+   -> ok V=4
+TRY p=0.3 u=0.05 q=0.2 r=2.0 R=3 (b row sum 2.2)
+   -> ok V=5
+TRY p=0.3 u=0.05 q=0.6 r=0.5 R=2 (b row sum 1.1)
+   -> ok V=4
+TRY p=0.3 u=0.05 q=0.6 r=0.5 R=3 (b row sum 1.1)
+   -> ok V=5
+TRY p=0.3 u=0.05 q=0.6 r=0.9 R=2 (b row sum 1.5)
+   -> ok V=4
+TRY p=0.3 u=0.05 q=0.6 r=0.9 R=3 (b row sum 1.5)
+   -> ok V=5
+TRY p=0.3 u=0.05 q=0.6 r=2.0 R=2 (b row sum 2.6)
+   -> ok V=4
+TRY p=0.3 u=0.05 q=0.6 r=2.0 R=3 (b row sum 2.6)
+   -> ok V=5
+TRY p=0.3 u=0.05 q=1.2 r=0.5 R=2 (b row sum 1.7)
+   -> ok V=4
+TRY p=0.3 u=0.05 q=1.2 r=0.5 R=3 (b row sum 1.7)
+   -> ok V=5
+TRY p=0.3 u=0.05 q=1.2 r=0.9 R=2 (b row sum 2.1)
+   -> ok V=4
+TRY p=0.3 u=0.05 q=1.2 r=0.9 R=3 (b row sum 2.1)
+   -> ok V=5
+TRY p=0.3 u=0.05 q=1.2 r=2.0 R=2 (b row sum 3.2)
+   -> ok V=4
+TRY p=0.3 u=0.05 q=1.2 r=2.0 R=3 (b row sum 3.2)
+   -> ok V=5
+TRY p=0.3 u=0.05 q=3.0 r=0.5 R=2 (b row sum 3.5)
+   -> ok V=4
+TRY p=0.3 u=0.05 q=3.0 r=0.5 R=3 (b row sum 3.5)
+   -> ok V=5
+TRY p=0.3 u=0.05 q=3.0 r=0.9 R=2 (b row sum 3.9)
+   -> ok V=4
+TRY p=0.3 u=0.05 q=3.0 r=0.9 R=3 (b row sum 3.9)
+   -> ok V=5
+TRY p=0.3 u=0.05 q=3.0 r=2.0 R=2 (b row sum 5.0)
+   -> ok V=4
+TRY p=0.3 u=0.05 q=3.0 r=2.0 R=3 (b row sum 5.0)
+   -> ok V=5
+TRY p=0.6 u=0.0 q=0.2 r=0.5 R=2 (b row sum 0.7)
+   -> ok V=4
+TRY p=0.6 u=0.0 q=0.2 r=0.5 R=3 (b row sum 0.7)
+   -> ok V=5
+TRY p=0.6 u=0.0 q=0.2 r=0.9 R=2 (b row sum 1.1)
+   -> ok V=4
+TRY p=0.6 u=0.0 q=0.2 r=0.9 R=3 (b row sum 1.1)
+   -> ok V=5
+TRY p=0.6 u=0.0 q=0.2 r=2.0 R=2 (b row sum 2.2)
+   -> ok V=4
+TRY p=0.6 u=0.0 q=0.2 r=2.0 R=3 (b row sum 2.2)
+   -> ok V=5
+TRY p=0.6 u=0.0 q=0.6 r=0.5 R=2 (b row sum 1.1)
+   -> ok V=4
+TRY p=0.6 u=0.0 q=0.6 r=0.5 R=3 (b row sum 1.1)
+   -> ok V=5
+TRY p=0.6 u=0.0 q=0.6 r=0.9 R=2 (b row sum 1.5)
+   -> ok V=4
+TRY p=0.6 u=0.0 q=0.6 r=0.9 R=3 (b row sum 1.5)
+   -> ok V=5
+TRY p=0.6 u=0.0 q=0.6 r=2.0 R=2 (b row sum 2.6)
+   -> ok V=4
+TRY p=0.6 u=0.0 q=0.6 r=2.0 R=3 (b row sum 2.6)
+   -> ok V=5
+TRY p=0.6 u=0.0 q=1.2 r=0.5 R=2 (b row sum 1.7)
+   -> ok V=4
+TRY p=0.6 u=0.0 q=1.2 r=0.5 R=3 (b row sum 1.7)
+   -> ok V=5
+TRY p=0.6 u=0.0 q=1.2 r=0.9 R=2 (b row sum 2.1)
+   -> ok V=4
+TRY p=0.6 u=0.0 q=1.2 r=0.9 R=3 (b row sum 2.1)
+   -> ok V=5
+TRY p=0.6 u=0.0 q=1.2 r=2.0 R=2 (b row sum 3.2)
+   -> ok V=4
+TRY p=0.6 u=0.0 q=1.2 r=2.0 R=3 (b row sum 3.2)
+   -> ok V=5
+TRY p=0.6 u=0.0 q=3.0 r=0.5 R=2 (b row sum 3.5)
+   -> ok V=4
+TRY p=0.6 u=0.0 q=3.0 r=0.5 R=3 (b row sum 3.5)
+   -> ok V=5
+TRY p=0.6 u=0.0 q=3.0 r=0.9 R=2 (b row sum 3.9)
+   -> ok V=4
+TRY p=0.6 u=0.0 q=3.0 r=0.9 R=3 (b row sum 3.9)
+   -> ok V=5
+TRY p=0.6 u=0.0 q=3.0 r=2.0 R=2 (b row sum 5.0)
+   -> ok V=4
+TRY p=0.6 u=0.0 q=3.0 r=2.0 R=3 (b row sum 5.0)
+   -> ok V=5
+TRY p=0.6 u=0.05 q=0.2 r=0.5 R=2 (b row sum 0.7)
+   -> ok V=4
+TRY p=0.6 u=0.05 q=0.2 r=0.5 R=3 (b row sum 0.7)
+   -> ok V=5
+TRY p=0.6 u=0.05 q=0.2 r=0.9 R=2 (b row sum 1.1)
+   -> ok V=4
+TRY p=0.6 u=0.05 q=0.2 r=0.9 R=3 (b row sum 1.1)
+   -> ok V=5
+TRY p=0.6 u=0.05 q=0.2 r=2.0 R=2 (b row sum 2.2)
+   -> ok V=4
+TRY p=0.6 u=0.05 q=0.2 r=2.0 R=3 (b row sum 2.2)
+   -> ok V=5
+TRY p=0.6 u=0.05 q=0.6 r=0.5 R=2 (b row sum 1.1)
+   -> ok V=4
+TRY p=0.6 u=0.05 q=0.6 r=0.5 R=3 (b row sum 1.1)
+   -> ok V=5
+TRY p=0.6 u=0.05 q=0.6 r=0.9 R=2 (b row sum 1.5)
+   -> ok V=4
+TRY p=0.6 u=0.05 q=0.6 r=0.9 R=3 (b row sum 1.5)
+   -> ok V=5
+TRY p=0.6 u=0.05 q=0.6 r=2.0 R=2 (b row sum 2.6)
+   -> ok V=4
+TRY p=0.6 u=0.05 q=0.6 r=2.0 R=3 (b row sum 2.6)
+   -> ok V=5
+TRY p=0.6 u=0.05 q=1.2 r=0.5 R=2 (b row sum 1.7)
+   -> ok V=4
+TRY p=0.6 u=0.05 q=1.2 r=0.5 R=3 (b row sum 1.7)
+   -> ok V=5
+TRY p=0.6 u=0.05 q=1.2 r=0.9 R=2 (b row sum 2.1)
+   -> ok V=4
+TRY p=0.6 u=0.05 q=1.2 r=0.9 R=3 (b row sum 2.1)
+   -> ok V=5
+TRY p=0.6 u=0.05 q=1.2 r=2.0 R=2 (b row sum 3.2)
+   -> ok V=4
+TRY p=0.6 u=0.05 q=1.2 r=2.0 R=3 (b row sum 3.2)
+   -> ok V=5
+TRY p=0.6 u=0.05 q=3.0 r=0.5 R=2 (b row sum 3.5)
+   -> ok V=4
+TRY p=0.6 u=0.05 q=3.0 r=0.5 R=3 (b row sum 3.5)
+   -> ok V=5
+TRY p=0.6 u=0.05 q=3.0 r=0.9 R=2 (b row sum 3.9)
+   -> ok V=4
+TRY p=0.6 u=0.05 q=3.0 r=0.9 R=3 (b row sum 3.9)
+   -> ok V=5
+TRY p=0.6 u=0.05 q=3.0 r=2.0 R=2 (b row sum 5.0)
+   -> ok V=4
+TRY p=0.6 u=0.05 q=3.0 r=2.0 R=3 (b row sum 5.0)
+   -> ok V=5
+TRY p=0.9 u=0.0 q=0.2 r=0.5 R=2 (b row sum 0.7)
+   -> ok V=4
+TRY p=0.9 u=0.0 q=0.2 r=0.5 R=3 (b row sum 0.7)
+   -> ok V=5
+TRY p=0.9 u=0.0 q=0.2 r=0.9 R=2 (b row sum 1.1)
+   -> ok V=4
+TRY p=0.9 u=0.0 q=0.2 r=0.9 R=3 (b row sum 1.1)
+   -> ok V=5
+TRY p=0.9 u=0.0 q=0.2 r=2.0 R=2 (b row sum 2.2)
+   -> ok V=4
+TRY p=0.9 u=0.0 q=0.2 r=2.0 R=3 (b row sum 2.2)
+   -> ok V=5
+TRY p=0.9 u=0.0 q=0.6 r=0.5 R=2 (b row sum 1.1)
+   -> ok V=4
+TRY p=0.9 u=0.0 q=0.6 r=0.5 R=3 (b row sum 1.1)
+   -> ok V=5
+TRY p=0.9 u=0.0 q=0.6 r=0.9 R=2 (b row sum 1.5)
+   -> ok V=4
+TRY p=0.9 u=0.0 q=0.6 r=0.9 R=3 (b row sum 1.5)
+   -> ok V=5
+TRY p=0.9 u=0.0 q=0.6 r=2.0 R=2 (b row sum 2.6)
+   -> ok V=4
+TRY p=0.9 u=0.0 q=0.6 r=2.0 R=3 (b row sum 2.6)
+   -> ok V=5
+TRY p=0.9 u=0.0 q=1.2 r=0.5 R=2 (b row sum 1.7)
+   -> ok V=4
+TRY p=0.9 u=0.0 q=1.2 r=0.5 R=3 (b row sum 1.7)
+   -> ok V=5
+TRY p=0.9 u=0.0 q=1.2 r=0.9 R=2 (b row sum 2.1)
+   -> ok V=4
+TRY p=0.9 u=0.0 q=1.2 r=0.9 R=3 (b row sum 2.1)
+   -> ok V=5
+TRY p=0.9 u=0.0 q=1.2 r=2.0 R=2 (b row sum 3.2)
+   -> ok V=4
+TRY p=0.9 u=0.0 q=1.2 r=2.0 R=3 (b row sum 3.2)
+   -> ok V=5
+TRY p=0.9 u=0.0 q=3.0 r=0.5 R=2 (b row sum 3.5)
+   -> ok V=4
+TRY p=0.9 u=0.0 q=3.0 r=0.5 R=3 (b row sum 3.5)
+   -> ok V=5
+TRY p=0.9 u=0.0 q=3.0 r=0.9 R=2 (b row sum 3.9)
+   -> ok V=4
+TRY p=0.9 u=0.0 q=3.0 r=0.9 R=3 (b row sum 3.9)
+   -> ok V=5
+TRY p=0.9 u=0.0 q=3.0 r=2.0 R=2 (b row sum 5.0)
+   -> ok V=4
+TRY p=0.9 u=0.0 q=3.0 r=2.0 R=3 (b row sum 5.0)
+   -> ok V=5
+TRY p=0.9 u=0.05 q=0.2 r=0.5 R=2 (b row sum 0.7)
+   -> ok V=4
+TRY p=0.9 u=0.05 q=0.2 r=0.5 R=3 (b row sum 0.7)
+   -> ok V=5
+TRY p=0.9 u=0.05 q=0.2 r=0.9 R=2 (b row sum 1.1)
+   -> ok V=4
+TRY p=0.9 u=0.05 q=0.2 r=0.9 R=3 (b row sum 1.1)
+   -> ok V=5
+TRY p=0.9 u=0.05 q=0.2 r=2.0 R=2 (b row sum 2.2)
+   -> ok V=4
+TRY p=0.9 u=0.05 q=0.2 r=2.0 R=3 (b row sum 2.2)
+   -> ok V=5
+TRY p=0.9 u=0.05 q=0.6 r=0.5 R=2 (b row sum 1.1)
+   -> ok V=4
+TRY p=0.9 u=0.05 q=0.6 r=0.5 R=3 (b row sum 1.1)
+   -> ok V=5
+TRY p=0.9 u=0.05 q=0.6 r=0.9 R=2 (b row sum 1.5)
+   -> ok V=4
+TRY p=0.9 u=0.05 q=0.6 r=0.9 R=3 (b row sum 1.5)
+   -> ok V=5
+TRY p=0.9 u=0.05 q=0.6 r=2.0 R=2 (b row sum 2.6)
+   -> ok V=4
+TRY p=0.9 u=0.05 q=0.6 r=2.0 R=3 (b row sum 2.6)
+   -> ok V=5
+TRY p=0.9 u=0.05 q=1.2 r=0.5 R=2 (b row sum 1.7)
+   -> ok V=4
+TRY p=0.9 u=0.05 q=1.2 r=0.5 R=3 (b row sum 1.7)
+   -> ok V=5
+TRY p=0.9 u=0.05 q=1.2 r=0.9 R=2 (b row sum 2.1)
+   -> ok V=4
+TRY p=0.9 u=0.05 q=1.2 r=0.9 R=3 (b row sum 2.1)
+   -> ok V=5
+TRY p=0.9 u=0.05 q=1.2 r=2.0 R=2 (b row sum 3.2)
+   -> ok V=4
+TRY p=0.9 u=0.05 q=1.2 r=2.0 R=3 (b row sum 3.2)
+   -> ok V=5
+TRY p=0.9 u=0.05 q=3.0 r=0.5 R=2 (b row sum 3.5)
+   -> ok V=4
+TRY p=0.9 u=0.05 q=3.0 r=0.5 R=3 (b row sum 3.5)
+   -> ok V=5
+TRY p=0.9 u=0.05 q=3.0 r=0.9 R=2 (b row sum 3.9)
+   -> ok V=4
+TRY p=0.9 u=0.05 q=3.0 r=0.9 R=3 (b row sum 3.9)
+   -> ok V=5
+TRY p=0.9 u=0.05 q=3.0 r=2.0 R=2 (b row sum 5.0)
+   -> ok V=4
+TRY p=0.9 u=0.05 q=3.0 r=2.0 R=3 (b row sum 5.0)
+   -> ok V=5
+SUMMARY
+144  ok   e.g. p=0.3 u=0.0 q=0.2 r=0.5 R=2 (b row sum 0.7)
+[runcap] exit 0, peak RSS 284 MB, 4s
