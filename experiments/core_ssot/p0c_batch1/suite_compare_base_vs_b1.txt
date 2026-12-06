@@ -1,0 +1,42 @@
+source of baseline (/Users/kmt/phasic/.gate_p0c_base/source.txt):
+    record: start 2026-12-06T01:44:37Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0c-base
+    commit: d13ec65021ef0132c102d596779dd881fef2b772
+    branch: (detached)
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:a9b7a427383e9df4 (63 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    record: end 2026-12-06T03:02:44Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0c-base
+    commit: d13ec65021ef0132c102d596779dd881fef2b772
+    branch: (detached)
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:a9b7a427383e9df4 (63 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    unchanged since start
+source of candidate (/Users/kmt/phasic/.gate_p0c_b1/source.txt):
+    record: start 2026-12-06T11:24:10Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes
+    commit: 442b25de8c6178c998a0f03b85be19f1da909e07
+    branch: refactor/p0c-core-fixes
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:e33a3e94ec4e25dd (63 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    record: end 2026-12-06T12:39:57Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes
+    commit: 2e877a58ab57115d909b6187203b49e0067a0c12
+    branch: refactor/p0c-core-fixes
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:e33a3e94ec4e25dd (63 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    changed since start: commit
+expected changes that happened: 0 of 0 listed
+baseline : 3399 passed, 0 failed/error, 85 skipped, 28 xfailed, 3512 total, 209 files
+candidate: 3486 passed, 0 failed/error, 85 skipped, 28 xfailed, 3599 total, 213 files
+new tests: 87 (in files: ['tests/pytest/test_cpp_api_assignment.py', 'tests/pytest/test_ffi_explicit_batch.py', 'tests/pytest/test_g5_api_fingerprint.py', 'tests/pytest/test_p0c_native_fixes.py'])
+test time: baseline 65.2 min, candidate 64.3 min
+GATE PASS

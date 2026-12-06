@@ -1,0 +1,213 @@
+tests/pytest/inference/test_d4_conditioning_pin.py	0	3 passed in 0.80s
+tests/pytest/inference/test_disk_param_cache.py	0	6 passed in 22.23s
+tests/pytest/inference/test_epoch_model.py	0	7 passed, 7 warnings in 37.28s
+tests/pytest/inference/test_exact_grad_callback_mode.py	0	13 passed, 1 deselected in 5.13s
+tests/pytest/inference/test_exact_grad_daisy_final.py	0	11 passed, 2 warnings in 12.78s
+tests/pytest/inference/test_exact_grad_discrete.py	0	12 passed in 4.39s
+tests/pytest/inference/test_exact_grad_formula_mode.py	0	14 passed, 1 deselected in 4.00s
+tests/pytest/inference/test_exact_grad_joint_index.py	0	17 passed, 174 warnings in 2.98s
+tests/pytest/inference/test_exact_grad_joint_index_baked.py	0	16 passed, 3 warnings in 2.22s
+tests/pytest/inference/test_exact_grad_log_weight_mode.py	0	9 passed, 45 warnings in 4.44s
+tests/pytest/inference/test_exact_grad_multivariate_kwarg.py	0	8 passed, 1 warning in 1.72s
+tests/pytest/inference/test_exact_grad_rewards.py	0	12 passed, 1 warning in 3.91s
+tests/pytest/inference/test_fd_gradient_mixed_scale.py	0	8 passed, 2 warnings in 2.15s
+tests/pytest/inference/test_hierarchical_graph.py	0	10 passed, 7 skipped, 12 warnings in 0.09s
+tests/pytest/inference/test_hpd.py	0	11 passed, 14 warnings in 0.04s
+tests/pytest/inference/test_hpd_naming.py	0	34 passed in 39.65s
+tests/pytest/inference/test_jax_integration.py	0	26 skipped in 0.06s
+tests/pytest/inference/test_log_lik_from_pmf.py	0	4 passed in 1.46s
+tests/pytest/inference/test_log_likelihood_zero_inflated.py	0	3 passed in 7.78s
+tests/pytest/inference/test_log_prob_unified_bit_identity.py	0	6 passed in 10.22s
+tests/pytest/inference/test_lrt_at.py	0	6 passed, 16 warnings in 137.70s (0:02:17)
+tests/pytest/inference/test_manual_vs_trace_graph.py	0	3 passed, 4 warnings in 0.03s
+tests/pytest/inference/test_mcmc_accuracy.py	0	6 passed, 13 warnings in 215.19s (0:03:35)
+tests/pytest/inference/test_model_selection.py	0	34 passed, 76 warnings in 1090.34s (0:18:10)
+tests/pytest/inference/test_moments_from_graph_vmap.py	0	5 skipped in 0.03s
+tests/pytest/inference/test_multivariate.py	0	10 passed, 2 skipped, 10 warnings in 6.65s
+tests/pytest/inference/test_multivariate_correctness.py	0	5 passed in 0.04s
+tests/pytest/inference/test_multivariate_length1.py	0	2 passed, 2 warnings in 0.04s
+tests/pytest/inference/test_nan_observations_correctness.py	0	3 passed in 124.87s (0:02:04)
+tests/pytest/inference/test_notebook_multivar_reproduction.py	0	1 passed in 17.98s
+tests/pytest/inference/test_optax_integration.py	0	18 passed in 1.08s
+tests/pytest/inference/test_optimized_joint_index.py	0	1 passed, 1 warning in 0.30s
+tests/pytest/inference/test_optimizer_schedules.py	0	23 passed in 0.57s
+tests/pytest/inference/test_persistent_graph_cache.py	0	5 passed, 1 skipped in 0.22s
+tests/pytest/inference/test_plot_ci.py	0	18 passed, 810 warnings in 13.99s
+tests/pytest/inference/test_preconditioning.py	0	31 passed, 41 warnings in 25.33s
+tests/pytest/inference/test_probability_preconditioner.py	0	6 passed, 3 warnings in 2.86s
+tests/pytest/inference/test_rewards_support.py	0	3 passed in 0.26s
+tests/pytest/inference/test_scc_api.py	0	9 passed, 1 skipped in 0.04s
+tests/pytest/inference/test_self_loop_correction.py	0	3 passed, 27 warnings in 0.03s
+tests/pytest/inference/test_svgd_api_parity.py	0	3 passed in 6.84s
+tests/pytest/inference/test_svgd_correctness.py	0	4 passed, 1 xfailed, 16 warnings in 208.81s (0:03:28)
+tests/pytest/inference/test_svgd_exact_final_grad_kwarg.py	0	19 passed, 27 warnings in 23.19s
+tests/pytest/inference/test_svgd_exact_grad_kwarg.py	0	16 passed, 12 warnings in 13.65s
+tests/pytest/inference/test_svgd_exact_moment_grad_kwarg.py	0	7 passed, 3 skipped, 3 warnings in 10.19s
+tests/pytest/inference/test_svgd_exact_moment_grad_rewards.py	0	3 passed, 15 warnings in 26.96s
+tests/pytest/inference/test_svgd_exposure.py	0	17 passed, 19 warnings in 391.37s (0:06:31)
+tests/pytest/inference/test_trace_both_versions.py	0	5 passed, 5 warnings in 0.05s
+tests/pytest/inference/test_trace_jax_compat.py	0	17 passed, 8 skipped in 7.95s
+tests/pytest/inference/test_trace_rewards.py	0	5 passed in 0.38s
+tests/pytest/inference/test_trace_rewards_simple.py	0	2 passed, 2 warnings in 0.03s
+tests/pytest/inference/test_trace_simple_comparison.py	0	3 passed, 3 warnings in 0.03s
+tests/pytest/inference/test_trace_stitching.py	0	2 passed, 1 xfailed in 0.57s
+tests/pytest/inference/test_trace_vs_direct.py	0	15 passed, 10 xfailed in 0.25s
+tests/pytest/inference/test_zero_inflated_cdf_zero.py	0	3 passed in 3.82s
+tests/pytest/test_aux_vertex_constant.py	0	7 passed in 0.04s
+tests/pytest/test_beta_prior.py	0	12 passed, 2 warnings in 16.18s
+tests/pytest/test_betaprior_transform_consistency.py	0	41 passed, 3 deselected, 5 warnings in 183.88s (0:03:03)
+tests/pytest/test_bffg.py	0	13 passed in 0.46s
+tests/pytest/test_bffg_accuracy.py	0	6 passed, 1 deselected in 0.83s
+tests/pytest/test_c_core_fixes.py	0	3 passed, 4 warnings in 0.04s
+tests/pytest/test_c_trace_reload_param.py	0	2 passed in 0.03s
+tests/pytest/test_cache_module.py	0	9 passed, 1 warning in 0.06s
+tests/pytest/test_callback_svgd_kwarg.py	0	7 passed, 8 warnings in 12.36s
+tests/pytest/test_clone_structure.py	0	9 passed, 1 warning in 0.03s
+tests/pytest/test_concurrent_param_pmf.py	0	2 passed, 1 skipped, 4 warnings in 0.05s
+tests/pytest/test_config_conflicts.py	0	16 passed in 0.06s
+tests/pytest/test_config_scc_controls.py	0	23 passed in 0.06s
+tests/pytest/test_configure_context.py	0	10 passed in 0.04s
+tests/pytest/test_constant_parameterized_consistency.py	0	93 passed, 2 warnings in 6.02s
+tests/pytest/test_cpp_add_epoch_lossless.py	0	12 passed, 3 warnings in 5.57s
+tests/pytest/test_cpp_api_assignment.py	0	7 passed in 17.56s
+tests/pytest/test_cpp_from_callback.py	0	5 passed, 3 warnings in 4.90s
+tests/pytest/test_daisy_chain_c_path.py	0	35 passed, 1 skipped, 40 warnings in 14.18s
+tests/pytest/test_daisy_chain_svgd_kernel.py	0	3 passed in 31.70s
+tests/pytest/test_discrete_moments_and_reward.py	0	27 passed in 0.62s
+tests/pytest/test_discrete_row_sum.py	0	64 passed in 8.16s
+tests/pytest/test_disk_param_cache_save_load.py	0	8 passed, 16 warnings in 0.04s
+tests/pytest/test_distr_contexts.py	0	1 passed in 0.02s
+tests/pytest/test_edge_array_capacity.py	0	40 passed in 0.06s
+tests/pytest/test_elimination_trace.py	0	1 passed in 0.02s
+tests/pytest/test_epoch_context.py	0	17 passed, 2 skipped, 32 warnings in 0.26s
+tests/pytest/test_epoch_default_prior.py	0	16 passed, 14 warnings in 16.68s
+tests/pytest/test_epoch_layout_notice.py	0	14 passed in 8.72s
+tests/pytest/test_epoch_normalization.py	0	17 passed in 10.37s
+tests/pytest/test_epoch_sojourn_finalread.py	0	14 passed, 13 warnings in 6.52s
+tests/pytest/test_event_rate_coefficient.py	0	16 passed in 0.49s
+tests/pytest/test_exposure_daisy_chain.py	0	16 passed, 19 warnings in 17.27s
+tests/pytest/test_fd_domain_steps.py	0	235 passed, 4 warnings in 104.74s (0:01:44)
+tests/pytest/test_fd_domain_steps_batch2.py	0	62 passed, 18 warnings in 59.32s
+tests/pytest/test_ffi.py	0	14 passed in 0.61s
+tests/pytest/test_ffi_explicit_batch.py	0	44 passed in 2.50s
+tests/pytest/test_ffi_multi_process.py	0	11 passed in 0.40s
+tests/pytest/test_ffi_stale_graph_cache.py	0	1 passed in 4.25s
+tests/pytest/test_ffi_vmap_broadcast.py	0	2 passed in 0.17s
+tests/pytest/test_fixed_values_exact.py	0	78 passed, 38 warnings in 94.40s (0:01:34)
+tests/pytest/test_from_serialized_find_vertex.py	0	4 passed, 4 warnings in 0.12s
+tests/pytest/test_g5_api_fingerprint.py	0	2 passed in 19.30s
+tests/pytest/test_gamma_prior.py	0	29 passed in 22.82s
+tests/pytest/test_gate_conditioned_samplers.py	0	3 passed, 1 xfailed in 3.86s
+tests/pytest/test_gate_daisy_chain_joint_probs.py	0	3 passed, 1 warning in 0.68s
+tests/pytest/test_gate_discretize_cpp.py	0	70 passed, 1 skipped in 0.12s
+tests/pytest/test_gate_discretize_pins.py	0	63 passed in 0.08s
+tests/pytest/test_gate_elimination_bit_identity.py	0	6 passed, 6 xfailed in 0.19s
+tests/pytest/test_gate_ffi_vs_pybind.py	0	10 passed in 0.19s
+tests/pytest/test_gate_moments_3way.py	0	3 passed, 1 skipped, 8 warnings in 0.07s
+tests/pytest/test_gate_persistent_graph_reuse.py	0	4 passed in 0.15s
+tests/pytest/test_gate_r14_determinism.py	0	53 passed in 24.96s
+tests/pytest/test_gate_scc_ordering.py	0	6 passed, 2 xfailed in 0.12s
+tests/pytest/test_gate_serialize_roundtrip.py	0	3 passed in 0.03s
+tests/pytest/test_gate_svgd_seams.py	0	9 passed in 0.69s
+tests/pytest/test_gate_trace_ffi_equivalence.py	0	11 skipped in 0.03s
+tests/pytest/test_gate_weight_formula_conformance.py	0	30 passed, 2 xfailed in 0.15s
+tests/pytest/test_gauss_prior_truncation.py	0	27 passed in 12.52s
+tests/pytest/test_graph.py	0	114 passed, 3 skipped in 0.16s
+tests/pytest/test_graph_cache.py	0	19 passed, 7 warnings in 0.07s
+tests/pytest/test_graph_cache_key.py	0	121 passed in 60.97s (0:01:00)
+tests/pytest/test_graph_discretize.py	0	2 passed in 0.03s
+tests/pytest/test_graph_rewards.py	0	7 passed in 0.03s
+tests/pytest/test_heap_perturb_selftest.py	0	4 passed in 0.09s
+tests/pytest/test_hex_grid_adjacency.py	0	5 passed in 1.07s
+tests/pytest/test_hierar_elimination_env.py	0	31 passed in 0.05s
+tests/pytest/test_import_cache_traversal.py	0	4 passed in 0.04s
+tests/pytest/test_index_to_props_class_cache.py	0	3 passed in 0.03s
+tests/pytest/test_jax_cache.py	0	1 passed in 0.02s
+tests/pytest/test_joint_degenerate_outcomes.py	0	7 passed in 0.65s
+tests/pytest/test_joint_derived_graph_table.py	0	5 passed in 0.46s
+tests/pytest/test_joint_index_callback.py	0	3 passed, 1 warning in 0.21s
+tests/pytest/test_joint_outcome_count.py	0	8 passed in 0.56s
+tests/pytest/test_joint_prob_table_continuous.py	0	23 passed in 0.47s
+tests/pytest/test_joint_prob_tot_cap.py	0	28 passed in 1.13s
+tests/pytest/test_joint_reward_only_required.py	0	20 passed in 0.47s
+tests/pytest/test_joint_reward_rates_callback.py	0	21 passed in 0.45s
+tests/pytest/test_likelihood_correctness.py	0	9 passed, 2 xfailed in 5.10s
+tests/pytest/test_mcmc.py	5	no tests ran in 0.02s
+tests/pytest/test_method_of_moments.py	0	39 passed, 51 warnings in 33.51s
+tests/pytest/test_model_memory.py	0	10 passed in 17.81s
+tests/pytest/test_modeling_compose.py	0	26 passed, 7 warnings in 1.38s
+tests/pytest/test_modeling_epoch.py	0	1 passed in 0.02s
+tests/pytest/test_modeling_joint_prob.py	0	1 passed in 0.02s
+tests/pytest/test_mpfr_a_consumer.py	0	16 passed in 0.04s
+tests/pytest/test_notebook_model_recovery.py	0	16 passed, 5 deselected, 2 xfailed, 4 warnings in 136.57s (0:02:16)
+tests/pytest/test_omp_exception_safety.py	0	9 passed in 20.09s
+tests/pytest/test_omp_threads.py	0	12 passed in 25.47s
+tests/pytest/test_p0c_native_fixes.py	0	34 passed in 0.62s
+tests/pytest/test_parallel_elimination_weight_modes.py	0	10 passed in 0.04s
+tests/pytest/test_param_compute_graph_cache_survives.py	0	4 passed, 114 warnings in 0.03s
+tests/pytest/test_pickle_cache_trust.py	0	6 passed in 0.04s
+tests/pytest/test_plot_epoch_true_theta.py	0	10 passed, 3 warnings in 4.80s
+tests/pytest/test_plot_scc_decomposition.py	0	14 passed in 0.12s
+tests/pytest/test_prior_fallback_raises.py	0	5 passed, 1 warning in 0.55s
+tests/pytest/test_probmatch_input_check.py	0	6 passed in 0.53s
+tests/pytest/test_profile.py	0	9 passed in 0.46s
+tests/pytest/test_ptd_err_no_leak.py	0	3 passed in 0.03s
+tests/pytest/test_pull_push_cache.py	0	15 passed in 0.69s
+tests/pytest/test_refine_respects_fixed.py	0	2 passed in 0.77s
+tests/pytest/test_reward_transform_discrete_flag.py	0	3 passed in 0.03s
+tests/pytest/test_reward_transform_idempotent.py	0	5 passed, 3 warnings in 0.03s
+tests/pytest/test_reward_validation.py	0	23 passed in 17.42s
+tests/pytest/test_sampling_conditioned.py	0	11 passed, 2 warnings in 0.04s
+tests/pytest/test_scc_compose.py	0	32 passed in 0.06s
+tests/pytest/test_scc_compose_telemetry.py	0	17 passed in 0.05s
+tests/pytest/test_scc_controls.py	0	13 passed in 0.05s
+tests/pytest/test_scc_parallelism_smoke.py	0	4 passed in 1.32s
+tests/pytest/test_scc_prc_cache.py	0	14 passed in 0.28s
+tests/pytest/test_scc_prc_corrupt_cache.py	0	3 passed in 0.03s
+tests/pytest/test_scc_prc_external.py	0	10 passed, 1 xfailed in 0.13s
+tests/pytest/test_secure_artifact_dir.py	0	1 passed in 0.03s
+tests/pytest/test_seeding_design.py	0	9 passed in 7.54s
+tests/pytest/test_serialize_constant_roundtrip.py	0	14 passed in 0.10s
+tests/pytest/test_serialize_is_aux.py	0	11 passed in 0.04s
+tests/pytest/test_slurm_cpu_count.py	0	6 passed in 0.04s
+tests/pytest/test_slurm_multi_node_ffi.py	0	10 skipped in 0.03s
+tests/pytest/test_slurm_wp1_cache_dir.py	0	8 passed in 0.05s
+tests/pytest/test_slurm_wp2_orchestrator.py	0	16 passed in 0.05s
+tests/pytest/test_slurm_wp3_worker.py	0	9 passed in 2.24s
+tests/pytest/test_slurm_wp4_serialize.py	0	10 passed in 0.05s
+tests/pytest/test_slurm_wp5_sbatch.py	0	10 passed in 15.40s
+tests/pytest/test_slurm_wp6_distributed.py	0	8 passed in 62.94s (0:01:02)
+tests/pytest/test_sojourn_subset_adjoint.py	0	20 passed, 20 warnings in 0.52s
+tests/pytest/test_state_indexing.py	0	39 passed in 0.09s
+tests/pytest/test_svgd.py	5	no tests ran in 0.03s
+tests/pytest/test_svgd_assumptions.py	0	7 passed, 5 warnings in 7.19s
+tests/pytest/test_svgd_config.py	0	66 passed, 32 warnings in 0.13s
+tests/pytest/test_svgd_divergence_robustness.py	0	8 passed in 111.31s (0:01:51)
+tests/pytest/test_svgd_effective_options_view.py	0	14 passed in 0.42s
+tests/pytest/test_svgd_fixed_fd_skip.py	0	3 passed in 1.53s
+tests/pytest/test_svgd_no_shared_compiled_grad.py	0	17 passed, 1 warning in 39.69s
+tests/pytest/test_svgd_strategy_config.py	0	7 passed in 0.03s
+tests/pytest/test_svgd_tied_export.py	0	8 passed, 12 warnings in 6.18s
+tests/pytest/test_synthetic_scc_graph.py	0	260 passed in 0.23s
+tests/pytest/test_synthetic_scc_guard.py	0	8 passed in 0.04s
+tests/pytest/test_synthetic_scc_hash_invariance.py	0	17 passed in 0.04s
+tests/pytest/test_theta_layout.py	0	17 passed in 0.05s
+tests/pytest/test_theta_mean_constrained.py	0	4 passed, 4 warnings in 5.57s
+tests/pytest/test_thread_local_teardown.py	0	1 passed in 2.35s
+tests/pytest/test_toy_regression.py	0	26 passed in 0.05s
+tests/pytest/test_trace_cache.py	0	11 passed, 1 skipped, 7 warnings in 0.05s
+tests/pytest/test_trace_recording.py	5	no tests ran in 0.02s
+tests/pytest/test_update_ipv_c_path.py	0	13 passed in 0.04s
+tests/pytest/test_update_weights_invalidation.py	0	4 passed, 12 warnings in 0.03s
+tests/pytest/test_utilities_integration.py	0	35 passed in 3.90s
+tests/pytest/test_vertex_is_aux_init.py	0	1 passed in 2.25s
+tests/pytest/test_weight_formula_cpath.py	0	12 passed in 0.04s
+tests/pytest/test_weight_formula_daisy.py	0	8 passed, 27 warnings in 12.38s
+tests/pytest/test_weight_formula_kwarg.py	0	11 passed, 5 warnings in 12.05s
+tests/pytest/test_weight_formula_parser.py	0	55 passed in 0.07s
+tests/pytest/test_weight_formula_residual.py	0	4 passed in 0.03s
+tests/pytest/test_weight_formula_svgd.py	0	11 passed in 23.31s
+tests/pytest/test_weight_formula_theta_dim.py	0	14 passed in 11.77s
+tests/pytest/test_weight_mode_probe_and_guards.py	0	8 passed, 1 skipped in 0.18s
+tests/pytest/test_weight_state_propagation.py	0	3 passed in 0.03s
+tests/pytest/test_widen_layout.py	0	4 passed in 0.03s
