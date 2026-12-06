@@ -1,7 +1,8 @@
 # Refactor phase 0c: cheap core fixes
 
 **Status: v6, 2026-12-06. Review PASSED (round 5: 0 blockers, 0 majors);
-not yet signed off by the user. No library code changed.** Five
+SIGNED OFF by the user 2026-12-06 (all ten recommendations, D-1 .. D-10
+option (a)). No library code changed yet.** Five
 adversarial review rounds (Opus): round 1 of v1 at `b513683a` (CHANGES
 REQUIRED, 1 blocker, 6 majors, 15 minors); round 2 of v2 at `e10b11c6`
 (CHANGES REQUIRED, 0 blockers, 3 majors, 10 minors; the pointer-member
@@ -13,7 +14,8 @@ grid's tip run had no JIT sources); round 5 of v5 at `c685233f`, narrow,
 round-4 changes only (PASS, 0 blockers, 0 majors, 2 minors). All folded in
 (§12; v6 adds only round 5's two minors and its implementer note); reports
 `experiments/core_ssot/p0c_review{1,2,3,4,5}/REPORT.md`. Decisions D-1 .. D-10
-(§5) are open for the user.
+(§5): all option (a), user sign-off 2026-12-06 ("yes, approve all
+recommendations").
 
 **Read first: decision D-2 (the `phasic::Vertex` copy-assignment fix).**
 Review 1 found that v1's fix (`graph = o.graph;`, the same line `Edge` uses)
@@ -656,7 +658,8 @@ same-version exchange; phase 5 owns the schema). The graph cache wraps the
 
 ## 5. Decisions for the user
 
-Each with options; the recommendation first.
+Each with options; the recommendation first. **Decided 2026-12-06: option
+(a) for every decision, D-1 .. D-10 (user sign-off).**
 
 - **D-1 Factorial fix scope (OI-088).** (a) Fix both factorials (pybind
   wrong from k = 13; C++ API wrong from k = 21, from k = 13 on Windows)
