@@ -1,5 +1,6 @@
 """usage: compare.py <baseline_dir> <candidate_dir> [--new-file F ...] [--ack-unusable F ...]
-                  [--subset] [--allow-change NODEID ...]
+                  [--subset] [--allow-change NODEID ...] [--xfail-class]
+                  [--expect-change FILE]
 
 Per-test outcome comparison of two run_suite.sh runs (reruns via rerun.sh).
 Versioned successor of gate_compare.py (phase 0a, plan §2.1, §11.4); its PASS/FAIL
@@ -9,6 +10,21 @@ logic is unchanged, apart from two options:
  - --allow-change NODEID: a listed, approved outcome change of that test
    (passed -> not passed, new test not passing, or disappeared) is reported as
    "allowed change" instead of failing the gate.
+Two further options (refactor phase 0c, Batch 0.0,
+plans-and-findings/core-ssot-p0c-core-fixes-plan.md):
+ - --xfail-class: an expected failure (junit <skipped type="pytest.xfail">)
+   is its own outcome "xfailed" instead of "skipped". Without it every
+   comparison is unchanged.
+ - --expect-change FILE: the exact-match rule. Turns --xfail-class on and
+   refuses to run together with --allow-change. FILE has one change per line,
+   TAB-separated: ID<TAB>FROM<TAB>TO, where ID is this tool's junit
+   "classname::name" id (ids may contain spaces) and FROM/TO are passed,
+   failed, error, skipped, xfailed or absent; blank lines and lines starting
+   with # are ignored. Every outcome change of a test, except a new test that
+   passes (absent -> passed) and tests of files unusable on either side, must
+   be listed with its exact FROM and TO, or the gate FAILS; a listed change
+   that does not happen also FAILS. Listed changes are exempt from the three
+   rules below.
 GATE PASS requires ALL of:
  - both directories contain DONE;
  - the two status.tsv file sets are equal, except files named by --new-file
@@ -35,6 +51,15 @@ new_files = set(take('--new-file')); ack = set(take('--ack-unusable'))
 allowed = set(take('--allow-change'))
 subset = '--subset' in args
 if subset: args.remove('--subset')
+xfail_class = '--xfail-class' in args
+if xfail_class: args.remove('--xfail-class')
+expect_files = take('--expect-change')
+if '--expect-change' in sys.argv[1:] and len(expect_files) != 1:
+    print('FAIL: --expect-change takes exactly one FILE'); print('GATE FAIL'); sys.exit(2)
+if expect_files:
+    if allowed:
+        print('FAIL: --expect-change and --allow-change are mutually exclusive'); print('GATE FAIL'); sys.exit(2)
+    xfail_class = True
 bdir, cdir = args
 def load(d):
     tests, bad, status = {}, {}, {}
@@ -51,6 +76,9 @@ def load(d):
             kinds = {c.tag for c in tc}
             o = ('failed' if 'failure' in kinds else 'error' if 'error' in kinds
                  else 'skipped' if 'skipped' in kinds else 'passed')
+            if o == 'skipped' and xfail_class and any(
+                    c.tag == 'skipped' and c.get('type') == 'pytest.xfail' for c in tc):
+                o = 'xfailed'
             tests[tid] = (o, float(tc.get('time') or 0), f)
     return tests, bad, status
 def show_source(label, d):
@@ -86,6 +114,36 @@ for f in sorted(set(bbad) | set(cbad)):
     else:
         fail(f'no usable result: {f} (baseline exit {rb if rb is not None else "ok"}, candidate exit {rc_ if rc_ is not None else "ok"}); rerun with rerun.sh')
 unusable = set(bbad) | set(cbad)
+expect_hits = set()
+if expect_files:
+    OUTCOMES = {'passed', 'failed', 'error', 'skipped', 'xfailed', 'absent'}
+    expected = {}
+    for n, line in enumerate(open(expect_files[0]), 1):
+        line = line.rstrip('\n')
+        if not line.strip() or line.lstrip().startswith('#'): continue
+        parts = line.split('\t')
+        if len(parts) != 3 or parts[1] not in OUTCOMES or parts[2] not in OUTCOMES or parts[1] == parts[2]:
+            fail(f'--expect-change line {n} malformed (need ID<TAB>FROM<TAB>TO, distinct outcomes in {sorted(OUTCOMES)}): {line!r}'); continue
+        if parts[0] in expected:
+            fail(f'--expect-change line {n}: duplicate id {parts[0]!r}'); continue
+        expected[parts[0]] = (parts[1], parts[2])
+    def side(d, t): return d[t][0] if t in d else 'absent'
+    def tfile(t): return (b.get(t) or c.get(t))[2]
+    changes = {}
+    for t in set(b) | set(c):
+        if tfile(t) in unusable: continue
+        bo, co = side(b, t), side(c, t)
+        if bo != co and not (bo == 'absent' and co == 'passed'):
+            changes[t] = (bo, co)
+    unlisted = sorted(t for t in changes if expected.get(t) != changes[t])
+    expect_hits = {t for t in changes if expected.get(t) == changes[t]}
+    missing = sorted(t for t in expected if t not in expect_hits)
+    if unlisted:
+        fail(f'{len(unlisted)} outcome changes not in --expect-change'); [print(f'    {t}\t{changes[t][0]}\t{changes[t][1]}') for t in unlisted]
+    if missing:
+        fail(f'{len(missing)} listed changes did not happen'); [print(f'    {t}: listed {expected[t][0]} -> {expected[t][1]}, actual {side(b, t)} -> {side(c, t)}') for t in missing]
+    print(f'expected changes that happened: {len(expect_hits)} of {len(expected)} listed')
+    allowed = expect_hits
 regress = sorted(t for t, (o, _, f) in b.items() if o == 'passed' and t in c and c[t][0] != 'passed')
 gone = sorted(t for t, (_, _, f) in b.items() if t not in c and f not in unusable)
 allowed_hits = sorted(t for t in set(regress) | set(gone) if t in allowed)
@@ -105,13 +163,17 @@ if gone:
 if new_bad:
     fail(f'{len(new_bad)} new tests not passing'); [print('   ', t, '->', c[t][0]) for t in new_bad]
 cnt = lambda d, ks: sum(o in ks for o, _, _ in d.values())
-print(f'baseline : {cnt(b,("passed",))} passed, {cnt(b,("failed","error"))} failed/error, {cnt(b,("skipped",))} skipped/xfailed, {len(b)} total, {len(bs)} files')
-print(f'candidate: {cnt(c,("passed",))} passed, {cnt(c,("failed","error"))} failed/error, {cnt(c,("skipped",))} skipped/xfailed, {len(c)} total, {len(cs)} files')
+if xfail_class:
+    print(f'baseline : {cnt(b,("passed",))} passed, {cnt(b,("failed","error"))} failed/error, {cnt(b,("skipped",))} skipped, {cnt(b,("xfailed",))} xfailed, {len(b)} total, {len(bs)} files')
+    print(f'candidate: {cnt(c,("passed",))} passed, {cnt(c,("failed","error"))} failed/error, {cnt(c,("skipped",))} skipped, {cnt(c,("xfailed",))} xfailed, {len(c)} total, {len(cs)} files')
+else:
+    print(f'baseline : {cnt(b,("passed",))} passed, {cnt(b,("failed","error"))} failed/error, {cnt(b,("skipped",))} skipped/xfailed, {len(b)} total, {len(bs)} files')
+    print(f'candidate: {cnt(c,("passed",))} passed, {cnt(c,("failed","error"))} failed/error, {cnt(c,("skipped",))} skipped/xfailed, {len(c)} total, {len(cs)} files')
 print(f'new tests: {len(new)} (in files: {sorted({c[t][2] for t in new})})')
 if allowed_hits:
     print(f'allowed changes ({len(allowed_hits)}):'); [print('   ', t, '->', c[t][0] if t in c else 'disappeared') for t in sorted(allowed_hits)]
 unused = sorted(allowed - set(allowed_hits))
-if unused: print('note: --allow-change given but no such change:', unused)
+if unused and not expect_files: print('note: --allow-change given but no such change:', unused)
 if undeclared_new: print('note: new test ids in files not declared --new-file (e.g. new parametrisations):', undeclared_new)
 if other:
     print(f'other outcome changes ({len(other)}):'); [print(f'    {t}: {b[t][0]} -> {c[t][0]}') for t in other]

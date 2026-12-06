@@ -12,7 +12,10 @@ show that a case fails on them. SELFTEST_RUNCAP overrides runcap.py alone.
 Checks, on synthetic inputs only (no test suite run):
 - compare.py: every PASS/FAIL branch on synthetic result directories; with
   --old-compare, line-for-line identical to the old gate_compare.py apart
-  from the renamed hint text; plus --subset and --allow-change;
+  from the renamed hint text; plus --subset and --allow-change; plus
+  --xfail-class and --expect-change (phase 0c Batch 0.0: exact list, an id
+  with spaces, unlisted / missing / wrong changes, malformed lines, refusal
+  together with --allow-change);
 - aggregate.py: each reason line exactly once per file in precedence order,
   missing DONE / union / duplicate / collection checks, record-only modes,
   fail-closed mode, an all-green suite, and the two former CI probe cycles
@@ -78,7 +81,8 @@ def xml_for(cases):
     tcs = []
     for name, kind in cases:
         inner = {"pass": "", "fail": "<failure message='x'/>", "error": "<error message='x'/>",
-                 "skip": "<skipped message='x'/>"}[kind]
+                 "skip": "<skipped type='pytest.skip' message='x'/>",
+                 "xfail": "<skipped type='pytest.xfail' message='x'/>"}[kind]
         tcs.append(f"<testcase classname='tests.pytest.t' name='{name}' time='1.0'>{inner}</testcase>")
     return f"<?xml version='1.0'?><testsuites><testsuite>{''.join(tcs)}</testsuite></testsuites>"
 
@@ -161,6 +165,60 @@ def test_compare(old):
     r = run([PY, os.path.join(HERE, "compare.py"), bd, cd, "--allow-change", "tests.pytest.t::t2"])
     check("compare --allow-change turns a listed regression into PASS",
           r.returncode == 0 and "allowed changes (1)" in r.stdout, r.stdout[-300:])
+    test_compare_expect(tmp)
+
+
+def test_compare_expect(tmp):
+    """--xfail-class and --expect-change (refactor phase 0c, Batch 0.0)."""
+    cmp_ = os.path.join(HERE, "compare.py")
+    SP = "t sp[kde-MAP and 95% KDE HPD]"          # an id with spaces, as on Linux
+    F = "tests/pytest/a.py"
+    base = [(F, "0", "x", [("t1", "pass"), (SP, "skip"), ("t3", "xfail"), ("t4", "pass"), ("t6", "skip")], "")]
+    cand = [(F, "1", "x", [("t1", "pass"), (SP, "fail"), ("t3", "pass"), ("t4", "xfail"), ("t6", "xfail"),
+                           ("t5", "pass")], "")]
+    bd, cd = os.path.join(tmp, "expect", "b"), os.path.join(tmp, "expect", "c")
+    make_dir(bd, base)
+    make_dir(cd, cand)
+    I = "tests.pytest.t::"
+    full = [f"{I}{SP}\tskipped\tfailed", f"{I}t3\txfailed\tpassed", f"{I}t4\tpassed\txfailed",
+            f"{I}t6\tskipped\txfailed"]
+
+    def exp(name, lines):
+        p = os.path.join(tmp, "expect", name + ".tsv")
+        with open(p, "w") as fh:
+            fh.write("# comment line\n\n" + "\n".join(lines) + "\n")
+        return run([PY, cmp_, bd, cd, "--expect-change", p])
+
+    # without the new options: skip->xfail is invisible, skip->fail only informational,
+    # passed->xfailed is a regression (unchanged behaviour)
+    r = run([PY, cmp_, bd, cd])
+    check("compare (no new option): unchanged, passed->skipped regression FAILS, no xfailed class",
+          r.returncode == 1 and "1 regressions" in r.stdout and " skipped, " not in r.stdout and "skipped/xfailed" in r.stdout, r.stdout[-400:])
+    r = run([PY, cmp_, bd, cd, "--xfail-class"])
+    check("compare --xfail-class: skipped -> xfailed shown as an outcome change",
+          "t6: skipped -> xfailed" in r.stdout and " skipped, " in r.stdout, r.stdout[-400:])
+    r = exp("full", full)
+    check("compare --expect-change: exact list (id with spaces, skip->fail, xfail->pass, pass->xfail, "
+          "skip->xfail; new passing test exempt) PASSES",
+          r.returncode == 0 and "expected changes that happened: 4 of 4" in r.stdout, r.stdout[-500:])
+    r = exp("missing", full[:3])
+    check("compare --expect-change: an unlisted skip->xfail FAILS",
+          r.returncode == 1 and "1 outcome changes not in --expect-change" in r.stdout
+          and "t6\tskipped\txfailed" in r.stdout, r.stdout[-400:])
+    r = exp("extra", full + [f"{I}t1\tpassed\tfailed"])
+    check("compare --expect-change: a listed change that does not happen FAILS",
+          r.returncode == 1 and "1 listed changes did not happen" in r.stdout, r.stdout[-400:])
+    r = exp("wrongto", full[:1] + [f"{I}t3\txfailed\tfailed"] + full[2:])
+    check("compare --expect-change: a listed change with the wrong TO FAILS",
+          r.returncode == 1 and "not in --expect-change" in r.stdout and "did not happen" in r.stdout,
+          r.stdout[-400:])
+    r = exp("spaces", [l.replace("\t", " ") for l in full])
+    check("compare --expect-change: space-separated lines are malformed and FAIL",
+          r.returncode == 1 and "malformed" in r.stdout, r.stdout[-400:])
+    p = os.path.join(tmp, "expect", "full.tsv")
+    r = run([PY, cmp_, bd, cd, "--expect-change", p, "--allow-change", f"{I}t4"])
+    check("compare --expect-change with --allow-change is refused (exit 2)",
+          r.returncode == 2 and "mutually exclusive" in r.stdout, r.stdout[-300:])
 
 
 # ------------------------------------------------------------------ aggregate.py
