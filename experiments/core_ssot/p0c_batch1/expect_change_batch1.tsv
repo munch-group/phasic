@@ -1,0 +1,6 @@
+# Phase 0c Batch 1 expected outcome changes vs the base run
+# (.gate_p0c_base, master d13ec650): NONE (plan section 7, review 6 N7).
+# compare.py --expect-change with this file enforces exact match: every
+# outcome change of an existing test fails the gate. New test files are
+# passed with --new-file and must pass.
+# Format: ID<TAB>FROM<TAB>TO
