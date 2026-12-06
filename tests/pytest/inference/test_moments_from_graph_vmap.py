@@ -19,15 +19,17 @@ jnp = pytest.importorskip("jax.numpy")
 jax = pytest.importorskip("jax")
 
 
-# moments_from_graph JIT-compiles C++ from the source tree (same constraint
-# and skip-guard as test_weight_mode_probe_and_guards.py).
+# moments_from_graph JIT-compiles C++ against phasic's sources (same
+# skip-guard as test_weight_mode_probe_and_guards.py; see _jit_source_root).
 _pkg_dir = phasic._get_package_dir()
 _HAS_SOURCES = (_pkg_dir / "src" / "cpp" / "phasiccpp.cpp").exists()
 requires_sources = pytest.mark.skipif(
     not _HAS_SOURCES,
     reason=(
-        f"phasic C/C++ sources not on disk (package root: {_pkg_dir}); "
-        "JIT compilation requires an editable install or PHASIC_SOURCE_DIR."
+        f"phasic C/C++ JIT sources not found (resolved root: {_pkg_dir}). "
+        "JIT sources come from PHASIC_SOURCE_DIR if set, else the tree "
+        "installed with the extension (phasic/include/jit); reinstall "
+        "phasic if it is missing."
     ),
 )
 

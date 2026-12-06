@@ -413,6 +413,23 @@ install(FILES
     ${_phasic_fp_out}
     DESTINATION phasic/include/cpp)
 
+# Refactor phase 0c (OI-089 / OI-127, decision D-3 (a)): the complete JIT
+# source set for Graph.pmf_from_cpp and Graph.moments_from_graph, as raw
+# copies in the REPOSITORY layout (the C files and shims include each other
+# by relative paths such as "../../api/c/phasic.h"). Python locates it
+# through the extension module's directory: phasic/include/jit
+# (_jit_source_root in src/phasic/__init__.py). Keep this list equal to
+# _JIT_SOURCE_FILES there.
+install(FILES api/c/phasic.h api/c/phasic_hash.h
+    DESTINATION phasic/include/jit/api/c)
+install(FILES api/cpp/phasiccpp.h api/cpp/scc_graph.h api/cpp/scc_graph.cpp api/cpp/user_model.h
+    DESTINATION phasic/include/jit/api/cpp)
+install(FILES src/c/phasic.c src/c/phasic_hash.c src/c/phasic_log.c src/c/phasic_log.h
+    src/c/phasic.h src/c/scc_synthetic.c src/c/scc_compose.c
+    DESTINATION phasic/include/jit/src/c)
+install(FILES src/cpp/phasiccpp.cpp src/cpp/phasiccpp.h
+    DESTINATION phasic/include/jit/src/cpp)
+
 
 # # R bindings ###################################################
 # add_subdirectory(./R)
