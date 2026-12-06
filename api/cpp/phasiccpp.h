@@ -50,6 +50,18 @@
         throw std::runtime_error(_ptd_msg); \
     } while (0)
 
+// n! as a sequential double product (as GraphBuilder::factorial). Exact up to
+// 22!, so moments of order <= 20 are unchanged; the int / long products it
+// replaces overflowed from 13! (pybind) and 21! (C++ API). Refactor phase 0c,
+// OI-088, decision D-1 (a).
+static inline double phasic_factorial(int n) {
+    double result = 1.0;
+    for (int i = 2; i <= n; ++i) {
+        result *= static_cast<double>(i);
+    }
+    return result;
+}
+
 namespace phasic {
     struct rf_graph {
         struct ptd_avl_tree *tree;
@@ -759,11 +771,7 @@ namespace phasic {
 
                 rewards2 = this->expected_waiting_time(rewards3);
 
-                long factorial = 1;
-                for (int k = 2; k <= i + 1; ++k) {
-                    factorial *= k;
-                }
-                res[i] = (double) factorial * rewards2[0];
+                res[i] = phasic_factorial(i + 1) * rewards2[0];
             }
 
             return res;
