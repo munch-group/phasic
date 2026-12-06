@@ -39,10 +39,8 @@ import sys  # noqa: E402
 # (plans-and-findings/core-ssot-p0a-findings.md, Batch 2); strict, so a fix
 # turns them into a visible XPASS.
 IS_LINUX = sys.platform.startswith("linux")
-LINUX_JIT_XFAIL = pytest.mark.xfail(
-    IS_LINUX, strict=True,
-    reason="OI-127: the JIT compile of src/c/phasic.c used by pmf_from_cpp / "
-           "moments_from_graph fails on Linux (implicit declaration of clock_gettime)")
+# (LINUX_JIT_XFAIL, OI-127, removed in refactor phase 0c: the JIT now compiles
+# C in the compiler's default dialect, so clock_gettime is declared on Linux.)
 LINUX_LASTBIT_XFAIL = pytest.mark.xfail(
     IS_LINUX, strict=True,
     reason="OI-132: on Linux the real and emulated-master gradients of the exposure "
@@ -50,8 +48,6 @@ LINUX_LASTBIT_XFAIL = pytest.mark.xfail(
 
 
 def _emul_marks(name, mode):
-    if name in ("cpp", "mfg"):
-        return [LINUX_JIT_XFAIL]
     if name == "dc_exp" and mode == "jitvmap":
         return [LINUX_LASTBIT_XFAIL]
     return []
@@ -190,7 +186,6 @@ def test_param_domains_length_is_checked_at_first_trace():
         jax.grad(lambda t: jnp.sum(m(t, TIMES)))(jnp.asarray([0.7, 1.3]))
 
 
-@LINUX_JIT_XFAIL
 def test_builders_attach_their_domains_and_refusal():
     d = ["positive", "fixed"]
     pam = Graph.pmf_and_moments_from_graph(C.beside(), theta_dim=2, param_domains=d)
@@ -200,7 +195,6 @@ def test_builders_attach_their_domains_and_refusal():
     assert Graph.pmf_from_graph(C.beside("log"), theta_dim=2)._fd_build_info.refuses
     assert Graph.pmf_from_graph(C.beside(), discrete=True, theta_dim=2)._fd_build_info.refuses
     assert not Graph.pmf_from_graph(C.beside(), theta_dim=2)._fd_build_info.refuses
-    C._ensure_source_dir()
     # plan v2.10: moments_from_graph always refuses (generated C++)
     assert Graph.moments_from_graph(C.beside(), nr_moments=2)._fd_build_info.refuses
 
@@ -248,7 +242,6 @@ def _beside_model(builder, mode, disc, rewards=False, domains=None):
         sj = g.serialize()
         f = lambda th: compute_reward_visit_probability_ffi(sj, th, tgt, ipv, param_domains=domains)
     elif builder == "mfg":
-        C._ensure_source_dir()
         f = Graph.moments_from_graph(g, nr_moments=2, param_domains=domains)
     else:
         raise KeyError(builder)
@@ -278,7 +271,7 @@ _CRASH.append(("mfg", "linear", False, False))
 @pytest.mark.parametrize("v", [5e-8, 0.0])
 @pytest.mark.parametrize("builder,mode,disc,rw", [
     pytest.param(b, m, d, r, id=f"{b}-{m}-{'dph' if d else 'cont'}{'-rw' if r else ''}",
-                 marks=[LINUX_JIT_XFAIL] if b == "mfg" else [])
+                 marks=[])
     for b, m, d, r in _CRASH])
 def test_no_crash_in_the_band_on_every_site(builder, mode, disc, rw, v):
     """§4.4: an undeclared slot at 5e-8 or 0 no longer makes a probe cross zero
@@ -300,7 +293,6 @@ def test_no_crash_in_the_band_on_every_site(builder, mode, disc, rw, v):
         assert abs(ref) > 1e-3, "the reference must not be trivially 0"
 
 
-@LINUX_JIT_XFAIL
 def test_no_crash_on_pmf_from_cpp_in_the_band():
     L = C.loss_of(C.build("cpp"))
     for v in (5e-8, 0.0):
@@ -435,13 +427,11 @@ def _closed_moments(th):
     return jnp.stack([m1, m2])
 
 
-@LINUX_JIT_XFAIL
 @pytest.mark.parametrize("scale", [1e-6, 1.0, 1e3])
 def test_declared_positive_moments_gradient_matches_closed_form(scale):
     """Elimination family, full rule (s = 3e-5), on moments_from_graph (no
     fixed-slot argument: slot 1 is 'fixed' through its domain): the FD
     gradient matches the closed form in the domain coordinate."""
-    C._ensure_source_dir()
     mfg = Graph.moments_from_graph(_three_slot_chain(), nr_moments=2,
                                    param_domains=["positive", "fixed", "positive"])
     th = jnp.asarray([1.0, 0.5, 2.0]) * scale
@@ -592,7 +582,6 @@ def test_tied_master_gradient_is_the_sum_of_per_epoch_partials():
     assert gt[2] == 0.0
 
 
-@LINUX_JIT_XFAIL
 def test_fixed_domain_is_never_probed_on_sites_without_fixed_information(probe_spy):
     """§4.6: pmf_from_graph, moments_from_graph, reward_visit_probability have
     no fixed-slot argument; the 'fixed' domain value skips them."""

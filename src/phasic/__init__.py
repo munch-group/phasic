@@ -603,18 +603,134 @@ def _create_jax_parameterized_wrapper(compute_func: Any, graph_builder: Callable
 # Impure Helper Functions (Setup Phase - Run Once During Model Loading)
 # ============================================================================
 
-def _get_package_dir() -> pathlib.Path:
-    """Get package root directory (caching is acceptable).
+# The JIT source set (refactor phase 0c, OI-089 / OI-127, decisions D-3 (a)
+# and D-4 (a)): every file the JIT compiles or includes, relative to the
+# source root, in the repository layout. Installed by CMakeLists.txt into
+# phasic/include/jit (keep the two lists equal). The cache key hashes exactly
+# these files, not a directory walk.
+_JIT_SOURCE_FILES = (
+    'api/c/phasic.h', 'api/c/phasic_hash.h',
+    'api/cpp/phasiccpp.h', 'api/cpp/scc_graph.h', 'api/cpp/scc_graph.cpp', 'api/cpp/user_model.h',
+    'src/c/phasic.c', 'src/c/phasic_hash.c', 'src/c/phasic_log.c', 'src/c/phasic_log.h',
+    'src/c/phasic.h', 'src/c/scc_synthetic.c', 'src/c/scc_compose.c',
+    'src/cpp/phasiccpp.cpp', 'src/cpp/phasiccpp.h',
+)
+_JIT_C_SOURCES = ('src/c/phasic.c', 'src/c/phasic_hash.c', 'src/c/phasic_log.c',
+                  'src/c/scc_synthetic.c', 'src/c/scc_compose.c')
+_JIT_CXX_SOURCES = ('src/cpp/phasiccpp.cpp', 'api/cpp/scc_graph.cpp')
+_JIT_SOURCE_DIR_LOGGED = False
 
-    Honours $PHASIC_SOURCE_DIR if set so wheel-installed users can still use
-    the JIT-compilation paths by pointing at a source checkout. Otherwise
-    derives the path from __file__, which only resolves to a real source
-    tree under an editable install.
+
+def _jit_source_root() -> pathlib.Path:
+    """The root of the C/C++ sources the JIT compiles (one rule, R7).
+
+    ``$PHASIC_SOURCE_DIR`` if set (a developer override, logged once at INFO);
+    otherwise the tree installed next to the extension module,
+    ``<dir of phasic_pybind>/include/jit``, which is right for wheel, conda
+    and editable installs alike. Always a ``pathlib.Path``.
     """
+    global _JIT_SOURCE_DIR_LOGGED
     env_dir = os.environ.get('PHASIC_SOURCE_DIR')
     if env_dir:
+        if not _JIT_SOURCE_DIR_LOGGED:
+            _JIT_SOURCE_DIR_LOGGED = True
+            get_logger(__name__).info(
+                "JIT sources from PHASIC_SOURCE_DIR=%s (developer override)", env_dir)
         return pathlib.Path(env_dir)
-    return pathlib.Path(__file__).parent.parent.parent
+    from . import phasic_pybind as _ext
+    return pathlib.Path(_ext.__file__).parent / 'include' / 'jit'
+
+
+def _get_package_dir() -> pathlib.Path:
+    """Kept as an alias of :func:`_jit_source_root` (refactor phase 0c) so
+    existing callers and the test skip guards keep working: the JIT tree
+    mirrors the repository layout, so ``root / 'src' / 'cpp' / ...`` resolves
+    under it as under a checkout."""
+    return _jit_source_root()
+
+
+def _jit_source_files(root: pathlib.Path) -> list[pathlib.Path]:
+    """The defined JIT source set under ``root``; raises a RuntimeError naming
+    the root when any file is missing."""
+    files = [root / rel for rel in _JIT_SOURCE_FILES]
+    missing = [str(f) for f in files if not f.is_file()]
+    if missing:
+        env = os.environ.get('PHASIC_SOURCE_DIR')
+        raise RuntimeError(
+            "JIT compilation requires phasic's C/C++ source set, but these "
+            "files are missing:\n  - " + "\n  - ".join(missing)
+            + f"\n\nResolved source root: {root}\n"
+            + (f"PHASIC_SOURCE_DIR is set to {env!r}; point it at a phasic source "
+               "checkout or unset it to use the installed tree."
+               if env else
+               "PHASIC_SOURCE_DIR is not set, so the tree installed with the "
+               "extension module (phasic/include/jit) was used; reinstall phasic "
+               "if it is incomplete, or set PHASIC_SOURCE_DIR to a source checkout.")
+        )
+    return files
+
+
+_JIT_COMPILERS: tuple | None = None
+
+
+def _jit_compilers() -> tuple[str, str, str, str]:
+    """(cc path, c++ path, cc --version, c++ --version), resolved once per
+    process. The JIT invokes these ABSOLUTE paths, and the cache key hashes
+    them with their version output."""
+    global _JIT_COMPILERS
+    if _JIT_COMPILERS is None:
+        import shutil
+        out = []
+        for name in ('cc', 'g++'):
+            path = shutil.which(name)
+            if path is None:
+                raise RuntimeError(
+                    f"JIT compilation needs a {'C' if name == 'cc' else 'C++'} compiler, "
+                    f"but '{name}' was not found on PATH.")
+            try:
+                r = subprocess.run([path, '--version'], capture_output=True, text=True, timeout=60)
+            except (OSError, subprocess.SubprocessError) as e:
+                raise RuntimeError(f"JIT compilation: running '{path} --version' failed: {e}") from e
+            if r.returncode != 0:
+                raise RuntimeError(
+                    f"JIT compilation: '{path} --version' exited {r.returncode}: {r.stderr.strip()}")
+            out.append((path, r.stdout))
+        _JIT_COMPILERS = (out[0][0], out[1][0], out[0][1], out[1][1])
+    return _JIT_COMPILERS
+
+
+def _jit_commands(root: pathlib.Path, extra_includes=None) -> tuple[list[str], list[str], list[str]]:
+    """(include flags, C flags, C++ flags) for the JIT. C in the compiler's
+    default dialect, as CMake builds it (D-5 (a); -std=c11 hid clock_gettime
+    on Linux, OI-127); C++ stays -std=c++14 because the user's model shares
+    the wrapper's translation unit."""
+    includes = [f'-I{root}', f'-I{root}/api/cpp', f'-I{root}/api/c',
+                f'-I{root}/src/cpp', f'-I{root}/src/c']
+    if extra_includes:
+        includes += [f'-I{inc}' for inc in extra_includes]
+    return includes, ['-O3', '-fPIC'], ['-O3', '-fPIC', '-std=c++14']
+
+
+def _jit_key(wrapper_code: str, user_file=None, extra_includes=None) -> str:
+    """sha256 over everything that determines a JIT library (D-4 (a)): the
+    wrapper code, the user model file's bytes, every file of the defined
+    source set, the exact compile and link arguments, and the compilers'
+    paths and versions. Files the user's model itself #includes are NOT
+    covered (documented in pmf_from_cpp)."""
+    root = _jit_source_root()
+    files = _jit_source_files(root)
+    cc, cxx, ccv, cxxv = _jit_compilers()
+    includes, cflags, cxxflags = _jit_commands(root, extra_includes)
+    h = hashlib.sha256()
+    h.update(b'wrapper\0' + wrapper_code.encode())
+    if user_file is not None:
+        h.update(b'\0user\0' + str(user_file).encode() + b'\0' + pathlib.Path(user_file).read_bytes())
+    for rel, f in zip(_JIT_SOURCE_FILES, files):
+        h.update(b'\0file\0' + rel.encode() + b'\0' + f.read_bytes())
+    h.update(b'\0cmd\0' + repr((includes, cflags, cxxflags, ['-shared'])).encode())
+    h.update(b'\0cc\0' + cc.encode() + b'\0' + ccv.encode())
+    h.update(b'\0cxx\0' + cxx.encode() + b'\0' + cxxv.encode())
+    return h.hexdigest()
 
 
 _ARTIFACT_DIR: str | None = None
@@ -1165,105 +1281,54 @@ phasic::Graph build_model(const double* theta, int n_params) {{
 
 
 
-def _compile_wrapper_library(wrapper_code: str, lib_name: str, extra_includes: list[str] | None = None) -> str:
+def _compile_wrapper_library(wrapper_code: str, lib_name: str, extra_includes: list[str] | None = None,
+                             user_file=None) -> str:
     """
-    Compile C++ wrapper code to shared library.
+    Compile C++ wrapper code to a shared library and return its path.
 
-    Handles all I/O and subprocess calls during setup phase.
+    Sources come from :func:`_jit_source_root` (one rule; refactor phase 0c,
+    R7). The library's file name embeds the full :func:`_jit_key` digest, so
+    two different builds never share a path in a process (a same-path
+    ``dlopen`` returns the first library loaded there); a library already
+    built under that name in this process's artifact directory is reused.
+    ``user_file``: the user's model file, hashed into the key.
     """
-    pkg_dir = _get_package_dir()
-    lib_path = os.path.join(_secure_artifact_dir(), f"{lib_name}.so")
-
-    # Remove existing library if present
+    root = _jit_source_root()
+    key = _jit_key(wrapper_code, user_file, extra_includes)   # raises on missing files / compiler
+    lib_path = os.path.join(_secure_artifact_dir(), f"{lib_name}_{key}.so")
     if os.path.exists(lib_path):
-        os.unlink(lib_path)
+        return lib_path
+
+    cc, cxx, _, _ = _jit_compilers()
+    includes, cflags, cxxflags = _jit_commands(root, extra_includes)
 
     with tempfile.NamedTemporaryFile(suffix='.cpp', delete=False, mode='w') as f:
         f.write(wrapper_code)
         wrapper_file = f.name
 
     try:
-        # The JIT-compilation path needs the C/C++ sources on disk so it can
-        # build a per-graph wrapper. _get_package_dir() returns
-        # Path(__file__).parent.parent.parent which only resolves to a real
-        # source tree under an editable install (`pip install -e .`). Wheel
-        # installs put __file__ under site-packages where no `src/` exists,
-        # producing an opaque "no such file" clang error. Detect that here
-        # and emit a self-explanatory message.
-        # Must match what CMake links into libphasiccpp (CMakeLists.txt) —
-        # phasic.c calls into the SCC machinery (ptd_scc_compose_in_progress
-        # etc.), so omitting scc_synthetic.c / scc_compose.c / scc_graph.cpp
-        # left this JIT compile with unresolved symbols at link time.
-        sources = [
-            f'{pkg_dir}/src/cpp/phasiccpp.cpp',
-            f'{pkg_dir}/api/cpp/scc_graph.cpp',
-            f'{pkg_dir}/src/c/phasic.c',
-            f'{pkg_dir}/src/c/phasic_hash.c',
-            f'{pkg_dir}/src/c/phasic_log.c',
-            f'{pkg_dir}/src/c/scc_synthetic.c',
-            f'{pkg_dir}/src/c/scc_compose.c',
-        ]
-        missing = [s for s in sources if not os.path.exists(s)]
-        if missing:
-            raise RuntimeError(
-                "JIT compilation requires the phasic C/C++ source tree on "
-                "disk, but the following files are missing:\n  - "
-                + "\n  - ".join(missing)
-                + f"\n\nResolved package root: {pkg_dir}\n\n"
-                "This usually means phasic was installed from a wheel "
-                "(which does not ship the C/C++ sources) instead of as an "
-                "editable install. Reinstall with:\n\n"
-                "    pip install -e .\n\n"
-                "from a checkout of the phasic source tree, or set "
-                "PHASIC_SOURCE_DIR to point at one."
-            )
-
-        # Include set must match what CMake gives the real build
-        # (CMakeLists.txt: `libphasiccpp PRIVATE src/cpp src/c`) — in
-        # particular src/c, because api/c/phasic.h does
-        # `#include "phasic_log.h"` and that header lives in src/c, not api/c.
-        includes = [
-            f'-I{pkg_dir}',
-            f'-I{pkg_dir}/api/cpp',
-            f'-I{pkg_dir}/api/c',
-            f'-I{pkg_dir}/include',
-            f'-I{pkg_dir}/src/cpp',
-            f'-I{pkg_dir}/src/c',
-        ]
-        if extra_includes:
-            includes += [f'-I{inc}' for inc in extra_includes]
-
-        # The C sources must be compiled AS C, not as C++. A single g++ command
-        # over mixed sources compiles the .c files in C++ mode, where legal C
-        # (e.g. scc_compose.c's goto past an initialiser) is a hard error. CMake
-        # builds them with the C compiler; mirror that: compile each translation
-        # unit with the right frontend, then link with the C++ driver (the
-        # public headers carry extern "C" guards, so the C objects link in
-        # cleanly).
-        c_sources = [s for s in sources if s.endswith('.c')]
-        cxx_sources = [wrapper_file] + [s for s in sources if s.endswith('.cpp')]
+        # The C sources are compiled AS C with the C compiler and the C++ ones
+        # with the C++ compiler, then linked with the C++ driver, as CMake
+        # does (a single g++ over mixed sources compiles .c as C++, where
+        # scc_compose.c's goto past an initialiser is an error). The source
+        # list must match what CMake links into libphasiccpp (phasic.c calls
+        # into the SCC machinery).
+        c_sources = [str(root / rel) for rel in _JIT_C_SOURCES]
+        cxx_sources = [wrapper_file] + [str(root / rel) for rel in _JIT_CXX_SOURCES]
 
         objects = []
         with tempfile.TemporaryDirectory() as objdir:
             for i, src in enumerate(c_sources):
                 obj = os.path.join(objdir, f'c_{i}.o')
-                _run_cc(
-                    ['cc', '-O3', '-fPIC', '-std=c11', '-c', src, '-o', obj]
-                    + includes,
-                    src,
-                )
+                _run_cc([cc, *cflags, '-c', src, '-o', obj] + includes, src)
                 objects.append(obj)
             for i, src in enumerate(cxx_sources):
                 obj = os.path.join(objdir, f'cxx_{i}.o')
-                _run_cc(
-                    ['g++', '-O3', '-fPIC', '-std=c++14', '-c', src, '-o', obj]
-                    + includes,
-                    src,
-                )
+                _run_cc([cxx, *cxxflags, '-c', src, '-o', obj] + includes, src)
                 objects.append(obj)
-            _run_cc(
-                ['g++', '-shared', *objects, '-o', lib_path], 'link',
-            )
+            tmp_lib = lib_path + '.tmp'
+            _run_cc([cxx, '-shared', *objects, '-o', tmp_lib], 'link')
+            os.replace(tmp_lib, lib_path)
     finally:
         os.unlink(wrapper_file)
 
@@ -4588,6 +4653,19 @@ extern "C" {
             If JAX is not installed. Install with: pip install jax jaxlib
         FileNotFoundError
             If the specified C++ file does not exist
+        RuntimeError
+            If phasic's JIT source set or a compiler is missing.
+
+        Notes
+        -----
+        The model is compiled together with phasic's C/C++ sources, taken
+        from ``$PHASIC_SOURCE_DIR`` if set and otherwise from the tree
+        installed with the package (``phasic/include/jit``). The compiled
+        library is cached for the process under a key that covers this file's
+        bytes, phasic's sources, the compiler flags and the compilers; a
+        changed file therefore recompiles. Files that the model itself
+        ``#include``\\ s are NOT part of the key: after editing one of those,
+        start a new process.
 
         Returns
         -------
@@ -4677,14 +4755,16 @@ extern "C" {{
 }}
 '''
 
-        # Compile the library
-        source_hash = hashlib.md5(user_code.encode()).hexdigest()[:8]
-        lib_name = f"user_model_{cpp_path.stem}_{source_hash}"
-
-        # Check cache first
-        cache_key = f"{lib_name}_discrete_{discrete}"
+        # Compile the library. The in-process cache keys on the same digest
+        # as the library file name (refactor phase 0c, D-4 (a)): the wrapper,
+        # this model file's bytes, the whole JIT source set, the flags and the
+        # compilers. `discrete` is not part of it: the library defines both
+        # compute_pmf and compute_dph_pmf. Files that the model itself
+        # #includes are NOT hashed.
+        lib_name = f"user_model_{cpp_path.stem}"
+        cache_key = _jit_key(wrapper_code, cpp_path)
         if cache_key not in _lib_cache:
-            lib_path = _compile_wrapper_library(wrapper_code, lib_name)
+            lib_path = _compile_wrapper_library(wrapper_code, lib_name, user_file=cpp_path)
             # Use PyDLL instead of CDLL to manage GIL automatically
             lib = ctypes.PyDLL(lib_path)
             _setup_ctypes_signatures(lib, has_pmf=True, has_dph=True)
