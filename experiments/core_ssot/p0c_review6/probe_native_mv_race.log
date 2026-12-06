@@ -1,0 +1,4 @@
+base native OMP=4 batch8: ok=1 crash=5; last: native was_dph False is_discrete True [runcap] exit -11, peak RSS 287 MB, 3s 
+base discretize OMP=4 batch8: ok=2 crash=4; last: discretize was_dph True is_discrete True [runcap] exit -11, peak RSS 379 MB, 3s 
+derisk native OMP=4 batch8: ok=1 crash=5; last: native was_dph False is_discrete True [runcap] exit -11, peak RSS 282 MB, 3s 
+derisk discretize OMP=4 batch8: ok=0 crash=6; last: discretize was_dph True is_discrete True [runcap] exit -11, peak RSS 378 MB, 3s 

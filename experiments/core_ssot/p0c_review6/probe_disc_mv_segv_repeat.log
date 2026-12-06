@@ -1,0 +1,4 @@
+base same OMP=4: ok=4 crash=4
+base scaled OMP=4: ok=3 crash=5
+derisk same OMP=4: ok=4 crash=4
+derisk scaled OMP=4: ok=2 crash=6

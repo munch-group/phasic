@@ -1,0 +1,28 @@
+== single OMP=1
+param_length 2 V 10 was_dph True
+single OK [0. 0. 0. 0.]
+[runcap] exit 0, peak RSS 378 MB, 4s
+== single OMP=4
+param_length 2 V 10 was_dph True
+single OK [0. 0. 0. 0.]
+[runcap] exit 0, peak RSS 357 MB, 3s
+== same OMP=1
+param_length 2 V 10 was_dph True
+same OK [0. 0. 0. 0.]
+[runcap] exit 0, peak RSS 378 MB, 3s
+== same OMP=4
+param_length 2 V 10 was_dph True
+[runcap] exit -11, peak RSS 383 MB, 3s
+== scaled OMP=1
+param_length 2 V 10 was_dph True
+scaled OK [0. 0. 0. 0.]
+[runcap] exit 0, peak RSS 382 MB, 3s
+== scaled OMP=4
+param_length 2 V 10 was_dph True
+[runcap] exit -11, peak RSS 379 MB, 3s
+param_length 2 V 10 was_dph True
+[runcap] exit -11, peak RSS 379 MB, 5s
+param_length 2 V 10 was_dph True
+[runcap] exit -11, peak RSS 382 MB, 3s
+param_length 2 V 10 was_dph True
+[runcap] exit -11, peak RSS 383 MB, 3s

@@ -1,0 +1,52 @@
+[runcap] rlimit not applied
+root: /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit
+Apple clang version 21.0.0 (clang-2100.4.1.1)
+  std=c11 src/c/phasic.c rc=0 errors=0 warnings=0
+  std=c11 src/c/phasic_hash.c rc=0 errors=0 warnings=0
+  std=c11 src/c/phasic_log.c rc=0 errors=0 warnings=0
+  std=c11 src/c/scc_synthetic.c rc=0 errors=0 warnings=0
+  std=c11 src/c/scc_compose.c rc=0 errors=0 warnings=0
+  std=gnu11 src/c/phasic.c rc=0 errors=0 warnings=0
+  std=gnu11 src/c/phasic_hash.c rc=0 errors=0 warnings=0
+  std=gnu11 src/c/phasic_log.c rc=0 errors=0 warnings=0
+  std=gnu11 src/c/scc_synthetic.c rc=0 errors=0 warnings=0
+  std=gnu11 src/c/scc_compose.c rc=0 errors=0 warnings=0
+  std=gnu17 src/c/phasic.c rc=0 errors=0 warnings=0
+  std=gnu17 src/c/phasic_hash.c rc=0 errors=0 warnings=0
+  std=gnu17 src/c/phasic_log.c rc=0 errors=0 warnings=0
+  std=gnu17 src/c/scc_synthetic.c rc=0 errors=0 warnings=0
+  std=gnu17 src/c/scc_compose.c rc=0 errors=0 warnings=0
+  std=gnu2x src/c/phasic.c rc=0 errors=0 warnings=0
+  std=gnu2x src/c/phasic_hash.c rc=0 errors=0 warnings=0
+  std=gnu2x src/c/phasic_log.c rc=0 errors=0 warnings=0
+  std=gnu2x src/c/scc_synthetic.c rc=0 errors=0 warnings=0
+  std=gnu2x src/c/scc_compose.c rc=0 errors=0 warnings=0
+  std=c2x src/c/phasic.c rc=0 errors=0 warnings=0
+  std=c2x src/c/phasic_hash.c rc=0 errors=0 warnings=0
+  std=c2x src/c/phasic_log.c rc=0 errors=0 warnings=0
+  std=c2x src/c/scc_synthetic.c rc=0 errors=0 warnings=0
+  std=c2x src/c/scc_compose.c rc=0 errors=0 warnings=0
+  std=gnu89 src/c/phasic.c rc=1 errors=20 warnings=40
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/phasic.c:507:21: error: redefinition of 'j'
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/phasic.c:519:17: error: redefinition of 'i'
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/phasic.c:527:17: error: redefinition of 'i'
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/phasic.c:535:17: error: redefinition of 'i'
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/phasic.c:548:17: error: redefinition of 'i'
+  std=gnu89 src/c/phasic_hash.c rc=1 errors=5 warnings=10
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/phasic_hash.c:187:17: error: redefinition of 'i'
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/phasic_hash.c:209:14: error: redefinition of 'i' with a different type: 'int' vs 'size_t' (aka 'unsigned long')
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/phasic_hash.c:258:14: error: redefinition of 'i' with a different type: 'int' vs 'size_t' (aka 'unsigned long')
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/phasic_hash.c:263:14: error: redefinition of 'i' with a different type: 'int' vs 'size_t' (aka 'unsigned long')
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/phasic_hash.c:315:14: error: redefinition of 'i'
+  std=gnu89 src/c/phasic_log.c rc=0 errors=0 warnings=0
+  std=gnu89 src/c/scc_synthetic.c rc=1 errors=14 warnings=38
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/scc_synthetic.c:228:21: error: redefinition of 'i'
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/scc_synthetic.c:231:21: error: redefinition of 'i'
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/scc_synthetic.c:244:21: error: redefinition of 'i'
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/scc_synthetic.c:258:21: error: redefinition of 'i'
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/scc_synthetic.c:469:21: error: redefinition of 'k'
+  std=gnu89 src/c/scc_compose.c rc=1 errors=3 warnings=13
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/scc_compose.c:381:17: error: redefinition of 'k'
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/scc_compose.c:451:17: error: redefinition of 'k'
+      /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit/src/c/scc_compose.c:490:17: error: redefinition of 'l'
+[runcap] exit 0, peak RSS 285 MB, 8s

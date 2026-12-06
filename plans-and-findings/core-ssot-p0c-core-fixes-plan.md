@@ -1,8 +1,14 @@
 # Refactor phase 0c: cheap core fixes
 
-**Status: v6, 2026-12-06. Review PASSED (round 5: 0 blockers, 0 majors);
-SIGNED OFF by the user 2026-12-06 (all ten recommendations, D-1 .. D-10
-option (a)). No library code changed yet.** Five
+**Status: v7, 2026-12-06. v6 SIGNED OFF by the user 2026-12-06 (all ten
+recommendations, D-1 .. D-10 option (a)); Batch 0 complete (findings on
+`derisk/p0c-core-fixes`). v7 folds in review 6 (Opus, adversarial, the
+remaining Batches 1-4 against the Batch 0 findings and the prototype; 0
+blockers, 1 major, 6 minors; user decision 2026-12-06: fold in as an
+amendment, no further review round, and build the real G5 rebuild test).
+v7 changes no decision; it narrows D-6 (a)'s description of the
+continuous-misuse change to what the code does (§12 round 6, m4). No
+library code changed yet.** Five
 adversarial review rounds (Opus): round 1 of v1 at `b513683a` (CHANGES
 REQUIRED, 1 blocker, 6 majors, 15 minors); round 2 of v2 at `e10b11c6`
 (CHANGES REQUIRED, 0 blockers, 3 majors, 10 minors; the pointer-member
@@ -625,7 +631,21 @@ in a fixed order, `api/c/phasic.h`, `api/c/phasic_hash.h`,
   `TypeError`). The include list drops `-I{root}/include`
   (`__init__.py:1229`), which points nowhere under the new root (review 3
   m6). The library file name embeds the key, so
-  no two different builds share a path in a process. `pmf_from_cpp`'s
+  no two different builds share a path in a process. **Naming and
+  concurrency (v7, review 6 M1, m1):** the name is
+  `<lib_name>_<stem>_<key>.so` with the stem sanitised to `[A-Za-z0-9_]` and
+  truncated to 32 characters (the full key keeps names unique; a 200-byte
+  stem exceeded the 255-byte filename limit in the prototype). The link
+  writes to a UNIQUE temporary in the same directory
+  (`<lib_path>.<pid>.<thread id>.<random hex>.tmp`), then `os.replace`s it
+  onto the final name (atomic; concurrent builders of one key write
+  identical bytes, the last wins); the temporary is removed in a `finally`.
+  If the link fails but the final name exists (a concurrent builder
+  finished), the existing library is used. The artifact directory is shared
+  with forked processes and threads by design (`_secure_artifact_dir`), and
+  the prototype's fixed `<lib_path>.tmp` failed 4 of 4 forked builders
+  (measured, `experiments/core_ssot/p0c_review6/probe_jit_fork_race_tip.log`;
+  the base passed 4 of 4). `pmf_from_cpp`'s
   `_lib_cache` keys on the same digest; `discrete` drops out of the key (one
   library holds both functions). Files the user's model `#include`s are not
   covered: documented in `pmf_from_cpp`'s docstring.
@@ -711,8 +731,9 @@ Each with options; the recommendation first. **Decided 2026-12-06: option
   with an invalid row (incl. a zero-reward row or a negative weight) now
   raise on the direct pybind / C++ API transform AND on
   `compute_pmf_multivariate_ffi` (both return a pmf today, measured); a
-  continuous graph passed to `reward_transform_discrete` with rates above 1
-  now raises; negative rewards raise instead of segfaulting; a NaN reward
+  continuous graph passed to `reward_transform_discrete` with a rate above 1
+  on a ZERO-reward vertex now raises (a rate above 1 on a rewarded vertex
+  was already refused on the base; v7 narrowing, review 6 m4); negative rewards raise instead of segfaulting; a NaN reward
   on the GraphBuilder routes (FFI and pybind `compute_pmf_and_moments`,
   §3 item 5) now raises (today it returns the reward-0 pmf on macOS
   arm64, measured on the multivariate FFI, 1-D FFI and pybind routes, and
@@ -905,6 +926,34 @@ continuous misuse, fresh joint graph accepted, was_dph accepted, messages),
 cppimport fixture (D-2 cases), CTest (C++ moments, D-2 cases, D-10 pins)
 plus the ASan script with its per-case base-must-fail check, the G5 rebuild test.
 
+v7 requirements for these tests (review 6):
+- **G5 rebuild test (m3; user decision: build it, definition of done 3.1
+  unchanged).** A real pytest, no `install-dev`: copy the installed
+  `include/{c,cpp}` to `tmp_path`; build a minimal cppimport module whose
+  source is the copied `phasiccpp.cpp`; edit a header in the copy and
+  regenerate the copy's `phasiccpp.cpp` with
+  `cmake -P cmake/phasic_api_fingerprint.cmake` (the build's own script);
+  assert the next import rebuilds and the one after does not. Plus the
+  static check of findings 0.8 (installed file = source + newline +
+  fingerprint line whose hash matches the installed headers).
+- **Shapes that fail on the base (m4).** Continuous misuse: every row with
+  rate above 1 on a ZERO-reward vertex (a rewarded one is refused on the
+  base already). Fresh joint graph accepted: zero rewards on its invalid
+  rows (n=2: 3 of 9 rows, n=3: 12 of 24), with a positive control showing
+  the test fails if the was_dph exemption is removed.
+- **-inf (m5):** expect the non-finite message ("finite non-negative ...
+  got -inf"); the prototype tests `isfinite` before `v < 0`
+  (`graph_builder.cpp:794-799`).
+- **FFI refusal tests (m6):** call the FFI wrappers unbatched or under
+  `jax.vmap`, never with an explicit 2-D theta (that form writes past the
+  output buffer on the base, `experiments/core_ssot/p0c_ffi_batch/`; see
+  §12 round 6).
+- **Huge valid rewards (N6):** do not test them (one auxiliary vertex per
+  unit; values just below INT_MAX still exhaust memory).
+- **Gate file (N7):** Batch 1 compares with an empty, comment-only
+  `--expect-change` file (exact-match rule, no listed change expected
+  beyond the new test files).
+
 ### Batch 2: the JIT
 
 §4.3: install tree, rule, key, flags; the five guards' reason strings;
@@ -922,14 +971,37 @@ Plan A's grid rerun on the Batch 2 tip with `PHASIC_SOURCE_DIR` unset
 tip's run (source variable set); any difference is listed and goes to the
 user (review 4 M1).
 
+v7 additions (review 6):
+- **Concurrency test (M1):** N >= 3 forked children and a threaded variant
+  compile one key at once; all succeed and load the same library; no
+  temporary is left behind. Runs on macOS and Linux CI.
+- **Long stem (m1):** a model file with a 200-character stem compiles.
+- **Process-wide state (m2):** the missing-compiler test resets
+  `phasic._JIT_COMPILERS` to None (monkeypatch) or runs in a subprocess;
+  the `PHASIC_SOURCE_DIR`-deleted test also asserts that
+  `_jit_source_root()` equals
+  `Path(phasic.phasic_pybind.__file__).parent / "include" / "jit"`.
+- **Docstring (N8):** `tests/pytest/test_omp_exception_safety.py:207` ("Needs
+  PHASIC_SOURCE_DIR") updated to the new rule.
+
 ### Batch 3: serialize reader
 
 §4.4 with tests (unknown key, `version` key, every Batch 0.6 producer's dict
-accepted); the graph-cache behaviour of D-9 with its test.
+accepted); the graph-cache behaviour of D-9 with its test. The graph-cache
+key includes the build id (`callback_hash.py:806-810`), so a rebuild never
+loads an old entry; the D-9 test must PLANT an entry with an unknown key
+under the current digest (review 6 N1).
 
 ### Batch 4: records, notebooks, review, final CI, merge
 
-OPEN-ITEMS rows (§3 item 9); master plan row 0c; CLAUDE.md: one paragraph
+OPEN-ITEMS rows (§3 item 9, plus from Batch 0 and review 6: OI-146 (the
+9 stale tests); OI-119 extended with the direct `Graph.reward_transform`
+reproduction and the was_dph negative-weight stale error (review 6 N5);
+OI-020's text corrected; the raw `ffi_wrappers` functions failing with
+"Failed to decode all FFI handler operands" when jax is imported before
+phasic and no model has been built yet (observed during the review 6
+investigation, `experiments/core_ssot/p0c_ffi_batch/import_order_raw_base.log`; `import_order_base.log`
+shows the public route is fine)); master plan row 0c; CLAUDE.md: one paragraph
 on the JIT source rule; findings; D-8 nbsmoke; one Opus implementation
 review (not alongside a test run); final local gate and CI on the tip; then
 to the user for the merge. The D-8 nbsmoke copies have `*.so` and
@@ -1158,3 +1230,46 @@ process (measured).
   committed but not reinstalled tree) → 0.3 (ii), §10.
 - **Note** (a sorted vector or erasing the last element would pass on the
   base) → 0.2.
+
+### Round 6 (Opus, adversarial, Batches 1-4 against the Batch 0 findings and the prototype): 0 blockers, 1 major, 6 minors
+
+Report: `experiments/core_ssot/p0c_review6/REPORT.md` (saved and verified by
+the main session; one claim corrected, see m6). Focus requested by the
+user: regressions of caching and of JAX compatibility (jit, grad, vmap,
+multi-CPU, multi-machine). Checked and found sound: every cache (the JIT
+`_lib_cache` and artifact directory; the `moments_from_graph` wrapper, now
+an improvement; the graph cache, whose key includes the build id; the
+hierarchical/SLURM work units; elimination tapes, trace, cloud and
+compute-repository caches; the FFI thread_local caches; cppimport); per
+particle the added row check costs 0.79% of the transform at 60k vertices
+(native discrete only); the was_dph exemption holds on the FFI path; the
+JIT under jit/vmap/pmap is unchanged; the SLURM modules never read
+`PHASIC_SOURCE_DIR` or use the JIT. User decision 2026-12-06: fold in as
+v7 without a further review round; build the real G5 rebuild test.
+
+- **M1** (the prototype's fixed `<lib_path>.tmp` makes concurrent
+  builders of one key fail; 4 of 4 forked children, base 4 of 4 fine) →
+  §4.3 naming and concurrency, Batch 2 concurrency test.
+- **m1** (stem + 64-hex key exceeds the filename limit) → §4.3, Batch 2.
+- **m2** (`_JIT_COMPILERS` is process-wide; the delenv test should assert
+  the root) → Batch 2.
+- **m3** (findings 0.8 narrowed definition of done 3.1 to a static check)
+  → Batch 1: the real rebuild test, by user decision.
+- **m4** (two test shapes pass on the base; D-6 (a) over-stated the
+  continuous-misuse change) → Batch 1 shapes; D-6 (a) wording narrowed.
+- **m5** (-inf takes the non-finite branch) → Batch 1.
+- **m6** (non-deterministic segfault on explicit 2-D theta into the
+  discrete FFI; reviewer: "OMP threads > 1") → CORRECTED and widened by
+  the main session's investigation (`experiments/core_ssot/p0c_ffi_batch/`):
+  it crashes with ONE thread too, on continuous graphs as well, through
+  every wrapper whose output buffer is declared unbatched while its C++
+  handler reads a 2-D theta as a batch (pmf, moments, pmf-and-moments,
+  multivariate, backward probabilities; sample-path by source reading);
+  the handler writes batch rows into a one-row buffer. Under `jax.vmap`
+  all are correct. Batch 1's FFI tests avoid the form. Disposition of the
+  defect itself: PENDING (suite-wide spy run on the base and a user
+  decision).
+- **N1-N9** → Batch 3 (plant a graph-cache entry), Batch 1 (no huge valid
+  rewards; empty Batch 1 expect-change file), Batch 2 (docstring), Batch 4
+  (OI-119 extension). N3 (optionally pin `-std=gnu11`) not taken: D-5 (a)
+  stands as signed off.

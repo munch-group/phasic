@@ -1,0 +1,9 @@
+[runcap] rlimit not applied
+phasic: /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py
+artifact dir: /var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/phasic-compiled-uft1y4n4
+child 0: ok value=0.5 path=forkrace.so 5.2s
+child 1: ok value=0.5 path=forkrace.so 5.2s
+child 2: ok value=0.5 path=forkrace.so 5.2s
+child 3: ok value=0.5 path=forkrace.so 5.2s
+dir listing: ['forkrace.so']
+[runcap] exit 0, peak RSS 1015 MB, 12s
