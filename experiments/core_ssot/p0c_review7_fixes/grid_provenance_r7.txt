@@ -1,0 +1,12 @@
+PHASIC_SOURCE_DIR (cells): unset
+phasic.__file__: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py
+installed JIT tree present: True
+interpreter: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/bin/python
+record: start 2026-12-07T01:06:58Z
+tree: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes
+commit: f89b6163de81cf5ed08864a58df05b9fa7909338
+branch: refactor/p0c-core-fixes
+tree-diff: sha256:e3b0c44298fc1c14 clean
+installed: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:c21924f0d76cbe73 (78 files)
+phasic-source-dir: unset
+compilers: cc=/usr/bin/cc g++=/usr/bin/g++
