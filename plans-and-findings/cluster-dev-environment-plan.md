@@ -204,21 +204,49 @@ features (`src/phasic/srun_magic.py`, `cluster_configs.py`,
   Not yet known: fair-share accounting and typical queue waits (Batch 0
   measures the wait for a gate-shaped job).
 
+Cost model and scheduling (user, 2026-12-07):
+- Price: 0.40 DKK per CPU-hour, or per 8 GB of memory per hour if that is
+  higher, for a job's actual RUNNING time (not its requested time limit).
+  Allocated resources cost money whether used or not.
+- Queue waits vary; short jobs are scheduled faster.
+- Never allocate a whole node and never hold an allocation idle. Request
+  only what a job needs. The preferred model is one long-running,
+  very-low-CPU session on the login node that submits many small batch jobs
+  and lets the scheduler distribute them, rather than waiting for one large
+  allocation.
+
 Consequences for this plan (to be folded into v2):
-- D-1 (b) is available: the session on the login node in tmux, everything
-  heavy as steps or jobs. The plugin must then also refuse heavy commands
-  run directly on the login node (to keep its CPU use very low), not only
-  guard walltime.
-- One node holds a whole gate cycle: two suite gates (about 2 x 12 steps x
-  4 cores x 16 GB = 96 cores, 384 GB) plus the scale steps fit in 192 cores
-  and 768 GB. Whether to hold an allocation or submit one job per gate
-  depends on queue waits (Batch 0).
-- Memory reservation makes a step's `--mem` a guaranteed and enforced
-  limit. Shared nodes make timings noisier (neighbours on the same memory
-  bus), so time stays a loose signal, memory the hard one.
-- Scale reach changes: a two-locus or two-island model of ~50,000 vertices
-  needs ~230-240 GB of tape (§2.5), which fits a 768 GB or 1.5 TB node. Those
-  sizes move from "infeasible" to the long tier, bounded by time, not
+- D-1 is settled as (b), with no held allocation at all: the session runs on
+  the login node in tmux; every build, test, probe and gate is a batch job
+  (or a short `srun`) sized to its need. The session waits on jobs with a
+  low-frequency poll (`squeue`/`sacct`, about once a minute) in a background
+  command, so the login node sees almost no CPU.
+- The gate becomes job arrays, not steps: one array per gate (baseline and
+  candidate), each element a shard with its own CPU, memory and time limit
+  from measured durations and peaks, and a small merge job with
+  `--dependency=afterok` on the array. Many small, short elements schedule
+  faster than one wide request; the critical-path file gets its own element.
+- Size by cost: memory at or below 8 GB per requested CPU unless a file
+  needs more; CPUs per element only where Batch 3 shows they shorten the
+  run (unused cores are pure cost); time limits close to measured duration
+  plus a margin (short limits schedule faster; billing is by running time).
+- Rough cost, from the macOS serial run (77 min of single-process wall
+  time): about 1.3 CPU-hours per gate at 1 CPU per element (~0.5 DKK), about
+  5 CPU-hours at 4 CPUs (~2 DKK); two gates per batch. A scale job holding
+  240 GB for an hour costs 30 units, ~12 DKK. Batch 3 replaces these
+  estimates with measured ones.
+- The plugin's role changes: the session is not inside an allocation, so
+  walltime no longer threatens the session itself. Its main job on this
+  cluster is to keep heavy commands off the login node (refuse them and say
+  to submit a job) and to track submitted jobs; the walltime guard remains
+  for sessions that do run inside an allocation (other projects, other
+  clusters), as the user asked for a general tool.
+- Memory reservation makes a job's `--mem` a guaranteed and enforced limit.
+  Shared nodes make timings noisier, so time stays a loose signal, memory
+  the hard one.
+- Scale reach: a two-locus or two-island model of ~50,000 vertices needs
+  ~230-240 GB of tape (§2.5), which fits a 768 GB or 1.5 TB node. Those sizes
+  move from "infeasible" to the long tier, bounded by time and cost, not
   memory. The ~24 TB two-locus tape at 500,000 vertices stays infeasible on
   the monolithic path.
 
