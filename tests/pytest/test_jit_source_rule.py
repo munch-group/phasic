@@ -404,3 +404,74 @@ def test_pmf_from_cpp_computes_the_key_once_per_call(monkeypatch, tmp_path):
     t = jnp.asarray([0.5, 1.0])
     got = np.asarray(model(jnp.asarray([2.0]), t))
     np.testing.assert_allclose(got, 2.0 * np.exp(-2.0 * np.asarray(t)), rtol=1e-2)
+
+
+# --------------------------------------------------------------------------
+# Review 7 m3: a leftover PHASIC_SOURCE_DIR whose files differ from the
+# installed tree is a WARNING (once per directory), not only an INFO line
+# --------------------------------------------------------------------------
+
+class _Warnings:
+    """Collect WARNING records from the 'phasic' logger itself (phasic's
+    loggers do not propagate, so caplog's root handler misses them)."""
+
+    def __init__(self):
+        import logging
+        self.messages = []
+        outer = self
+
+        class _H(logging.Handler):
+            def emit(self, record):
+                outer.messages.append(record.getMessage())
+
+        self._h = _H(logging.WARNING)
+        self._log = logging.getLogger("phasic")
+
+    def __enter__(self):
+        self._log.addHandler(self._h)
+        return self.messages
+
+    def __exit__(self, *exc):
+        self._log.removeHandler(self._h)
+
+
+def _override_warnings(messages):
+    return [m for m in messages if "PHASIC_SOURCE_DIR" in m and "differ" in m]
+
+
+def test_override_with_changed_files_warns_once(tree_copy, monkeypatch):
+    monkeypatch.setattr(phasic, "_JIT_OVERRIDE_WARNED", set(), raising=False)
+    _touch_source(tree_copy)
+    with _Warnings() as messages:
+        k1 = phasic._jit_key("wrapper")
+        k2 = phasic._jit_key("wrapper")
+    got = _override_warnings(messages)
+    assert len(got) == 1, messages
+    msg = got[0]
+    assert str(tree_copy) in msg and str(INSTALLED_JIT_ROOT) in msg
+    assert "1 of 15 files differ (src/c/phasic.c)" in msg
+    assert "unset PHASIC_SOURCE_DIR" in msg
+    assert k1 == k2          # a notice only: the key (and so the build) is unchanged
+
+
+def test_override_equal_to_the_installed_tree_does_not_warn(tree_copy, monkeypatch):
+    monkeypatch.setattr(phasic, "_JIT_OVERRIDE_WARNED", set(), raising=False)
+    with _Warnings() as messages:
+        phasic._jit_key("wrapper")
+    assert _override_warnings(messages) == []
+
+
+def test_override_pointing_at_the_installed_tree_does_not_warn(monkeypatch):
+    monkeypatch.setattr(phasic, "_JIT_OVERRIDE_WARNED", set(), raising=False)
+    monkeypatch.setenv("PHASIC_SOURCE_DIR", str(INSTALLED_JIT_ROOT))
+    with _Warnings() as messages:
+        phasic._jit_key("wrapper")
+    assert _override_warnings(messages) == []
+
+
+def test_no_override_does_not_warn(monkeypatch):
+    monkeypatch.setattr(phasic, "_JIT_OVERRIDE_WARNED", set(), raising=False)
+    monkeypatch.delenv("PHASIC_SOURCE_DIR", raising=False)
+    with _Warnings() as messages:
+        phasic._jit_key("wrapper")
+    assert _override_warnings(messages) == []

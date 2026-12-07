@@ -624,8 +624,9 @@ _JIT_SOURCE_DIR_LOGGED = False
 def _jit_source_root() -> pathlib.Path:
     """The root of the C/C++ sources the JIT compiles (one rule, R7).
 
-    ``$PHASIC_SOURCE_DIR`` if set (a developer override, logged once at INFO);
-    otherwise the tree installed next to the extension module,
+    ``$PHASIC_SOURCE_DIR`` if set (a developer override, logged once at INFO,
+    and with a WARNING from :func:`_jit_key` when its files differ from the
+    installed tree); otherwise the tree installed next to the extension module,
     ``<dir of phasic_pybind>/include/jit``, which is right for wheel, conda
     and editable installs alike. Always a ``pathlib.Path``.
     """
@@ -668,6 +669,40 @@ def _jit_source_files(root: pathlib.Path) -> list[pathlib.Path]:
                "if it is incomplete, or set PHASIC_SOURCE_DIR to a source checkout.")
         )
     return files
+
+
+_JIT_OVERRIDE_WARNED: set = set()
+
+
+def _warn_if_source_override_differs(root: pathlib.Path, contents: list) -> None:
+    """WARNING, once per override directory per process, when
+    ``$PHASIC_SOURCE_DIR`` (``root``) holds JIT sources whose bytes differ
+    from the tree installed with the extension module (refactor phase 0c,
+    review 7 m3): a leftover override then silently compiles other sources
+    than the ones this phasic was built from. ``contents`` are the override's
+    files in ``_JIT_SOURCE_FILES`` order. Nothing is refused and nothing
+    changes; without a complete installed tree there is nothing to compare
+    and the INFO line of :func:`_jit_source_root` stays the only notice."""
+    key = str(root)
+    if key in _JIT_OVERRIDE_WARNED:
+        return
+    from . import phasic_pybind as _ext
+    installed = pathlib.Path(_ext.__file__).parent / 'include' / 'jit'
+    if installed.resolve() == root.resolve():
+        return
+    inst_files = [installed / rel for rel in _JIT_SOURCE_FILES]
+    if not all(f.is_file() for f in inst_files):
+        return
+    differ = [rel for rel, f, data in zip(_JIT_SOURCE_FILES, inst_files, contents)
+              if f.read_bytes() != data]
+    if differ:
+        _JIT_OVERRIDE_WARNED.add(key)
+        get_logger(__name__).warning(
+            "PHASIC_SOURCE_DIR=%s overrides the JIT sources installed with "
+            "this phasic (%s), and %d of %d files differ (%s). The JIT compiles "
+            "the override; unset PHASIC_SOURCE_DIR to compile the installed "
+            "sources.", root, installed, len(differ), len(_JIT_SOURCE_FILES),
+            ", ".join(differ))
 
 
 _JIT_COMPILERS: tuple | None = None
@@ -725,8 +760,11 @@ def _jit_key(wrapper_code: str, user_file=None, extra_includes=None) -> str:
     h.update(b'wrapper\0' + wrapper_code.encode())
     if user_file is not None:
         h.update(b'\0user\0' + str(user_file).encode() + b'\0' + pathlib.Path(user_file).read_bytes())
-    for rel, f in zip(_JIT_SOURCE_FILES, files):
-        h.update(b'\0file\0' + rel.encode() + b'\0' + f.read_bytes())
+    contents = [f.read_bytes() for f in files]
+    for rel, data in zip(_JIT_SOURCE_FILES, contents):
+        h.update(b'\0file\0' + rel.encode() + b'\0' + data)
+    if os.environ.get('PHASIC_SOURCE_DIR'):
+        _warn_if_source_override_differs(root, contents)
     h.update(b'\0cmd\0' + repr((includes, cflags, cxxflags, ['-shared'])).encode())
     h.update(b'\0cc\0' + cc.encode() + b'\0' + ccv.encode())
     h.update(b'\0cxx\0' + cxx.encode() + b'\0' + cxxv.encode())

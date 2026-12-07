@@ -1,0 +1,25 @@
+[runcap] rlimit not applied
+F...                                                                     [100%]
+=================================== FAILURES ===================================
+_________________ test_override_with_changed_files_warns_once __________________
+
+tree_copy = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-796/test_override_with_changed_fil0/jit_copy')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x16f5fcb00>
+
+    def test_override_with_changed_files_warns_once(tree_copy, monkeypatch):
+        monkeypatch.setattr(phasic, "_JIT_OVERRIDE_WARNED", set(), raising=False)
+        _touch_source(tree_copy)
+        with _Warnings() as messages:
+            k1 = phasic._jit_key("wrapper")
+            k2 = phasic._jit_key("wrapper")
+        got = _override_warnings(messages)
+>       assert len(got) == 1, messages
+E       AssertionError: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/pytest/test_jit_source_rule.py:449: AssertionError
+=========================== short test summary info ============================
+FAILED tests/pytest/test_jit_source_rule.py::test_override_with_changed_files_warns_once
+1 failed, 3 passed, 12 deselected in 0.19s
+[runcap] exit 1, peak RSS 298 MB, 3s
