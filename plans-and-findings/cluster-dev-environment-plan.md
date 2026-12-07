@@ -1,6 +1,6 @@
 # Developing phasic on a SLURM cluster: gates, scale tier, session, walltime plugin, migration
 
-Plan v2.1, 2026-12-07, branch `plan/cluster-gate` (from master `dc53eebe`,
+Plan v2.1, 2026-12-07 (decisions D-11, D-12 added 2026-12-08), branch `plan/cluster-gate` (from master `dc53eebe`,
 phase 0c merged). v1 was written before the security model and before walls
 gained Slurm access; v2 rebuilt the plan on the user's answers and
 decisions of 2026-12-07 (§4, §5); v2.1 folds in the findings of one Opus
@@ -375,15 +375,21 @@ The user starts it in tmux on the login node:
     F=<clone>
     walls config set slurm.enabled true --folder $F
     walls config set slurm.account xy-drive --folder $F
-    walls config set slurm.max_jobs 32 --folder $F
-    walls config set slurm.max_array 32 --folder $F
+    walls config set slurm.max_jobs 16 --folder $F
+    walls config set slurm.max_array 16 --folder $F
     walls config set slurm.max_submissions_per_day 100 --folder $F
-    walls config set slurm.max_time 04:00:00 --folder $F
-    walls config set slurm.max_cpus 16 --folder $F
-    walls config set slurm.max_mem 128G --folder $F
+    walls config set slurm.max_time 02:00:00 --folder $F
+    walls config set slurm.max_cpus 8 --folder $F
+    walls config set slurm.max_mem 64G --folder $F
     walls config add shell.env_pass SLURM_JOB_ID SLURM_JOB_END_TIME --folder $F
 
-- The values are revised after Batch 3.
+- These are the Batch 0-2 values (D-12). After Batch 3 they become the
+  calibrated ones; D-10 proposed 32 live jobs, arrays of 32, 4 h, 16 CPUs
+  and 128 GB per job as a starting point for that.
+- With 16 live jobs, two gate arrays plus a build fit at up to about 7
+  shards each. A serial cluster run (Batch 2 (i)) must fit in 2 h, against
+  about 77-100 min measured; if it does not, it is split into two jobs by
+  file list.
 - Scale-tier memory (about 240 GB for a two-locus model of 50,000
   vertices, §2.5) is raised only for those runs.
 - The last line is for the plugin. It is safe for submissions: the broker
@@ -396,10 +402,12 @@ The user starts it in tmux on the login node:
   new session. The alternative is a second clone as its own walled folder
   with higher limits, used only for large jobs.
 - `max_jobs` counts every live array task, so two arrays of N shards plus
-  builds and scale jobs must fit in it: with 32, N is at most about 14.
+  builds and scale jobs must fit in it: with 16, N is at most about 7; with
+  32, about 14.
 - The limits bound the worst case only loosely: 32 jobs of 16 CPUs for a
   day would cost about 4,900 DKK. The real bound is the session's
-  behaviour, sized from Batch 3; see D-12.
+  behaviour, sized from Batch 3, and the smaller limits of D-12 until
+  then.
 
 ### 4.4 How jobs run
 
@@ -509,6 +517,13 @@ Decided by the user, 2026-12-07:
   split across jobs by test id, without changing any test, once
   calibration confirms the gain.
 - **D-10 (a):** the walls limits of §4.3, revised after Batch 3.
+- **D-11 (a)** (2026-12-08): the plugin is developed and tested on the Mac,
+  in a folder the user names; the user creates the public repository and
+  pushes `main` (the assistant never pushes main); later fixes also go
+  through the Mac. No second token in the box home.
+- **D-12 (smaller)** (2026-12-08): until Batch 3, the walls limits are 16
+  live jobs, 8 CPUs and 64 GB per job, and 2 h. After calibration they are
+  raised to the calibrated values (D-10), which takes a new session.
 
 Answers, 2026-12-07:
 - **Q7:** the Claude subscription login.
@@ -518,18 +533,6 @@ Answers, 2026-12-07:
   glibc, compilers): checked in Batch 0.
 
 Still open:
-- **D-11, where the plugin is developed and who pushes it.** The session's
-  box can write only the clone and the box home, and its GitHub token
-  reaches only phasic. (a) Develop and test it on the Mac, in a folder the
-  user names; the user creates the public repository and pushes `main`
-  (the assistant never pushes main), and later fixes also go through the
-  Mac (recommended: no second token in the box home). (b) Develop it on the
-  cluster in a git-ignored folder of the clone, with a second fine-grained
-  token limited to the plugin repository in the box home.
-- **D-12, the walls limits during Batches 0-2.** D-10 set the limits of
-  §4.3. (a) Keep them. (b) Start smaller until Batch 3 has measured the
-  real needs, e.g. 16 live jobs, 8 CPUs and 64 GB per job, 2 h. Raising
-  them later needs a new session (§2.8).
 - **D-8, the memory rule on the cluster.** The laptop rule is "one heavy
   job at a time". On the cluster it would become "every heavy run is its
   own job with an explicit memory limit, and the number of live jobs is
@@ -589,9 +592,9 @@ loads in the session.
 
 ### Batch 1: the walltime plugin (§8)
 
-1. Build it where D-11 says (for (a), on the Mac in a folder the user
-   names; writing outside `/Users/kmt/phasic` needs their permission), with
-   tests run locally against a fake environment
+1. Build it on the Mac (D-11), in a folder the user names (writing
+   outside `/Users/kmt/phasic` needs their permission), with tests run
+   locally against a fake environment
    (`SLURM_JOB_ID`, `SLURM_JOB_END_TIME`, a fake `squeue`):
    - the hook refuses an `Agent` launch, and an in-session command with
      an expected duration, that cannot finish;
@@ -599,8 +602,8 @@ loads in the session.
    - it refuses the configured heavy commands;
    - it is inert without a SLURM job;
    - it adds the low-time note to context.
-2. Publish it to the public repository (D-5), after a check that it
-   contains nothing private.
+2. After a check that it contains nothing private, the user creates the
+   public repository and pushes `main` (D-5, D-11).
 3. Install it in the cluster session (§9). Real check: a session with a
    short `-t` (about 20 min). The hook refuses work that cannot finish, the
    handoff note is written, and `claude --resume` continues in a new
@@ -831,7 +834,7 @@ evidence against the sources before acting on it. All are folded in above:
 - **M2, no python3 in the image:** §2.8, §4.4, Batch 0 (j), §8.
 - **M3, `not slow` selects scale tests:** Batch 4, which now uses an
   environment-variable skip.
-- **M4, the plugin cannot be pushed from the box:** new D-11.
+- **M4, the plugin cannot be pushed from the box:** D-11 (a).
 - **M5, an idle session costs money:** §4.2 rule, §8 skill, Batch 0 (k).
 - **M6, baseline commits lack the new tools:** the fixed tools checkout in
   §4.1 and Batch 2.
@@ -847,6 +850,6 @@ evidence against the sources before acting on it. All are folded in above:
   - the plan branch pushed: Batch 0;
   - shards versus `max_jobs`: §4.3.
 - **Notes:** §2.8, §4.1, §4.5, §8, §9. The worst-case cost point became
-  D-12.
+  D-12 (smaller limits until Batch 3).
 - **One reviewer slip:** it placed the fixed `/tmp` path at
   `test_pull_push_cache.py:506`; it is at `:508`, as the plan says.
