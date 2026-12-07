@@ -300,8 +300,16 @@ Consequences (each a Batch 0 de-risk item unless marked):
    disk), and every box shares `~/.walls/home`. pytest temp dirs, JIT
    artifacts and phasic's cache would collide and be slow. Each job
    therefore sets `TMPDIR` and `PHASIC_CACHE_DIR` to its own directory on
-   the node's NVMe scratch, mounted into its box (Q4: the scratch path
-   convention). `test_pull_push_cache.py`'s fixed `/tmp/phasic_seeded_dummy`
+   the node's NVMe scratch, mounted into its box. Q4 answered: node-local
+   scratch is `/scratch`. Proposed convention (D-9): the walled project
+   folder gets `mounts.rw /scratch` in walls' config; each job command
+   creates its own directory inside the box
+   (`mktemp -d /scratch/$USER/phasic.XXXXXX`), points `TMPDIR` and
+   `PHASIC_CACHE_DIR` there, and removes it on exit (`trap`). Everything
+   stays inside the box; the cost is that a box can write anywhere in the
+   node's `/scratch` that the user can. A job killed at its time limit
+   leaves its directory behind; the session removes leftovers of its own
+   jobs when it next runs on that node, or a periodic cleanup job does. `test_pull_push_cache.py`'s fixed `/tmp/phasic_seeded_dummy`
    (§2.2) is shared across ALL jobs of a folder, on any node: such files
    never run in two jobs at once.
 6. **Where writes may go.** walls makes only the walled folder writable,
@@ -363,6 +371,13 @@ Consequences (each a Batch 0 de-risk item unless marked):
   set for the laptop. On the cluster it becomes "every heavy job is a step
   with a memory limit; the sum of limits fits the allocation". Changed only
   after Batch 2's gate passes and the user agrees.
+
+- **D-9 Scratch inside the box.** (a) `mounts.rw /scratch` for the
+  project folder, each job making and removing its own directory inside the
+  box (recommended: no code runs outside walls); (b) a small fixed wrapper
+  outside the box creates `/scratch/$USER/<job id>`, mounts only that with
+  `walls --rw`, and removes it afterwards (narrower write access, but a
+  script runs unwalled on the compute node).
 
 ## 6. Batches
 
