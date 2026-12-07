@@ -1,0 +1,24 @@
+== tip ffi exact
+per-row grads (theta_i, r_i): [[-0.68994709, -3.47910593], [-2.62345679, -2.19478738], [-19.88636364, -1.95341848]]
+vmap grad over (theta, rewards): [[-0.68994709, -3.47910593], [-1.08024691, -1.98902606], [-2.62784091, -1.33358377]]
+per-row grads (theta_0, r_i): [[-0.68994709, -3.47910593], [-1.61693122, -3.75121477], [-4.18201058, -4.29543246]]
+vmap grad over rewards only: RAISE XlaRuntimeError INTERNAL: CpuCallback error calling callback: Traceback (most recent call last):
+[runcap] exit 0, peak RSS 505 MB, 6s
+== tip ffi fd
+per-row grads (theta_i, r_i): [[-0.68994709, -3.47910593], [-2.62345679, -2.19478738], [-19.88636364, -1.95341848]]
+vmap grad over (theta, rewards): [[-0.68994709, -3.47910593], [-2.62345679, -2.19478738], [-19.88636364, -1.95341848]]
+per-row grads (theta_0, r_i): [[-0.68994709, -3.47910593], [-1.61693122, -3.75121477], [-4.18201058, -4.29543246]]
+vmap grad over rewards only: [[-0.68994709, -3.47910593], [-1.61693122, -3.75121477], [-4.18201058, -4.29543246]]
+[runcap] exit 0, peak RSS 510 MB, 5s
+== tip pybind exact
+per-row grads (theta_i, r_i): [[-0.68994709, -3.47910593], [-2.62345679, -2.19478738], [-19.88636364, -1.95341848]]
+vmap grad over (theta, rewards): [[-0.68994709, -3.47910593], [-1.08024691, -1.98902606], [-2.62784091, -1.33358377]]
+per-row grads (theta_0, r_i): [[-0.68994709, -3.47910593], [-1.61693122, -3.75121477], [-4.18201058, -4.29543246]]
+vmap grad over rewards only: RAISE XlaRuntimeError INTERNAL: CpuCallback error calling callback: Traceback (most recent call last):
+[runcap] exit 0, peak RSS 532 MB, 5s
+== tip pybind fd
+per-row grads (theta_i, r_i): [[-0.68994709, -3.47910593], [-2.62345679, -2.19478738], [-19.88636364, -1.95341848]]
+vmap grad over (theta, rewards): [[-0.68994709, -3.47910593], [-1.08024691, -1.98902606], [-2.62784091, -1.33358377]]
+per-row grads (theta_0, r_i): [[-0.68994709, -3.47910593], [-1.61693122, -3.75121477], [-4.18201058, -4.29543246]]
+vmap grad over rewards only: RAISE XlaRuntimeError INTERNAL: CpuCallback error calling callback: Traceback (most recent call last):
+[runcap] exit 0, peak RSS 525 MB, 5s
