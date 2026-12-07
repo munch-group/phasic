@@ -188,6 +188,40 @@ features (`src/phasic/srun_magic.py`, `cluster_configs.py`,
   headless node; a token in the environment needs the user's approval).
 - Q9. Managed Claude Code settings on the cluster (e.g. `allowManagedHooksOnly`).
 
+### 4.1 Answers received (2026-12-07)
+
+- Q1: yes, compute nodes reach the internet over HTTPS.
+- Q2: yes, a long-running process may stay on the login node if its CPU use
+  is very low.
+- Q3: the default partition allocates to two node types:
+  - cn-1001-1060: 60 nodes, 2x AMD EPYC Genoa 9654 (96 cores each, 192 per
+    node, 3.7 GHz), 1.5 TB memory, InfiniBand HDR 200G, 6.4 TB NVMe scratch;
+  - cn-1060-1110: 50 nodes, 2x AMD EPYC Genoa 9655 (192 cores per node,
+    3.7 GHz), 768 GB memory, InfiniBand NDR 400G, 6.4 TB NVMe scratch.
+  Limits: at most 3600 cores per user at once; at most 1000 dependencies per
+  job; at most 7 days per job; job arrays up to 150,000. Nodes are shared,
+  allocated memory is reserved.
+  Not yet known: fair-share accounting and typical queue waits (Batch 0
+  measures the wait for a gate-shaped job).
+
+Consequences for this plan (to be folded into v2):
+- D-1 (b) is available: the session on the login node in tmux, everything
+  heavy as steps or jobs. The plugin must then also refuse heavy commands
+  run directly on the login node (to keep its CPU use very low), not only
+  guard walltime.
+- One node holds a whole gate cycle: two suite gates (about 2 x 12 steps x
+  4 cores x 16 GB = 96 cores, 384 GB) plus the scale steps fit in 192 cores
+  and 768 GB. Whether to hold an allocation or submit one job per gate
+  depends on queue waits (Batch 0).
+- Memory reservation makes a step's `--mem` a guaranteed and enforced
+  limit. Shared nodes make timings noisier (neighbours on the same memory
+  bus), so time stays a loose signal, memory the hard one.
+- Scale reach changes: a two-locus or two-island model of ~50,000 vertices
+  needs ~230-240 GB of tape (§2.5), which fits a 768 GB or 1.5 TB node. Those
+  sizes move from "infeasible" to the long tier, bounded by time, not
+  memory. The ~24 TB two-locus tape at 500,000 vertices stays infeasible on
+  the monolithic path.
+
 ## 5. Decisions for the user
 
 - **D-1 Where the session runs.** (a) Inside one long allocation, every
