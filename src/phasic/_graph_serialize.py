@@ -11,6 +11,19 @@ from typing import Any
 import numpy as np
 
 
+# Every top-level key serialize() writes (weight_formula_tape only in formula
+# mode). from_serialized refuses any other key rather than ignore it: a dict
+# carrying a key this version does not know may come from a newer phasic
+# whose graph this reader would rebuild wrongly (refactor phase 0c, D-9).
+# The nested weight_formula_tape dict is validated by its own loader.
+_KNOWN_SERIALIZE_KEYS = frozenset({
+    'states', 'vertex_indices', 'edges', 'constant_edges', 'start_edges',
+    'param_edges', 'start_param_edges', 'param_length', 'state_length',
+    'n_vertices', 'weight_mode', 'dyn_ordering', 'is_discrete', 'was_dph',
+    'is_aux', 'weight_formula_tape',
+})
+
+
 def serialize(self, theta_dim: int | None = None) -> dict[str, np.ndarray]:
     """
     Serialize graph to array representation for efficient computation.
@@ -285,7 +298,9 @@ def from_serialized(cls, data: dict[str, Any]) -> Graph:
     Raises
     ------
     ValueError
-        If data is missing required fields, has wrong shapes, or malformed arrays
+        If data is missing required fields, has wrong shapes, or malformed
+        arrays, or carries a top-level field ``serialize()`` never writes
+        (for example a ``version`` field from a newer phasic)
     RuntimeError
         If graph reconstruction fails (e.g., edges to non-existent vertices)
 
@@ -329,6 +344,19 @@ def from_serialized(cls, data: dict[str, Any]) -> Graph:
             f"  Available fields: {list(data.keys())}\n"
             f"  This usually indicates corrupted cache or version mismatch.\n"
             f"  Resolution: Clear cache with phasic.clear_caches() and rebuild graph"
+        )
+
+    # Refuse keys serialize() never writes (refactor phase 0c, D-9): ignoring
+    # them would rebuild a graph from a newer phasic without what they carry.
+    unknown = sorted((k for k in data if k not in _KNOWN_SERIALIZE_KEYS),
+                     key=repr)
+    if unknown:
+        raise ValueError(
+            f"Graph deserialization failed: unknown fields {unknown}. "
+            f"from_serialized reads only the fields Graph.serialize() writes "
+            f"({sorted(_KNOWN_SERIALIZE_KEYS)}). The data may come from a "
+            f"newer phasic, or not from Graph.serialize(); it is refused "
+            f"rather than rebuilt with those fields ignored."
         )
 
     # Extract and validate metadata
