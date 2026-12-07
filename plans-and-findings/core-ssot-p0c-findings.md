@@ -20,8 +20,9 @@ cppimport fingerprint line; "base" = the library at master `d13ec650`;
 
 **Status (2026-12-07): Batches 0-3 done and gated; Batches 1-2 with the
 review 7 fixes merged into local master (`f4341e93`, not pushed); Batch 4
-(records, notebooks, implementation review 8 and its fixes, final gates) in
-progress on branch `refactor/p0c-core-fixes`. Implementation sections start at
+(records, notebooks, implementation review 8 and its fixes, final gates)
+done and gated on branch `refactor/p0c-core-fixes` (`354283d9`), awaiting
+the user's merge decision. Implementation sections start at
 "Batches 1-4" below.** (Batch 0 text unchanged: written on the de-risk
 branch and brought over with its evidence directory in Batch 4.)
 
@@ -520,4 +521,8 @@ majors"):
   right (FFI forward, theta-only pybind, FFI finite differences)
   (`p0c_review8_fixes/positive_control_prefix_python.log`). The handler
   tests' control is the base probe above (they segfault there).
-
+- **Final gates** (`354283d9`, `p0c_review8_fixes/gate_notes.md`): local
+  suite GATE PASS (36 of 36 expected changes, no other; 3399 -> 3612
+  passed, 186 new tests); Linux CI run 47786844402 GATE PASS (47 of 47, no
+  other; 3271 -> 3495 passed); Plan A grid 0 of 1816 cells changed against
+  review 7's.

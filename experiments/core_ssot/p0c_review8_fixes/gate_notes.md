@@ -64,6 +64,37 @@ unset, after `pixi run install-dev` (`/Users/kmt/phasic/.gate_p0c_r8_install1.lo
   read from source (`graph_builder_ffi.cpp:1994-2000`), not probed.
 - OI-153: `from_serialized` missing only `vertex_indices` raises `KeyError`.
 
-## Final gates
+## Final gates (commit `354283d9`, installed hash 40fbfed5d5fed845)
 
-(filled in after the runs)
+No commit was made while a gate ran. All three gates pass.
+
+- **Local suite, macOS** (`run_suite.sh --out /Users/kmt/phasic/.gate_p0c_b4`,
+  `PHASIC_SOURCE_DIR` unset, tree clean), compared with the base
+  (`.gate_p0c_base`, `d13ec650`) by `compare.py` with six `--new-file`
+  entries (the five earlier ones plus `test_serialize_unknown_keys.py`) and
+  `../p0c_batch2/expect_change_local.tsv`: **GATE PASS**. Expected changes
+  that happened: 36 of 36; no other outcome change. Passed 3399 -> 3612, 0
+  failed/error; skipped 85 -> 49; xfailed 28 -> 37; 186 new tests. Test time
+  65.2 -> 63.7 min. `suite_compare_base_vs_r8.txt`, `suite_status_r8.tsv`.
+- **Linux CI** run 47786844402 (`354283d9`, mode=suite): every job green,
+  including the FFI-vs-pybind equivalence gates. Shards merged with
+  `../p0c_batch1/merge_shards.py` (5 shards, 215 files), compared with
+  master run 47556603186 (`/Users/kmt/phasic/.ci_p0c_b1/base`) and
+  `../p0c_batch2/expect_change_linux.tsv`: **GATE PASS**. Expected changes
+  that happened: 47 of 47; no other outcome change. Passed 3271 -> 3495, 0
+  failed/error; skipped 161 -> 125; xfailed 80 -> 78; 186 new tests. Test
+  time 82.1 -> 96.9 min (earlier runs of this branch: 94.6, 102.2).
+  `ci_compare_base_vs_r8.txt`.
+- **Plan A refusal grid** (`scripts/gate/plan_a_grid.py --source-dir none`
+  into `/Users/kmt/phasic/.gate_p0c_r8_grid`): 25 cells, 0 exited non-zero.
+  `../p0c_batch1/compare_grid.py` against review 7's grid
+  (`.gate_p0c_r7_grid`, `f89b6163`, also unset): 1816 cells compared, 0
+  changed. `grid_compare_r7_vs_r8.txt`, `grid_provenance_r8.txt`.
+
+## Verdict
+
+On macOS and Linux no outcome changed beyond the changes the plan and the
+user's decisions approve, and the refusal grid is unchanged. The review 8
+fixes change values and refusals only in calls the suite did not exercise
+before (mismatched or zero batches, vmap with mapped times or rewards on
+the default route and the exact gradient); their new tests cover them.
