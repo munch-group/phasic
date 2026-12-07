@@ -11,6 +11,8 @@
 #include <algorithm>
 #include <cstdlib>
 #include <functional>
+#include <initializer_list>
+#include <utility>
 #include <cstring>   // std::strncpy in BatchError (allocation-free error recording)
 #include <nlohmann/json.hpp>
 
@@ -32,9 +34,10 @@ namespace ffi = xla::ffi;
 // than what the handler is about to write. A direct call with a 2-D theta
 // once declared a one-row output while the handler wrote one row per theta
 // row, past the buffer's end. The wrappers now declare the batch; this check
-// is the safety net for any caller that does not. A LARGER buffer is not
-// refused (the unused 2-D-rewards branch of compute_pmf_and_moments_ffi
-// declares one and fails later with its own error).
+// is the safety net for any caller that does not. A LARGER buffer is
+// refused only by compute_pmf_and_moments (the exact check below); in the
+// other handlers its extra rows stay unwritten, which only a raw ffi_call
+// that declares too much can see (the wrappers declare exactly).
 static ffi::Error ptd_ffi_check_result_size(const char* handler, const char* what,
                                             size_t declared, size_t batch,
                                             size_t per_element) {
@@ -68,6 +71,31 @@ static ffi::Error ptd_ffi_check_result_size_exact(const char* handler, const cha
             + std::to_string(required) + " (" + std::to_string(batch)
             + " batch element(s) x " + std::to_string(per_element)
             + "); the rest would be left unwritten.");
+    }
+    return ffi::Error::Success();
+}
+
+// Review 8 M1: every batched operand's leading size must be the call's batch
+// (the largest) or 1, which is broadcast to every batch element. The older
+// rules compared only sizes above 1, so a batch of 0 next to one above 0
+// passed and the loop read an empty buffer (segfault or garbage); the
+// conditioned sampler compared nothing, so 2 theta rows with 3 targets read
+// past theta. Unbatched operands count as 1. An all-empty call never gets
+// here: XLA does not run a handler whose results are all empty.
+static ffi::Error ptd_ffi_check_batch_sizes(
+        const char* handler,
+        std::initializer_list<std::pair<const char*, size_t>> operands) {
+    size_t batch = 0;
+    for (const auto& op : operands) batch = std::max(batch, op.second);
+    for (const auto& op : operands) {
+        if (op.second != batch && op.second != 1) {
+            std::string msg = std::string(handler) + ": batch sizes must match:";
+            for (const auto& o : operands)
+                msg += std::string(" ") + o.first + "=" + std::to_string(o.second);
+            msg += " (each operand's leading size must be the batch, "
+                + std::to_string(batch) + ", or 1 to broadcast)";
+            return ffi::Error::InvalidArgument(msg);
+        }
     }
     return ffi::Error::Success();
 }
@@ -436,6 +464,11 @@ ffi::Error ComputePmfFfiImpl(
         const double* times_data = times.typed_data();
         double* result_data = result->typed_data();
 
+        {   // review 8 M1: operand batches are 1 or the batch
+            ffi::Error e = ptd_ffi_check_batch_sizes(
+                "compute_pmf", {{"theta", theta_batch_size}, {"times", times_batch_size}});
+            if (e.failure()) return e;
+        }
         {   // phase 0c, D-11: never write past the declared result
             const size_t nb = (theta_batch_size > 1 || times_batch_size > 1)
                 ? std::max(theta_batch_size, times_batch_size) : 1;
@@ -741,17 +774,12 @@ ffi::Error ComputePmfAndMomentsFfiImpl(
     // operand with a batch above 1 must agree; one of size 1 is broadcast.
     const size_t batch_size = std::max(theta_batch_size,
                                        std::max(times_batch_size, rewards_batch_size));
-    {
-        const size_t bs[3] = {theta_batch_size, times_batch_size, rewards_batch_size};
-        for (size_t k = 0; k < 3; k++) {
-            if (bs[k] > 1 && bs[k] != batch_size) {
-                return ffi::Error::InvalidArgument(
-                    "compute_pmf_and_moments: batch sizes must match: theta="
-                    + std::to_string(theta_batch_size) + " times="
-                    + std::to_string(times_batch_size) + " rewards="
-                    + std::to_string(rewards_batch_size));
-            }
-        }
+    {   // review 8 M1: a batch of 0 next to one above 0 is refused too
+        ffi::Error e = ptd_ffi_check_batch_sizes(
+            "compute_pmf_and_moments",
+            {{"theta", theta_batch_size}, {"times", times_batch_size},
+             {"rewards", rewards_batch_size}});
+        if (e.failure()) return e;
     }
 
     {   // phase 0c, D-11 (exact since review 7 M1): the declared results must
@@ -1048,6 +1076,13 @@ ffi::Error ComputePmfMultivariateFfiImpl(
         const double* rewards_data = rewards.typed_data();
         double* result_data = result->typed_data();
 
+        {   // review 8 M1: operand batches are 1 or the batch
+            ffi::Error e = ptd_ffi_check_batch_sizes(
+                "compute_pmf_multivariate",
+                {{"theta", theta_batch_size}, {"times", times_batch_size},
+                 {"rewards", rewards_batch_size}});
+            if (e.failure()) return e;
+        }
         {   // phase 0c, D-11: never write past the declared result
             const size_t nb = (theta_batch_size > 1 || times_batch_size > 1 || rewards_batch_size > 1)
                 ? std::max({theta_batch_size, times_batch_size, rewards_batch_size}) : 1;
@@ -1487,6 +1522,12 @@ ffi::Error BackwardProbabilitiesFfiImpl(
         // a leading axis is checked against it below, never trusted to
         // widen it (a 1-D result with a 2-D theta used to be overrun). A
         // batched result with unbatched operands keeps the old broadcast.
+        {   // review 8 M1: operand batches are 1 or the batch
+            ffi::Error e = ptd_ffi_check_batch_sizes(
+                "backward_probabilities",
+                {{"theta", theta_batch_size}, {"targets", target_batch_size}});
+            if (e.failure()) return e;
+        }
         size_t batch_size = std::max(theta_batch_size, target_batch_size);
         if (batch_size == 1 && result_batch > 1) {
             batch_size = result_batch;
@@ -1591,6 +1632,12 @@ ffi::Error SamplePathConditionedFfiImpl(
         size_t seed_batch = (seed_dims.size() == 2) ? seed_dims[0] : 1;
         size_t batch_size = std::max({theta_batch, target_batch, seed_batch});
 
+        {   // review 8 M1: this handler compared no batch sizes at all
+            ffi::Error e = ptd_ffi_check_batch_sizes(
+                "sample_path_conditioned",
+                {{"theta", theta_batch}, {"targets", target_batch}, {"seed", seed_batch}});
+            if (e.failure()) return e;
+        }
         {   // phase 0c, D-11: never write past either declared result
             ffi::Error e = ptd_ffi_check_result_size(
                 "sample_path_conditioned", "indices", out_indices->element_count(),

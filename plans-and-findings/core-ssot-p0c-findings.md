@@ -20,8 +20,8 @@ cppimport fingerprint line; "base" = the library at master `d13ec650`;
 
 **Status (2026-12-07): Batches 0-3 done and gated; Batches 1-2 with the
 review 7 fixes merged into local master (`f4341e93`, not pushed); Batch 4
-(records, notebooks, implementation review, final gates) in progress on
-branch `refactor/p0c-core-fixes`. Implementation sections start at
+(records, notebooks, implementation review 8 and its fixes, final gates) in
+progress on branch `refactor/p0c-core-fixes`. Implementation sections start at
 "Batches 1-4" below.** (Batch 0 text unchanged: written on the de-risk
 branch and brought over with its evidence directory in Batch 4.)
 
@@ -370,8 +370,10 @@ the aliasing constructor gone), D-6 (finite non-negative integer rewards and
 native discrete rows checked before the discrete reward transform; NULL
 checks; the dead `vertices` array and its double free gone), G5 (the header
 fingerprint in the installed `phasiccpp.cpp`), D-10 (CTest pins of the C++
-`discretize` checks) and D-11 (explicit batch axis in six FFI wrappers, exact
-result-size checks in their handlers). Tests: 87 new (pytest, CTest, a
+`discretize` checks) and D-11 (explicit batch axis in six FFI wrappers; their handlers refuse a
+result buffer smaller than what they write, and `compute_pmf_and_moments`
+any size but the exact one: corrected after review 8 m1, which found the
+earlier "exact" here overstated). Tests: 87 new (pytest, CTest, a
 cppimport fixture), positive controls on the base. Local gate: no outcome
 change, 3399 -> 3486 passed. Linux (run 47650602917): every job green, no
 outcome change; CTest 10 of 10. Plan A grid: 1816 cells, 0 changed.
@@ -392,7 +394,9 @@ changes (with OI-127's 11), no other. Plan A grid unset vs Batch 1's: 0 of
 
 One Opus review (`p0c_review7/REPORT.md`): 0 blockers, 2 majors, 4 minors,
 all pre-existing except m1. Fixed (user decision 2026-12-06): M1 (vmap over
-rewards alone returned zero rows: the rewards batch joins the batch rule,
+rewards alone returned zero rows on the FFI route; review 8 found that the
+default route and the exact gradient still read rewards row 0, see below:
+the rewards batch joins the batch rule,
 result buffers must match exactly; direct 2-D rewards now refused, approved
 by the user at merge), M2 (the JIT wrapper written into the private 0700
 artifact directory, so a planted `phasiccpp.h` in the temp directory is no
@@ -462,3 +466,58 @@ outcome change. `p0c_batch3/gate_notes.md`.
     compile, then `%%timeit`) ran on both builds; the `cpp_state_spaces`
     cells carry the notebook's own `skip-execution` tag and ran on neither.
   - **No new failure under D-8.**
+
+## Implementation review 8 (review 7 fixes, Batches 3-4) and its fixes
+
+One Opus review of `fe601722..aad5a7f7` and the records
+(`p0c_review8/REPORT.md`): 0 blockers, 2 majors, 2 minors, 5 notes; both
+majors pre-existing (master identical), both verified by the main session
+from source and probe logs. Fixed (user decision 2026-12-07, "fix both
+majors"):
+
+- **M1, operand batch sizes.** A batch of 0 next to one above 0 passed the
+  handlers' rule (they compared only sizes above 1) and was neither refused
+  nor broadcast, so the loop read an empty buffer; the conditioned sampler
+  compared nothing. Now every batched operand must be 1 or the batch:
+  `_explicit_batch` (`src/phasic/ffi_wrappers.py`) raises a `ValueError`
+  naming the wrapper, and `ptd_ffi_check_batch_sizes`
+  (`src/cpp/parameterized/graph_builder_ffi.cpp`) refuses in `compute_pmf`,
+  `compute_pmf_and_moments` (replacing its loop; its message keeps
+  "batch sizes must match: theta=.. times=.. rewards=.."), the multivariate,
+  backward and conditioned-sampler handlers. An all-empty call still returns
+  empty results (XLA does not run a handler whose results are all empty).
+  Probe `p0c_review8_fixes/probe_zero_and_mismatch_batches.py`, one case per
+  process: on the base build (`d13ec650`) 9 of 12 direct handler cases exit
+  -11 and the sampler returns 3 rows from 2 theta rows; on the tip all 12
+  refuse, broadcasts of 1 and the empty batch work
+  (`..._base_d13ec650.log`, `..._tip_before.log`, `..._tip_after.log`).
+  The pmf, multivariate and backward handlers' older "Batch sizes must
+  match" checks now sit behind the new one and no longer fire (left in
+  place). The daisy-chain handlers share the old rule: OI-152 (read from
+  source, not probed).
+- **M2, per-row operands in host callbacks.** Under `jax.vmap` with rewards
+  mapped, the default (pybind) forward, the exact moment gradient (FFI and
+  pybind routes) and the `cdf_zero` callback (zero inflation) read rewards
+  row 0 for every row. While fixing it, the pybind forward was found to read
+  **times** row 0 the same way (`probe_forward_vmap_all_axes_tip_before.log`:
+  3 of 7 vmap axis combinations silently wrong on the pybind route, 3
+  raise; the FFI route right in all 7). The fix covers both, through one
+  helper (`_callback_batch` / `_callback_row`, `src/phasic/__init__.py`): a
+  batched operand is used row by row, a leading 1 is broadcast, any other
+  size is refused. The times half goes beyond the approved wording
+  (rewards); it is the same mechanism and is flagged to the user. Callback
+  weight mode uses `vmap_method='sequential'` and was already right. After:
+  14 of 14 forward cases and 4 of 4 gradient routes equal the per-row
+  results (`..._tip_after.log`).
+- **m1, m2 (records)** corrected: D-11's handler checks refuse only a
+  smaller buffer (exact only in `compute_pmf_and_moments`); OI-151's
+  artifact directory is inherited by forked children. N1's stale comment
+  in `graph_builder_ffi.cpp` rewritten. N4's `KeyError` nit: OI-153.
+- **Tests:** 46 new in `test_ffi_explicit_batch.py` (102 in the file, all
+  pass). Positive control on the pre-fix Python (HEAD `48a8a7e9`
+  `__init__.py` and `ffi_wrappers.py` in a copy of the installed package):
+  22 fail, and the 10 that pass are exactly the cases that were already
+  right (FFI forward, theta-only pybind, FFI finite differences)
+  (`p0c_review8_fixes/positive_control_prefix_python.log`). The handler
+  tests' control is the base probe above (they segfault there).
+

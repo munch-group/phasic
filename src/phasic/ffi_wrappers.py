@@ -96,7 +96,7 @@ def _make_json_serializable(obj: Any) -> Any:
         return obj
 
 
-def _explicit_batch(*operands):
+def _explicit_batch(*operands, name="FFI call"):
     """Leading batch size of a DIRECT batched FFI call, or None.
 
     ``operands`` are ``(array, unbatched_ndim)`` pairs: the operands whose
@@ -106,6 +106,12 @@ def _explicit_batch(*operands):
     per-example operands, so this is None and the declared output is what
     it always was; JAX adds the batch axis itself.
 
+    Every batched operand's leading size must be that batch, or 1 (one row
+    broadcast to every batch element); anything else raises ValueError
+    naming ``name`` and the sizes. Without this a batch of 0 next to one
+    above 0 made the handler read an empty buffer (segfault or garbage), and
+    the conditioned sampler had no check at all (phase 0c review 8 M1).
+
     Refactor phase 0c, D-11: a direct call with a 2-D theta used to declare
     an unbatched output while the handler wrote one row per theta row, past
     the buffer's end (wrong result or segfault). Mirrors the sojourn and
@@ -113,7 +119,15 @@ def _explicit_batch(*operands):
     """
     shapes = [np.shape(a) for a, _ in operands]
     sizes = [s[0] for s, (_, nd) in zip(shapes, operands) if len(s) == nd + 1]
-    return max(sizes) if sizes else None
+    if not sizes:
+        return None
+    batch = max(sizes)
+    if any(n != batch and n != 1 for n in sizes):
+        raise ValueError(
+            f"{name}: the batched operands' leading sizes {sizes} must all equal "
+            f"the batch ({batch}), or be 1 to broadcast one row to every batch "
+            f"element.")
+    return batch
 
 
 def _ensure_json_string(structure_json: str | dict) -> str:
@@ -607,7 +621,7 @@ def compute_pmf_ffi(structure_json: str | dict, theta: jax.Array, times: jax.Arr
     # expand_dims: vmap adds batch dimension, FFI handler loops over batch with OpenMP
     # Phase 0c, D-11: a direct batched call (2-D theta or 2-D times) gets a
     # (batch, n_times) output, as the handler writes one row per element.
-    _b = _explicit_batch((theta, 1), (times, 1))
+    _b = _explicit_batch((theta, 1), (times, 1), name="compute_pmf_ffi")
     _shape = times.shape if _b is None else (_b, times.shape[-1])
     ffi_fn = jax.ffi.ffi_call(
         "ptd_compute_pmf",
@@ -686,7 +700,7 @@ def compute_moments_ffi(structure_json: str | dict, theta: jax.Array,
     # NOTE: JSON passed as attribute (static), theta as buffer (batched)
     # expand_dims: vmap adds batch dimension, FFI handler processes batches
     # Phase 0c, D-11: a direct 2-D theta gets a (batch, nr_moments) output.
-    _b = _explicit_batch((theta, 1))
+    _b = _explicit_batch((theta, 1), name="compute_moments_ffi")
     _shape = (nr_moments,) if _b is None else (_b, nr_moments)
     ffi_fn = jax.ffi.ffi_call(
         "ptd_compute_moments",
@@ -788,7 +802,7 @@ def compute_pmf_and_moments_ffi(structure_json: str | dict, theta: jax.Array,
             "pmf_and_moments_from_graph_multivariate for a (n_vertices, "
             "n_features) matrix."
         )
-    _b = _explicit_batch((theta, 1), (times, 1))
+    _b = _explicit_batch((theta, 1), (times, 1), name="compute_pmf_and_moments_ffi")
     if _b is not None:
         pmf_shape = jax.ShapeDtypeStruct((_b, times.shape[-1]), jnp.float64)
         moments_shape = jax.ShapeDtypeStruct((_b, nr_moments), jnp.float64)
@@ -952,7 +966,7 @@ def compute_pmf_multivariate_ffi(structure_json: str | dict, theta: jax.Array,
     # Output shape matches times shape; phase 0c, D-11: a direct 2-D theta
     # gets a leading batch axis (times and rewards are validated 2-D above,
     # so only theta can carry one here).
-    _b = _explicit_batch((theta, 1))
+    _b = _explicit_batch((theta, 1), name="compute_pmf_multivariate_ffi")
     result_shape = jax.ShapeDtypeStruct(
         times.shape if _b is None else (_b,) + tuple(times.shape), jnp.float64)
 
@@ -1140,7 +1154,7 @@ def sample_path_conditioned_ffi(
 
     # Phase 0c, D-11: a direct batched call (2-D theta, target or seed)
     # gets (batch, max_length) outputs.
-    _b = _explicit_batch((theta, 1), (target_vertex, 1), (seed, 1))
+    _b = _explicit_batch((theta, 1), (target_vertex, 1), (seed, 1), name="sample_path_conditioned_ffi")
     _shape = (max_length,) if _b is None else (_b, max_length)
     result_shapes = (
         jax.ShapeDtypeStruct(_shape, jnp.int32),
@@ -1193,7 +1207,7 @@ def backward_probabilities_ffi(
 
     # Phase 0c, D-11: a direct batched call (2-D theta or targets) gets a
     # (batch, n_vertices) output.
-    _b = _explicit_batch((theta, 1), (target_vertices, 1))
+    _b = _explicit_batch((theta, 1), (target_vertices, 1), name="backward_probabilities_ffi")
     result_shape = jax.ShapeDtypeStruct(
         (n_vertices,) if _b is None else (_b, n_vertices), jnp.float64)
 

@@ -420,3 +420,250 @@ def test_public_pmf_and_moments_use_ffi_grad_with_2d_times(B, exact):
     want = sum(np.asarray(jax.grad(loss_row)(th, i)) for i in range(B))
     assert got.shape == th.shape
     np.testing.assert_allclose(got, want, rtol=1e-12, atol=0)
+
+
+# ----------------------- review 8 M1: operand batches are 1 or the batch
+#
+# The handlers compared only batch sizes above 1, so a batch of 0 next to
+# one above 0 read an empty buffer (segfault, or garbage returned), and the
+# conditioned sampler compared nothing (2 theta rows with 3 targets read
+# past theta). The wrappers and the handlers now refuse any operand whose
+# leading size is neither 1 nor the batch. Pre-fix evidence (one process per
+# case, they segfault): experiments/core_ssot/p0c_review8_fixes/.
+
+def _th(theta1, n):
+    # _thetas, plus the empty batch (np.stack refuses an empty list)
+    if n == 0:
+        return jnp.zeros((0, len(theta1)))
+    return _thetas(theta1, n)
+
+
+def _tm(n):
+    return jnp.asarray(np.tile([1.0, 2.0, 3.0], (n, 1)))
+
+
+def _tv(n, V):
+    return jnp.asarray(np.full((n, 1), V - 1), dtype=jnp.int32)
+
+
+def _seeds(n):
+    return jnp.asarray(np.full((n, 1), 7), dtype=jnp.int32)
+
+
+_WRAPPER_MISMATCH = {
+    "pmf_theta0_times3": ("compute_pmf_ffi", [0, 3],
+                          lambda sj, t, V: fw.compute_pmf_ffi(sj, _th(t, 0), _tm(3))),
+    "pmf_theta3_times0": ("compute_pmf_ffi", [3, 0],
+                          lambda sj, t, V: fw.compute_pmf_ffi(sj, _th(t, 3), _tm(0))),
+    "pmf_theta2_times3": ("compute_pmf_ffi", [2, 3],
+                          lambda sj, t, V: fw.compute_pmf_ffi(sj, _th(t, 2), _tm(3))),
+    "pam_theta0_times3": ("compute_pmf_and_moments_ffi", [0, 3],
+                          lambda sj, t, V: fw.compute_pmf_and_moments_ffi(sj, _th(t, 0), _tm(3), 2)),
+    "pam_theta3_times0": ("compute_pmf_and_moments_ffi", [3, 0],
+                          lambda sj, t, V: fw.compute_pmf_and_moments_ffi(sj, _th(t, 3), _tm(0), 2)),
+    "bw_theta0_targets3": ("backward_probabilities_ffi", [0, 3],
+                           lambda sj, t, V: fw.backward_probabilities_ffi(sj, _th(t, 0), _tv(3, V), V)),
+    "sp_theta2_targets3": ("sample_path_conditioned_ffi", [2, 3],
+                           lambda sj, t, V: fw.sample_path_conditioned_ffi(
+                               sj, _th(t, 2), _tv(3, V), jnp.asarray([7], dtype=jnp.int32), 8)),
+    "sp_theta0_seed3": ("sample_path_conditioned_ffi", [0, 3],
+                        lambda sj, t, V: fw.sample_path_conditioned_ffi(
+                            sj, _th(t, 0), jnp.asarray([V - 1], dtype=jnp.int32), _seeds(3), 8)),
+}
+
+
+@pytest.mark.parametrize("case", sorted(_WRAPPER_MISMATCH))
+def test_wrapper_refuses_a_batch_that_is_neither_1_nor_the_batch(case):
+    g, sj, theta1 = _setup("cont")
+    name, sizes, call = _WRAPPER_MISMATCH[case]
+    with pytest.raises(ValueError) as ei:
+        call(sj, theta1, g.vertices_length())
+    msg = str(ei.value)
+    assert msg.startswith(name + ":")
+    assert f"leading sizes {sizes}" in msg
+
+
+def _raw(target, shapes):
+    fw._register_ffi_targets()
+    out = tuple(jax.ShapeDtypeStruct(sh, dt) for sh, dt in shapes)
+    return jax.ffi.ffi_call(target, out if len(out) > 1 else out[0],
+                            vmap_method="expand_dims")
+
+
+def _raw_cases(sj, theta1, V):
+    F8, I4 = jnp.float64, jnp.int32
+    th = lambda n: _th(theta1, n)
+    pmf = dict(structure_json=sj, granularity=np.int32(0), discrete=False)
+    mv = dict(pmf, compute_joint=False)
+    sp = dict(structure_json=sj, max_length=np.int32(8))
+    mvT = lambda n: jnp.asarray(np.tile([[1.0, 1.0], [2.0, 2.0]], (n, 1, 1)))
+    R = jnp.swapaxes(jnp.asarray(np.stack([np.ones(V), np.zeros(V)])), 0, 1)
+    pam_out = [((3, 3), F8), ((3, 2), F8)]
+    sp_out = [((3, 8), I4), ((3, 8), F8)]
+    seed1 = jnp.asarray([7], dtype=I4)
+    tv1 = jnp.asarray([V - 1], dtype=I4)
+    return {
+        "pmf_theta0_times3": ("compute_pmf: batch sizes must match: theta=0 times=3",
+                              lambda: _raw("ptd_compute_pmf", [((3, 3), F8)])(th(0), _tm(3), **pmf)),
+        "pmf_theta3_times0": ("compute_pmf: batch sizes must match: theta=3 times=0",
+                              lambda: _raw("ptd_compute_pmf", [((3, 3), F8)])(th(3), _tm(0), **pmf)),
+        "pam_theta0_times3": ("compute_pmf_and_moments: batch sizes must match: theta=0 times=3 rewards=1",
+                              lambda: _raw("ptd_compute_pmf_and_moments", pam_out)(
+                                  th(0), _tm(3), jnp.zeros((0,)), **_pam_attrs(sj))),
+        "pam_theta3_times0": ("compute_pmf_and_moments: batch sizes must match: theta=3 times=0 rewards=1",
+                              lambda: _raw("ptd_compute_pmf_and_moments", pam_out)(
+                                  th(3), _tm(0), jnp.zeros((0,)), **_pam_attrs(sj))),
+        "mv_theta0_times3": ("compute_pmf_multivariate: batch sizes must match: theta=0 times=3 rewards=1",
+                             lambda: _raw("ptd_compute_pmf_multivariate", [((3, 2, 2), F8)])(
+                                 th(0), mvT(3), R, **mv)),
+        "bw_theta0_targets3": ("backward_probabilities: batch sizes must match: theta=0 targets=3",
+                               lambda: _raw("ptd_backward_probabilities", [((3, V), F8)])(
+                                   th(0), _tv(3, V), structure_json=sj)),
+        "sp_theta2_targets3": ("sample_path_conditioned: batch sizes must match: theta=2 targets=3 seed=1",
+                               lambda: _raw("ptd_sample_path_conditioned", sp_out)(
+                                   th(2), _tv(3, V), seed1, **sp)),
+        "sp_theta0_seed3": ("sample_path_conditioned: batch sizes must match: theta=0 targets=1 seed=3",
+                            lambda: _raw("ptd_sample_path_conditioned", sp_out)(
+                                th(0), tv1, _seeds(3), **sp)),
+        "sp_theta3_targets0": ("sample_path_conditioned: batch sizes must match: theta=3 targets=0 seed=1",
+                               lambda: _raw("ptd_sample_path_conditioned", sp_out)(
+                                   th(3), _tv(0, V), seed1, **sp)),
+    }
+
+
+_RAW_CASES = ["pmf_theta0_times3", "pmf_theta3_times0", "pam_theta0_times3",
+              "pam_theta3_times0", "mv_theta0_times3", "bw_theta0_targets3",
+              "sp_theta2_targets3", "sp_theta0_seed3", "sp_theta3_targets0"]
+
+
+@pytest.mark.parametrize("case", _RAW_CASES)
+def test_handler_refuses_a_batch_that_is_neither_1_nor_the_batch(case):
+    """A direct ffi_call (no wrapper), declaring the result for the largest
+    batch so only the handler's batch rule can refuse."""
+    g, sj, theta1 = _setup("cont")
+    match, call = _raw_cases(sj, theta1, g.vertices_length())[case]
+    with pytest.raises(Exception, match=match):
+        jax.tree_util.tree_map(np.asarray, call())
+
+
+def test_handler_still_broadcasts_a_batch_of_1():
+    g, sj, theta1 = _setup("cont")
+    V = g.vertices_length()
+    TT = jnp.asarray([[1.0, 2.0, 3.0], [0.5, 1.0, 4.0], [0.2, 0.3, 0.4]])
+    out = _raw("ptd_compute_pmf_and_moments", [((3, 3), jnp.float64), ((3, 2), jnp.float64)])(
+        _th(theta1, 1), TT, jnp.zeros((0,)), **_pam_attrs(sj))
+    rows = [fw.compute_pmf_and_moments_ffi(sj, jnp.asarray(theta1), TT[i], 2) for i in range(3)]
+    _assert_bitwise(out, jax.tree_util.tree_map(lambda *xs: jnp.stack(xs), *rows))
+
+
+@pytest.mark.parametrize("name", ["pmf", "pmf_and_moments", "backward", "sample_path"])
+def test_all_empty_batch_still_returns_empty_results(name):
+    g, sj, theta1 = _setup("cont")
+    V = g.vertices_length()
+    th0 = _th(theta1, 0)
+    if name == "pmf":
+        out, want = fw.compute_pmf_ffi(sj, th0, _tm(0)), [(0, 3)]
+    elif name == "pmf_and_moments":
+        out, want = fw.compute_pmf_and_moments_ffi(sj, th0, _tm(0), 2), [(0, 3), (0, 2)]
+    elif name == "backward":
+        out, want = fw.backward_probabilities_ffi(sj, th0, _tv(0, V), V), [(0, V)]
+    else:
+        out, want = fw.sample_path_conditioned_ffi(sj, th0, _tv(0, V), _seeds(0), 8), [(0, 8), (0, 8)]
+    assert [tuple(np.shape(x)) for x in jax.tree_util.tree_leaves(out)] == want
+
+
+# --------- review 8 M2: under vmap each row uses its own times and rewards
+#
+# The default (pybind) route's forward read times row 0 and rewards row 0
+# for every row, and the exact moment gradient (both routes) and the cdf_zero
+# callback read rewards row 0: silently wrong when theta was mapped with
+# them, a raise when only times or rewards were mapped. Pre-fix evidence:
+# experiments/core_ssot/p0c_review8/ and p0c_review8_fixes/.
+
+_TH3 = jnp.asarray([[1.5, 0.7], [1.2, 0.9], [0.8, 1.1]])
+_TT3 = jnp.asarray([[0.5, 1.0, 2.0], [1.0, 2.0, 3.0], [0.3, 0.9, 4.0]])
+
+
+def _rewards3(g):
+    V = g.vertices_length()
+    a = g.find_vertex([1]).index()
+    b = g.find_vertex([2]).index()
+    R = np.zeros((3, V))
+    R[:, a] = [1.0, 2.0, 4.0]
+    R[:, b] = [1.0, 0.5, 3.0]
+    return jnp.asarray(R)
+
+
+_AXES = [(0, 0, 0), (0, 0, None), (0, None, 0), (0, None, None),
+         (None, 0, 0), (None, 0, None), (None, None, 0)]
+
+
+@pytest.mark.parametrize("use_ffi", [False, True], ids=["pybind", "ffi"])
+@pytest.mark.parametrize("axes", _AXES, ids=lambda a: "".join("m" if x == 0 else "-" for x in a))
+def test_public_pmf_and_moments_vmap_uses_each_rows_operands(axes, use_ffi):
+    g, _ = _param_graph()
+    model = Graph.pmf_and_moments_from_graph(g, nr_moments=2, use_ffi=use_ffi)
+    full = (_TH3, _TT3, _rewards3(g))
+    args = [x if k == 0 else x[0] for x, k in zip(full, axes)]
+    f = lambda th, t, r: model(th, t, rewards=r)
+    got = jax.vmap(f, in_axes=axes)(*args)
+    rows = [f(*[x[i] if k == 0 else x for x, k in zip(args, axes)]) for i in range(3)]
+    _assert_bitwise(got, jax.tree_util.tree_map(lambda *xs: jnp.stack(xs), *rows))
+    # the rows differ, so a row-0 read could not pass (moments do not
+    # depend on times, so compare whole rows)
+    assert len({tuple(np.concatenate([np.asarray(got[0][i]), np.asarray(got[1][i])]))
+                for i in range(3)}) == 3
+
+
+@pytest.mark.parametrize("exact", [True, False], ids=["exact", "fd"])
+@pytest.mark.parametrize("use_ffi", [False, True], ids=["pybind", "ffi"])
+@pytest.mark.parametrize("theta_mapped", [True, False], ids=["theta+rewards", "rewards"])
+def test_public_pmf_and_moments_vmap_grad_uses_each_rows_rewards(theta_mapped, use_ffi, exact):
+    g, _ = _param_graph()
+    model = Graph.pmf_and_moments_from_graph(g, nr_moments=2, use_ffi=use_ffi,
+                                             exact_moment_grad=exact)
+    R = _rewards3(g)
+
+    def loss(th, r):
+        p, m = model(th, TIMES1, rewards=r)
+        return jnp.sum(p * jnp.asarray([0.3, 0.2, 0.1])) + jnp.sum(m * jnp.asarray([1.0, 0.1]))
+
+    if theta_mapped:
+        got = jax.vmap(jax.grad(loss))(_TH3, R)
+        want = np.stack([np.asarray(jax.grad(loss)(_TH3[i], R[i])) for i in range(3)])
+    else:
+        got = jax.vmap(lambda r: jax.grad(loss)(_TH3[0], r))(R)
+        want = np.stack([np.asarray(jax.grad(loss)(_TH3[0], R[i])) for i in range(3)])
+    np.testing.assert_allclose(np.asarray(got), want, rtol=1e-12, atol=0)
+    assert len({tuple(want[i]) for i in range(3)}) == 3
+
+
+@pytest.mark.parametrize("rewards_rank", [1, 2])
+def test_cdf_zero_vmap_uses_each_rows_rewards(rewards_rank):
+    """The default model's _cdf_zero_fn (the zero-inflation term) under vmap
+    over theta and rewards, for 1-D rewards and for a stack of reward rows
+    (the shape zero_inflation passes). The graph branches (a -> b or a -> c),
+    so the mass with zero reward depends on which vertices carry reward."""
+    g = Graph(1)
+    s = g.starting_vertex()
+    a = g.find_or_create_vertex([1])
+    b = g.find_or_create_vertex([2])
+    c = g.find_or_create_vertex([3])
+    s.add_edge(a, 1.0)
+    a.add_edge(b, [1.0, 0.0])
+    a.add_edge(c, [0.0, 1.0])
+    b.add_edge(c, [1.0, 1.0])
+    model = Graph.pmf_and_moments_from_graph(g, nr_moments=2, use_ffi=False)
+    cz = model._cdf_zero_fn
+    R = np.zeros((3, g.vertices_length()))
+    R[0, b.index()] = 1.0          # zero reward iff a -> c
+    R[1, a.index()] = 1.0          # every path is rewarded
+    R[2, c.index()] = 1.0          # c is absorbing here: no reward collected
+    R = jnp.asarray(R if rewards_rank == 1 else np.stack([R, R[[1, 2, 0]]], axis=1))
+    got = jax.vmap(cz)(_TH3, R)
+    want = jnp.stack([cz(_TH3[i], R[i]) for i in range(3)])
+    _assert_bitwise(got, want)
+    assert len({tuple(np.asarray(want[i])) for i in range(3)}) == 3
+    # broadcast: theta mapped, one rewards for every row
+    got1 = jax.vmap(lambda th: cz(th, R[0]))(_TH3)
+    _assert_bitwise(got1, jnp.stack([cz(_TH3[i], R[0]) for i in range(3)]))

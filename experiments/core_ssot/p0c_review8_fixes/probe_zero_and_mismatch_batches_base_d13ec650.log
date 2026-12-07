@@ -1,0 +1,14 @@
+raw_pmf_theta0_times3 => [runcap] exit -11, peak RSS 327 MB, 6s 
+raw_pmf_theta3_times0 => [runcap] exit -11, peak RSS 339 MB, 3s 
+raw_pam_theta0_times3 => [runcap] exit -11, peak RSS 338 MB, 3s 
+raw_pam_theta3_times0 => [runcap] exit -11, peak RSS 337 MB, 3s 
+raw_pam_theta3_times2 => raw_pam_theta3_times2: RAISE XlaRuntimeError: INVALID_ARGUMENT: Batch sizes must match: theta=3 times=2 [runcap] exit 0, peak RSS 340 MB, 3s 
+raw_mv_theta0_times3 => [runcap] exit -11, peak RSS 338 MB, 3s 
+raw_mv_theta2_times3 => raw_mv_theta2_times3: RAISE XlaRuntimeError: INVALID_ARGUMENT: Batch sizes must match: theta=2 times=3 rewards=1 [runcap] exit 0, peak RSS 337 MB, 3s 
+raw_bw_theta0_tv3 => [runcap] exit -11, peak RSS 335 MB, 3s 
+raw_bw_theta2_tv3 => raw_bw_theta2_tv3: RAISE XlaRuntimeError: INVALID_ARGUMENT: Batch sizes must match: theta=2 targets=3 [runcap] exit 0, peak RSS 338 MB, 3s 
+raw_sp_theta2_tv3 => raw_sp_theta2_tv3: OK shapes [(3, 8), (3, 8)] [runcap] exit 0, peak RSS 338 MB, 3s 
+raw_sp_theta0_seed3 => [runcap] exit -11, peak RSS 335 MB, 3s 
+raw_sp_theta3_tv0 => [runcap] exit -11, peak RSS 328 MB, 3s 
+raw_pam_theta1_times3_ok => raw_pam_theta1_times3_ok: OK shapes [(3, 3), (3, 2)] [runcap] exit 0, peak RSS 336 MB, 3s 
+raw_sp_theta1_tv3_ok => raw_sp_theta1_tv3_ok: OK shapes [(3, 8), (3, 8)] [runcap] exit 0, peak RSS 337 MB, 3s 

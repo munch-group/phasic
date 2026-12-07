@@ -1,0 +1,31 @@
+[runcap] exit -11, peak RSS 297 MB, 3s
+[runcap] exit -11, peak RSS 283 MB, 3s
+pmf_theta0_times0: OK shapes [(0, 3)]
+[runcap] exit 0, peak RSS 286 MB, 3s
+pmf_theta0_times1d: OK shapes [(0, 3)]
+[runcap] exit 0, peak RSS 287 MB, 3s
+pmf_theta2_times3: RAISE XlaRuntimeError: INVALID_ARGUMENT: Batch sizes must match: theta=2 times=3
+[runcap] exit 0, peak RSS 315 MB, 3s
+moments_theta0: OK shapes [(0, 2)]
+[runcap] exit 0, peak RSS 316 MB, 3s
+[runcap] exit -11, peak RSS 318 MB, 3s
+[runcap] exit -11, peak RSS 315 MB, 3s
+pam_theta0_times0: OK shapes [(0, 3), (0, 2)]
+[runcap] exit 0, peak RSS 316 MB, 3s
+pam_theta0_times1d: OK shapes [(0, 3), (0, 2)]
+[runcap] exit 0, peak RSS 318 MB, 3s
+mv_theta0_times3: RAISE ValueError: times must be 2D (n_times, n_features), got shape (3, 2, 2)
+[runcap] exit 0, peak RSS 278 MB, 3s
+mv_theta0_times0: RAISE ValueError: times must be 2D (n_times, n_features), got shape (0, 2, 2)
+[runcap] exit 0, peak RSS 313 MB, 3s
+mv_theta2_times3: RAISE ValueError: times must be 2D (n_times, n_features), got shape (3, 2, 2)
+[runcap] exit 0, peak RSS 310 MB, 3s
+[runcap] exit -11, peak RSS 319 MB, 3s
+bw_theta0_tv0: OK shapes [(0, 4)]
+[runcap] exit 0, peak RSS 280 MB, 3s
+sp_theta2_tv3: OK shapes [(3, 8), (3, 8)]
+[runcap] exit 0, peak RSS 273 MB, 3s
+[runcap] exit -11, peak RSS 298 MB, 3s
+[runcap] exit -11, peak RSS 285 MB, 3s
+sp_all0: OK shapes [(0, 8), (0, 8)]
+[runcap] exit 0, peak RSS 312 MB, 3s
