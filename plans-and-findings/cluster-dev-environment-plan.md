@@ -511,6 +511,17 @@ session's box, with the limits above.
 
 ## 5. Decisions for the user
 
+**Decided by the user (2026-12-07):** D-1 settled by §4.3 (session in a
+`walls --slurm` box on a compute node, started from tmux); D-2 (a) macOS
+suite before every merge only; D-3 (a) GitHub CI kept for merges and pushes,
+cluster gate for batch gates; D-4 (a) typical-size scale tests within the
+gate window block a merge, larger ones do not; D-6 (a) cluster gate first,
+OI-135 stays open for laptop use; D-7 (a) split `test_model_selection.py`
+by test id once calibration confirms the gain; D-10 (a) the proposed walls
+limits, revised after Batch 3, scale-tier memory raised only for those runs.
+Still open: D-5 (plugin home), D-8 (memory rule on the cluster), D-9 (only
+if `/tmp` on the nodes is too small), and Q5-Q9.
+
 - **D-1 Where the session runs.** (a) Inside one long allocation, every
   heavy job a memory-limited step (the user's preference, 2026-12-07); (b)
   on the login node, sending steps into a held allocation (`srun --jobid`),
