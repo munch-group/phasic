@@ -1,0 +1,9 @@
+tutorial-discrete.ipynb-4a0e7634: cells tip 26 ok 19 err 7 killed False | base 26 ok 19 err 7 killed False
+tutorial-parametrization.ipynb-57b41261: cells tip 16 ok 13 err 3 killed False | base 16 ok 13 err 3 killed False
+tutorial-properties.ipynb-aeacbc83: cells tip 47 ok 42 err 5 killed False | base 47 ok 42 err 5 killed False
+tutorial-state-lumping.ipynb-3c76a796: cells tip 15 ok 14 err 1 killed False | base 15 ok 14 err 1 killed False
+tutorial-state-space.ipynb-9d3875fd: cells tip 26 ok 19 err 7 killed False | base 26 ok 19 err 7 killed False
+tutorial-svgd-multi-feature.ipynb-1ba63c8f: cells tip 29 ok 12 err 17 killed False | base 29 ok 12 err 17 killed False
+tutorial-time-inhomogeneous.ipynb-3b61d3f2: cells tip 25 ok 15 err 10 killed False | base 25 ok 15 err 10 killed False
+vignettes-uranium_decay.ipynb-8ba733de: cells tip 17 ok 14 err 3 killed False | base 17 ok 14 err 3 killed False
+cells differing: 0

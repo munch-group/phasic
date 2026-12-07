@@ -1,0 +1,8 @@
+tutorial/discrete.ipynb
+tutorial/parametrization.ipynb
+tutorial/properties.ipynb
+tutorial/state-lumping.ipynb
+tutorial/svgd-multi-feature.ipynb
+tutorial/time-inhomogeneous.ipynb
+vignettes/uranium_decay.ipynb
+tutorial/state-space.ipynb

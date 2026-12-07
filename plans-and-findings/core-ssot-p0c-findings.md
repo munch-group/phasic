@@ -439,3 +439,26 @@ outcome change. `p0c_batch3/gate_notes.md`.
   /Users/kmt/phasic --patterns scripts/nbscan_patterns/core_ssot_p0c.py`):
   identical to the plan-time scan (`p0c_plan/nbscan_p0c.log` vs
   `p0c_batch4/nbscan_p0c_final.log`), so plan §9's cell list stands.
+- **Notebooks (D-8 (a)), tip `b0313d46` vs master `d13ec650`:** the 8
+  runnable notebooks of plan §9 (C2 reward transforms minus the 4 R
+  notebooks, which need an R kernel; C4 `tutorial/state-space`), from a copy
+  of the main checkout's working copies (`/Users/kmt/phasic/.gate_p0c_nbsrc`,
+  including your uncommitted edits to `state-lumping` and
+  `time-inhomogeneous`) with the cppimport `*.so` and `.rendered.*` files
+  removed, so each run compiled its modules against the library under test.
+  Two `nbsmoke.py` runs: tip with `PHASIC_SOURCE_DIR` unset, base with it
+  set to the base worktree (`/Users/kmt/phasic/.gate_p0c_nbsmoke_{tip,base}`).
+  - **All 201 executed cells identical** in status, exception type and
+    first message line (`p0c_batch4/nbsmoke_compare.py`,
+    `nbsmoke_compare_tip_vs_base.txt`; reports `nbsmoke_report_{tip,base}.txt`).
+  - Every error is pre-existing and the same on both: graphviz `dot`
+    missing (28 cells); the removed `Graph(graph_cache=...)` argument (2,
+    `state-space`); GaussPrior without `lower=0.0` under positive_params and
+    the `NameError`s after it (`svgd-multi-feature`); `time-inhomogeneous`
+    (context attributes, a constant graph passed to `joint_prob_graph`);
+    `uranium_decay` (a native row check, a reward-length mismatch). Phase
+    0b recorded the same classes.
+  - cppimport: the two cells importing `cpp_callback_construction` (a fresh
+    compile, then `%%timeit`) ran on both builds; the `cpp_state_spaces`
+    cells carry the notebook's own `skip-execution` tag and ran on neither.
+  - **No new failure under D-8.**
