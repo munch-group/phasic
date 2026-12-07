@@ -252,6 +252,9 @@ Consequences for this plan (to be folded into v2):
 
 ### 4.2 Security model (user, 2026-12-07; supersedes §4.1's D-1 and job-array points)
 
+(Points 1, 3, 4, 8, 9 and D-9 are superseded by §4.3: jobs now go through
+walls' sbatch broker, not srun.)
+
 Requirement:
 - Every job runs as an `srun` SUBPROCESS wrapped in walls
   (github munch-group/walls), never through sbatch:
@@ -335,6 +338,177 @@ Consequences (each a Batch 0 de-risk item unless marked):
 10. **The login node** only runs tmux and the session's `srun` client
     (very low CPU, Q2). (Not a de-risk item.)
 
+### 4.3 Job submission through walls 0.3.2 (read 2026-12-07; supersedes §4.2 points 1, 3, 4, 8, 9 and D-9)
+
+The user added sbatch support to walls (release v0.3.2, 2026-12-07) and
+asked for jobs to be submitted through it. Read from the tagged source
+(`_README.md`, `docs/pages/cli.qmd`, `SLURM-PLAN.md`, `OPEN-ITEMS.md`,
+`src/walls/slurm.py`, `src/walls/broker.py`); file:line references are to
+that tag. Nothing below has been run by the assistant.
+
+**How walls does it.**
+- `walls --slurm` (or `walls config set slurm.enabled true` for the folder)
+  keeps walls running next to the box as a broker. Inside the box,
+  `sbatch`, `squeue`, `scancel`, `sacct`, `sinfo`, `scontrol show job` and
+  `walls-job-log` are small clients that send each request to the broker.
+  `srun` and `salloc` are stubs that refuse and suggest
+  `sbatch --wait --wrap '<command>'`.
+- The broker checks every option against a per-command table (unknown
+  options are refused), builds the real command line itself, and runs the
+  real `sbatch` with an environment built from scratch, with nothing from
+  the job it runs in (broker.py:304-311). A job submitted from the session's
+  box is therefore an ordinary, independent job, not a step of the
+  session's job. walls' OPEN-ITEMS records this as run on the cluster: a box
+  on a compute node started by `srun`, Slurm commands and `sbatch --wait`
+  from it, and none of the enclosing job's `SLURM_*` variables in the box
+  or in the submitted job.
+- Each job runs `walls job-run` on its node. That starts a box with the
+  mounts of the submitting box (a snapshot taken when the session's box
+  starts), its own process namespace and no Slurm access, and runs the
+  script there. The submitting shell's exported environment is sourced in
+  the job's box, except `SLURM_*`, `SBATCH_*`, `SLURMD_*`, `WALLS_*`,
+  `TMPDIR` and a few shell variables (slurm.py:692-696).
+- In a job's box, `/tmp` is the job's own node-local `$TMPDIR` (the site
+  prolog sets `/tmp/<jobid>`), private to the job (broker.py:1190-1211).
+  These Slurm variables are passed in: job id and name, partition, account,
+  node list, CPU and memory counts (`SLURM_CPUS_PER_TASK`, which phasic
+  reads, config.py:1047), array variables, `SLURM_JOB_START_TIME` and
+  `SLURM_JOB_END_TIME` (broker.py:83-87). `$HOME` is still the shared
+  `~/.walls/home`.
+- sbatch options accepted: `--job-name`, `--time`, `--cpus-per-task`,
+  `--ntasks`, `--mem` or `--mem-per-cpu`, `--partition` (only those in
+  `slurm.partitions`), `--account` (only the one in `slurm.account`),
+  `--array`, `--dependency` (after, afterok, afterany, afternotok,
+  aftercorr), `--output`, `--error`, `--input`, `--open-mode`, `--chdir`,
+  `--export`, `--constraint`, `--wrap`, `--parsable`, `--wait`,
+  `--test-only`. Refused: everything else, including `--signal`,
+  `--exclusive`, more than one node, GPUs, `--qos`, `--begin`, `--hold`
+  and `--requeue`. Jobs have one node.
+- Limits are per user, across all boxes. They live in walls' configuration,
+  which a box can neither see nor change. A job that exceeds one is refused
+  with the setting to raise.
+  - `slurm.max_jobs`: live box jobs, counting each array task (default 4).
+  - `slurm.max_submissions_per_day`: default 20; an array counts once.
+  - `slurm.max_time`: default 15 min.
+  - `slurm.max_cpus` and `slurm.max_mem`: per job, total; defaults 1 CPU
+    and 1 GB.
+  - `slurm.max_array`: default 4.
+  - `slurm.partitions` and `slurm.account`.
+
+  Every real submission states its time, CPUs and memory. Without a request,
+  the job gets `max_time` and 1 GB per CPU. Requests are rate-limited to one
+  per second, with bursts of 10; a request over the rate is delayed, not
+  refused.
+- `sbatch --wait` returns the job's exit code (for an array, the highest).
+  If the waiting command goes away, the job runs on. Slurm's own messages
+  (time limit, out of memory) go to a wrapper log read with
+  `walls-job-log JOBID`, not to the job's output file.
+- walls' OPEN-ITEMS lists as NOT tried: an interactive Claude Code session
+  in a box with its own process namespace on a compute node, and `tmux`.
+
+**How the session runs** (the user starts it, in tmux on the login node):
+
+    cd <walled folder>
+    srun -A xy-drive -t <D-HH:MM:SS> -c 2 --mem-per-cpu 8g -J claude-session \
+         --pty walls --slurm -- claude
+
+The session's job holds only what Claude Code needs. Everything heavy is a
+job submitted from the box. Billing is by running time, so a long `-t` costs
+nothing extra, but it may queue longer (Batch 0 measures how much).
+
+**One-time host-side settings** (the user runs these on the host, never from
+a box). The values are proposals; Batch 3 calibrates them, and D-10 decides:
+
+    F=<walled folder>
+    walls config set slurm.enabled true --folder $F
+    walls config set slurm.account xy-drive --folder $F
+    walls config set slurm.max_jobs 32 --folder $F
+    walls config set slurm.max_array 32 --folder $F
+    walls config set slurm.max_submissions_per_day 100 --folder $F
+    walls config set slurm.max_time 04:00:00 --folder $F
+    walls config set slurm.max_cpus 16 --folder $F
+    walls config set slurm.max_mem 128G --folder $F
+    walls config add shell.env_pass SLURM_JOB_ID SLURM_JOB_END_TIME --folder $F
+
+The last line exists for the walltime plugin (§8). It is safe for
+submissions: the broker gives `sbatch` a fresh environment, and a job's box
+drops `SLURM_*` from the submitting environment (slurm.py:696). Scale-tier
+jobs need more memory (around 240 GB for a two-locus model of 50,000
+vertices, §2.5). Raise `max_mem` only for those runs, or give them a second
+walled folder with its own limits. Limits set per folder are a convenience;
+the real boundary is per user.
+
+**How jobs are submitted** (from the session's box):
+- **A gate:** one array per commit, for example
+  `sbatch --parsable --array=0-<N-1> --time=<T> --cpus-per-task=<C>
+  --mem-per-cpu=4G --output=<gates>/<run>/shard-%a.log
+  scripts/gate/slurm/shard.sh <worktree> <out> <N>`. Baseline and candidate
+  are two arrays. The session merges when both have ended; merging is light,
+  so no extra job and no `--dependency` are needed.
+- **A build** (`pixi run install-dev`), probe or single test file:
+  `sbatch --wait --time=... -c ... --mem-per-cpu=... --wrap '<command>'`,
+  run in the background so the session can keep working.
+- **Waiting:** a background command or Monitor polls
+  `squeue --me -h -j <ids>` about once a minute, which stays well within the
+  rate limit. Then `sacct` for states, and `walls-job-log` for any job that
+  did not write its done-marker.
+- **Each job script** sets `HOME=/tmp/home` and `PHASIC_CACHE_DIR=/tmp/phasic-cache`
+  inside its box. Both are node-local and private to the job, so phasic's
+  caches and JIT files never collide between jobs. Setting `HOME` matters
+  because some code writes to `~/.phasic_cache` directly
+  (cache_manager.py:541). Each job calls the worktree's
+  `.pixi/envs/default/bin` programs directly rather than `pixi run`, so the
+  changed `HOME` does not matter to pixi.
+  `test_pull_push_cache.py`'s fixed `/tmp/phasic_seeded_dummy` (§2.2) no
+  longer collides, since `/tmp` is per job.
+
+**What changes from §4.2:**
+1. (replaces point 1) **Jobs no longer die with the session.** The
+   walltime guard (§8) now protects only work inside the session's own job:
+   subagents, in-session commands, and the `sbatch --wait` waiters (their
+   jobs run on). A handoff records live job ids and output folders, and the
+   next session collects them with `squeue` and `sacct`.
+2. (replaces points 3 and 4) **No `srun`, Slurm libraries or munge mounts in the
+   box, and no `--pty` problem.**
+3. (replaces point 8) **The session's job id** comes into the box through
+   `shell.env_pass` (above). `SLURM_JOB_END_TIME` gives the time left
+   without calling `squeue`, which matters because a hook runs on every
+   tool call and the broker allows about one request per second. If `srun`
+   does not set that variable (Q5), the plugin reads `squeue -o %e` once
+   and caches the end time.
+4. (replaces point 9) **Arrays and `--dependency` are available**, within
+   `max_array` and `max_jobs`.
+5. (replaces D-9) **Scratch:** a job's `/tmp` is already node-local and
+   private, so `/scratch` needs no mount. Batch 0 checks that `/tmp` on the
+   compute nodes is on the 6.4 TB NVMe and large enough. If it is not, the
+   fallback is the old D-9 (a).
+6. **Mounts are fixed when the session starts.** Jobs get the session box's
+   mounts, so a mount added later needs a new session.
+7. **Where walls is installed:** walls refuses Slurm access if its Python,
+   its package, Apptainer or the image lies in a folder a box can write.
+   So walls must not be installed in phasic's pixi environment inside the
+   walled folder; it needs its own environment outside it.
+8. **Secrets:** walls keeps a job's environment in plain text under
+   `~/.walls/slurm/jobs` for `slurm.keep_days` (14 days). No tokens go in
+   the session's environment; `gh` keeps its login in its own file in the
+   box home.
+9. Unchanged: the walled folder holds the clone, its worktrees and the gate
+   results (point 6); credentials are visible to every box (point 7); the
+   session's own cost (point 2); the login node runs only tmux and `srun`
+   (point 10).
+
+**Batch 0 de-risk items this adds**, each run once with the user's go-ahead:
+(a) an interactive `claude` in a `walls --slurm` box on a compute node,
+under tmux (untried by walls); (b) the Anthropic API and GitHub reachable
+from inside such a box (walls notes that compute-node proxy variables are
+unchecked; if they are needed, add them to `shell.env_pass`); (c) whether
+`srun` sets `SLURM_JOB_END_TIME`; (d) size and device of `/tmp` on compute
+nodes; (e) `install-dev` in a job's box (the image has glibc 2.43; the
+compilers come from pixi), and a second job's box loading the result;
+(f) how long importing JAX from the walled folder's pixi environment takes
+in a job; (g) one array of 4 tasks and one `sbatch --wait --wrap` from the
+session's box, with the limits above.
+
 ## 5. Decisions for the user
 
 - **D-1 Where the session runs.** (a) Inside one long allocation, every
@@ -372,7 +546,14 @@ Consequences (each a Batch 0 de-risk item unless marked):
   with a memory limit; the sum of limits fits the allocation". Changed only
   after Batch 2's gate passes and the user agrees.
 
-- **D-9 Scratch inside the box.** (a) `mounts.rw /scratch` for the
+- **D-10 walls Slurm limits for the walled folder** (§4.3): (a) the
+  proposed values (32 live jobs, arrays of 32, 100 submissions a day,
+  4 h, 16 CPUs and 128 GB per job), revised after Batch 3 (recommended);
+  (b) the walls defaults, raised step by step as each batch needs more.
+  Scale-tier memory is set separately for those runs.
+
+- **D-9 (superseded by §4.3 point 5 unless `/tmp` on the nodes is too
+  small) Scratch inside the box.** (a) `mounts.rw /scratch` for the
   project folder, each job making and removing its own directory inside the
   box (recommended: no code runs outside walls); (b) a small fixed wrapper
   outside the box creates `/scratch/$USER/<job id>`, mounts only that with
@@ -529,6 +710,13 @@ Components:
 - Global CLAUDE.md: one line naming the plugin and the rule.
 
 Thresholds are set from Batch 3's measured durations.
+
+On this cluster (§4.3) submitted jobs outlive the session, so the guard
+covers only work inside the session's own job (subagents, in-session
+commands, `sbatch --wait` waiters); the time left comes from
+`SLURM_JOB_END_TIME` passed in through `shell.env_pass`; and the plugin,
+like Claude Code's other files, lives in the box home `~/.walls/home/.claude`,
+which every box can write (it guards against accidents, not against a box).
 
 ## 9. Migration to the user's cluster account
 
