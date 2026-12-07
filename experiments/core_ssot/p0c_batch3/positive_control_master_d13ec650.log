@@ -1,0 +1,156 @@
+[runcap] rlimit not applied
+F..............FFFFF..FF.                                                [100%]
+=================================== FAILURES ===================================
+______________ test_known_keys_are_exactly_what_serialize_writes _______________
+
+    def test_known_keys_are_exactly_what_serialize_writes():
+>       from phasic._graph_serialize import _KNOWN_SERIALIZE_KEYS
+E       ImportError: cannot import name '_KNOWN_SERIALIZE_KEYS' from 'phasic._graph_serialize' (/Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/_graph_serialize.py)
+
+../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py:142: ImportError
+________________ test_unknown_top_level_key_is_refused[version] ________________
+
+extra = {'version': 2}
+
+    @pytest.mark.parametrize("extra", [
+        {'version': 2},
+        {'future_field': [1, 2, 3]},
+        {'version': 1, 'another_new_key': True},
+        {7: 'x'},
+    ], ids=["version", "future_field", "two_keys", "non_str_key"])
+    def test_unknown_top_level_key_is_refused(extra):
+        data = dict(_linear_continuous().serialize())
+        data.update(extra)
+>       with pytest.raises(ValueError, match="unknown fields") as ei:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py:191: Failed
+_____________ test_unknown_top_level_key_is_refused[future_field] ______________
+
+extra = {'future_field': [1, 2, 3]}
+
+    @pytest.mark.parametrize("extra", [
+        {'version': 2},
+        {'future_field': [1, 2, 3]},
+        {'version': 1, 'another_new_key': True},
+        {7: 'x'},
+    ], ids=["version", "future_field", "two_keys", "non_str_key"])
+    def test_unknown_top_level_key_is_refused(extra):
+        data = dict(_linear_continuous().serialize())
+        data.update(extra)
+>       with pytest.raises(ValueError, match="unknown fields") as ei:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py:191: Failed
+_______________ test_unknown_top_level_key_is_refused[two_keys] ________________
+
+extra = {'version': 1, 'another_new_key': True}
+
+    @pytest.mark.parametrize("extra", [
+        {'version': 2},
+        {'future_field': [1, 2, 3]},
+        {'version': 1, 'another_new_key': True},
+        {7: 'x'},
+    ], ids=["version", "future_field", "two_keys", "non_str_key"])
+    def test_unknown_top_level_key_is_refused(extra):
+        data = dict(_linear_continuous().serialize())
+        data.update(extra)
+>       with pytest.raises(ValueError, match="unknown fields") as ei:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py:191: Failed
+______________ test_unknown_top_level_key_is_refused[non_str_key] ______________
+
+extra = {7: 'x'}
+
+    @pytest.mark.parametrize("extra", [
+        {'version': 2},
+        {'future_field': [1, 2, 3]},
+        {'version': 1, 'another_new_key': True},
+        {7: 'x'},
+    ], ids=["version", "future_field", "two_keys", "non_str_key"])
+    def test_unknown_top_level_key_is_refused(extra):
+        data = dict(_linear_continuous().serialize())
+        data.update(extra)
+>       with pytest.raises(ValueError, match="unknown fields") as ei:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py:191: Failed
+__________________ test_unknown_key_refused_on_every_producer __________________
+
+    def test_unknown_key_refused_on_every_producer():
+        for kind, build in PRODUCERS.items():
+            data = dict(build().serialize())
+            data['version'] = 2
+>           with pytest.raises(ValueError, match=r"unknown fields \['version'\]"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py:203: Failed
+_______ test_graph_cache_entry_with_unknown_key_is_a_load_error[version] _______
+
+tmp_cache = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-783/test_graph_cache_entry_with_un0')
+planted = 'version'
+
+    @pytest.mark.parametrize("planted", ['version', 'future_field'])
+    def test_graph_cache_entry_with_unknown_key_is_a_load_error(tmp_cache,
+                                                                 planted):
+        from phasic import GraphCacheLoadError
+        key = f"p0c-d9-{planted}"
+        first = Graph(_coal, cache_key=key)          # writes the real entry
+        path = Path(first._graph_cache_entry)
+        expected = first.expectation()
+        # Plant the unknown key in that entry, under the CURRENT digest (the
+        # key includes the build id, so only an entry written by this build is
+        # ever looked up; review 6 N1).
+        entry = json.loads(path.read_bytes())
+        entry['graph_data'][planted] = 2
+        path.write_bytes(json.dumps(entry, separators=(",", ":")).encode())
+    
+        n0 = len(CALLS)
+>       with pytest.raises(GraphCacheLoadError) as ei:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE GraphCacheLoadError
+
+../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py:268: Failed
+____ test_graph_cache_entry_with_unknown_key_is_a_load_error[future_field] _____
+
+tmp_cache = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-783/test_graph_cache_entry_with_un1')
+planted = 'future_field'
+
+    @pytest.mark.parametrize("planted", ['version', 'future_field'])
+    def test_graph_cache_entry_with_unknown_key_is_a_load_error(tmp_cache,
+                                                                 planted):
+        from phasic import GraphCacheLoadError
+        key = f"p0c-d9-{planted}"
+        first = Graph(_coal, cache_key=key)          # writes the real entry
+        path = Path(first._graph_cache_entry)
+        expected = first.expectation()
+        # Plant the unknown key in that entry, under the CURRENT digest (the
+        # key includes the build id, so only an entry written by this build is
+        # ever looked up; review 6 N1).
+        entry = json.loads(path.read_bytes())
+        entry['graph_data'][planted] = 2
+        path.write_bytes(json.dumps(entry, separators=(",", ":")).encode())
+    
+        n0 = len(CALLS)
+>       with pytest.raises(GraphCacheLoadError) as ei:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE GraphCacheLoadError
+
+../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py:268: Failed
+=========================== short test summary info ============================
+FAILED ../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py::test_known_keys_are_exactly_what_serialize_writes
+FAILED ../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py::test_unknown_top_level_key_is_refused[version]
+FAILED ../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py::test_unknown_top_level_key_is_refused[future_field]
+FAILED ../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py::test_unknown_top_level_key_is_refused[two_keys]
+FAILED ../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py::test_unknown_top_level_key_is_refused[non_str_key]
+FAILED ../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py::test_unknown_key_refused_on_every_producer
+FAILED ../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py::test_graph_cache_entry_with_unknown_key_is_a_load_error[version]
+FAILED ../p0c-core-fixes/tests/pytest/test_serialize_unknown_keys.py::test_graph_cache_entry_with_unknown_key_is_a_load_error[future_field]
+8 failed, 17 passed in 0.80s
+[runcap] exit 1, peak RSS 372 MB, 7s
