@@ -250,6 +250,83 @@ Consequences for this plan (to be folded into v2):
   memory. The ~24 TB two-locus tape at 500,000 vertices stays infeasible on
   the monolithic path.
 
+### 4.2 Security model (user, 2026-12-07; supersedes §4.1's D-1 and job-array points)
+
+Requirement:
+- Every job runs as an `srun` SUBPROCESS wrapped in walls
+  (github munch-group/walls), never through sbatch:
+  `srun -A xy-drive -t D-HH:MM:SS -c <n_cores> --mem-per-cpu <n>g --pty walls -- <command>`.
+- The Claude session itself runs in walls on a compute node, launched by
+  the user in tmux: `srun -A xy-drive -t ... -c <n> --mem-per-cpu <n>g --pty walls -- claude`.
+- Reason: the user is uneasy about automated batch submission; walls keeps
+  the rest of the shared file system out of reach of the session and of
+  every job it starts.
+
+walls, as documented in its README (`_README.md` on `main`, read
+2026-12-07): an Apptainer box in which only the current folder (plus
+`--rw` mounts) is writable; a clean environment (`--cleanenv`, only
+`shell.env_pass` variables pass in); `$HOME` is `~/.walls/home`, shared by
+all boxes; `/tmp` is private per walled FOLDER, kept in
+`~/.walls/work/<folder>-<hash>`; host `PATH` folders mounted read-only
+except system ones (`path.exclude`: `/bin`, `/sbin`, `/usr/*`, ...); own
+process namespace (needs a compute node); the network is not walled.
+
+Consequences (each a Batch 0 de-risk item unless marked):
+1. **The session holds an allocation again, and its jobs depend on it.**
+   Each job's `srun` client is a child of the session; when the session's
+   job ends, the clients die and their jobs are cancelled. So the walltime
+   guard (§8) is essential again: no job may be started whose `-t` exceeds
+   the session's remaining time. The hook can read `-t` from the srun
+   command line, which makes the check exact. Session length: at most 7 days.
+2. **The session's own cost** is continuous: 1 CPU and 8 GB is about 9.6 DKK
+   per day (~67 per 7-day session); 2 CPUs twice that. The session needs
+   only light work (git, grep, edits, small scripts); everything heavy is a
+   job. Recommended: 1-2 CPUs, `--mem-per-cpu 8g`.
+3. **srun and squeue inside the session's box.** They live under `/usr`
+   (excluded from the host-`PATH` mount) and need the SLURM configuration,
+   libraries and the munge socket. These must be mounted read-only
+   (`mounts.ro`). Because walls cleans the environment, `SLURM_JOB_ID` is
+   not set inside the box, so a nested `srun` creates a NEW job, as wanted,
+   not a step of the session's allocation. Test: inside the session box,
+   `srun -A xy-drive -t 0:05:00 -c 1 --mem-per-cpu 1g --pty walls -- hostname`.
+4. **`--pty` without a terminal.** The session's shell commands run without
+   a terminal; whether `srun --pty` works, warns or fails there must be
+   tested. Fallbacks: drop `--pty` for automated jobs, or give it a
+   pseudo-terminal with `script -qc`. Either way the job writes its output
+   to files (with `--pty`, stdout and stderr arrive merged, with CR line
+   ends).
+5. **Shared `/tmp` and `$HOME` between concurrent jobs.** Jobs started from
+   the same folder share one `/tmp` (on the home file system, not local
+   disk), and every box shares `~/.walls/home`. pytest temp dirs, JIT
+   artifacts and phasic's cache would collide and be slow. Each job
+   therefore sets `TMPDIR` and `PHASIC_CACHE_DIR` to its own directory on
+   the node's NVMe scratch, mounted into its box (Q4: the scratch path
+   convention). `test_pull_push_cache.py`'s fixed `/tmp/phasic_seeded_dummy`
+   (§2.2) is shared across ALL jobs of a folder, on any node: such files
+   never run in two jobs at once.
+6. **Where writes may go.** walls makes only the walled folder writable,
+   and `run_suite.sh` refuses result directories inside linked worktrees.
+   So the walled folder is a project folder holding the clone, its
+   worktrees and the gate results, e.g. `<project>/phasic-dev/{phasic,
+   worktrees, gates}`. Claude Code's own files (login, `~/.claude`,
+   memory, plugins) live in `~/.walls/home`, which is where §9's migration
+   puts them.
+7. **Credentials are visible to every box.** `~/.walls/home` holds the
+   Claude Code login and, if `gh` is used in the box, its GitHub token;
+   every job box can read them. Recommended: a fine-grained GitHub token
+   limited to the phasic repository (push to branches, run workflows), and
+   only phasic's own tests run in boxes.
+8. **The session's own job id.** The plugin needs it (time left), but
+   passing `SLURM_JOB_ID` into the box would make nested sruns create steps
+   of the session's allocation. So the session job is named
+   (`-J claude-session`) and found with `squeue --me -n claude-session`, or
+   its id is passed under another variable name by a launch wrapper.
+9. **No job arrays, no `--dependency`.** The session starts N srun
+   subprocesses in the background, waits, and merges; SLURM schedules each
+   as a small separate job. (Not a de-risk item.)
+10. **The login node** only runs tmux and the session's `srun` client
+    (very low CPU, Q2). (Not a de-risk item.)
+
 ## 5. Decisions for the user
 
 - **D-1 Where the session runs.** (a) Inside one long allocation, every
