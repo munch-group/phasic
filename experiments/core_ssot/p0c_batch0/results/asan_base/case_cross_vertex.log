@@ -1,0 +1,61 @@
+ASSERT FAIL: g1's C graph was replaced by the assignment
+=================================================================
+==11405==ERROR: AddressSanitizer: heap-use-after-free on address 0x607000000110 at pc 0x000104f1340c bp 0x00016af19560 sp 0x00016af19558
+READ of size 8 at 0x607000000110 thread T0
+    #0 0x000104f13408 in phasic::Graph::~Graph() phasiccpp.h:333
+    #1 0x000104eeded0 in phasic::Graph::~Graph() phasiccpp.h:327
+    #2 0x000104ee6a6c in cross_vertex() cpp_api_cases.cpp:55
+    #3 0x000104ee4f2c in main cpp_api_cases.cpp:147
+    #4 0x00018a038d78 in start+0x19f8 (dyld:arm64e+0x31d78)
+
+0x607000000110 is located 16 bytes inside of 80-byte region [0x607000000100,0x607000000150)
+freed by thread T0 here:
+    #0 0x000105c91368 in free+0x7c (libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41368)
+    #1 0x000104f13dec in phasic::Graph::~Graph() phasiccpp.h:354
+    #2 0x000104eeded0 in phasic::Graph::~Graph() phasiccpp.h:327
+    #3 0x000104eec6b4 in phasic::Vertex::operator=(phasic::Vertex const&) phasiccpp.h:2010
+    #4 0x000104ee6354 in cross_vertex() cpp_api_cases.cpp:48
+    #5 0x000104ee4f2c in main cpp_api_cases.cpp:147
+    #6 0x00018a038d78 in start+0x19f8 (dyld:arm64e+0x31d78)
+
+previously allocated by thread T0 here:
+    #0 0x000105c91274 in malloc+0x78 (libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)
+    #1 0x000104eee0e8 in phasic::Graph::Graph(unsigned long) phasiccpp.h:304
+    #2 0x000104eec20c in phasic::Graph::Graph(unsigned long) phasiccpp.h:303
+    #3 0x000104ee6120 in cross_vertex() cpp_api_cases.cpp:42
+    #4 0x000104ee4f2c in main cpp_api_cases.cpp:147
+    #5 0x00018a038d78 in start+0x19f8 (dyld:arm64e+0x31d78)
+
+SUMMARY: AddressSanitizer: heap-use-after-free phasiccpp.h:333 in phasic::Graph::~Graph()
+Shadow bytes around the buggy address:
+  0x606ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x606fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x606fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x607000000000: fa fa fa fa 00 00 00 00 00 00 00 00 00 fa fa fa
+  0x607000000080: fa fa fd fd fd fd fd fd fd fd fd fd fa fa fa fa
+=>0x607000000100: fd fd[fd]fd fd fd fd fd fd fd fa fa fa fa 00 00
+  0x607000000180: 00 00 00 00 00 00 00 00 fa fa fa fa fa fa fa fa
+  0x607000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x607000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x607000000300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x607000000380: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==11405==ABORTING

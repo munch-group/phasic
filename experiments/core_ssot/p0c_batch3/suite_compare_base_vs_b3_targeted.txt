@@ -1,0 +1,42 @@
+source of baseline (/Users/kmt/phasic/.gate_p0c_base/source.txt):
+    record: start 2026-12-06T01:44:37Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0c-base
+    commit: d13ec65021ef0132c102d596779dd881fef2b772
+    branch: (detached)
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:a9b7a427383e9df4 (63 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    record: end 2026-12-06T03:02:44Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0c-base
+    commit: d13ec65021ef0132c102d596779dd881fef2b772
+    branch: (detached)
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:a9b7a427383e9df4 (63 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    unchanged since start
+source of candidate (/Users/kmt/phasic/.gate_p0c_b3/source.txt):
+    record: start 2026-12-07T07:06:56Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes
+    commit: 340e9e0a08c405e79d465f5b75c566d408beb977
+    branch: refactor/p0c-core-fixes
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:74b651597e89bc47 (78 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    record: end 2026-12-07T07:14:35Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes
+    commit: 340e9e0a08c405e79d465f5b75c566d408beb977
+    branch: refactor/p0c-core-fixes
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:74b651597e89bc47 (78 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    unchanged since start
+expected changes that happened: 0 of 0 listed
+baseline : 847 passed, 0 failed/error, 13 skipped, 9 xfailed, 869 total, 46 files
+candidate: 962 passed, 0 failed/error, 13 skipped, 9 xfailed, 984 total, 49 files
+new tests: 115 (in files: ['tests/pytest/test_ffi_explicit_batch.py', 'tests/pytest/test_p0c_native_fixes.py', 'tests/pytest/test_serialize_unknown_keys.py'])
+test time: baseline 6.2 min, candidate 5.0 min
+GATE PASS

@@ -1,0 +1,12 @@
+PHASIC_SOURCE_DIR (cells): unset
+phasic.__file__: /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py
+installed JIT tree present: True
+interpreter: /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/bin/python
+record: start 2026-12-06T03:32:01Z
+tree: /Users/kmt/phasic/.claude/worktrees/p0c-derisk
+commit: b562c2119f5cdab450c6107234e8141234f8c981
+branch: derisk/p0c-core-fixes
+tree-diff: sha256:e3b0c44298fc1c14 clean
+installed: /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:8f59a1cf3d9e8719 (78 files)
+phasic-source-dir: unset
+compilers: cc=/usr/bin/cc g++=/usr/bin/g++

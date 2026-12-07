@@ -1,0 +1,15 @@
+use_ffi=True vmap over theta+times+rewards: MATCH
+use_ffi=True vmap over theta+times: MATCH
+use_ffi=True vmap over theta+rewards: MATCH
+use_ffi=True vmap over theta: MATCH
+use_ffi=True vmap over times+rewards: MATCH
+use_ffi=True vmap over times: MATCH
+use_ffi=True vmap over rewards: MATCH
+use_ffi=False vmap over theta+times+rewards: MATCH
+use_ffi=False vmap over theta+times: MATCH
+use_ffi=False vmap over theta+rewards: MATCH
+use_ffi=False vmap over theta: MATCH
+use_ffi=False vmap over times+rewards: MATCH
+use_ffi=False vmap over times: MATCH
+use_ffi=False vmap over rewards: MATCH
+[runcap] exit 0, peak RSS 387 MB, 5s

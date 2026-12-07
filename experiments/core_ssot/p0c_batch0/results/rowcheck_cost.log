@@ -1,0 +1,3 @@
+transformed vertices 59599
+N=60001 reps=31 invalid=0 row check median 0.464 ms; transform median 59.0 ms; ratio 0.786%
+[runcap] exit 0, peak RSS 241 MB, 7s

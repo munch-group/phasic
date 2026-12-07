@@ -1,0 +1,13 @@
+== base theta0_times3
+[runcap] rlimit not applied
+[runcap] exit -11, peak RSS 341 MB, 4s
+== base theta3_times0
+[runcap] rlimit not applied
+[runcap] exit -11, peak RSS 301 MB, 3s
+== base pmf_theta0_times3
+[runcap] rlimit not applied
+[runcap] exit -11, peak RSS 284 MB, 3s
+== base vmap_B0
+[runcap] rlimit not applied
+vmap pam theta B=0 -> [(0, 3), (0, 2)] [[], []]
+[runcap] exit 0, peak RSS 320 MB, 3s

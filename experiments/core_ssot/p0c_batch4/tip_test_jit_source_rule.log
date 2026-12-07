@@ -1,0 +1,7 @@
+[runcap] rlimit not applied
+.....[WARNING] phasic: PHASIC_SOURCE_DIR=/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-795/test_moments_from_graph_recomp0/jit_copy overrides the JIT sources installed with this phasic (/Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit), and 1 of 15 files differ (src/c/phasic.c). The JIT compiles the override; unset PHASIC_SOURCE_DIR to compile the installed sources.
+.[WARNING] phasic: PHASIC_SOURCE_DIR=/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-795/test_pmf_from_cpp_recompiles_a0/jit_copy overrides the JIT sources installed with this phasic (/Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit), and 1 of 15 files differ (src/c/phasic.c). The JIT compiles the override; unset PHASIC_SOURCE_DIR to compile the installed sources.
+......[WARNING] phasic: PHASIC_SOURCE_DIR=/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-795/test_override_with_changed_fil0/jit_copy overrides the JIT sources installed with this phasic (/Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit), and 1 of 15 files differ (src/c/phasic.c). The JIT compiles the override; unset PHASIC_SOURCE_DIR to compile the installed sources.
+....                                                         [100%]
+16 passed in 59.84s
+[runcap] exit 0, peak RSS 1398 MB, 64s

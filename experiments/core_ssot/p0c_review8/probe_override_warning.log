@@ -1,0 +1,42 @@
+== unset
+phasic logger level: WARNING propagate: False handlers: ['StreamHandler', 'StreamHandler']
+case unset PHASIC_SOURCE_DIR= None
+root: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit
+first key ms 153.8, median of rest ms 1.00
+warnings seen: 0 ''
+warned set: set()
+[runcap] exit 0, peak RSS 296 MB, 3s
+== same bytes, other dir (worktree checkout)
+phasic logger level: WARNING propagate: False handlers: ['StreamHandler', 'StreamHandler']
+case same_bytes PHASIC_SOURCE_DIR= /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes
+root: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes
+first key ms 58.0, median of rest ms 1.62
+warnings seen: 0 ''
+warned set: set()
+[runcap] exit 0, peak RSS 287 MB, 3s
+== differ (p0c-base = master d13ec650)
+[WARNING] phasic: PHASIC_SOURCE_DIR=/Users/kmt/phasic/.claude/worktrees/p0c-base overrides the JIT sources installed with this phasic (/Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit), and 3 of 15 files differ (api/cpp/phasiccpp.h, src/c/phasic.c, src/cpp/phasiccpp.cpp). The JIT compiles the override; unset PHASIC_SOURCE_DIR to compile the installed sources.
+phasic logger level: WARNING propagate: False handlers: ['StreamHandler', 'StreamHandler']
+case differ PHASIC_SOURCE_DIR= /Users/kmt/phasic/.claude/worktrees/p0c-base
+root: /Users/kmt/phasic/.claude/worktrees/p0c-base
+first key ms 53.1, median of rest ms 0.92
+warnings seen: 1 'PHASIC_SOURCE_DIR=/Users/kmt/phasic/.claude/worktrees/p0c-base overrides the JIT sources installed with this phasic (/Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit), and 3 of 15 files differ (api/cpp/phasiccpp.h, src/c/phasic.c, '
+warned set: {'/Users/kmt/phasic/.claude/worktrees/p0c-base'}
+[runcap] exit 0, peak RSS 285 MB, 3s
+== symlink to installed
+phasic logger level: WARNING propagate: False handlers: ['StreamHandler', 'StreamHandler']
+case symlink PHASIC_SOURCE_DIR= /private/tmp/claude-501/s/185825574766/scratchpad/jitlink
+root: /private/tmp/claude-501/s/185825574766/scratchpad/jitlink
+first key ms 59.6, median of rest ms 1.04
+warnings seen: 0 ''
+warned set: set()
+[runcap] exit 0, peak RSS 283 MB, 3s
+== relative path to base
+[WARNING] phasic: PHASIC_SOURCE_DIR=p0c-base overrides the JIT sources installed with this phasic (/Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit), and 3 of 15 files differ (api/cpp/phasiccpp.h, src/c/phasic.c, src/cpp/phasiccpp.cpp). The JIT compiles the override; unset PHASIC_SOURCE_DIR to compile the installed sources.
+phasic logger level: WARNING propagate: False handlers: ['StreamHandler', 'StreamHandler']
+case relative PHASIC_SOURCE_DIR= p0c-base
+root: p0c-base
+first key ms 51.2, median of rest ms 0.87
+warnings seen: 1 'PHASIC_SOURCE_DIR=p0c-base overrides the JIT sources installed with this phasic (/Users/kmt/phasic/.claude/worktrees/p0c-core-fixes/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit), and 3 of 15 files differ (api/cpp/phasiccpp.h, src/c/phasic.c, src/cpp/phasiccpp.cpp). The JIT comp'
+warned set: {'p0c-base'}
+[runcap] exit 0, peak RSS 284 MB, 3s

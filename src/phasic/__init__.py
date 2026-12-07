@@ -624,8 +624,9 @@ _JIT_SOURCE_DIR_LOGGED = False
 def _jit_source_root() -> pathlib.Path:
     """The root of the C/C++ sources the JIT compiles (one rule, R7).
 
-    ``$PHASIC_SOURCE_DIR`` if set (a developer override, logged once at INFO);
-    otherwise the tree installed next to the extension module,
+    ``$PHASIC_SOURCE_DIR`` if set (a developer override, logged once at INFO,
+    and with a WARNING from :func:`_jit_key` when its files differ from the
+    installed tree); otherwise the tree installed next to the extension module,
     ``<dir of phasic_pybind>/include/jit``, which is right for wheel, conda
     and editable installs alike. Always a ``pathlib.Path``.
     """
@@ -668,6 +669,40 @@ def _jit_source_files(root: pathlib.Path) -> list[pathlib.Path]:
                "if it is incomplete, or set PHASIC_SOURCE_DIR to a source checkout.")
         )
     return files
+
+
+_JIT_OVERRIDE_WARNED: set = set()
+
+
+def _warn_if_source_override_differs(root: pathlib.Path, contents: list) -> None:
+    """WARNING, once per override directory per process, when
+    ``$PHASIC_SOURCE_DIR`` (``root``) holds JIT sources whose bytes differ
+    from the tree installed with the extension module (refactor phase 0c,
+    review 7 m3): a leftover override then silently compiles other sources
+    than the ones this phasic was built from. ``contents`` are the override's
+    files in ``_JIT_SOURCE_FILES`` order. Nothing is refused and nothing
+    changes; without a complete installed tree there is nothing to compare
+    and the INFO line of :func:`_jit_source_root` stays the only notice."""
+    key = str(root)
+    if key in _JIT_OVERRIDE_WARNED:
+        return
+    from . import phasic_pybind as _ext
+    installed = pathlib.Path(_ext.__file__).parent / 'include' / 'jit'
+    if installed.resolve() == root.resolve():
+        return
+    inst_files = [installed / rel for rel in _JIT_SOURCE_FILES]
+    if not all(f.is_file() for f in inst_files):
+        return
+    differ = [rel for rel, f, data in zip(_JIT_SOURCE_FILES, inst_files, contents)
+              if f.read_bytes() != data]
+    if differ:
+        _JIT_OVERRIDE_WARNED.add(key)
+        get_logger(__name__).warning(
+            "PHASIC_SOURCE_DIR=%s overrides the JIT sources installed with "
+            "this phasic (%s), and %d of %d files differ (%s). The JIT compiles "
+            "the override; unset PHASIC_SOURCE_DIR to compile the installed "
+            "sources.", root, installed, len(differ), len(_JIT_SOURCE_FILES),
+            ", ".join(differ))
 
 
 _JIT_COMPILERS: tuple | None = None
@@ -725,8 +760,11 @@ def _jit_key(wrapper_code: str, user_file=None, extra_includes=None) -> str:
     h.update(b'wrapper\0' + wrapper_code.encode())
     if user_file is not None:
         h.update(b'\0user\0' + str(user_file).encode() + b'\0' + pathlib.Path(user_file).read_bytes())
-    for rel, f in zip(_JIT_SOURCE_FILES, files):
-        h.update(b'\0file\0' + rel.encode() + b'\0' + f.read_bytes())
+    contents = [f.read_bytes() for f in files]
+    for rel, data in zip(_JIT_SOURCE_FILES, contents):
+        h.update(b'\0file\0' + rel.encode() + b'\0' + data)
+    if os.environ.get('PHASIC_SOURCE_DIR'):
+        _warn_if_source_override_differs(root, contents)
     h.update(b'\0cmd\0' + repr((includes, cflags, cxxflags, ['-shared'])).encode())
     h.update(b'\0cc\0' + cc.encode() + b'\0' + ccv.encode())
     h.update(b'\0cxx\0' + cxx.encode() + b'\0' + cxxv.encode())
@@ -1619,6 +1657,33 @@ def _cdf_zero_blowup_penalty(rewards):
         n_features = np.asarray(rewards).shape[0]
         return np.full((n_features,), _PMF_FLOOR, dtype=np.float64)
     return np.full((1,), _PMF_FLOOR, dtype=np.float64)
+
+
+def _callback_batch(where, sizes):
+    """Batch size of a host callback's operands under vmap_method='expand_dims'.
+
+    ``sizes`` holds each operand's leading size, or None for an operand that
+    has no batch axis. Every batched operand must have the batch size (the
+    largest) or 1, which is broadcast to every row (review 8 M2: the
+    callbacks used to read row 0 of a mapped rewards or times operand for
+    every row, silently, or refused a batch of 1 next to a larger one).
+    """
+    batched = [int(n) for n in sizes if n is not None]
+    batch = max(batched) if batched else 1
+    if any(n != batch and n != 1 for n in batched):
+        raise ValueError(
+            f"{where}: the batched operands' leading sizes {batched} must all "
+            f"equal the batch ({batch}), or be 1 to broadcast one row to "
+            "every batch element.")
+    return batch
+
+
+def _callback_row(arr, n, b):
+    """Row ``b`` of a callback operand whose leading size is ``n`` (None:
+    the operand has no batch axis and is used whole; 1: broadcast)."""
+    if n is None:
+        return arr
+    return arr[b if n > 1 else 0]
 
 
 def _fmt_num(v) -> str:
@@ -8835,14 +8900,17 @@ extern "C" {{
                 # vmap_method='expand_dims' the unbatched rewards arrive
                 # with a leading length-1 axis -- collapse it (the same
                 # disambiguation the forward callback uses).
+                # Review 8 M2: under vmap each row uses its own rewards (a
+                # leading 1 is broadcast); it used to read row 0 for every
+                # row, so the gradient was silently wrong when rewards were
+                # mapped together with theta and raised when only rewards
+                # were.
                 th = np.asarray(theta_np, dtype=np.float64)
                 rw = np.asarray(rewards_np, dtype=np.float64)
-                if rw.ndim > 1:
-                    rw = rw[0]
-                _rw_list = rw.tolist() if rw.size else []
                 _shape = (_exact_K, param_length)
 
-                def _one(t):
+                def _one(t, rw):
+                    _rw_list = rw.tolist() if rw.size else []
                     # CRITICAL: the clone's weights must be computed with the
                     # SAME weight rule the actual model uses, or the "exact"
                     # Jacobian would silently differentiate the wrong
@@ -8967,10 +9035,16 @@ extern "C" {{
                             else np.full(_shape, np.nan))
 
                 if th.ndim == 1:
-                    return _one(th)
-                out = np.empty((th.shape[0], _exact_K, param_length), dtype=np.float64)
-                for _b in range(th.shape[0]):
-                    out[_b] = _one(th[_b])
+                    return _one(th, rw)
+                _nt = th.shape[0]
+                _nr = rw.shape[0] if rw.ndim == 2 else None
+                _nb = _callback_batch(
+                    "pmf_and_moments_from_graph (exact moment gradient)",
+                    [_nt, _nr])
+                out = np.empty((_nb, _exact_K, param_length), dtype=np.float64)
+                for _b in range(_nb):
+                    out[_b] = _one(_callback_row(th, _nt, _b),
+                                   _callback_row(rw, _nr, _b))
                 return out
 
         # Reward-length guard. Rewards are one per vertex, so the vertex axis
@@ -9262,10 +9336,28 @@ extern "C" {{
                 """Uses cached builder - NO JSON parsing per call."""
                 # Check if theta is batched (from vmap with expand_dims)
                 if theta_np.ndim == 2:
-                    times_unbatched = times_np[0] if times_np.ndim == 2 else times_np
+                    # Review 8 M2: each row uses its own times and rewards
+                    # (a leading 1 is broadcast). This used to read times
+                    # row 0 and rewards row 0 for every row: silently wrong
+                    # under vmap over theta with times or rewards, and a
+                    # raise when only times or rewards were mapped. A 1-D
+                    # times or rewards has no batch axis (a direct 2-D
+                    # theta) and is used whole, as before.
+                    _nt = theta_np.shape[0]
+                    _nm = times_np.shape[0] if times_np.ndim == 2 else None
+                    _nr = (rewards_np.shape[0] if rewards_np is not None
+                           and rewards_np.ndim == 2 else None)
+                    _nb = _callback_batch("pmf_and_moments_from_graph",
+                                          [_nt, _nm, _nr])
                     pmf_results = []
                     moments_results = []
-                    for theta_single in theta_np:
+                    for _b in range(_nb):
+                        theta_single = _callback_row(theta_np, _nt, _b)
+                        times_unbatched = _callback_row(times_np, _nm, _b)
+                        rewards_row = (None if rewards_np is None else
+                                       _callback_row(rewards_np, _nr, _b))
+                        if rewards_row is not None and rewards_row.size == 0:
+                            rewards_row = None
                         try:
                             pmf, moments = builder.compute_pmf_and_moments(
                                 theta_single,
@@ -9273,7 +9365,7 @@ extern "C" {{
                                 nr_moments=nr_moments,
                                 discrete=discrete,
                                 granularity=0,
-                                rewards=rewards_np  # Pass optional rewards
+                                rewards=rewards_row  # Pass optional rewards
                             )
                         except _RATE_BLOWUP_EXC as _e:
                             # Diverged particle: uncomputable rate. Penalise THIS
@@ -9284,7 +9376,7 @@ extern "C" {{
                             if not _is_rate_blowup(_e):
                                 raise
                             pmf, moments = _rate_blowup_penalty(
-                                times_unbatched, nr_moments, rewards_np)
+                                times_unbatched, nr_moments, rewards_row)
                         pmf_results.append(pmf)
                         moments_results.append(moments)
                     return np.array(pmf_results), np.array(moments_results)
@@ -9342,20 +9434,16 @@ extern "C" {{
                     # Original rewards: 1D (n_vertices,); the 2-D multivariate case is
                     # UNREACHABLE here since G.2 (the forward guard rejects it)
                     # After vmap: 2D (batch, n_vertices) or 3D (batch, n_vertices, n_features)
-                    if rewards_np.ndim == 3:
-                        # 3D: batched 2D rewards, take first (all identical)
-                        rewards_np = rewards_np[0]
-                    elif rewards_np.ndim == 2:
-                        # (batch, n_vertices) from 1D vmap (the 2-D multivariate case is
-                        # unreachable since G.2 -- the forward guard rejects it)
-                        # Check if theta is batched to determine if this is from vmap
-                        if theta_np.ndim == 2:
-                            # Batched case: take first reward vector
-                            rewards_np = rewards_np[0]
-                        # else: not batched, keep as-is (multivariate case)
-
-                    # Convert empty array sentinel back to None
-                    if rewards_np.size == 0:
+                    # Review 8 M2: a batched rewards operand (theta 2-D) is
+                    # split per row in _compute_pmf_and_moments_cached; it is
+                    # no longer collapsed to its first row here. The 2-D
+                    # multivariate case is unreachable since G.2 (the
+                    # forward guard rejects it), so a 2-D rewards here is
+                    # always (batch, n_vertices).
+                    if theta_np.ndim == 2 and rewards_np.ndim == 2:
+                        pass  # per-row; the empty sentinel is handled per row
+                    elif rewards_np.size == 0:
+                        # Convert empty array sentinel back to None
                         rewards_np = None
 
                     return _compute_pmf_and_moments_cached(theta_np, times_np, rewards_np)
@@ -9385,13 +9473,22 @@ extern "C" {{
                 # is dominated by the reward transform.
                 times_np = np.array([1.0], dtype=np.float64)
                 if theta_np.ndim == 2:
+                    # Review 8 M2: with theta batched, rewards carries the
+                    # batch axis too (expand_dims); each row uses its own
+                    # rewards (a leading 1 is broadcast). This used to read
+                    # rewards row 0 for every row.
+                    _nt, _nr = theta_np.shape[0], rewards_np.shape[0]
+                    _nb = _callback_batch(
+                        "pmf_and_moments_from_graph (cdf_zero)", [_nt, _nr])
                     cdf_zeros = []
-                    for theta_single in theta_np:
+                    for _b in range(_nb):
+                        theta_single = _callback_row(theta_np, _nt, _b)
+                        rewards_row = _callback_row(rewards_np, _nr, _b)
                         try:
                             _, _, cz = builder.compute_pmf_moments_and_cdf_zero(
                                 theta_single, times_np,
                                 nr_moments=1, discrete=discrete,
-                                granularity=0, rewards=rewards_np,
+                                granularity=0, rewards=rewards_row,
                             )
                         except _RATE_BLOWUP_EXC as _e:
                             # Diverged particle on the auto-attached zero-inflation
@@ -9399,7 +9496,7 @@ extern "C" {{
                             # aborting the run. See _is_rate_blowup.
                             if not _is_rate_blowup(_e):
                                 raise
-                            cz = _cdf_zero_blowup_penalty(rewards_np)
+                            cz = _cdf_zero_blowup_penalty(rewards_row)
                         cdf_zeros.append(cz)
                     return np.array(cdf_zeros)
                 else:
@@ -9429,10 +9526,7 @@ extern "C" {{
                 def callback_fn(theta_jax, rewards_jax):
                     theta_np = np.asarray(theta_jax)
                     rewards_np = np.asarray(rewards_jax, dtype=np.float64)
-                    if rewards_np.ndim == 3:
-                        rewards_np = rewards_np[0]
-                    elif rewards_np.ndim == 2 and theta_np.ndim == 2:
-                        rewards_np = rewards_np[0]
+                    # Review 8 M2: split per row in _compute_cdf_zero_cached.
                     return _compute_cdf_zero_cached(theta_np, rewards_np)
 
                 return jax.pure_callback(

@@ -1,0 +1,34 @@
+== p0c-base w=-0.5
+w=-0.5: continuous transform ok, 4 vertices
+   vertex state [0]: edges [(1, 1.0)]
+   vertex state [1]: edges [(3, 0.9)]
+   vertex state [4]: edges [(3, 0.5)]
+   vertex state [3]: edges []
+   expectation: 1.1111111111111112
+   next unrelated add_edge: RAISE (stale?) RuntimeError: Edge weight evaluates to non-positive value '-0.300000'. Vertex index 1 (state 1). Weight must be strictly larger than 0.
+
+== p0c-base w=0.5
+w=0.5: continuous transform ok, 4 vertices
+   vertex state [0]: edges [(1, 1.0)]
+   vertex state [1]: edges [(4, 0.15), (3, 0.45)]
+   vertex state [4]: edges [(3, 0.5)]
+   vertex state [3]: edges []
+   expectation: 2.166666666666667
+   next unrelated add_edge: ok
+== p0c-derisk w=-0.5
+w=-0.5: continuous transform ok, 4 vertices
+   vertex state [0]: edges [(1, 1.0)]
+   vertex state [1]: edges [(3, 0.9)]
+   vertex state [4]: edges [(3, 0.5)]
+   vertex state [3]: edges []
+   expectation: 1.1111111111111112
+   next unrelated add_edge: RAISE (stale?) RuntimeError: Edge weight evaluates to non-positive value '-0.300000'. Vertex index 1 (state 1). Weight must be strictly larger than 0.
+
+== p0c-derisk w=0.5
+w=0.5: continuous transform ok, 4 vertices
+   vertex state [0]: edges [(1, 1.0)]
+   vertex state [1]: edges [(4, 0.15), (3, 0.45)]
+   vertex state [4]: edges [(3, 0.5)]
+   vertex state [3]: edges []
+   expectation: 2.166666666666667
+   next unrelated add_edge: ok

@@ -1,0 +1,27 @@
+== p0c-base R=1
+R=1: transform ok, 4 vertices
+   vertex state [np.int32(0)]: edges [(np.int32(1), 1.0)] (row sum 1.0)
+   vertex state [np.int32(1)]: edges [(np.int32(3), 0.9)] (row sum 0.9)
+   vertex state [np.int32(4)]: edges [(np.int32(3), 0.5)] (row sum 0.5)
+   vertex state [np.int32(3)]: edges [] (row sum 0)
+   pmf k=1..4: [0.9, 0.09, 0.009, 0.0009]
+   next unrelated add_edge: RAISE (stale?) RuntimeError: Edge weight evaluates to non-positive value '-0.300000'. Vertex index 1 (state 1). Weight must be strictly larger than 0.
+
+== p0c-base R=2
+R=2: transform ok, 5 vertices
+   vertex state [np.int32(0)]: edges [(np.int32(1), 1.0)] (row sum 1.0)
+   vertex state [np.int32(1)]: edges [(None, 1.0)] (row sum 1.0)
+   vertex state [np.int32(4)]: edges [(np.int32(3), 0.5)] (row sum 0.5)
+   vertex state [np.int32(3)]: edges [] (row sum 0)
+   vertex state [np.int32(0)]: edges [(np.int32(3), 0.9), (np.int32(1), 0.1)] (row sum 1.0)
+   pmf k=1..4: [0.0, 0.9, 0.0, 0.09]
+   next unrelated add_edge: RAISE (stale?) RuntimeError: Edge weight evaluates to non-positive value '-0.300000'. Vertex index 1 (state 1). Weight must be strictly larger than 0.
+
+== p0c-derisk R=1
+R=1: transform RAISE RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 4 has negative weight -0.5. Are you sure this is a discrete phase-type distribution?
+
+   next unrelated add_edge: ok
+== p0c-derisk R=2
+R=2: transform RAISE RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 4 has negative weight -0.5. Are you sure this is a discrete phase-type distribution?
+
+   next unrelated add_edge: ok

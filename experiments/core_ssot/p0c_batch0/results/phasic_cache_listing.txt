@@ -1,0 +1,7 @@
+Phase 0c Batch 0.6: read-only listing of ~/.phasic_cache (2026-12-06, ~04:45 CET)
+PHASIC_CACHE_DIR: unset (graph cache dir = ~/.phasic_cache/graphs, graph_cache.py:80-91)
+ls ~/.phasic_cache: graphs  parameterized_reward_compute
+graph-cache entries (~/.phasic_cache/graphs/*.json): 0
+=> no stored entries to read; the known key set is the producer union
+   (serialize_producers_p0c-{base,derisk}.log): 16 keys, equal to plan 2.7.
+parameterized_reward_compute holds the C tape cache, not serialize() dicts.

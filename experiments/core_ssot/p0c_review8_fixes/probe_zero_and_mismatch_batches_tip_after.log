@@ -1,0 +1,33 @@
+pmf_theta0_times3 => pmf_theta0_times3: RAISE ValueError: compute_pmf_ffi: the batched operands' leading sizes [0, 3] must all equal the batch (3), or be 1 to broadcast one row to every batch element. [runcap] exit 0, peak RSS 335 MB, 3s 
+pmf_theta3_times0 => pmf_theta3_times0: RAISE ValueError: compute_pmf_ffi: the batched operands' leading sizes [3, 0] must all equal the batch (3), or be 1 to broadcast one row to every batch element. [runcap] exit 0, peak RSS 283 MB, 3s 
+pmf_theta0_times0 => pmf_theta0_times0: OK shapes [(0, 3)] [runcap] exit 0, peak RSS 287 MB, 3s 
+pmf_theta0_times1d => pmf_theta0_times1d: OK shapes [(0, 3)] [runcap] exit 0, peak RSS 315 MB, 3s 
+pmf_theta2_times3 => pmf_theta2_times3: RAISE ValueError: compute_pmf_ffi: the batched operands' leading sizes [2, 3] must all equal the batch (3), or be 1 to broadcast one row to every batch element. [runcap] exit 0, peak RSS 335 MB, 3s 
+moments_theta0 => moments_theta0: OK shapes [(0, 2)] [runcap] exit 0, peak RSS 335 MB, 3s 
+pam_theta0_times3 => pam_theta0_times3: RAISE ValueError: compute_pmf_and_moments_ffi: the batched operands' leading sizes [0, 3] must all equal the batch (3), or be 1 to broadcast one row to every batch element. [runcap] exit 0, peak RSS 309 MB, 3s 
+pam_theta3_times0 => pam_theta3_times0: RAISE ValueError: compute_pmf_and_moments_ffi: the batched operands' leading sizes [3, 0] must all equal the batch (3), or be 1 to broadcast one row to every batch element. [runcap] exit 0, peak RSS 336 MB, 3s 
+pam_theta0_times0 => pam_theta0_times0: OK shapes [(0, 3), (0, 2)] [runcap] exit 0, peak RSS 335 MB, 3s 
+pam_theta0_times1d => pam_theta0_times1d: OK shapes [(0, 3), (0, 2)] [runcap] exit 0, peak RSS 335 MB, 3s 
+mv_theta0_times3 => mv_theta0_times3: RAISE ValueError: times must be 2D (n_times, n_features), got shape (3, 2, 2) [runcap] exit 0, peak RSS 303 MB, 3s 
+mv_theta0_times0 => mv_theta0_times0: RAISE ValueError: times must be 2D (n_times, n_features), got shape (0, 2, 2) [runcap] exit 0, peak RSS 332 MB, 3s 
+mv_theta2_times3 => mv_theta2_times3: RAISE ValueError: times must be 2D (n_times, n_features), got shape (3, 2, 2) [runcap] exit 0, peak RSS 330 MB, 3s 
+bw_theta0_tv3 => bw_theta0_tv3: RAISE ValueError: backward_probabilities_ffi: the batched operands' leading sizes [0, 3] must all equal the batch (3), or be 1 to broadcast one row to every batch element. [runcap] exit 0, peak RSS 336 MB, 3s 
+bw_theta0_tv0 => bw_theta0_tv0: OK shapes [(0, 4)] [runcap] exit 0, peak RSS 336 MB, 3s 
+sp_theta2_tv3 => sp_theta2_tv3: RAISE ValueError: sample_path_conditioned_ffi: the batched operands' leading sizes [2, 3] must all equal the batch (3), or be 1 to broadcast one row to every batch element. [runcap] exit 0, peak RSS 332 MB, 3s 
+sp_theta0_seed3 => sp_theta0_seed3: RAISE ValueError: sample_path_conditioned_ffi: the batched operands' leading sizes [0, 3] must all equal the batch (3), or be 1 to broadcast one row to every batch element. [runcap] exit 0, peak RSS 335 MB, 3s 
+sp_theta3_tv0 => sp_theta3_tv0: RAISE ValueError: sample_path_conditioned_ffi: the batched operands' leading sizes [3, 0] must all equal the batch (3), or be 1 to broadcast one row to every batch element. [runcap] exit 0, peak RSS 334 MB, 3s 
+sp_all0 => sp_all0: OK shapes [(0, 8), (0, 8)] [runcap] exit 0, peak RSS 335 MB, 3s 
+raw_pmf_theta0_times3 => raw_pmf_theta0_times3: RAISE XlaRuntimeError: INVALID_ARGUMENT: compute_pmf: batch sizes must match: theta=0 times=3 (each operand's leading size must be the batch, 3, or 1 to broadcast) [runcap] exit 0, peak RSS 329 MB, 3s 
+raw_pmf_theta3_times0 => raw_pmf_theta3_times0: RAISE XlaRuntimeError: INVALID_ARGUMENT: compute_pmf: batch sizes must match: theta=3 times=0 (each operand's leading size must be the batch, 3, or 1 to broadcast) [runcap] exit 0, peak RSS 337 MB, 3s 
+raw_pam_theta0_times3 => raw_pam_theta0_times3: RAISE XlaRuntimeError: INVALID_ARGUMENT: compute_pmf_and_moments: batch sizes must match: theta=0 times=3 rewards=1 (each operand's leading size must be the batch, 3, or 1 to broadcast) [runcap] exit 0, peak RSS 339 MB, 3s 
+raw_pam_theta3_times0 => raw_pam_theta3_times0: RAISE XlaRuntimeError: INVALID_ARGUMENT: compute_pmf_and_moments: batch sizes must match: theta=3 times=0 rewards=1 (each operand's leading size must be the batch, 3, or 1 to broadcast) [runcap] exit 0, peak RSS 334 MB, 3s 
+raw_pam_theta3_times2 => raw_pam_theta3_times2: RAISE XlaRuntimeError: INVALID_ARGUMENT: compute_pmf_and_moments: batch sizes must match: theta=3 times=2 rewards=1 (each operand's leading size must be the batch, 3, or 1 to broadcast) [runcap] exit 0, peak RSS 339 MB, 3s 
+raw_mv_theta0_times3 => raw_mv_theta0_times3: RAISE XlaRuntimeError: INVALID_ARGUMENT: compute_pmf_multivariate: batch sizes must match: theta=0 times=3 rewards=1 (each operand's leading size must be the batch, 3, or 1 to broadcast) [runcap] exit 0, peak RSS 337 MB, 3s 
+raw_mv_theta2_times3 => raw_mv_theta2_times3: RAISE XlaRuntimeError: INVALID_ARGUMENT: compute_pmf_multivariate: batch sizes must match: theta=2 times=3 rewards=1 (each operand's leading size must be the batch, 3, or 1 to broadcast) [runcap] exit 0, peak RSS 334 MB, 3s 
+raw_bw_theta0_tv3 => raw_bw_theta0_tv3: RAISE XlaRuntimeError: INVALID_ARGUMENT: backward_probabilities: batch sizes must match: theta=0 targets=3 (each operand's leading size must be the batch, 3, or 1 to broadcast) [runcap] exit 0, peak RSS 320 MB, 3s 
+raw_bw_theta2_tv3 => raw_bw_theta2_tv3: RAISE XlaRuntimeError: INVALID_ARGUMENT: backward_probabilities: batch sizes must match: theta=2 targets=3 (each operand's leading size must be the batch, 3, or 1 to broadcast) [runcap] exit 0, peak RSS 337 MB, 3s 
+raw_sp_theta2_tv3 => raw_sp_theta2_tv3: RAISE XlaRuntimeError: INVALID_ARGUMENT: sample_path_conditioned: batch sizes must match: theta=2 targets=3 seed=1 (each operand's leading size must be the batch, 3, or 1 to broadcast) [runcap] exit 0, peak RSS 338 MB, 3s 
+raw_sp_theta0_seed3 => raw_sp_theta0_seed3: RAISE XlaRuntimeError: INVALID_ARGUMENT: sample_path_conditioned: batch sizes must match: theta=0 targets=1 seed=3 (each operand's leading size must be the batch, 3, or 1 to broadcast) [runcap] exit 0, peak RSS 337 MB, 3s 
+raw_sp_theta3_tv0 => raw_sp_theta3_tv0: RAISE XlaRuntimeError: INVALID_ARGUMENT: sample_path_conditioned: batch sizes must match: theta=3 targets=0 seed=1 (each operand's leading size must be the batch, 3, or 1 to broadcast) [runcap] exit 0, peak RSS 296 MB, 3s 
+raw_pam_theta1_times3_ok => raw_pam_theta1_times3_ok: OK shapes [(3, 3), (3, 2)] [runcap] exit 0, peak RSS 338 MB, 3s 
+raw_sp_theta1_tv3_ok => raw_sp_theta1_tv3_ok: OK shapes [(3, 8), (3, 8)] [runcap] exit 0, peak RSS 340 MB, 3s 

@@ -1,0 +1,24 @@
+== p0c-base
+TRY q=-0.5 r=1.5 R=2 weights b->a -0.5 b->c 1.5
+   -> ok V=4
+TRY q=-0.2 r=0.9 R=2 weights b->a -0.2 b->c 0.9
+   -> ok V=4
+TRY q=-0.5 r=1.5 R=1 weights b->a -0.5 b->c 1.5
+   -> ok V=3
+TRY q=0.3 r=0.4 R=2 weights b->a 0.3 b->c 0.4
+   -> ok V=4
+DONE
+[runcap] exit 0, peak RSS 273 MB, 3s
+== p0c-derisk
+TRY q=-0.5 r=1.5 R=2 weights b->a -0.5 b->c 1.5
+   -> RAISE RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 1 has negative weight -0.5. Are you sure this is a discrete phase-type distribution?
+
+TRY q=-0.2 r=0.9 R=2 weights b->a -0.2 b->c 0.9
+   -> RAISE RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 1 has negative weight -0.20000000000000001. Are you sure this is a discrete phase-type distribu
+TRY q=-0.5 r=1.5 R=1 weights b->a -0.5 b->c 1.5
+   -> RAISE RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 1 has negative weight -0.5. Are you sure this is a discrete phase-type distribution?
+
+TRY q=0.3 r=0.4 R=2 weights b->a 0.3 b->c 0.4
+   -> ok V=4
+DONE
+[runcap] exit 0, peak RSS 275 MB, 3s

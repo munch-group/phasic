@@ -256,6 +256,22 @@ duplicate (OI-138); `pdf`, `sample` and parameterized read-outs do not
 check, and treat parallel edges as summed (OI-145). The SCC search
 (`strongconnect2`) is iterative: no recursion depth limit.
 
+**JIT sources: one rule** (refactor phase 0c, 2026-12). `moments_from_graph`
+and `pmf_from_cpp` compile phasic's C/C++ at runtime from the source set
+installed with the extension (`phasic/include/jit`, in the repository
+layout). The set is `_JIT_SOURCE_FILES` in `src/phasic/__init__.py`, and
+the install list in `CMakeLists.txt` must stay equal to it: a file the JIT
+compiles or includes goes into both. `PHASIC_SOURCE_DIR` is only a developer
+override (INFO once, WARNING when its files differ from the installed tree);
+run gates with it unset. Every library's file name embeds `_jit_key` (wrapper,
+model file, every source file, flags, compiler paths and versions) and lives
+in the per-process 0700 directory of `_secure_artifact_dir()`, with the
+wrapper source; there is no persistent JIT cache. Tests:
+`tests/pytest/test_jit_source_rule.py`. Related: `from_serialized` refuses
+top-level keys `serialize()` never writes (`_KNOWN_SERIALIZE_KEYS` in
+`src/phasic/_graph_serialize.py`), so a new serialize key must be added
+there.
+
 ## Priors under positive_params; default epoch prior (2026-11-23)
 
 Merged `070728cd` + `357329ef` (plan `plans-and-findings/epoch-default-prior-and-truncated-gauss-plan.md`).

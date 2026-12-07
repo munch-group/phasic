@@ -1,0 +1,25 @@
+== p0c-base R=1 weight 0
+R=1: transform ok, 4 vertices
+   vertex state [np.int32(0)]: edges [(np.int32(1), 1.0)] (row sum 1.0)
+   vertex state [np.int32(1)]: edges [(np.int32(4), 0.0), (np.int32(3), 0.6)] (row sum 0.6)
+   vertex state [np.int32(4)]: edges [(np.int32(3), 0.5)] (row sum 0.5)
+   vertex state [np.int32(3)]: edges [] (row sum 0)
+   pmf k=1..4: [0.6, 0.24, 0.096, 0.0384]
+   next unrelated add_edge: ok
+== p0c-base R=2 weight 0
+R=2: transform ok, 5 vertices
+   vertex state [np.int32(0)]: edges [(np.int32(1), 1.0)] (row sum 1.0)
+   vertex state [np.int32(1)]: edges [(None, 1.0)] (row sum 1.0)
+   vertex state [np.int32(4)]: edges [(np.int32(3), 0.5)] (row sum 0.5)
+   vertex state [np.int32(3)]: edges [] (row sum 0)
+   vertex state [np.int32(0)]: edges [(np.int32(4), 0.0), (np.int32(3), 0.6), (np.int32(1), 0.4)] (row sum 1.0)
+   pmf k=1..4: [0.0, 0.6, 0.0, 0.24]
+   next unrelated add_edge: ok
+== p0c-derisk R=1 weight 0
+R=1: transform RAISE RuntimeError: Expected vertex with index 2 (state 2) to have outgoing rate <= 1. Is '1.5'. Are you sure this is a discrete phase-type distribution?
+
+   next unrelated add_edge: ok
+== p0c-derisk R=2 weight 0
+R=2: transform RAISE RuntimeError: Expected vertex with index 2 (state 2) to have outgoing rate <= 1. Is '1.5'. Are you sure this is a discrete phase-type distribution?
+
+   next unrelated add_edge: ok

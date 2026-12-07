@@ -1,0 +1,79 @@
+source of baseline (/Users/kmt/phasic/.gate_p0c_base/source.txt):
+    record: start 2026-12-06T01:44:37Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0c-base
+    commit: d13ec65021ef0132c102d596779dd881fef2b772
+    branch: (detached)
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:a9b7a427383e9df4 (63 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    record: end 2026-12-06T03:02:44Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0c-base
+    commit: d13ec65021ef0132c102d596779dd881fef2b772
+    branch: (detached)
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:a9b7a427383e9df4 (63 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    unchanged since start
+source of candidate (/Users/kmt/phasic/.gate_p0c_derisk/source.txt):
+    record: start 2026-12-06T03:41:54Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0c-derisk
+    commit: b3b78b3d9732856cd220d79fd38e57f222e75873
+    branch: derisk/p0c-core-fixes
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:8f59a1cf3d9e8719 (78 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    record: end 2026-12-06T05:58:27Z
+    tree: /Users/kmt/phasic/.claude/worktrees/p0c-derisk
+    commit: 4feb17869a9f0d7713365f8477eec49e91f5026f
+    branch: derisk/p0c-core-fixes
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:8f59a1cf3d9e8719 (78 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    changed since start: commit
+expected changes that happened: 36 of 36 listed
+baseline : 3399 passed, 0 failed/error, 85 skipped, 28 xfailed, 3512 total, 209 files
+candidate: 3426 passed, 9 failed/error, 49 skipped, 28 xfailed, 3512 total, 209 files
+new tests: 0 (in files: [])
+other outcome changes (36):
+    tests.pytest.inference.test_jax_integration.TestBatchOperations::test_dph_pmf_batch: skipped -> failed
+    tests.pytest.inference.test_jax_integration.TestBatchOperations::test_moments_batch: skipped -> failed
+    tests.pytest.inference.test_jax_integration.TestBatchOperations::test_pdf_batch: skipped -> failed
+    tests.pytest.inference.test_jax_integration.TestJAXJIT::test_jit_pmf_from_graph: skipped -> passed
+    tests.pytest.inference.test_jax_integration.TestJAXVmap::test_vmap_over_times: skipped -> passed
+    tests.pytest.inference.test_jax_integration.TestMomentsFromGraph::test_moments_from_graph_basic: skipped -> failed
+    tests.pytest.inference.test_jax_integration.TestMomentsFromGraph::test_moments_from_graph_higher_order: skipped -> failed
+    tests.pytest.inference.test_jax_integration.TestMomentsFromGraphValues::test_agrees_with_ffi_moments_path: skipped -> passed
+    tests.pytest.inference.test_jax_integration.TestMomentsFromGraphValues::test_raw_moments_match_closed_form: skipped -> passed
+    tests.pytest.inference.test_jax_integration.TestMultivariateSampling::test_sample_multivariate: skipped -> failed
+    tests.pytest.inference.test_jax_integration.TestMultivariateSampling::test_sample_multivariate_discrete: skipped -> failed
+    tests.pytest.inference.test_jax_integration.TestPMFAndMomentsFromGraph::test_pmf_and_moments_basic: skipped -> failed
+    tests.pytest.inference.test_jax_integration.TestPMFAndMomentsFromGraph::test_pmf_and_moments_discrete: skipped -> failed
+    tests.pytest.inference.test_jax_integration.TestPMFFromGraph::test_pmf_from_graph_batch: skipped -> passed
+    tests.pytest.inference.test_jax_integration.TestPMFFromGraph::test_pmf_from_graph_continuous: skipped -> passed
+    tests.pytest.inference.test_jax_integration.TestPMFFromGraph::test_pmf_from_graph_discrete: skipped -> passed
+    tests.pytest.inference.test_moments_from_graph_vmap.TestMomentsFromGraphVmap::test_nested_vmap_raises_clearly: skipped -> passed
+    tests.pytest.inference.test_moments_from_graph_vmap.TestMomentsFromGraphVmap::test_non_vmap_values_unchanged: skipped -> passed
+    tests.pytest.inference.test_moments_from_graph_vmap.TestMomentsFromGraphVmap::test_vmap_forward_matches_per_row[2]: skipped -> passed
+    tests.pytest.inference.test_moments_from_graph_vmap.TestMomentsFromGraphVmap::test_vmap_forward_matches_per_row[5]: skipped -> passed
+    tests.pytest.inference.test_moments_from_graph_vmap.TestMomentsFromGraphVmap::test_vmap_grad_matches_per_row: skipped -> passed
+    tests.pytest.inference.test_svgd_exact_moment_grad_kwarg.TestLeaf5Forwarding::test_default_none_fit_runs_and_ledger_default: skipped -> passed
+    tests.pytest.inference.test_svgd_exact_moment_grad_kwarg.TestLeaf5Forwarding::test_explicit_false_reaches_callee: skipped -> passed
+    tests.pytest.inference.test_svgd_exact_moment_grad_kwarg.TestLeaf5Forwarding::test_explicit_value_surfaces_in_ledger_as_user: skipped -> passed
+    tests.pytest.test_gate_trace_ffi_equivalence::test_discrete_pmf_pybind_ffi_agree: skipped -> passed
+    tests.pytest.test_gate_trace_ffi_equivalence::test_pybind_ffi_agree_where_trace_cannot[cyclic]: skipped -> passed
+    tests.pytest.test_gate_trace_ffi_equivalence::test_pybind_ffi_agree_where_trace_cannot[formula]: skipped -> passed
+    tests.pytest.test_gate_trace_ffi_equivalence::test_trace_pybind_ffi_agree[linear-chain-large-theta]: skipped -> passed
+    tests.pytest.test_gate_trace_ffi_equivalence::test_trace_pybind_ffi_agree[linear-chain-mixed-theta]: skipped -> passed
+    tests.pytest.test_gate_trace_ffi_equivalence::test_trace_pybind_ffi_agree[linear-chain]: skipped -> passed
+    tests.pytest.test_gate_trace_ffi_equivalence::test_trace_pybind_ffi_agree[linear-coalescent5]: skipped -> passed
+    tests.pytest.test_gate_trace_ffi_equivalence::test_trace_pybind_ffi_agree[log-chain-large-theta]: skipped -> passed
+    tests.pytest.test_gate_trace_ffi_equivalence::test_trace_pybind_ffi_agree[log-chain-mixed-theta]: skipped -> passed
+    tests.pytest.test_gate_trace_ffi_equivalence::test_trace_pybind_ffi_agree[log-chain]: skipped -> passed
+    tests.pytest.test_gate_trace_ffi_equivalence::test_trace_requires_use_log: skipped -> passed
+    tests.pytest.test_weight_mode_probe_and_guards.TestMomentsFromGraphRejectsNonLinearWeightMode::test_linear_is_correct_and_unchanged: skipped -> passed
+test time: baseline 65.2 min, candidate 65.1 min
+GATE PASS

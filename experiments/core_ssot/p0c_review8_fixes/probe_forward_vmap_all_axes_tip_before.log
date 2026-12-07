@@ -1,0 +1,15 @@
+use_ffi=True vmap over theta+times+rewards: MATCH
+use_ffi=True vmap over theta+times: MATCH
+use_ffi=True vmap over theta+rewards: MATCH
+use_ffi=True vmap over theta: MATCH
+use_ffi=True vmap over times+rewards: MATCH
+use_ffi=True vmap over times: MATCH
+use_ffi=True vmap over rewards: MATCH
+use_ffi=False vmap over theta+times+rewards: DIFF
+use_ffi=False vmap over theta+times: DIFF
+use_ffi=False vmap over theta+rewards: DIFF
+use_ffi=False vmap over theta: MATCH
+use_ffi=False vmap over times+rewards: RAISE XlaRuntimeError: INTERNAL: CpuCallback error calling callback: Traceback (most recent call last):
+use_ffi=False vmap over times: RAISE XlaRuntimeError: INTERNAL: CpuCallback error calling callback: Traceback (most recent call last):
+use_ffi=False vmap over rewards: RAISE XlaRuntimeError: INTERNAL: CpuCallback error calling callback: Traceback (most recent call last):
+[runcap] exit 0, peak RSS 389 MB, 4s

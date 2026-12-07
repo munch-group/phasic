@@ -1,0 +1,69 @@
+== tutorial/discrete.ipynb: failed
+   cell 3 [48242d21] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 4 [b293cfa4] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 7 [3e22497e] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 15 [e7abbca0] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 19 [c507eb6e] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 29 [222bda94] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 38 [cd1ce552] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   unverified cells after the first failure: 24
+== tutorial/parametrization.ipynb: failed
+   cell 23 [79b23b98] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 24 [bb3fd6ee] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 30 [0dcdd315] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   unverified cells after the first failure: 6
+== tutorial/properties.ipynb: failed
+   cell 5 [ba963696] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 17 [3d8b57a5] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 43 [fa0d3137] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 45 [d20d4840] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 47 [40eebd51] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   unverified cells after the first failure: 44
+== tutorial/state-lumping.ipynb: failed
+   cell 6 [sha:c9f932253a39] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   unverified cells after the first failure: 12
+== tutorial/svgd-multi-feature.ipynb: failed
+   cell 2 [8912ea5d] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 5 [444c20ad] error ValueError: SVGD: prior is a GaussPrior N(12, 3.8²) with lower=None, but positive_params=True keeps every parameter positive, so a GaussPrior must be truncated at zero. Pas  -> failed
+   cell 6 [4afc1e63] error NameError: name 'svgd' is not defined  -> failed
+   cell 7 [4fc7f54f] error NameError: name 'svgd' is not defined  -> failed
+   cell 8 [966f0192] error NameError: name 'svgd' is not defined  -> failed
+   cell 9 [539e0360] error NameError: name 'svgd' is not defined  -> failed
+   cell 15 [0dc32a22] error ValueError: SVGD: prior is a GaussPrior N(12, 3.8²) with lower=None, but positive_params=True keeps every parameter positive, so a GaussPrior must be truncated at zero. Pas  -> failed
+   cell 16 [ca689ad0] error NameError: name 'svgd' is not defined  -> failed
+   cell 17 [1d89c896] error NameError: name 'svgd' is not defined  -> failed
+   cell 18 [fe155248] error NameError: name 'svgd' is not defined  -> failed
+   cell 19 [73990d2d] error NameError: name 'svgd' is not defined  -> failed
+   cell 20 [32272b29] error NameError: name 'svgd' is not defined  -> failed
+   cell 30 [c5c07ffe] error ValueError: SVGD: prior is a GaussPrior N(12, 3.8²) with lower=None, but positive_params=True keeps every parameter positive, so a GaussPrior must be truncated at zero. Pas  -> failed
+   cell 31 [680f075c] error NameError: name 'svgd' is not defined  -> failed
+   cell 32 [c53358b6] error NameError: name 'svgd' is not defined  -> failed
+   cell 33 [98c581c4] error NameError: name 'svgd' is not defined  -> failed
+   cell 34 [ed4c312c] error NameError: name 'svgd' is not defined  -> failed
+   unverified cells after the first failure: 27
+== tutorial/time-inhomogeneous.ipynb: failed
+   cell 3 [3ab29f38] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 26 [948530bb] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 27 [a6f08c4f] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 28 [c756e2ed] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 32 [e3920b20] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 34 [a77bbcc1] error ValueError: joint_prob_graph needs a parameterized model, but this graph has no parameterized edges (it must have parameterized edges to take theta). This happens when rate  -> failed
+   cell 36 [ef9f1c49] error NameError: name 'cont_joint_graph' is not defined  -> failed
+   cell 37 [a1e74eb5] error AttributeError: 'phasic.phasic_pybind.ProbabilityDistributionContext' object has no attribute '_graph'  -> failed
+   cell 39 [ac8ba7ba] error AttributeError: 'phasic.phasic_pybind.ProbabilityDistributionContext' object has no attribute 'cumulative_probs'  -> failed
+   cell 42 [2780d04e] error ValueError: joint_prob_graph needs a parameterized model, but this graph has no parameterized edges (it must have parameterized edges to take theta). This happens when rate  -> failed
+   unverified cells after the first failure: 23
+== vignettes/uranium_decay.ipynb: failed
+   cell 16 [sha:7fa4230bf957] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 17 [sha:818945ea0694] error RuntimeError: Expected vertex with index 11 (state 0 0 0 0 0 0 0 0 0 0 1 0 0 0) to have outgoing rate divided by granularity <= 1. Rate is '133134884864.000000' ('13314.68847  -> failed
+   cell 18 [sha:e97b289752d3] error ValueError: rewards: 1D rewards must have shape (n_vertices=16,), got shape (14,).  -> failed
+   unverified cells after the first failure: 8
+== tutorial/state-space.ipynb: failed
+   cell 10 [0aa78ed0] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 20 [653cf5df] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 22 [249262c6] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 27 [c0999a3d] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 29 [97c61970] error FileNotFoundError: [Errno 2] No such file or directory: 'dot'  -> failed
+   cell 36 [a2a4420a] error TypeError: Graph(graph_cache=...) was removed. Graphs are cached only when you name the entry: Graph(callback, ..., cache_key="<name>"); without cache_key nothing is cache  -> failed
+   cell 38 [0487925b] error TypeError: Graph(graph_cache=...) was removed. Graphs are cached only when you name the entry: Graph(callback, ..., cache_key="<name>"); without cache_key nothing is cache  -> failed
+   unverified cells after the first failure: 20
