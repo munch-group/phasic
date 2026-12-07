@@ -1,9 +1,10 @@
 # Developing phasic on a SLURM cluster: gates, scale tier, session, walltime plugin, migration
 
-Plan v2, 2026-12-07, branch `plan/cluster-gate` (from master `dc53eebe`,
+Plan v2.1, 2026-12-07, branch `plan/cluster-gate` (from master `dc53eebe`,
 phase 0c merged). v1 was written before the security model and before walls
-gained Slurm access; v2 rebuilds the plan on the user's answers and
-decisions of 2026-12-07 (§4, §5). Not reviewed yet.
+gained Slurm access; v2 rebuilt the plan on the user's answers and
+decisions of 2026-12-07 (§4, §5); v2.1 folds in the findings of one Opus
+review (§11).
 
 Requested by the user after phase 0c: move the development loop onto the
 user's SLURM cluster, so that gates run in parallel, typical-size models
@@ -200,8 +201,10 @@ Read from source (file:line on `dc53eebe`) or measured, as marked.
   many small jobs that the scheduler distributes over one large
   allocation.
 - Rough gate cost, from the macOS serial run (77 min of single-process wall
-  time): about 1.3 CPU-hours per gate at 1 CPU per shard (~0.5 DKK), and
-  about 5 CPU-hours at 4 CPUs (~2 DKK); a batch needs two gates. A scale job
+  time per suite run): a gate is two suite runs (baseline and candidate),
+  so about 2.6 CPU-hours at 1 CPU per shard (~1 DKK) and about 10 CPU-hours
+  at 4 CPUs (~4 DKK); a batch usually needs two gates. Memory counts too: a
+  1-CPU shard that asks for 12 GB is billed as 1.5 units. A scale job
   holding 240 GB for an hour costs 30 units, about 12 DKK. The session's
   own job at 2 CPUs and 16 GB costs about 19 DKK a day. Batch 3 replaces
   these estimates with measured ones.
@@ -284,6 +287,23 @@ Sources: `_README.md`, `docs/pages/cli.qmd`, `SLURM-PLAN.md`,
   its package, Apptainer or the image lies in a folder a box can write. It
   also needs `~/.walls` and its own installation at the same paths on every
   node.
+- **The image.** The default `ubuntu` image has perl and socat but no
+  `python3` (SLURM-PLAN.md:61-63). Its tag follows the newest Ubuntu LTS
+  (walls OPEN-ITEMS.md:8), so the image can change under a rebuild.
+- **Limits are read once,** when a box starts (SLURM-PLAN.md:321;
+  broker.py:1024): a changed limit takes effect only in a new session.
+- **At most 8 requests in progress** per broker; a ninth is refused with
+  "too many Slurm requests at once" (broker.py:65, :489). The rate limit
+  applies after that.
+- **The session box's `/tmp`** is in `~/.walls/work/<folder>-<hash>` on the
+  network home, shared by every box of the folder. Only job boxes get a
+  node-local `/tmp`.
+- **The walled folder** must not lie under a top-level folder the image
+  provides (such as `/opt`, `/srv`, `/tmp`); project space such as
+  `/faststorage/project/...` is fine (launch.py `_RESERVED_TOP`).
+- **`--wrap`** makes a `#!/bin/sh` script (slurm.py `plan_sbatch`), so
+  wrapped commands use no bash-only syntax. Without `--output`, output goes
+  to `slurm-%j.out` in the working folder.
 - **Records.** walls keeps each job's script and environment in plain text
   under `~/.walls/slurm/jobs` for `slurm.keep_days` (default 14).
 - **Not tried by walls** (its OPEN-ITEMS): an interactive Claude Code
@@ -314,6 +334,16 @@ which this plan neither uses nor changes.
   loads `CLAUDE.md`, and its memory folder is named after the clone's path.
 - walls is installed in its own environment outside the clone (§2.8). The
   phasic pixi environment of each worktree stays inside the clone.
+- A fresh clone does not ignore `.claude/worktrees/` and `.gate_*`: on the
+  Mac that comes from `.git/info/exclude`, which a clone does not copy. Batch
+  0 adds the same lines there.
+- The image is pinned: a named `.sif` file is kept and used, so a new Ubuntu
+  release does not change the build under the gates.
+- **A fixed tools checkout.** The gate tools (`scripts/gate/`) run from one
+  worktree at a fixed commit, and point at the tree under test with
+  `--tree` (`run_suite.sh:22`, `:28`). A baseline commit older than these
+  tools then needs no copy of them, and both sides of a gate use the same
+  tools.
 - Claude Code's files (install, subscription login, global `CLAUDE.md`,
   the auto-memory, the plugin, `gh`'s login) live in `~/.walls/home`.
 
@@ -330,8 +360,13 @@ The user starts it in tmux on the login node:
   a job. Its memory limit is enforced, so a heavy command run inside the
   session could get Claude itself killed. The plugin refuses known heavy
   commands there (§8).
-- Billing is by running time, so a long `-t` costs nothing extra, but it
-  may queue longer. Batch 0 measures the wait for 1 day and for 7 days.
+- Billing is by running time, so the session's job costs money for as
+  long as it runs, busy or not. **Rule:** when no job is running and no
+  work is planned, the session writes its handoff note and tells the user,
+  who ends it; the session cannot cancel its own job (walls' `scancel`
+  covers only jobs submitted from a box). `-t` is sized to a working
+  session. Batch 0 measures the queue wait, which says how costly a
+  restart is, and the session's peak memory, which sizes it.
 - When the session's job ends, only the session and the work inside it
   stop. Submitted jobs run on; the next session collects them.
 
@@ -356,28 +391,54 @@ The user starts it in tmux on the login node:
   the submitting environment (slurm.py:696).
 - Limits set per folder are a convenience; the real boundary is per user,
   so other walled folders of the user share it.
+- Limits are read when the session's box starts (§2.8). Raising them for
+  the scale ladder or the long tier, and lowering them again, each needs a
+  new session. The alternative is a second clone as its own walled folder
+  with higher limits, used only for large jobs.
+- `max_jobs` counts every live array task, so two arrays of N shards plus
+  builds and scale jobs must fit in it: with 32, N is at most about 14.
+- The limits bound the worst case only loosely: 32 jobs of 16 CPUs for a
+  day would cost about 4,900 DKK. The real bound is the session's
+  behaviour, sized from Batch 3; see D-12.
 
 ### 4.4 How jobs run
 
-- **A gate** is two job arrays, one for the baseline worktree and one for
-  the candidate, each of N shards. Each task runs
+- **A gate** is two job arrays (`--array=1-N`, since shards count from 1,
+  `suite_files.py:67`), one for the baseline worktree and one for the
+  candidate. Each task runs the tools checkout's
   `scripts/gate/slurm/shard_job.sh`, which runs
-  `run_suite.sh --shard <task>/N --durations ... --out <gate dir>/shard<task>`
-  and writes a done-marker. When both arrays have ended, the session
+  `run_suite.sh --tree <worktree> --shard <task>/N --durations ...
+  --out <gate dir>/suite-<side>-shard<task>` (the folder names
+  `merge_shards.py` expects) and writes a done-marker. When both arrays have ended, the session
   merges the shards and compares the two runs. Merging is light, so it
   needs no job and no `--dependency`.
 - **A build** (`pixi run install-dev` in a worktree), a probe or a single
   test file is
   `sbatch --wait --time=... --cpus-per-task=... --mem-per-cpu=... --wrap '<command>'`,
   run in the background so the session can go on working.
-- **Waiting.** A background command or Monitor polls
-  `squeue --me -h -j <ids>` about once a minute, well within the rate
-  limit. Then `sacct` gives the states, and `walls-job-log` shows the
-  reason for any job that wrote no done-marker.
+- **Every submission** gives `--output` (into the gate folder or a
+  `.jobs/` log folder, never the default `slurm-%j.out`) and
+  `--export=NONE` plus the variables the job needs. Otherwise the whole
+  session environment (the shim sends all of it, shim.py:52) would reach
+  the job and be stored in plain text for 14 days.
+- **Waiting.** One background poller (never many; §2.8) runs
+  `squeue --me -h -j <ids>` about once a minute. `squeue` exits 1 for a job
+  that ended more than 30 s ago, which counts as "ended". Then `sacct`
+  gives the states, and `walls-job-log` shows the reason for any job that
+  wrote no done-marker.
 - **Each job script, inside its box,**
+  - puts the worktree's `.pixi/envs/default/bin` first on `PATH`: the
+    image has no `python3`, and `run_suite.sh` calls `python3` for
+    `suite_files.py`, `runcap.py` and `provenance.py` (`:44-86`);
   - sets `HOME=/tmp/home` and `PHASIC_CACHE_DIR=/tmp/phasic-cache`;
   - leaves `TMPDIR` at the box's `/tmp`;
-  - unsets `PHASIC_SOURCE_DIR`.
+  - unsets `PHASIC_SOURCE_DIR`;
+  - unsets the `SLURM_*` variables except `SLURM_CPUS_PER_TASK` before
+    pytest. Otherwise `inference/test_trace_jax_compat.py:341` (skipped
+    unless `SLURM_JOB_ID` is set) runs on the cluster but not on the Mac or
+    in CI, and the SLURM branch of `detect_environment`
+    (`test_utilities_integration.py`) is taken, so the cluster gate would
+    differ from CI for reasons unrelated to the change under test.
 
   All three folders are node-local and private to the job, so phasic's
   caches, JIT files and pytest's temporary folders never collide between
@@ -389,9 +450,13 @@ The user starts it in tmux on the login node:
 - **Open point for Batch 0 (h).** `run_suite.sh` calls
   `pixi run python -m pytest` (`run_suite.sh:80`). With `HOME` changed,
   pixi must still find its configuration and package cache, and it must
-  not install anything. If Batch 0 shows it does, the job keeps pixi's
-  cache at the shared one (`RATTLER_CACHE_DIR`), or `run_suite.sh` gets an
-  additive `--python PATH` option.
+  not install anything, also when N tasks start it in the same worktree at
+  once (CI never did that; each CI shard has its own checkout). If Batch 0
+  shows a problem, the job keeps pixi's cache at the shared one
+  (`RATTLER_CACHE_DIR`), or `run_suite.sh` gets an additive `--frozen` or
+  `--python PATH` option. Where the `pixi` program comes from in a box and
+  how much of the home quota its cache takes (the network home is another
+  file system, so no hard links into the clone) are recorded too.
 - **Builds run in job boxes only,** so the compiled extension is built and
   used under the same image (glibc 2.43).
 
@@ -405,7 +470,9 @@ The user starts it in tmux on the login node:
      created by the user. A fine-grained token cannot be limited by
      branch, so "never push master" stays a rule of conduct, not a
      technical limit.
-   - Only phasic's own code and tests run in boxes.
+   - Only phasic's own code and tests run in boxes; that code includes
+     third-party packages (conda, pip build dependencies), which can read
+     the same files.
 3. **No secrets in the session's environment:** walls stores job
    environments in plain text for 14 days (§2.8). `gh` keeps its token in
    its own file.
@@ -451,6 +518,18 @@ Answers, 2026-12-07:
   glibc, compilers): checked in Batch 0.
 
 Still open:
+- **D-11, where the plugin is developed and who pushes it.** The session's
+  box can write only the clone and the box home, and its GitHub token
+  reaches only phasic. (a) Develop and test it on the Mac, in a folder the
+  user names; the user creates the public repository and pushes `main`
+  (the assistant never pushes main), and later fixes also go through the
+  Mac (recommended: no second token in the box home). (b) Develop it on the
+  cluster in a git-ignored folder of the clone, with a second fine-grained
+  token limited to the plugin repository in the box home.
+- **D-12, the walls limits during Batches 0-2.** D-10 set the limits of
+  §4.3. (a) Keep them. (b) Start smaller until Batch 3 has measured the
+  real needs, e.g. 16 live jobs, 8 CPUs and 64 GB per job, 2 h. Raising
+  them later needs a new session (§2.8).
 - **D-8, the memory rule on the cluster.** The laptop rule is "one heavy
   job at a time". On the cluster it would become "every heavy run is its
   own job with an explicit memory limit, and the number of live jobs is
@@ -474,7 +553,11 @@ The user does these on the host:
 1. Install walls (v0.3.2 or later) in its own environment outside the
    clone, then run `srun -A xy-drive ... walls setup` on a compute node.
 2. Push master (`dc53eebe` and earlier), then clone the repository into
-   project space. This is the user's call; a git bundle is the fallback.
+   project space (not under `/opt`, `/srv` or `/tmp`, §2.8). This is the
+   user's call; a git bundle is the fallback. The assistant pushes
+   `plan/cluster-gate` (a non-master branch), so the plan is on GitHub too.
+   Add `**/.claude/worktrees/` and `.gate_*` to the clone's
+   `.git/info/exclude`.
 3. Apply the §4.3 settings.
 4. Start a first session (§4.2). Log in with the subscription (Q7). Install
    `gh` in the box home, log it in with the fine-grained token (Q8), and
@@ -492,17 +575,23 @@ at a time:
   headers found, no CMake fallback warning), and a second job loading the
   result;
 - (f) how long importing JAX from the clone's environment takes in a job;
-- (g) one array of 4 tasks and one `sbatch --wait --wrap`;
+- (g) one array of 4 tasks, all running pytest through `pixi run` in the
+  same worktree, and one `sbatch --wait --wrap`;
 - (h) `pixi run` with `HOME=/tmp/home` (§4.4);
-- (i) the queue wait for the session's job at 1 day and at 7 days.
+- (i) the queue wait for the session's job at 1 day and at 7 days;
+- (j) what the pinned image provides: `python3` (absent in `ubuntu`),
+  `ps` (runcap), `git`, `jq`, a C compiler for phasic's runtime JIT
+  outside pixi, `perl`;
+- (k) the session's peak memory over a working day, to size its job.
 
 Gate: (a)-(i) recorded; one test file passes in a job; the memory index
 loads in the session.
 
 ### Batch 1: the walltime plugin (§8)
 
-1. Build it in a folder the user names (outside `/Users/kmt/phasic` needs
-   their permission), with tests run locally against a fake environment
+1. Build it where D-11 says (for (a), on the Mac in a folder the user
+   names; writing outside `/Users/kmt/phasic` needs their permission), with
+   tests run locally against a fake environment
    (`SLURM_JOB_ID`, `SLURM_JOB_END_TIME`, a fake `squeue`):
    - the hook refuses an `Agent` launch, and an in-session command with
      an expected duration, that cannot finish;
@@ -522,7 +611,9 @@ loads in the session.
 ### Batch 2: the cluster gate runner
 
 1. Promote `merge_shards.py` into `scripts/gate/` (additive; the old copy
-   stays).
+   stays), adapted to the gate's folder names (it accepts only
+   `suite-*-shard*`, `merge_shards.py:13`, and takes `source.txt` from the
+   folder ending in `shard1`).
 2. Add `scripts/gate/slurm/`:
    - `shard_job.sh`, the job script of §4.4;
    - `gate_submit.sh`, run by the session: it submits the two arrays and
@@ -531,7 +622,8 @@ loads in the session.
      done-marker (and shows `walls-job-log` for missing ones), merges, and
      runs `compare.py`.
 3. Baseline and candidate run at the same time from two worktrees, each
-   with its own pixi environment.
+   with its own pixi environment, both driven by the one tools checkout
+   (§4.1).
 4. Gate (de-risk first), all on one commit:
    - (i) a serial cluster run (one job) and the sharded cluster run give
      identical outcomes, twice, which also checks that jobs do not share
@@ -544,7 +636,12 @@ loads in the session.
 1. Thread scaling: the 9 files over 120 s at 1, 4 and 16 CPUs per job.
 2. Linux per-file peaks and wall times from Batch 2's runs: a cluster
    `durations.json` (`make_durations.py --wall`) and a `peaks.json`.
-3. Shard count, CPUs and memory per shard; D-7 measured.
+3. Shard count, CPUs and memory per shard; D-7 measured. Splitting one
+   file by test id needs additive tool work: a selection option in
+   `run_suite.sh` (today the result name comes from the file path, `:78`,
+   so two parts would overwrite each other), a merge that accepts parts of
+   one file (`merge_shards.py:24-25` refuses a file in two shards), and the
+   same in `compare.py`'s file sets.
 4. Plan A grid timing (`scripts/gate/plan_a_grid.py`) as a job.
 5. Scale ladder, memory-capped, one family per job: for coalescent,
    two-island, two-locus ARG and joint probability, find the builder
@@ -558,8 +655,11 @@ loads in the session.
 ### Batch 4: the scale tier
 
 1. New test files with a new `scale` marker, registered in
-   `pyproject.toml`; the default `not slow` gate run does not select it
-   unless asked.
+   `pyproject.toml`. A marker alone does not keep them out of the default
+   run (`-m "not slow"` selects them), so they also skip unless
+   `PHASIC_SCALE_TESTS=1` is set: GitHub CI and the macOS run stay as they
+   are, and the cluster gate's scale jobs set it. The first gate that
+   includes them uses `compare.py --new-file`.
    - For each family and size from Batch 3: build, forward and gradient,
      each checked against a second computation path or a closed form.
    - Known limits (the monolithic exact-moment gradient around 60k
@@ -580,8 +680,9 @@ loads in the session.
 
 1. `slow`-marked tests (OI-136), SVGD recovery at typical size, and the
    200k-600k builds run as separate jobs on demand, and before merges that
-   touch the affected code. The user raises `max_time` and `max_mem` for
-   these runs.
+   touch the affected code. They need higher `max_time` and `max_mem`,
+   which take effect only in a new session or from a second walled folder
+   (§4.3).
 2. Gate: one full run recorded; OI-136 updated.
 
 ### Batch 6: switching the workflow
@@ -630,10 +731,15 @@ general (D-5), not phasic-specific; phasic's specifics go in a per-project
 file.
 
 Components:
+- **Written in POSIX sh** (perl only if Batch 0 (j) shows python3 is
+  missing everywhere it runs), since a box may have no python3.
 - **`bin/slurm-timeleft`:** prints the seconds left. It reads
-  `SLURM_JOB_END_TIME` when that is set; otherwise it runs
-  `squeue -h -j $SLURM_JOB_ID -o %e` once and caches the result in
-  `${CLAUDE_PLUGIN_DATA}`. It exits 3 outside a SLURM job. Hooks never call
+  `SLURM_JOB_END_TIME` (seconds since the epoch, so no time-zone issue)
+  when that is set; otherwise it runs `squeue -h -j $SLURM_JOB_ID -o %L`
+  (time left, relative: a box may have no time zone, so absolute times
+  could be off by hours) once and caches the end time in
+  `${CLAUDE_PLUGIN_DATA}`, keyed by the job id, since every session shares
+  that folder. It exits 3 outside a SLURM job. Hooks never call
   `squeue` per tool call (walls' broker allows about one request a
   second).
 - **PreToolUse hook on `Agent` and `Bash`:**
@@ -661,8 +767,15 @@ Components:
     output folders of live jobs, and the next steps; `claude --resume` in
     the next session, started in tmux.
   - Collecting the jobs a previous session left running.
+  - Idle sessions cost money: with nothing running and nothing planned,
+    write the handoff and ask the user to end the session.
 - **Inert** everywhere without a SLURM job.
 - **Global CLAUDE.md:** one line naming the plugin and the rule.
+
+**The repository is public** (D-5): no user or account names, node names,
+paths, prices or project-specific patterns in code, tests or examples; a
+GitHub noreply author address; the signal caveat stated generally ("a
+wrapper that does not handle SIGUSR1"). A check before every publish.
 
 On the user's cluster the plugin lives in the box home
 (`~/.walls/home/.claude`). Every box can write there, so it guards against
@@ -680,8 +793,8 @@ durations.
    logs in with the subscription. The global `CLAUDE.md` is copied from the
    Mac's `~/.claude/CLAUDE.md` to `~/.walls/home/.claude/CLAUDE.md`.
 4. **Auto-memory:** `~/.claude/projects/-Users-kmt-phasic/memory/` goes to
-   `~/.walls/home/.claude/projects/<the clone's path with / replaced by
-   ->/memory/`.
+   `~/.walls/home/.claude/projects/<the clone's path with every character
+   that is not a letter or digit replaced by ->/memory/`.
    - The assistant prepares an archive on the Mac (it holds private notes,
      so it stays local), and the user copies it to the cluster.
    - Notes that name Mac paths are corrected there.
@@ -709,3 +822,31 @@ durations.
 - OPEN-ITEMS: OI-155 (this plan), next to OI-135; OI-135 and OI-136 are
   updated as the batches land.
 - Merge to master with `--no-ff` when the user permits; the user pushes.
+
+## 11. Review 1 (Opus, 2026-12-07, on v2 `9887f10a`)
+
+0 blockers, 6 majors, 10 minors, notes. The assistant checked the main
+evidence against the sources before acting on it. All are folded in above:
+- **M1, limits read at box start:** §2.8, §4.3, Batch 5.
+- **M2, no python3 in the image:** §2.8, §4.4, Batch 0 (j), §8.
+- **M3, `not slow` selects scale tests:** Batch 4, which now uses an
+  environment-variable skip.
+- **M4, the plugin cannot be pushed from the box:** new D-11.
+- **M5, an idle session costs money:** §4.2 rule, §8 skill, Batch 0 (k).
+- **M6, baseline commits lack the new tools:** the fixed tools checkout in
+  §4.1 and Batch 2.
+- **Minors:**
+  - merge folder names and 1-based shards: §4.4, Batch 2;
+  - D-7 tool work: Batch 3;
+  - `SLURM_*` variables change tests: §4.4;
+  - `--export=NONE` and `--output`: §4.4;
+  - the plugin's time reading and cache: §8;
+  - the request cap: §2.8, §4.4;
+  - concurrent `pixi run`: Batch 0 (g) and §4.4;
+  - cost figures: §2.7;
+  - the plan branch pushed: Batch 0;
+  - shards versus `max_jobs`: §4.3.
+- **Notes:** §2.8, §4.1, §4.5, §8, §9. The worst-case cost point became
+  D-12.
+- **One reviewer slip:** it placed the fixed `/tmp` path at
+  `test_pull_push_cache.py:506`; it is at `:508`, as the plan says.
