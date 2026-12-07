@@ -1,0 +1,559 @@
+[runcap] rlimit not applied
+FFFFFEEFFF                                                               [100%]
+==================================== ERRORS ====================================
+__ ERROR at setup of test_moments_from_graph_recompiles_after_a_changed_tree ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x169349750>
+tmp_path = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-718/test_moments_from_graph_recomp0')
+
+    @pytest.fixture
+    def tree_copy(monkeypatch, tmp_path):
+        root = tmp_path / "jit_copy"
+>       shutil.copytree(INSTALLED_JIT_ROOT, root)
+
+test_jit_source_rule.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit')
+dst = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-718/test_moments_from_graph_recomp0/jit_copy')
+symlinks = False, ignore = None, copy_function = <function copy2 at 0x105b72520>
+ignore_dangling_symlinks = False, dirs_exist_ok = False
+
+    def copytree(src, dst, symlinks=False, ignore=None, copy_function=copy2,
+                 ignore_dangling_symlinks=False, dirs_exist_ok=False):
+        """Recursively copy a directory tree and return the destination directory.
+    
+        If exception(s) occur, an Error is raised with a list of reasons.
+    
+        If the optional symlinks flag is true, symbolic links in the
+        source tree result in symbolic links in the destination tree; if
+        it is false, the contents of the files pointed to by symbolic
+        links are copied. If the file pointed to by the symlink doesn't
+        exist, an exception will be added in the list of errors raised in
+        an Error exception at the end of the copy process.
+    
+        You can set the optional ignore_dangling_symlinks flag to true if you
+        want to silence this exception. Notice that this has no effect on
+        platforms that don't support os.symlink.
+    
+        The optional ignore argument is a callable. If given, it
+        is called with the `src` parameter, which is the directory
+        being visited by copytree(), and `names` which is the list of
+        `src` contents, as returned by os.listdir():
+    
+            callable(src, names) -> ignored_names
+    
+        Since copytree() is called recursively, the callable will be
+        called once for each directory that is copied. It returns a
+        list of names relative to the `src` directory that should
+        not be copied.
+    
+        The optional copy_function argument is a callable that will be used
+        to copy each file. It will be called with the source path and the
+        destination path as arguments. By default, copy2() is used, but any
+        function that supports the same signature (like copy()) can be used.
+    
+        If dirs_exist_ok is false (the default) and `dst` already exists, a
+        `FileExistsError` is raised. If `dirs_exist_ok` is true, the copying
+        operation will continue if it encounters existing directories, and files
+        within the `dst` tree will be overwritten by corresponding files from the
+        `src` tree.
+        """
+        sys.audit("shutil.copytree", src, dst)
+>       with os.scandir(src) as itr:
+             ^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit'
+
+../.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/shutil.py:591: FileNotFoundError
+_____ ERROR at setup of test_pmf_from_cpp_recompiles_after_a_changed_tree ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x16934ab50>
+tmp_path = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-718/test_pmf_from_cpp_recompiles_a0')
+
+    @pytest.fixture
+    def tree_copy(monkeypatch, tmp_path):
+        root = tmp_path / "jit_copy"
+>       shutil.copytree(INSTALLED_JIT_ROOT, root)
+
+test_jit_source_rule.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit')
+dst = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-718/test_pmf_from_cpp_recompiles_a0/jit_copy')
+symlinks = False, ignore = None, copy_function = <function copy2 at 0x105b72520>
+ignore_dangling_symlinks = False, dirs_exist_ok = False
+
+    def copytree(src, dst, symlinks=False, ignore=None, copy_function=copy2,
+                 ignore_dangling_symlinks=False, dirs_exist_ok=False):
+        """Recursively copy a directory tree and return the destination directory.
+    
+        If exception(s) occur, an Error is raised with a list of reasons.
+    
+        If the optional symlinks flag is true, symbolic links in the
+        source tree result in symbolic links in the destination tree; if
+        it is false, the contents of the files pointed to by symbolic
+        links are copied. If the file pointed to by the symlink doesn't
+        exist, an exception will be added in the list of errors raised in
+        an Error exception at the end of the copy process.
+    
+        You can set the optional ignore_dangling_symlinks flag to true if you
+        want to silence this exception. Notice that this has no effect on
+        platforms that don't support os.symlink.
+    
+        The optional ignore argument is a callable. If given, it
+        is called with the `src` parameter, which is the directory
+        being visited by copytree(), and `names` which is the list of
+        `src` contents, as returned by os.listdir():
+    
+            callable(src, names) -> ignored_names
+    
+        Since copytree() is called recursively, the callable will be
+        called once for each directory that is copied. It returns a
+        list of names relative to the `src` directory that should
+        not be copied.
+    
+        The optional copy_function argument is a callable that will be used
+        to copy each file. It will be called with the source path and the
+        destination path as arguments. By default, copy2() is used, but any
+        function that supports the same signature (like copy()) can be used.
+    
+        If dirs_exist_ok is false (the default) and `dst` already exists, a
+        `FileExistsError` is raised. If `dirs_exist_ok` is true, the copying
+        operation will continue if it encounters existing directories, and files
+        within the `dst` tree will be overwritten by corresponding files from the
+        `src` tree.
+        """
+        sys.audit("shutil.copytree", src, dst)
+>       with os.scandir(src) as itr:
+             ^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/jit'
+
+../.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/shutil.py:591: FileNotFoundError
+=================================== FAILURES ===================================
+_____________ test_installed_tree_is_the_root_without_the_variable _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x12611ab10>
+
+    def test_installed_tree_is_the_root_without_the_variable(monkeypatch):
+        """With PHASIC_SOURCE_DIR deleted the root is the installed tree beside
+        the extension, it holds the whole defined source set, and both JIT routes
+        compile from it and give the right numbers."""
+        monkeypatch.delenv("PHASIC_SOURCE_DIR", raising=False)
+>       root = phasic._jit_source_root()
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_jit_source_rule.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '_jit_source_root'
+
+    def __getattr__(name: str):
+        """Lazy resolution for JAX-dependent exports.
+    
+        On first access to any name in `_JAX_LAZY_NAMES`, this
+        triggers _ensure_jax_active() (which imports JAX, sets up
+        XLA_FLAGS, applies CompilationConfig.balanced(), etc.) and
+        then imports the relevant module to bind the symbol on the
+        package, so subsequent accesses are direct.
+        """
+        if name not in _JAX_LAZY_NAMES:
+>           raise AttributeError(f"module 'phasic' has no attribute {name!r}")
+E           AttributeError: module 'phasic' has no attribute '_jit_source_root'
+
+../.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:13483: AttributeError
+____________________ test_pmf_from_cpp_without_the_variable ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1690110f0>
+tmp_path = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-718/test_pmf_from_cpp_without_the_0')
+
+    def test_pmf_from_cpp_without_the_variable(monkeypatch, tmp_path):
+        monkeypatch.delenv("PHASIC_SOURCE_DIR", raising=False)
+>       model = Graph.pmf_from_cpp(str(_write_model(tmp_path)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_jit_source_rule.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:4687: in pmf_from_cpp
+    lib_path = _compile_wrapper_library(wrapper_code, lib_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+wrapper_code = '\n// Include the C++ API header (which includes the C headers)\n#include "phasiccpp.h"\n\n// Include user\'s model\n#...our.\n        for (int i = 0; i < n_jumps; i++) {\n            output[i] = g.dph_pmf(jumps[i]);\n        }\n    }\n}\n'
+lib_name = 'user_model_jit_rule_model_a4f3a25e', extra_includes = None
+
+    def _compile_wrapper_library(wrapper_code: str, lib_name: str, extra_includes: list[str] | None = None) -> str:
+        """
+        Compile C++ wrapper code to shared library.
+    
+        Handles all I/O and subprocess calls during setup phase.
+        """
+        pkg_dir = _get_package_dir()
+        lib_path = os.path.join(_secure_artifact_dir(), f"{lib_name}.so")
+    
+        # Remove existing library if present
+        if os.path.exists(lib_path):
+            os.unlink(lib_path)
+    
+        with tempfile.NamedTemporaryFile(suffix='.cpp', delete=False, mode='w') as f:
+            f.write(wrapper_code)
+            wrapper_file = f.name
+    
+        try:
+            # The JIT-compilation path needs the C/C++ sources on disk so it can
+            # build a per-graph wrapper. _get_package_dir() returns
+            # Path(__file__).parent.parent.parent which only resolves to a real
+            # source tree under an editable install (`pip install -e .`). Wheel
+            # installs put __file__ under site-packages where no `src/` exists,
+            # producing an opaque "no such file" clang error. Detect that here
+            # and emit a self-explanatory message.
+            # Must match what CMake links into libphasiccpp (CMakeLists.txt) —
+            # phasic.c calls into the SCC machinery (ptd_scc_compose_in_progress
+            # etc.), so omitting scc_synthetic.c / scc_compose.c / scc_graph.cpp
+            # left this JIT compile with unresolved symbols at link time.
+            sources = [
+                f'{pkg_dir}/src/cpp/phasiccpp.cpp',
+                f'{pkg_dir}/api/cpp/scc_graph.cpp',
+                f'{pkg_dir}/src/c/phasic.c',
+                f'{pkg_dir}/src/c/phasic_hash.c',
+                f'{pkg_dir}/src/c/phasic_log.c',
+                f'{pkg_dir}/src/c/scc_synthetic.c',
+                f'{pkg_dir}/src/c/scc_compose.c',
+            ]
+            missing = [s for s in sources if not os.path.exists(s)]
+            if missing:
+>               raise RuntimeError(
+                    "JIT compilation requires the phasic C/C++ source tree on "
+                    "disk, but the following files are missing:\n  - "
+                    + "\n  - ".join(missing)
+                    + f"\n\nResolved package root: {pkg_dir}\n\n"
+                    "This usually means phasic was installed from a wheel "
+                    "(which does not ship the C/C++ sources) instead of as an "
+                    "editable install. Reinstall with:\n\n"
+                    "    pip install -e .\n\n"
+                    "from a checkout of the phasic source tree, or set "
+                    "PHASIC_SOURCE_DIR to point at one."
+                )
+E               RuntimeError: JIT compilation requires the phasic C/C++ source tree on disk, but the following files are missing:
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/cpp/phasiccpp.cpp
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/api/cpp/scc_graph.cpp
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/phasic.c
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/phasic_hash.c
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/phasic_log.c
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/scc_synthetic.c
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/scc_compose.c
+E               
+E               Resolved package root: /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13
+E               
+E               This usually means phasic was installed from a wheel (which does not ship the C/C++ sources) instead of as an editable install. Reinstall with:
+E               
+E                   pip install -e .
+E               
+E               from a checkout of the phasic source tree, or set PHASIC_SOURCE_DIR to point at one.
+
+../.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:1208: RuntimeError
+____________________ test_root_is_a_path_with_the_variable _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1693196d0>
+tmp_path = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-718/test_root_is_a_path_with_the_v0')
+
+    def test_root_is_a_path_with_the_variable(monkeypatch, tmp_path):
+        monkeypatch.setenv("PHASIC_SOURCE_DIR", str(tmp_path))
+>       root = phasic._jit_source_root()
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_jit_source_rule.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '_jit_source_root'
+
+    def __getattr__(name: str):
+        """Lazy resolution for JAX-dependent exports.
+    
+        On first access to any name in `_JAX_LAZY_NAMES`, this
+        triggers _ensure_jax_active() (which imports JAX, sets up
+        XLA_FLAGS, applies CompilationConfig.balanced(), etc.) and
+        then imports the relevant module to bind the symbol on the
+        package, so subsequent accesses are direct.
+        """
+        if name not in _JAX_LAZY_NAMES:
+>           raise AttributeError(f"module 'phasic' has no attribute {name!r}")
+E           AttributeError: module 'phasic' has no attribute '_jit_source_root'
+
+../.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:13483: AttributeError
+__________________ test_missing_sources_raise_naming_the_root __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x169317790>
+tmp_path = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-718/test_missing_sources_raise_nam0')
+
+    def test_missing_sources_raise_naming_the_root(monkeypatch, tmp_path):
+        monkeypatch.setenv("PHASIC_SOURCE_DIR", str(tmp_path))
+        with pytest.raises(RuntimeError) as ei:
+            Graph.moments_from_graph(_param_graph(), nr_moments=2)
+        msg = str(ei.value)
+        assert str(tmp_path) in msg
+        assert "PHASIC_SOURCE_DIR" in msg
+        assert "src/c/phasic.c" in msg
+>       assert "pip install -e" not in msg
+E       AssertionError: assert 'pip install -e' not in 'JIT compila...oint at one.'
+E         
+E         'pip install -e' is contained here:
+E           ith:
+E           
+E               pip install -e .
+E           
+E           from a checkout of the phasic source tree, or set PHASIC_SOURCE_DIR to point at one.
+
+test_jit_source_rule.py:142: AssertionError
+_____________________ test_missing_compiler_raises_clearly _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x169316580>
+
+    def test_missing_compiler_raises_clearly(monkeypatch):
+        """shutil.which returning None gives a RuntimeError naming the compiler,
+        not a TypeError. The compilers are cached for the process, so the cache is
+        reset first (review 6 m2); monkeypatch restores it afterwards."""
+        monkeypatch.delenv("PHASIC_SOURCE_DIR", raising=False)
+>       monkeypatch.setattr(phasic, "_JIT_COMPILERS", None)
+E       AttributeError: <module 'phasic' from '/Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py'> has no attribute '_JIT_COMPILERS'
+
+test_jit_source_rule.py:150: AttributeError
+_________________ test_one_library_for_both_discrete_variants __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x169434410>
+link_spy = ([], [])
+tmp_path = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-718/test_one_library_for_both_disc0')
+
+    def test_one_library_for_both_discrete_variants(monkeypatch, link_spy, tmp_path):
+        """`discrete` is not part of the key: one library defines both entry
+        points, so the second variant compiles nothing."""
+        monkeypatch.delenv("PHASIC_SOURCE_DIR", raising=False)
+        links, _ = link_spy
+        path = str(_write_model(tmp_path, "jit_rule_both_variants"))
+>       cont = Graph.pmf_from_cpp(path, discrete=False)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_jit_source_rule.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:4687: in pmf_from_cpp
+    lib_path = _compile_wrapper_library(wrapper_code, lib_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_jit_source_rule.py:88: in compile_
+    p = real_compile(*a, **k)
+        ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+wrapper_code = '\n// Include the C++ API header (which includes the C headers)\n#include "phasiccpp.h"\n\n// Include user\'s model\n#...our.\n        for (int i = 0; i < n_jumps; i++) {\n            output[i] = g.dph_pmf(jumps[i]);\n        }\n    }\n}\n'
+lib_name = 'user_model_jit_rule_both_variants_a4f3a25e', extra_includes = None
+
+    def _compile_wrapper_library(wrapper_code: str, lib_name: str, extra_includes: list[str] | None = None) -> str:
+        """
+        Compile C++ wrapper code to shared library.
+    
+        Handles all I/O and subprocess calls during setup phase.
+        """
+        pkg_dir = _get_package_dir()
+        lib_path = os.path.join(_secure_artifact_dir(), f"{lib_name}.so")
+    
+        # Remove existing library if present
+        if os.path.exists(lib_path):
+            os.unlink(lib_path)
+    
+        with tempfile.NamedTemporaryFile(suffix='.cpp', delete=False, mode='w') as f:
+            f.write(wrapper_code)
+            wrapper_file = f.name
+    
+        try:
+            # The JIT-compilation path needs the C/C++ sources on disk so it can
+            # build a per-graph wrapper. _get_package_dir() returns
+            # Path(__file__).parent.parent.parent which only resolves to a real
+            # source tree under an editable install (`pip install -e .`). Wheel
+            # installs put __file__ under site-packages where no `src/` exists,
+            # producing an opaque "no such file" clang error. Detect that here
+            # and emit a self-explanatory message.
+            # Must match what CMake links into libphasiccpp (CMakeLists.txt) —
+            # phasic.c calls into the SCC machinery (ptd_scc_compose_in_progress
+            # etc.), so omitting scc_synthetic.c / scc_compose.c / scc_graph.cpp
+            # left this JIT compile with unresolved symbols at link time.
+            sources = [
+                f'{pkg_dir}/src/cpp/phasiccpp.cpp',
+                f'{pkg_dir}/api/cpp/scc_graph.cpp',
+                f'{pkg_dir}/src/c/phasic.c',
+                f'{pkg_dir}/src/c/phasic_hash.c',
+                f'{pkg_dir}/src/c/phasic_log.c',
+                f'{pkg_dir}/src/c/scc_synthetic.c',
+                f'{pkg_dir}/src/c/scc_compose.c',
+            ]
+            missing = [s for s in sources if not os.path.exists(s)]
+            if missing:
+>               raise RuntimeError(
+                    "JIT compilation requires the phasic C/C++ source tree on "
+                    "disk, but the following files are missing:\n  - "
+                    + "\n  - ".join(missing)
+                    + f"\n\nResolved package root: {pkg_dir}\n\n"
+                    "This usually means phasic was installed from a wheel "
+                    "(which does not ship the C/C++ sources) instead of as an "
+                    "editable install. Reinstall with:\n\n"
+                    "    pip install -e .\n\n"
+                    "from a checkout of the phasic source tree, or set "
+                    "PHASIC_SOURCE_DIR to point at one."
+                )
+E               RuntimeError: JIT compilation requires the phasic C/C++ source tree on disk, but the following files are missing:
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/cpp/phasiccpp.cpp
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/api/cpp/scc_graph.cpp
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/phasic.c
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/phasic_hash.c
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/phasic_log.c
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/scc_synthetic.c
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/scc_compose.c
+E               
+E               Resolved package root: /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13
+E               
+E               This usually means phasic was installed from a wheel (which does not ship the C/C++ sources) instead of as an editable install. Reinstall with:
+E               
+E                   pip install -e .
+E               
+E               from a checkout of the phasic source tree, or set PHASIC_SOURCE_DIR to point at one.
+
+../.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:1208: RuntimeError
+______________________ test_long_model_file_stem_compiles ______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x169435130>
+link_spy = ([], [])
+tmp_path = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-718/test_long_model_file_stem_comp0')
+
+    def test_long_model_file_stem_compiles(monkeypatch, link_spy, tmp_path):
+        """A 200-character stem used to make the library name exceed the 255-byte
+        file-name limit (stem + 64-hex key); the stem is now sanitised and cut."""
+        monkeypatch.delenv("PHASIC_SOURCE_DIR", raising=False)
+        _, libs = link_spy
+        path = str(_write_model(tmp_path, "m" * 200))
+>       model = Graph.pmf_from_cpp(path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_jit_source_rule.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:4687: in pmf_from_cpp
+    lib_path = _compile_wrapper_library(wrapper_code, lib_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_jit_source_rule.py:88: in compile_
+    p = real_compile(*a, **k)
+        ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+wrapper_code = '\n// Include the C++ API header (which includes the C headers)\n#include "phasiccpp.h"\n\n// Include user\'s model\n#...our.\n        for (int i = 0; i < n_jumps; i++) {\n            output[i] = g.dph_pmf(jumps[i]);\n        }\n    }\n}\n'
+lib_name = 'user_model_mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm_a4f3a25e'
+extra_includes = None
+
+    def _compile_wrapper_library(wrapper_code: str, lib_name: str, extra_includes: list[str] | None = None) -> str:
+        """
+        Compile C++ wrapper code to shared library.
+    
+        Handles all I/O and subprocess calls during setup phase.
+        """
+        pkg_dir = _get_package_dir()
+        lib_path = os.path.join(_secure_artifact_dir(), f"{lib_name}.so")
+    
+        # Remove existing library if present
+        if os.path.exists(lib_path):
+            os.unlink(lib_path)
+    
+        with tempfile.NamedTemporaryFile(suffix='.cpp', delete=False, mode='w') as f:
+            f.write(wrapper_code)
+            wrapper_file = f.name
+    
+        try:
+            # The JIT-compilation path needs the C/C++ sources on disk so it can
+            # build a per-graph wrapper. _get_package_dir() returns
+            # Path(__file__).parent.parent.parent which only resolves to a real
+            # source tree under an editable install (`pip install -e .`). Wheel
+            # installs put __file__ under site-packages where no `src/` exists,
+            # producing an opaque "no such file" clang error. Detect that here
+            # and emit a self-explanatory message.
+            # Must match what CMake links into libphasiccpp (CMakeLists.txt) —
+            # phasic.c calls into the SCC machinery (ptd_scc_compose_in_progress
+            # etc.), so omitting scc_synthetic.c / scc_compose.c / scc_graph.cpp
+            # left this JIT compile with unresolved symbols at link time.
+            sources = [
+                f'{pkg_dir}/src/cpp/phasiccpp.cpp',
+                f'{pkg_dir}/api/cpp/scc_graph.cpp',
+                f'{pkg_dir}/src/c/phasic.c',
+                f'{pkg_dir}/src/c/phasic_hash.c',
+                f'{pkg_dir}/src/c/phasic_log.c',
+                f'{pkg_dir}/src/c/scc_synthetic.c',
+                f'{pkg_dir}/src/c/scc_compose.c',
+            ]
+            missing = [s for s in sources if not os.path.exists(s)]
+            if missing:
+>               raise RuntimeError(
+                    "JIT compilation requires the phasic C/C++ source tree on "
+                    "disk, but the following files are missing:\n  - "
+                    + "\n  - ".join(missing)
+                    + f"\n\nResolved package root: {pkg_dir}\n\n"
+                    "This usually means phasic was installed from a wheel "
+                    "(which does not ship the C/C++ sources) instead of as an "
+                    "editable install. Reinstall with:\n\n"
+                    "    pip install -e .\n\n"
+                    "from a checkout of the phasic source tree, or set "
+                    "PHASIC_SOURCE_DIR to point at one."
+                )
+E               RuntimeError: JIT compilation requires the phasic C/C++ source tree on disk, but the following files are missing:
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/cpp/phasiccpp.cpp
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/api/cpp/scc_graph.cpp
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/phasic.c
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/phasic_hash.c
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/phasic_log.c
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/scc_synthetic.c
+E                 - /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/src/c/scc_compose.c
+E               
+E               Resolved package root: /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13
+E               
+E               This usually means phasic was installed from a wheel (which does not ship the C/C++ sources) instead of as an editable install. Reinstall with:
+E               
+E                   pip install -e .
+E               
+E               from a checkout of the phasic source tree, or set PHASIC_SOURCE_DIR to point at one.
+
+../.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:1208: RuntimeError
+_____________________ test_concurrent_builders_of_one_key ______________________
+
+tmp_path = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-718/test_concurrent_builders_of_on0')
+
+    def test_concurrent_builders_of_one_key(tmp_path):
+        n = 4
+        env = dict(os.environ)
+        env.pop("PHASIC_SOURCE_DIR", None)
+        script = tmp_path / "race.py"
+        script.write_text(_RACE_SCRIPT)
+        proc = subprocess.run([sys.executable, str(script), str(n)], capture_output=True,
+                              text=True, env=env, timeout=540, cwd=str(tmp_path))
+        lines = [ln for ln in proc.stdout.splitlines() if ln.startswith("RACE_RESULT ")]
+        assert proc.returncode == 0 and len(lines) == 1, (proc.returncode, proc.stdout[-2000:],
+                                                          proc.stderr[-3000:])
+        out = json.loads(lines[0][len("RACE_RESULT "):])
+        for kind in ("fork", "thread"):
+            res = out[kind]
+            assert len(res) == n
+>           assert all(r["ok"] for r in res), res
+E           AssertionError: [{'ok': False, 'error': 'RuntimeError: ault/lib/python3.13/src/c/scc_synthetic.c
+E               - /Users/kmt/phasic/.claude/worktr...ith:
+E             
+E                 pip install -e .
+E             
+E             from a checkout of the phasic source tree, or set PHASIC_SOURCE_DIR to point at one.'}]
+E           assert False
+E            +  where False = all(<generator object test_concurrent_builders_of_one_key.<locals>.<genexpr> at 0x16930f6b0>)
+
+test_jit_source_rule.py:335: AssertionError
+=========================== short test summary info ============================
+FAILED test_jit_source_rule.py::test_installed_tree_is_the_root_without_the_variable
+FAILED test_jit_source_rule.py::test_pmf_from_cpp_without_the_variable - Runt...
+FAILED test_jit_source_rule.py::test_root_is_a_path_with_the_variable - Attri...
+FAILED test_jit_source_rule.py::test_missing_sources_raise_naming_the_root - ...
+FAILED test_jit_source_rule.py::test_missing_compiler_raises_clearly - Attrib...
+FAILED test_jit_source_rule.py::test_one_library_for_both_discrete_variants
+FAILED test_jit_source_rule.py::test_long_model_file_stem_compiles - RuntimeE...
+FAILED test_jit_source_rule.py::test_concurrent_builders_of_one_key - Asserti...
+ERROR test_jit_source_rule.py::test_moments_from_graph_recompiles_after_a_changed_tree
+ERROR test_jit_source_rule.py::test_pmf_from_cpp_recompiles_after_a_changed_tree
+8 failed, 2 errors in 7.81s
+[runcap] exit 1, peak RSS 638 MB, 10s

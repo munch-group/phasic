@@ -1,0 +1,19 @@
+[runcap] rlimit not applied
+phasic: /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py
+artifact dir: /var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/phasic-compiled-c7lh2rol
+_jit_key: 9.64 ms per call (after first)
+child 0: ERROR RuntimeError: failed (link):
+ld: open() failed, errno=17 (File exists) for '/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/phasic-compiled-c7lh2rol/forkrace_6c9e200f594e5699d369c3ad6efc920fc72c7fcb5a058684e76a5eca919c8e8a.so.tmp'
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+
+child 1: ERROR FileNotFoundError: s/s6/srs8qkh52w1_h32d65z95tth0000gn/T/phasic-compiled-c7lh2rol/forkrace_6c9e200f594e5699d369c3ad6efc920fc72c7fcb5a058684e76a5eca919c8e8a.so.tmp' -> '/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/phasic-compiled-c7lh2rol/forkrace_6c9e200f594e5699d369c3ad6efc920fc72c7fcb5a058684e76a5eca919c8e8a.so'
+child 2: ERROR RuntimeError: failed (link):
+ld: open() failed, errno=17 (File exists) for '/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/phasic-compiled-c7lh2rol/forkrace_6c9e200f594e5699d369c3ad6efc920fc72c7fcb5a058684e76a5eca919c8e8a.so.tmp'
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+
+child 3: ERROR RuntimeError: failed (link):
+ld: open() failed, errno=17 (File exists) for '/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/phasic-compiled-c7lh2rol/forkrace_6c9e200f594e5699d369c3ad6efc920fc72c7fcb5a058684e76a5eca919c8e8a.so.tmp'
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+
+dir listing: []
+[runcap] exit 0, peak RSS 1074 MB, 10s

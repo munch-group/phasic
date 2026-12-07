@@ -1,0 +1,6 @@
+[runcap] rlimit not applied
+phasic.__file__ = /Users/kmt/phasic/.claude/worktrees/p0b-determinism/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py
+_get_package_dir() = /Users/kmt/phasic/.claude/worktrees/p0b-determinism/.pixi/envs/default/lib/python3.13
+src/cpp/phasiccpp.cpp exists: False
+compile: RuntimeError JIT compilation requires the phasic C/C++ source tree on disk, but the following files are missing:
+[runcap] exit 0, peak RSS 281 MB, 7s

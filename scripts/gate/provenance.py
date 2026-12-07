@@ -14,6 +14,8 @@ start and appends one at the end, rerun.sh appends one per call:
   branch: <branch, or "(detached)">
   tree-diff: sha256:<16 hex> clean | dirty (<N> changed path(s), <M> untracked file(s) under tests/ scripts/)
   installed: <path> sha256:<16 hex> (<K> files)
+  phasic-source-dir: <$PHASIC_SOURCE_DIR, or "unset">        (phase 0c)
+  compilers: cc=<path|not-found> g++=<path|not-found>        (phase 0c)
   changed since start: <fields> | unchanged since start      (with --against)
 
 tree-diff hashes `git diff HEAD --binary` plus the names and contents of the
@@ -28,9 +30,10 @@ import argparse
 import datetime
 import hashlib
 import os
+import shutil
 import subprocess
 
-FIELDS = ("commit", "branch", "tree-diff", "installed")
+FIELDS = ("commit", "branch", "tree-diff", "installed", "phasic-source-dir", "compilers")
 FIND_SPEC = ("import importlib.util as u; s = u.find_spec('phasic'); "
              "print(s.submodule_search_locations[0] if s and s.submodule_search_locations else '')")
 
@@ -104,6 +107,18 @@ def installed(tree):
     return f"{path} sha256:{h.hexdigest()[:16]} ({n} files)"
 
 
+def source_dir():
+    """The PHASIC_SOURCE_DIR the record's process sees (phase 0c, Batch 0.0):
+    the JIT compiles from it when set, so it is part of what was tested."""
+    v = os.environ.get("PHASIC_SOURCE_DIR")
+    return v if v else "unset"
+
+
+def compilers():
+    """The C and C++ compilers the JIT would resolve on PATH (phase 0c)."""
+    return " ".join(f"{name}={shutil.which(name) or 'not-found'}" for name in ("cc", "g++"))
+
+
 def start_fields(path):
     """Fields of the last 'record: start' block in a source.txt."""
     out, cur = None, None
@@ -134,7 +149,8 @@ def main():
     st = start_fields(a.against) if a.against else None
     now =datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     commit, branch = commit_branch(a.tree)
-    rec = {"commit": commit, "branch": branch, "tree-diff": tree_diff(a.tree), "installed": installed(a.tree)}
+    rec = {"commit": commit, "branch": branch, "tree-diff": tree_diff(a.tree), "installed": installed(a.tree),
+           "phasic-source-dir": source_dir(), "compilers": compilers()}
     print(f"record: {a.label} {now}")
     if a.files:
         print("files: " + " ".join(a.files))

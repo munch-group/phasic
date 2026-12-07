@@ -1,0 +1,7 @@
+direct 2-D rewards (V=4,F=2): XlaRuntimeError: INTERNAL: reward_transform: rewards length 2 must equal the number of vertices 4
+direct 2-D rewards (V=4,F=4): shapes [(3, 4), (4, 2)] 
+ pmf [[0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]] 
+ mom [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]
+direct 2-D rewards (V=4,F=5): XlaRuntimeError: INTERNAL: reward_transform: rewards length 5 must equal the number of vertices 4
+vmap theta+rewards bitwise equal to per-row: True
+[runcap] exit 0, peak RSS 324 MB, 7s

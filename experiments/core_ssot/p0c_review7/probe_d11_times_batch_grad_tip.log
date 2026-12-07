@@ -1,0 +1,6 @@
+[runcap] rlimit not applied
+exact=True times(1,n): TypeError: dot_general requires contracting dimensions to have the same shape, got (2,) and (1,).
+exact=True times(2,n): ValueError: Custom VJP bwd rule must produce an output with the same shape/dtypes as the args tuple of the primal function, but at output[0] the bwd rule produced an output
+exact=False times(1,n): grad=[-1.0596145225512248, -0.454789526045765] sum-of-rows ref=[-1.0596145225512248, -0.454789526045765]
+exact=False times(2,n): grad=[-1.922092741016304, -0.8056705219206824] sum-of-rows ref=[-1.9220927410163042, -0.8056705219206824]
+[runcap] exit 0, peak RSS 437 MB, 5s

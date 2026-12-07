@@ -38,12 +38,6 @@ phasic::Graph build_model(const double* theta, int n_params) {
 """
 
 
-def _ensure_source_dir():
-    # moments_from_graph / pmf_from_cpp compile against the source tree
-    # (OI-058); point them at this checkout when not set.
-    os.environ.setdefault("PHASIC_SOURCE_DIR", REPO)
-
-
 def beside(mode="linear"):
     """s -> a; a -> b (t0), a -> c (t1); b -> c (t0). Slot 1 is an exit beside
     another, so every slot value >= 0 is a valid model."""
@@ -140,11 +134,9 @@ def build(name):
         m = Graph.pmf_and_moments_from_graph_multivariate(beside(), nr_moments=2, theta_dim=2)
         return lambda th: m(th, times, rewards=jnp.stack([rw, 2 * rw]))
     if name == "mfg":
-        _ensure_source_dir()
         m = Graph.moments_from_graph(beside(), nr_moments=2)
         return m
     if name == "cpp":
-        _ensure_source_dir()
         import tempfile
         d = tempfile.mkdtemp(prefix="fdgold_")
         p = os.path.join(d, "fd_golden_model.cpp")

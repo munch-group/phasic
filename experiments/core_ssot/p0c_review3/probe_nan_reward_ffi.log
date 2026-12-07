@@ -1,0 +1,7 @@
+[runcap] rlimit not applied
+one MV_FFI ok: [0.0, 0.2, 0.16]
+zero MV_FFI ok: [0.2857142857142857, 0.20408163265306123, 0.1457725947521866]
+nan MV_FFI ok: [0.2857142857142857, 0.20408163265306123, 0.1457725947521866]
+[runcap] exit -9, peak RSS 1551 MB, 124s
+
+[exited with code 247]

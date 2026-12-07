@@ -1,0 +1,13 @@
+[runcap] rlimit not applied
+source tree: /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes (74be4b76)
+build dir:   /Users/kmt/phasic/.gate_p0c_b1_asan_tip
+BUILD OK
+prev_assign PASS
+cross_vertex PASS
+cross_edge PASS
+cross_pedge PASS
+edge_update PASS
+vec_erase PASS
+vec_sort PASS
+EXPECTATION MET (every case: pass)
+[runcap] exit 0, peak RSS 312 MB, 7s

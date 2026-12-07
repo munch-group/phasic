@@ -1,0 +1,9 @@
+case invalid_zero_reward_leaf rewards [0, 1, 0, 0]
+RESULT ok: no error; pmf(1..5) = [0.30000000000000004, 0.21000000000000002, 0.147, 0.1029, 0.07203000000000001] sum 0.8319300000000001
+[runcap] exit 0, peak RSS 277 MB, 3s
+case invalid_zero_reward_r2 rewards [0, 2, 0, 0]
+RESULT ok: no error; pmf(1..5) = [0.0, 0.30000000000000004, 0.0, 0.21000000000000002, 0.0] sum 0.51
+[runcap] exit 0, peak RSS 285 MB, 3s
+case negative_zero_reward rewards [0, 1, 0, 0]
+RESULT ok: no error; pmf(1..5) = [0.6428571428571429, 0.22959183673469385, 0.08199708454810495, 0.02928467305289462, 0.01045881180460522] sum 0.9941895489974415
+[runcap] exit 0, peak RSS 283 MB, 3s

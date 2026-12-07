@@ -1,0 +1,23 @@
+== tip vmap_pmf
+vmap pmf B=0 -> [(0, 3)]
+[runcap] exit 0, peak RSS 313 MB, 4s
+== base vmap_pmf
+vmap pmf B=0 -> [(0, 3)]
+[runcap] exit 0, peak RSS 316 MB, 4s
+== tip vmap_moments
+vmap moments B=0 -> [(0, 2)]
+[runcap] exit 0, peak RSS 318 MB, 3s
+== base vmap_moments
+vmap moments B=0 -> [(0, 2)]
+[runcap] exit 0, peak RSS 313 MB, 3s
+== tip vmap_model
+vmap pmf_from_graph model B=0 -> [(0, 3)]
+[runcap] exit 0, peak RSS 321 MB, 3s
+== base vmap_model
+vmap pmf_from_graph model B=0 -> [(0, 3)]
+[runcap] exit 0, peak RSS 319 MB, 3s
+== tip direct_pmf
+direct pmf theta (0,P) -> [(0, 3)]
+[runcap] exit 0, peak RSS 315 MB, 3s
+== base direct_pmf
+[runcap] exit -11, peak RSS 271 MB, 3s

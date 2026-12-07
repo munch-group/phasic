@@ -1,0 +1,6 @@
+[runcap] rlimit not applied
+phasic: /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py
+ERROR RuntimeError 000gn/T/phasic-compiled-c7xowdoj/user_model_mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm_4bece9d91dcf131db56c72c15f7317f63459f0b53b2d78db0297e6268ac53cf0.so.tmp'
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+
+[runcap] exit 0, peak RSS 411 MB, 11s

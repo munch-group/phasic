@@ -204,7 +204,8 @@ def test_pmf_and_moments_handler_raises_not_silently_nans():
     buffer as a plausible 0.0, and the handler returned Success(). A throwing
     particle silently poisoned the batch. It must RAISE.
 
-    Needs PHASIC_SOURCE_DIR: use_ffi=True routes through the FFI handler.
+    Needs no JIT sources: use_ffi=True routes through the FFI handler built
+    into the extension (no runtime compile).
     """
     res = _run("""
         from phasic import Graph

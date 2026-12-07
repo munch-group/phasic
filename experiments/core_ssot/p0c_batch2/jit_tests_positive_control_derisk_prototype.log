@@ -1,0 +1,78 @@
+[runcap] rlimit not applied
+........FF                                                               [100%]
+=================================== FAILURES ===================================
+______________________ test_long_model_file_stem_compiles ______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x146bc23f0>
+link_spy = ([['/usr/bin/g++', '-shared', '/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/tmpvaxzwnfi/c_0.o', '/var/folders/s6/s...2d65z95tth0000gn/T/tmpvaxzwnfi/c_2.o', '/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/tmpvaxzwnfi/c_3.o', ...]], [])
+tmp_path = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-717/test_long_model_file_stem_comp0')
+
+    def test_long_model_file_stem_compiles(monkeypatch, link_spy, tmp_path):
+        """A 200-character stem used to make the library name exceed the 255-byte
+        file-name limit (stem + 64-hex key); the stem is now sanitised and cut."""
+        monkeypatch.delenv("PHASIC_SOURCE_DIR", raising=False)
+        _, libs = link_spy
+        path = str(_write_model(tmp_path, "m" * 200))
+>       model = Graph.pmf_from_cpp(path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_jit_source_rule.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:4767: in pmf_from_cpp
+    lib_path = _compile_wrapper_library(wrapper_code, lib_name, user_file=cpp_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_jit_source_rule.py:88: in compile_
+    p = real_compile(*a, **k)
+        ^^^^^^^^^^^^^^^^^^^^^
+../.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:1330: in _compile_wrapper_library
+    _run_cc([cxx, '-shared', *objects, '-o', tmp_lib], 'link')
+test_jit_source_rule.py:85: in run_cc
+    return real_run_cc(cmd, what)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cmd = ['/usr/bin/g++', '-shared', '/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/tmpvaxzwnfi/c_0.o', '/var/folders/s6/srs...2w1_h32d65z95tth0000gn/T/tmpvaxzwnfi/c_2.o', '/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/tmpvaxzwnfi/c_3.o', ...]
+what = 'link'
+
+    def _run_cc(cmd: list[str], what: str) -> None:
+        """Run one compile/link step, surfacing the compiler's own diagnostics."""
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        if result.returncode != 0:
+>           raise RuntimeError(
+                f"Compilation failed ({what}):\n{result.stderr}"
+            )
+E           RuntimeError: Compilation failed (link):
+E           ld: open() failed, errno=63 (File name too long) for '/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/phasic-compiled-rug6rbjh/user_model_mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm_22b5f17415eb646bc9f01458ff6d7a98f7517fc7ffa19de6f9abef22c8f27e01.so.tmp'
+E           clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+
+../.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:1342: RuntimeError
+_____________________ test_concurrent_builders_of_one_key ______________________
+
+tmp_path = PosixPath('/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-717/test_concurrent_builders_of_on0')
+
+    def test_concurrent_builders_of_one_key(tmp_path):
+        n = 4
+        env = dict(os.environ)
+        env.pop("PHASIC_SOURCE_DIR", None)
+        script = tmp_path / "race.py"
+        script.write_text(_RACE_SCRIPT)
+        proc = subprocess.run([sys.executable, str(script), str(n)], capture_output=True,
+                              text=True, env=env, timeout=540, cwd=str(tmp_path))
+        lines = [ln for ln in proc.stdout.splitlines() if ln.startswith("RACE_RESULT ")]
+        assert proc.returncode == 0 and len(lines) == 1, (proc.returncode, proc.stdout[-2000:],
+                                                          proc.stderr[-3000:])
+        out = json.loads(lines[0][len("RACE_RESULT "):])
+        for kind in ("fork", "thread"):
+            res = out[kind]
+            assert len(res) == n
+>           assert all(r["ok"] for r in res), res
+E           AssertionError: [{'ok': False, 'error': "FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/s6/srs8qkh52w1_h32d65z9...T/phasic-compiled-3fyvzvtd/racejit_3723c55737a6efd79e3cfdb86a42b05d621cfad06693dee30f1f6e00cebc29e5.so', 'value': 0.5}]
+E           assert False
+E            +  where False = all(<generator object test_concurrent_builders_of_one_key.<locals>.<genexpr> at 0x146ca68e0>)
+
+test_jit_source_rule.py:335: AssertionError
+=========================== short test summary info ============================
+FAILED test_jit_source_rule.py::test_long_model_file_stem_compiles - RuntimeE...
+FAILED test_jit_source_rule.py::test_concurrent_builders_of_one_key - Asserti...
+2 failed, 8 passed in 52.77s
+[runcap] exit 1, peak RSS 1306 MB, 54s

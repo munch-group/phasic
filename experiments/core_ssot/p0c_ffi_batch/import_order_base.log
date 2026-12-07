@@ -1,0 +1,8 @@
+phasic_first x64: True
+pmf [0.27067039 0.03655969]
+jax_first x64: False
+/Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:4089: RuntimeWarning: phasic enabled j
+pmf [0.27067039 0.03655969]
+jaxnp_first x64: False
+/Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py:4089: RuntimeWarning: phasic enabled j
+pmf [0.27067039 0.03655969]

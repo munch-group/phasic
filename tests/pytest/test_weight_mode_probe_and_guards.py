@@ -35,19 +35,20 @@ jnp = pytest.importorskip("jax.numpy")
 jax = pytest.importorskip("jax")
 
 
-# `moments_from_graph` JIT-compiles C++ from the source tree, so any test that
-# reaches its VALUE needs the sources on disk (a non-editable install is a copy
-# under site-packages, where no `src/` exists). The GUARD tests below do NOT need
-# them -- the weight_mode guard fires before the compile -- so only the
-# value test is skipped.
+# `moments_from_graph` JIT-compiles C++ against phasic's sources, so any test
+# that reaches its VALUE needs them: since refactor phase 0c, PHASIC_SOURCE_DIR
+# if set, else the tree installed with the extension (phasic/include/jit). The
+# GUARD tests below do NOT need them -- the weight_mode guard fires before the
+# compile -- so only the value test is guarded.
 _pkg_dir = phasic._get_package_dir()
 _HAS_SOURCES = (_pkg_dir / "src" / "cpp" / "phasiccpp.cpp").exists()
 requires_sources = pytest.mark.skipif(
     not _HAS_SOURCES,
     reason=(
-        f"phasic C/C++ sources not on disk (package root: {_pkg_dir}); "
-        "JIT compilation requires `pip install -e .` or PHASIC_SOURCE_DIR "
-        "pointing at a source checkout."
+        f"phasic C/C++ JIT sources not found (resolved root: {_pkg_dir}). "
+        "JIT sources come from PHASIC_SOURCE_DIR if set, else the tree "
+        "installed with the extension (phasic/include/jit); reinstall "
+        "phasic if it is missing."
     ),
 )
 
@@ -84,9 +85,8 @@ class TestMomentsFromGraphRejectsNonLinearWeightMode:
 
     @requires_sources
     def test_linear_is_correct_and_unchanged(self):
-        # Needs the source tree: this is the only test here that reaches the JIT
-        # compile. It SKIPS in a default (non-editable) run -- set
-        # PHASIC_SOURCE_DIR to exercise it.
+        # The only test here that reaches the JIT compile; it skips only if
+        # the installed JIT tree is missing (refactor phase 0c source rule).
         m = Graph.moments_from_graph(_graph("linear"), nr_moments=1)
         got = float(np.asarray(m(jnp.asarray(THETA)))[0])
         assert got == pytest.approx(E_T_LINEAR, rel=1e-12)

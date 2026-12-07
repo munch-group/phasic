@@ -1,0 +1,4 @@
+        (shared / "phasiccpp.h").write_text('#error "PLANTED_HEADER_WAS_USED"\n')
+                f"Compilation failed ({what}):\n{result.stderr}"
+E           RuntimeError: Compilation failed (/private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-751/test_header_planted_in_the_tem0/shared_tmp/tmpqo2f3gfm.cpp):
+E           /private/var/folders/s6/srs8qkh52w1_h32d65z95tth0000gn/T/pytest-of-kmt/pytest-751/test_header_planted_in_the_tem0/shared_tmp/phasiccpp.h:1:2: error: "PLANTED_HEADER_WAS_USED"

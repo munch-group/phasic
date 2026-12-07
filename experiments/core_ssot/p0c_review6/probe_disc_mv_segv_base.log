@@ -1,0 +1,9 @@
+param_length 2 V 10 was_dph True
+same OK [0. 0. 0. 0.]
+[runcap] exit 0, peak RSS 360 MB, 5s
+param_length 2 V 10 was_dph True
+same OK [0. 0. 0. 0.]
+[runcap] exit 0, peak RSS 370 MB, 4s
+param_length 2 V 10 was_dph True
+same OK [0. 0. 0. 0.]
+[runcap] exit 0, peak RSS 376 MB, 3s

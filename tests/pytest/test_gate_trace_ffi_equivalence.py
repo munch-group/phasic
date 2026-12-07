@@ -59,7 +59,10 @@ parameterized = phasic_pybind.parameterized
 _pkg = phasic._get_package_dir()
 requires_sources = pytest.mark.skipif(
     not (_pkg / "src" / "cpp" / "phasiccpp.cpp").exists(),
-    reason="phasic C/C++ sources not on disk; set PHASIC_SOURCE_DIR.",
+    reason=(f"phasic C/C++ JIT sources not found (resolved root: {_pkg}). "
+            "JIT sources come from PHASIC_SOURCE_DIR if set, else the tree "
+            "installed with the extension (phasic/include/jit); reinstall "
+            "phasic if it is missing."),
 )
 
 pytestmark = [pytest.mark.equivalence]

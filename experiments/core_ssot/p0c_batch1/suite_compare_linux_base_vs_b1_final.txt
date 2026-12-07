@@ -1,0 +1,38 @@
+source of baseline (/Users/kmt/phasic/.ci_p0c_b1/base/source.txt):
+    record: start 2026-12-05T18:57:09Z
+    tree: /home/runner/work/phasic/phasic
+    commit: d13ec65021ef0132c102d596779dd881fef2b772
+    branch: master
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /home/runner/work/phasic/phasic/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:2d7f21042941ab72 (63 files)
+    record: end 2026-12-05T19:19:16Z
+    tree: /home/runner/work/phasic/phasic
+    commit: d13ec65021ef0132c102d596779dd881fef2b772
+    branch: master
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /home/runner/work/phasic/phasic/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:2d7f21042941ab72 (63 files)
+    unchanged since start
+source of candidate (/Users/kmt/phasic/.ci_p0c_b1/tip2/source.txt):
+    record: start 2026-12-06T12:41:47Z
+    tree: /home/runner/work/phasic/phasic
+    commit: e2b682b3830e90d0aee9acc80cad4aa2454474db
+    branch: refactor/p0c-core-fixes
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /home/runner/work/phasic/phasic/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:fd0590fe13e14538 (63 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    record: end 2026-12-06T13:03:45Z
+    tree: /home/runner/work/phasic/phasic
+    commit: e2b682b3830e90d0aee9acc80cad4aa2454474db
+    branch: refactor/p0c-core-fixes
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /home/runner/work/phasic/phasic/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:fd0590fe13e14538 (63 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    unchanged since start
+expected changes that happened: 0 of 0 listed
+baseline : 3271 passed, 0 failed/error, 161 skipped, 80 xfailed, 3512 total, 209 files
+candidate: 3358 passed, 0 failed/error, 161 skipped, 80 xfailed, 3599 total, 213 files
+new tests: 87 (in files: ['tests/pytest/test_cpp_api_assignment.py', 'tests/pytest/test_ffi_explicit_batch.py', 'tests/pytest/test_g5_api_fingerprint.py', 'tests/pytest/test_p0c_native_fixes.py'])
+test time: baseline 82.1 min, candidate 89.1 min
+GATE PASS

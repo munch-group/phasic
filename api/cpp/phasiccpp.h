@@ -50,6 +50,18 @@
         throw std::runtime_error(_ptd_msg); \
     } while (0)
 
+// n! as a sequential double product (as GraphBuilder::factorial). Exact up to
+// 22!, so moments of order <= 20 are unchanged; the int / long products it
+// replaces overflowed from 13! (pybind) and 21! (C++ API). Refactor phase 0c,
+// OI-088, decision D-1 (a).
+static inline double phasic_factorial(int n) {
+    double result = 1.0;
+    for (int i = 2; i <= n; ++i) {
+        result *= static_cast<double>(i);
+    }
+    return result;
+}
+
 namespace phasic {
     struct rf_graph {
         struct ptd_avl_tree *tree;
@@ -759,11 +771,7 @@ namespace phasic {
 
                 rewards2 = this->expected_waiting_time(rewards3);
 
-                long factorial = 1;
-                for (int k = 2; k <= i + 1; ++k) {
-                    factorial *= k;
-                }
-                res[i] = (double) factorial * rewards2[0];
+                res[i] = phasic_factorial(i + 1) * rewards2[0];
             }
 
             return res;
@@ -1906,11 +1914,6 @@ namespace phasic {
         }
 
     private:
-        Graph(struct rf_graph *rf_graph) {
-            this->rf_graph = rf_graph;
-            *(rf_graph->references) += 1;  // Fixed: dereference to increment count, not pointer
-        }
-
         struct rf_graph *rf_graph;
 
         std::vector<double> _pdf;
@@ -1945,7 +1948,7 @@ namespace phasic {
 
     class Vertex {
     private:
-        Vertex(Graph &graph, int *state) : graph(graph) {
+        Vertex(Graph &graph, int *state) : graph(&graph) {
             this->vertex = ptd_vertex_create_state(graph.rf_graph->graph, state);
 
             if (this->vertex == NULL) {
@@ -1954,7 +1957,7 @@ namespace phasic {
         }
 
     public:
-        Vertex(Graph &graph, struct ptd_vertex *vertex) : graph(graph) {
+        Vertex(Graph &graph, struct ptd_vertex *vertex) : graph(&graph) {
             this->vertex = vertex;
         }
 
@@ -2005,9 +2008,11 @@ namespace phasic {
             return vertex == other.vertex;
         }
 
+        // Rebinds this handle to o's vertex and graph; never assigns a Graph
+        // (refactor phase 0c, OI-118, decision D-2 (a)).
         Vertex &operator=(const Vertex &o) {
             vertex = o.vertex;
-            graph = Graph(o.graph.rf_graph);
+            graph = o.graph;
 
             return *this;
         }
@@ -2050,7 +2055,9 @@ namespace phasic {
         struct ptd_vertex *vertex;
 
     private:
-        Graph &graph;
+        // A pointer, not a reference, so assignment rebinds the handle
+        // (phase 0c, OI-118, D-2 (a)); never NULL.
+        Graph *graph;
 
         // struct ptd_vertex *vertex;
 
@@ -2059,14 +2066,14 @@ namespace phasic {
 
     struct Edge {
     private:
-        Edge(struct ptd_vertex *vertex, struct ptd_edge *edge, Graph &graph, double weight) : graph(graph) {
+        Edge(struct ptd_vertex *vertex, struct ptd_edge *edge, Graph &graph, double weight) : graph(&graph) {
             this->_weight = weight;
             this->_edge = edge;
             this->_vertex = vertex;
         }
 
     private:
-        Graph &graph;
+        Graph *graph;  // pointer: assignment rebinds (phase 0c, OI-118, D-2 (a))
         struct ptd_vertex *_vertex;
         struct ptd_edge *_edge;
         double _weight;
@@ -2076,18 +2083,18 @@ namespace phasic {
     // pybind11 factory function
         static Edge init_factory(struct ptd_vertex *vertex, struct ptd_edge *edge, Graph &graph, double weight) {
             Edge e = Edge(vertex, edge, graph, weight);
-            e.graph = graph;
+            e.graph = &graph;
             e._vertex = vertex;
             e._edge = edge;
             return e; 
         }
 
         Vertex to() {
-            return Vertex(graph, _vertex);
+            return Vertex(*graph, _vertex);
         }
 
 	    Vertex *to_p() {
-            return new Vertex(graph, _vertex);
+            return new Vertex(*graph, _vertex);
         }
 
         double weight() {
@@ -2125,6 +2132,7 @@ namespace phasic {
         Edge &operator=(const Edge &o) {
             _weight = o._weight;
             _vertex = o._vertex;
+            _edge = o._edge;
             graph = o.graph;
 
             return *this;
@@ -2158,11 +2166,11 @@ namespace phasic {
         }
 
         Vertex to() {
-            return Vertex(graph, _vertex);
+            return Vertex(*graph, _vertex);
         }
 
 	    Vertex *to_p() {
-            return new Vertex(graph, _vertex);
+            return new Vertex(*graph, _vertex);
         }
 
         double weight() {
@@ -2195,6 +2203,7 @@ namespace phasic {
         ParameterizedEdge &operator=(const ParameterizedEdge &o) {
             _weight = o._weight;
             _vertex = o._vertex;
+            _edge = o._edge;
             graph = o.graph;
             _state = o._state;
 

@@ -21,12 +21,11 @@ except ImportError:
     HAS_JAX = False
 
 
-# pmf_from_graph compiles a per-graph C++ wrapper and links it against the
-# phasic C/C++ sources at runtime. Those sources only exist on disk under an
-# editable install (`pip install -e .`) or when PHASIC_SOURCE_DIR points at
-# a source checkout — wheel installs don't ship them. Detect availability
-# once at import time and skip the whole module otherwise so wheel users
-# don't see 24 cryptic "no such file" failures.
+# The JIT tests here compile C++ against phasic's C/C++ sources at runtime.
+# Since refactor phase 0c those come from PHASIC_SOURCE_DIR if set, else from
+# the tree installed with the extension (phasic/include/jit, in the repository
+# layout, so the file checks below resolve under it). The guard skips the
+# module only if that tree is missing (a broken install).
 _pkg_dir = ptd._get_package_dir()
 _HAS_SOURCES = all(
     os.path.exists(f'{_pkg_dir}/{p}')
@@ -38,12 +37,32 @@ pytestmark = [
     pytest.mark.skipif(
         not _HAS_SOURCES,
         reason=(
-            "phasic C/C++ sources not on disk (resolved package root: "
-            f"{_pkg_dir}); JIT compilation requires `pip install -e .` "
-            "or PHASIC_SOURCE_DIR pointing at a source checkout."
+            "phasic C/C++ JIT sources not found (resolved root: "
+            f"{_pkg_dir}). "
+            "JIT sources come from PHASIC_SOURCE_DIR if set, else the tree "
+            "installed with the extension (phasic/include/jit); reinstall "
+            "phasic if it is missing."
         ),
     ),
 ]
+
+
+# OI-146: stale tests, hidden until refactor phase 0c by the source guard above
+# (the JIT tree is now installed, so this module runs). Strict, and pinned to
+# the exception each one raises today, so a fix shows as XPASS and any other
+# failure still fails. None of them reaches the JIT.
+OI146_CONSTANT_GRAPH = pytest.mark.xfail(
+    strict=True, raises=ValueError,
+    reason="OI-146: stale test: passes a constant-rate graph to an API that needs "
+           "a parameterized model")
+OI146_REMOVED_BATCH_METHOD = pytest.mark.xfail(
+    strict=True, raises=AttributeError,
+    reason="OI-146: stale test: Graph.pdf_batch / dph_pmf_batch / moments_batch "
+           "no longer exist")
+OI146_POSITIONAL_REWARDS = pytest.mark.xfail(
+    strict=True, raises=TypeError,
+    reason="OI-146: stale test: passes rewards positionally; the binding's "
+           "signature is (n=1, rewards=[])")
 
 
 class TestPMFFromGraph:
@@ -377,6 +396,7 @@ class TestJAXVmap:
 class TestMomentsFromGraph:
     """Test moments_from_graph functionality."""
 
+    @OI146_CONSTANT_GRAPH
     def test_moments_from_graph_basic(self):
         """Test moments computation from graph."""
         g = Graph(1)
@@ -395,6 +415,7 @@ class TestMomentsFromGraph:
         assert jnp.all(jnp.isfinite(moments))
         assert moments[0] > 0  # First moment should be positive
 
+    @OI146_CONSTANT_GRAPH
     def test_moments_from_graph_higher_order(self):
         """Test higher-order moments."""
         g = Graph(1)
@@ -461,6 +482,7 @@ class TestMomentsFromGraphValues:
 class TestPMFAndMomentsFromGraph:
     """Test combined PMF and moments computation."""
 
+    @OI146_CONSTANT_GRAPH
     def test_pmf_and_moments_basic(self):
         """Test combined PMF and moments computation."""
         g = Graph(1)
@@ -479,6 +501,7 @@ class TestPMFAndMomentsFromGraph:
         assert jnp.all(jnp.isfinite(pdf))
         assert jnp.all(jnp.isfinite(moments))
 
+    @OI146_CONSTANT_GRAPH
     def test_pmf_and_moments_discrete(self):
         """Test combined computation in discrete mode."""
         g = Graph(1)
@@ -499,6 +522,7 @@ class TestPMFAndMomentsFromGraph:
 class TestBatchOperations:
     """Test batch computation methods."""
 
+    @OI146_REMOVED_BATCH_METHOD
     def test_pdf_batch(self):
         """Test pdf_batch method."""
         g = Graph(1)
@@ -513,6 +537,7 @@ class TestBatchOperations:
         assert pdf_values.shape == times.shape
         assert np.all(pdf_values >= 0)
 
+    @OI146_REMOVED_BATCH_METHOD
     def test_dph_pmf_batch(self):
         """Test dph_pmf_batch method."""
         g = Graph(1)
@@ -527,6 +552,7 @@ class TestBatchOperations:
         assert pmf_values.shape == jumps.shape
         assert np.all(pmf_values >= 0)
 
+    @OI146_REMOVED_BATCH_METHOD
     def test_moments_batch(self):
         """Test moments_batch method."""
         g = Graph(1)
@@ -545,6 +571,7 @@ class TestBatchOperations:
 class TestMultivariateSampling:
     """Test multivariate sampling methods."""
 
+    @OI146_POSITIONAL_REWARDS
     def test_sample_multivariate(self):
         """Test multivariate sampling."""
         g = Graph(2)
@@ -560,6 +587,7 @@ class TestMultivariateSampling:
         assert len(sample) == 2
         assert np.all(np.isfinite(sample))
 
+    @OI146_POSITIONAL_REWARDS
     def test_sample_multivariate_discrete(self):
         """Test discrete multivariate sampling."""
         g = Graph(2)

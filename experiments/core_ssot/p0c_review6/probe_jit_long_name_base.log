@@ -1,0 +1,4 @@
+[runcap] rlimit not applied
+phasic: /Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py
+OK pmf: [0.73647822 0.27067039]
+[runcap] exit 0, peak RSS 446 MB, 11s

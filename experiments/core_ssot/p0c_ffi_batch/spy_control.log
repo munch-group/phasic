@@ -1,0 +1,3 @@
+INSTALLED	6 wrappers	pid=88574	/Users/kmt/phasic/.claude/worktrees/p0c-base/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py
+SEEN	compute_pmf_ffi	ndim=1	BatchTracer	test_spy_control.py::test_vmap_is_silent
+HIT	compute_moments_ffi	theta(1, 1)	ArrayImpl	test_spy_control.py::test_direct_call_is_logged	pid=88574	test_spy_control.py:25:test_direct_call_is_logged <- python.py:167:pytest_pyfunc_call <- _callers.py:121:_multicall <- _manager.py:120:_hookexec <- _hooks.py:512:__call__ <- python.py:1707:runtest <- runner.py:184:pytest_runtest_call <- _callers.py:121:_multicall <- _manager.py:120:_hookexec <- _hooks.py:512:__call__ <- runner.py:250:<lambda>

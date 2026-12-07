@@ -1,0 +1,11 @@
+pins built against the base sources /Users/kmt/phasic/.claude/worktrees/p0c-base (ASan objects of build_cpp_api_asan.sh)
+/Users/kmt/phasic/.claude/worktrees/p0c-base/api/cpp/phasiccpp.h:764:31: runtime error: signed integer overflow: 2432902008176640000 * 21 cannot be represented in type 'long'
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /Users/kmt/phasic/.claude/worktrees/p0c-base/api/cpp/phasiccpp.h:764:31 
+FAIL tests/cpp/test_p0c_pins.cpp:46: moments(21)[21] = -4.2492900494192148e+18, expected 5.109094217170944e+19 (rel 1.08)
+FAIL tests/cpp/test_p0c_pins.cpp:46: moments(25)[21] = -4.2492900494192148e+18, expected 5.109094217170944e+19 (rel 1.08)
+FAIL tests/cpp/test_p0c_pins.cpp:46: moments(25)[22] = -1.2506607186749686e+18, expected 1.1240007277776077e+21 (rel 1)
+FAIL tests/cpp/test_p0c_pins.cpp:46: moments(25)[23] = 8.128291617894826e+18, expected 2.5852016738884978e+22 (rel 1)
+FAIL tests/cpp/test_p0c_pins.cpp:46: moments(25)[24] = -7.8351859813292442e+18, expected 6.2044840173323941e+23 (rel 1)
+FAIL tests/cpp/test_p0c_pins.cpp:46: moments(25)[25] = 7.0345352775739638e+18, expected 1.5511210043330986e+25 (rel 1)
+6 check(s) failed
+[runcap] exit 1, peak RSS 0 MB, 1s

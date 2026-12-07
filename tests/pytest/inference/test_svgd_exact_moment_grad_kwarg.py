@@ -41,7 +41,11 @@ _pkg_dir = phasic._get_package_dir()
 _HAS_SOURCES = (_pkg_dir / "src" / "cpp" / "phasiccpp.cpp").exists()
 requires_sources = pytest.mark.skipif(
     not _HAS_SOURCES,
-    reason="model JIT compilation requires the C/C++ sources on disk",
+    reason=(f"model JIT compilation: phasic C/C++ JIT sources not found "
+            f"(resolved root: {_pkg_dir}). "
+            "JIT sources come from PHASIC_SOURCE_DIR if set, else the tree "
+            "installed with the extension (phasic/include/jit); reinstall "
+            "phasic if it is missing."),
 )
 
 

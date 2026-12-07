@@ -1,0 +1,40 @@
+source of baseline (/Users/kmt/phasic/.ci_p0c_b1/base/source.txt):
+    record: start 2026-12-05T18:57:09Z
+    tree: /home/runner/work/phasic/phasic
+    commit: d13ec65021ef0132c102d596779dd881fef2b772
+    branch: master
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /home/runner/work/phasic/phasic/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:2d7f21042941ab72 (63 files)
+    record: end 2026-12-05T19:19:16Z
+    tree: /home/runner/work/phasic/phasic
+    commit: d13ec65021ef0132c102d596779dd881fef2b772
+    branch: master
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /home/runner/work/phasic/phasic/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:2d7f21042941ab72 (63 files)
+    unchanged since start
+source of candidate (/Users/kmt/phasic/.ci_p0c_b1/tip/source.txt):
+    record: start 2026-12-06T11:20:09Z
+    tree: /home/runner/work/phasic/phasic
+    commit: 442b25de8c6178c998a0f03b85be19f1da909e07
+    branch: refactor/p0c-core-fixes
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /home/runner/work/phasic/phasic/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:fd0590fe13e14538 (63 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    record: end 2026-12-06T11:45:03Z
+    tree: /home/runner/work/phasic/phasic
+    commit: 442b25de8c6178c998a0f03b85be19f1da909e07
+    branch: refactor/p0c-core-fixes
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /home/runner/work/phasic/phasic/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:fd0590fe13e14538 (63 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    unchanged since start
+expected changes that happened: 0 of 0 listed
+baseline : 3271 passed, 0 failed/error, 161 skipped, 80 xfailed, 3512 total, 209 files
+candidate: 3358 passed, 0 failed/error, 161 skipped, 80 xfailed, 3599 total, 213 files
+new tests: 87 (in files: ['tests/pytest/test_cpp_api_assignment.py', 'tests/pytest/test_ffi_explicit_batch.py', 'tests/pytest/test_g5_api_fingerprint.py', 'tests/pytest/test_p0c_native_fixes.py'])
+tests above 540 s in candidate (project timeout 600):
+    575s (baseline 573s) tests.pytest.inference.test_svgd_exposure::test_exposure_shifts_posterior_inverse_to_alpha
+test time: baseline 82.1 min, candidate 96.6 min
+GATE PASS

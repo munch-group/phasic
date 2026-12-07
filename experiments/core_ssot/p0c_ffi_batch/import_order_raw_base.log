@@ -1,0 +1,4 @@
+phasic_first x64: True
+pmf [0.27067039 0.03655969]
+jax_first x64: False
+ERROR XlaRuntimeError INVALID_ARGUMENT: [execute] Failed to decode all FFI handler operands (bad operands at: 3, 4)

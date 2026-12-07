@@ -1,0 +1,5 @@
+direct 2-D rewards (V=4,F=2): ValueError: compute_pmf_and_moments_ffi: 2-D rewards cannot be combined with a direct call (the rewards must be one value per vertex, 1-D); for several reward vectors use jax.vmap over 1-D vectors, or pmf_and_mom
+direct 2-D rewards (V=4,F=4): ValueError: compute_pmf_and_moments_ffi: 2-D rewards cannot be combined with a direct call (the rewards must be one value per vertex, 1-D); for several reward vectors use jax.vmap over 1-D vectors, or pmf_and_mom
+direct 2-D rewards (V=4,F=5): ValueError: compute_pmf_and_moments_ffi: 2-D rewards cannot be combined with a direct call (the rewards must be one value per vertex, 1-D); for several reward vectors use jax.vmap over 1-D vectors, or pmf_and_mom
+vmap theta+rewards bitwise equal to per-row: True
+[runcap] exit 0, peak RSS 338 MB, 3s

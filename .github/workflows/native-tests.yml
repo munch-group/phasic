@@ -63,7 +63,7 @@ jobs:
         run: pixi run cmake -S . -B build-tests -DPHASIC_BUILD_TESTS=ON -DPHASIC_COVERAGE=ON
 
       - name: Build native test executables
-        run: pixi run cmake --build build-tests --target test_c test_cpp -j
+        run: pixi run cmake --build build-tests --target test_c test_cpp test_cpp_p0c_pins test_cpp_api_cases -j
 
       - name: Run CTest
         run: pixi run ctest --test-dir build-tests --output-on-failure

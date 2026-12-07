@@ -1,0 +1,3 @@
+/Users/kmt/phasic/.gate_p0c_b1_grid: commit 442b25de8c6178c998a0f03b85be19f1da909e07 tree-diff sha256:e3b0c44298fc1c14 clean source-dir /Users/kmt/phasic/.claude/worktrees/p0c-core-fixes jit-tree False
+/Users/kmt/phasic/.gate_p0c_b2_grid: commit b38a9ed2d74c15d98c970f37dff4ba76dcd52be9 tree-diff sha256:e3b0c44298fc1c14 clean source-dir unset jit-tree True
+1816 cells compared, 0 changed

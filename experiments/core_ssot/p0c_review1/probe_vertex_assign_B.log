@@ -1,0 +1,5 @@
+[runcap] rlimit not applied
+A same-graph: g.vertices_length=4 (expect 4)
+B before: g1 V=2 g2 V=3, g1 c_graph=0x611000000180 g2 c_graph=0x6110000002c0
+B after:  g1 V=3 g2 V=3, g1 c_graph=0x6110000002c0 g2 c_graph=0x6110000002c0
+[runcap] exit 0, peak RSS 0 MB, 1s

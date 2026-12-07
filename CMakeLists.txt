@@ -380,10 +380,55 @@ install(FILES
 # method definitions live in phasiccpp.cpp; consumers compile it alongside
 # their own translation unit since the phasic_pybind extension does not
 # re-export C++ symbols.
+# phasiccpp.cpp is installed with an API fingerprint appended (refactor
+# phase 0c, G5): cppimport modules list it as a source, so a change to any
+# installed header (which their checksum does not cover) changes this file
+# and rebuilds them on their next import. The bytes before the added line
+# are the source unchanged (cmake/phasic_api_fingerprint.cmake).
+if(PHASIC_B3_VALIDATORS)
+    set(_phasic_fp_validators 1)
+else()
+    set(_phasic_fp_validators 0)
+endif()
+set(_phasic_fp_files
+    api/c/phasic.h api/c/phasic_hash.h src/c/phasic_log.h
+    api/cpp/phasiccpp.h api/cpp/scc_graph.h api/cpp/user_model.h api/cpp/scc_graph.cpp)
+string(JOIN "|" _phasic_fp_hashed ${_phasic_fp_files})
+set(_phasic_fp_out ${CMAKE_BINARY_DIR}/generated/phasiccpp.cpp)
+add_custom_command(
+    OUTPUT ${_phasic_fp_out}
+    COMMAND ${CMAKE_COMMAND}
+        -DSRC=${CMAKE_SOURCE_DIR}/src/cpp/phasiccpp.cpp
+        -DOUT=${_phasic_fp_out}
+        -DROOT=${CMAKE_SOURCE_DIR}
+        -DHASHED=${_phasic_fp_hashed}
+        -DVALIDATORS=${_phasic_fp_validators}
+        -P ${CMAKE_SOURCE_DIR}/cmake/phasic_api_fingerprint.cmake
+    DEPENDS src/cpp/phasiccpp.cpp ${_phasic_fp_files} cmake/phasic_api_fingerprint.cmake
+    VERBATIM)
+add_custom_target(phasic_api_fingerprint ALL DEPENDS ${_phasic_fp_out})
+
 install(FILES
     api/cpp/scc_graph.cpp
-    src/cpp/phasiccpp.cpp
+    ${_phasic_fp_out}
     DESTINATION phasic/include/cpp)
+
+# Refactor phase 0c (OI-089 / OI-127, decision D-3 (a)): the complete JIT
+# source set for Graph.pmf_from_cpp and Graph.moments_from_graph, as raw
+# copies in the REPOSITORY layout (the C files and shims include each other
+# by relative paths such as "../../api/c/phasic.h"). Python locates it
+# through the extension module's directory: phasic/include/jit
+# (_jit_source_root in src/phasic/__init__.py). Keep this list equal to
+# _JIT_SOURCE_FILES there.
+install(FILES api/c/phasic.h api/c/phasic_hash.h
+    DESTINATION phasic/include/jit/api/c)
+install(FILES api/cpp/phasiccpp.h api/cpp/scc_graph.h api/cpp/scc_graph.cpp api/cpp/user_model.h
+    DESTINATION phasic/include/jit/api/cpp)
+install(FILES src/c/phasic.c src/c/phasic_hash.c src/c/phasic_log.c src/c/phasic_log.h
+    src/c/phasic.h src/c/scc_synthetic.c src/c/scc_compose.c
+    DESTINATION phasic/include/jit/src/c)
+install(FILES src/cpp/phasiccpp.cpp src/cpp/phasiccpp.h
+    DESTINATION phasic/include/jit/src/cpp)
 
 
 # # R bindings ###################################################
@@ -465,4 +510,20 @@ if(PHASIC_BUILD_TESTS)
     target_include_directories(test_cpp PRIVATE tests api/cpp src/cpp src/c)
     target_link_libraries(test_cpp PRIVATE libphasiccpp)
     add_test(NAME test_cpp COMMAND test_cpp)
+
+    # Refactor phase 0c: C++ API pins (D-1 moments, D-10 discretize) and the
+    # D-2 assignment cases, one CTest entry per case (the same cases the ASan
+    # script scripts/asan/build_cpp_api_asan.sh runs under sanitizers).
+    add_executable(test_cpp_p0c_pins tests/cpp/test_p0c_pins.cpp)
+    target_include_directories(test_cpp_p0c_pins PRIVATE api/cpp src/cpp src/c)
+    target_link_libraries(test_cpp_p0c_pins PRIVATE libphasiccpp)
+    add_test(NAME test_cpp_p0c_pins COMMAND test_cpp_p0c_pins)
+
+    add_executable(test_cpp_api_cases scripts/asan/cpp_api_cases.cpp)
+    target_include_directories(test_cpp_api_cases PRIVATE api/cpp src/cpp src/c)
+    target_link_libraries(test_cpp_api_cases PRIVATE libphasiccpp)
+    foreach(_case prev_assign cross_vertex cross_edge cross_pedge edge_update vec_erase vec_sort)
+        add_test(NAME cpp_api_${_case} COMMAND test_cpp_api_cases ${_case})
+        set_tests_properties(cpp_api_${_case} PROPERTIES PASS_REGULAR_EXPRESSION "CASE_OK ${_case}")
+    endforeach()
 endif()

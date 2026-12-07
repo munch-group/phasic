@@ -1,0 +1,5 @@
+[runcap] rlimit not applied
+first load: 1
+second load after rebuild at same path: 1 (2 = new code, 1 = stale)
+platform darwin
+[runcap] exit 0, peak RSS 5 MB, 1s

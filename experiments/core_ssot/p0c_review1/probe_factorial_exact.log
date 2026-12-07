@@ -1,0 +1,27 @@
+[runcap] rlimit not applied
+1 double_seq_exact= True fits_int32= True fits_int64= True double(n!)==seq: True
+2 double_seq_exact= True fits_int32= True fits_int64= True double(n!)==seq: True
+3 double_seq_exact= True fits_int32= True fits_int64= True double(n!)==seq: True
+4 double_seq_exact= True fits_int32= True fits_int64= True double(n!)==seq: True
+5 double_seq_exact= True fits_int32= True fits_int64= True double(n!)==seq: True
+6 double_seq_exact= True fits_int32= True fits_int64= True double(n!)==seq: True
+7 double_seq_exact= True fits_int32= True fits_int64= True double(n!)==seq: True
+8 double_seq_exact= True fits_int32= True fits_int64= True double(n!)==seq: True
+9 double_seq_exact= True fits_int32= True fits_int64= True double(n!)==seq: True
+10 double_seq_exact= True fits_int32= True fits_int64= True double(n!)==seq: True
+11 double_seq_exact= True fits_int32= True fits_int64= True double(n!)==seq: True
+12 double_seq_exact= True fits_int32= True fits_int64= True double(n!)==seq: True
+13 double_seq_exact= True fits_int32= False fits_int64= True double(n!)==seq: True
+14 double_seq_exact= True fits_int32= False fits_int64= True double(n!)==seq: True
+15 double_seq_exact= True fits_int32= False fits_int64= True double(n!)==seq: True
+16 double_seq_exact= True fits_int32= False fits_int64= True double(n!)==seq: True
+17 double_seq_exact= True fits_int32= False fits_int64= True double(n!)==seq: True
+18 double_seq_exact= True fits_int32= False fits_int64= True double(n!)==seq: True
+19 double_seq_exact= True fits_int32= False fits_int64= True double(n!)==seq: True
+20 double_seq_exact= True fits_int32= False fits_int64= True double(n!)==seq: True
+21 double_seq_exact= True fits_int32= False fits_int64= False double(n!)==seq: None
+22 double_seq_exact= True fits_int32= False fits_int64= False double(n!)==seq: None
+23 double_seq_exact= False fits_int32= False fits_int64= False double(n!)==seq: None
+24 double_seq_exact= False fits_int32= False fits_int64= False double(n!)==seq: None
+25 double_seq_exact= False fits_int32= False fits_int64= False double(n!)==seq: None
+[runcap] exit 0, peak RSS 5 MB, 1s
