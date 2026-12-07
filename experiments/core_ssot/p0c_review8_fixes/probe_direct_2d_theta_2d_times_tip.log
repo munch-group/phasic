@@ -1,0 +1,7 @@
+theta3_times3: RAISE XlaRuntimeError: RuntimeError: Incorrect output shape for return value #1: Expected: (2,), Actual: (3, 2)
+theta2_times3: RAISE XlaRuntimeError: ValueError: pmf_and_moments_from_graph: the batched operands' leading sizes [2, 3] must all equal the batch (3), or be 1 to broadcast one row to every batch element.
+theta3_times1x3: RAISE XlaRuntimeError: RuntimeError: Incorrect output shape for return value #0: Expected: (1, 3), Actual: (3, 3)
+theta1x2_times3: RAISE XlaRuntimeError: RuntimeError: Incorrect output shape for return value #1: Expected: (2,), Actual: (3, 2)
+theta3_times3_rewards: RAISE XlaRuntimeError: RuntimeError: Incorrect output shape for return value #1: Expected: (2,), Actual: (3, 2)
+theta3_times1d (control): RAISE XlaRuntimeError: RuntimeError: Incorrect output shape for return value #0: Expected: (3,), Actual: (3, 3)
+[runcap] exit 0, peak RSS 348 MB, 7s

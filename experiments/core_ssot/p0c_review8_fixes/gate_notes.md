@@ -58,6 +58,18 @@ unset, after `pixi run install-dev` (`/Users/kmt/phasic/.gate_p0c_r8_install1.lo
   the base probe (the pre-fix handlers segfault, which would kill a test
   process).
 
+## The case left untested in the M2 report (checked 2026-12-07, after the gates)
+
+`probe_direct_2d_theta_2d_times.py`: the default model called directly
+(no vmap) with a 2-D theta and a 2-D times (equal and unequal row counts,
+with and without rewards; control: 2-D theta with 1-D times). All six cases
+raise on the pre-fix code (`_prefix.log`, HEAD `48a8a7e9` Python) and on
+the tip (`_tip.log`): the model declares unbatched output shapes, so JAX
+refuses the per-row results. Only the error text differs in two cases
+(theta 2 rows with times 3 rows now gets the batch-size message). No call
+that worked before fails or changes value. Recorded as OI-154. Code
+unchanged since the gates (records only).
+
 ## Not fixed (recorded)
 
 - OI-152: the daisy-chain handlers keep the old rule (sizes above 1 only);
