@@ -1,0 +1,4 @@
+CELL pybind_invalid_row RAISE XlaRuntimeError: "callback -> RuntimeError: Expected vertex with index 2 (state 2) to have outgoing rate <= 1. Is '1.5'. Are you sure this is a discrete phase-type distribution?" [runcap] exit 0, peak RSS 321 MB, 7s 
+CELL pybind_negative RAISE XlaRuntimeError: 'callback -> RuntimeError: discrete (DPH) reward transform requires non-negative integer rewards; got -1.000000 at index 2' [runcap] exit 0, peak RSS 325 MB, 3s 
+CELL pybind_nan ok [0.285714, 0.204082, 0.145773, 3.5, 21.0] [runcap] exit 0, peak RSS 272 MB, 3s 
+[runcap] exit -9, peak RSS 2229 MB, 179s 

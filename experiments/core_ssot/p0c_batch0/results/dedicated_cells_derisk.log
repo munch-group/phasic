@@ -1,0 +1,19 @@
+worktree /Users/kmt/phasic/.claude/worktrees/p0c-derisk; phasic /Users/kmt/phasic/.claude/worktrees/p0c-derisk/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py
+CELL direct_valid ok [0.285714, 0.204082, 0.145773, 0.104123]
+CELL direct_invalid_row RAISE RuntimeError: "Expected vertex with index 2 (state 2) to have outgoing rate <= 1. Is '1.5'. Are you sure this is a discrete phase-type distribution?"
+CELL direct_negative_reward RAISE RuntimeError: 'Expected a non-negative integer reward for vertex with index 2 (state 2). Is -1.'
+CELL continuous_misuse RAISE RuntimeError: "Expected vertex with index 1 (state 1) to have outgoing rate <= 1. Is '3'. Are you sure this is a discrete phase-type distribution?"
+CELL mv_valid ok [0.285714, 0.204082, 0.145773]
+CELL mv_invalid_row RAISE XlaRuntimeError: "INTERNAL: Expected vertex with index 2 (state 2) to have outgoing rate <= 1. Is '1.5'. Are you sure this is a discrete phase-type distribution?"
+CELL mv_negative RAISE XlaRuntimeError: 'INTERNAL: discrete (DPH) reward transform requires non-negative integer rewards; got -1.000000 at index 2'
+CELL mv_nan RAISE XlaRuntimeError: 'INTERNAL: discrete (DPH) reward transform requires finite non-negative integer rewards no larger than 2147483647; got nan at index 2'
+CELL mv_intmax_plus RAISE XlaRuntimeError: 'INTERNAL: discrete (DPH) reward transform requires finite non-negative integer rewards no larger than 2147483647; got 2147483648.000000 at index 2'
+CELL mv_posinf RAISE XlaRuntimeError: 'INTERNAL: discrete (DPH) reward transform requires finite non-negative integer rewards no larger than 2147483647; got inf at index 2'
+CELL ffi1d_invalid_row RAISE XlaRuntimeError: "INTERNAL: Expected vertex with index 2 (state 2) to have outgoing rate <= 1. Is '1.5'. Are you sure this is a discrete phase-type distribution?"
+CELL ffi1d_negative RAISE XlaRuntimeError: 'INTERNAL: discrete (DPH) reward transform requires non-negative integer rewards; got -1.000000 at index 2'
+CELL ffi1d_nan RAISE XlaRuntimeError: 'INTERNAL: discrete (DPH) reward transform requires finite non-negative integer rewards no larger than 2147483647; got nan at index 2'
+CELL ffi1d_intmax_plus RAISE XlaRuntimeError: 'INTERNAL: discrete (DPH) reward transform requires finite non-negative integer rewards no larger than 2147483647; got 2147483648.000000 at index 2'
+CELL pybind_invalid_row RAISE XlaRuntimeError: "callback -> RuntimeError: Expected vertex with index 2 (state 2) to have outgoing rate <= 1. Is '1.5'. Are you sure this is a discrete phase-type distribution?"
+CELL pybind_negative RAISE XlaRuntimeError: 'callback -> RuntimeError: discrete (DPH) reward transform requires non-negative integer rewards; got -1.000000 at index 2'
+CELL pybind_nan RAISE XlaRuntimeError: 'callback -> RuntimeError: discrete (DPH) reward transform requires finite non-negative integer rewards no larger than 2147483647; got nan at index 2'
+CELL pybind_intmax_plus RAISE XlaRuntimeError: 'callback -> RuntimeError: discrete (DPH) reward transform requires finite non-negative integer rewards no larger than 2147483647; got 2147483648.000000 at index 2'

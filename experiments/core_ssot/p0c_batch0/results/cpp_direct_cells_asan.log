@@ -1,0 +1,8 @@
+== p0c-base (ASan+UBSan)
+CELL cpp_valid ok vertices=3 [exit 0]
+CELL cpp_invalid_row ok vertices=3 [exit 0]
+CELL cpp_negative CRASH exit 250: SUMMARY: AddressSanitizer: calloc-overflow phasic.c:7021 in ptd_graph_dph_reward_transform ==22638==ABORTING  [exit 250] SANITIZER: ==22638==ERROR: AddressSanitizer: calloc parameters overflow: count * size (-1 * 8) cannot be represented in type size_t
+== p0c-derisk (ASan+UBSan)
+CELL cpp_valid ok vertices=3 [exit 0]
+CELL cpp_invalid_row RAISE Expected vertex with index 2 (state 2) to have outgoing rate <= 1. Is '1.5'. Are you sure this is a discrete phase-type distribution? [exit 0]
+CELL cpp_negative RAISE Expected a non-negative integer reward for vertex with index 2 (state 2). Is -1. [exit 0]

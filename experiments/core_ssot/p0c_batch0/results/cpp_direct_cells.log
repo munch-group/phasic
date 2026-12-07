@@ -1,0 +1,8 @@
+== p0c-base
+CELL cpp_valid ok vertices=3
+CELL cpp_invalid_row ok vertices=3
+CELL cpp_negative CRASH exit 245: 
+== p0c-derisk
+CELL cpp_valid ok vertices=3
+CELL cpp_invalid_row RAISE Expected vertex with index 2 (state 2) to have outgoing rate <= 1. Is '1.5'. Are you sure this is a discrete phase-type distribution?
+CELL cpp_negative RAISE Expected a non-negative integer reward for vertex with index 2 (state 2). Is -1.

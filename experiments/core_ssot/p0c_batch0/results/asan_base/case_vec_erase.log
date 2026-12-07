@@ -1,0 +1,69 @@
+=================================================================
+==11452==ERROR: AddressSanitizer: heap-use-after-free on address 0x6070000000a0 at pc 0x000100a7e450 bp 0x00016f394460 sp 0x00016f394458
+READ of size 8 at 0x6070000000a0 thread T0
+    #0 0x000100a7e44c in phasic::Graph::operator=(phasic::Graph const&) phasiccpp.h:1868
+    #1 0x000100a706a8 in phasic::Vertex::operator=(phasic::Vertex const&) phasiccpp.h:2010
+    #2 0x000100aaa5e0 in std::__1::pair<phasic::Vertex*, phasic::Vertex*> std::__1::__move_impl<std::__1::_ClassicAlgPolicy>::operator()[abi:nqe220106]<phasic::Vertex*, phasic::Vertex*, phasic::Vertex*>(phasic::Vertex*, phasic::Vertex*, phasic::Vertex*) const move.h:46
+    #3 0x000100aa9ff4 in std::__1::pair<phasic::Vertex*, phasic::Vertex*> std::__1::__copy_move_unwrap_iters[abi:nqe220106]<std::__1::__move_impl<std::__1::_ClassicAlgPolicy>, phasic::Vertex*, phasic::Vertex*, phasic::Vertex*, 0>(phasic::Vertex*, phasic::Vertex*, phasic::Vertex*) copy_move_common.h:94
+    #4 0x000100aa9dc0 in std::__1::pair<phasic::Vertex*, phasic::Vertex*> std::__1::__move[abi:nqe220106]<std::__1::_ClassicAlgPolicy, phasic::Vertex*, phasic::Vertex*, phasic::Vertex*>(phasic::Vertex*, phasic::Vertex*, phasic::Vertex*) move.h:111
+    #5 0x000100aa9434 in phasic::Vertex* std::__1::move[abi:nqe220106]<phasic::Vertex*, phasic::Vertex*>(phasic::Vertex*, phasic::Vertex*, phasic::Vertex*) move.h:121
+    #6 0x000100aa2300 in std::__1::vector<phasic::Vertex, std::__1::allocator<phasic::Vertex>>::erase[abi:nqe220106](std::__1::__wrap_iter<phasic::Vertex const*>) vector.h:1164
+    #7 0x000100a6e868 in vec_erase() cpp_api_cases.cpp:116
+    #8 0x000100a68f2c in main cpp_api_cases.cpp:147
+    #9 0x00018a038d78 in start+0x19f8 (dyld:arm64e+0x31d78)
+
+0x6070000000a0 is located 16 bytes inside of 80-byte region [0x607000000090,0x6070000000e0)
+freed by thread T0 here:
+    #0 0x0001018cd368 in free+0x7c (libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41368)
+    #1 0x000100a7e300 in phasic::Graph::operator=(phasic::Graph const&) phasiccpp.h:1862
+    #2 0x000100a706a8 in phasic::Vertex::operator=(phasic::Vertex const&) phasiccpp.h:2010
+    #3 0x000100aaa5e0 in std::__1::pair<phasic::Vertex*, phasic::Vertex*> std::__1::__move_impl<std::__1::_ClassicAlgPolicy>::operator()[abi:nqe220106]<phasic::Vertex*, phasic::Vertex*, phasic::Vertex*>(phasic::Vertex*, phasic::Vertex*, phasic::Vertex*) const move.h:46
+    #4 0x000100aa9ff4 in std::__1::pair<phasic::Vertex*, phasic::Vertex*> std::__1::__copy_move_unwrap_iters[abi:nqe220106]<std::__1::__move_impl<std::__1::_ClassicAlgPolicy>, phasic::Vertex*, phasic::Vertex*, phasic::Vertex*, 0>(phasic::Vertex*, phasic::Vertex*, phasic::Vertex*) copy_move_common.h:94
+    #5 0x000100aa9dc0 in std::__1::pair<phasic::Vertex*, phasic::Vertex*> std::__1::__move[abi:nqe220106]<std::__1::_ClassicAlgPolicy, phasic::Vertex*, phasic::Vertex*, phasic::Vertex*>(phasic::Vertex*, phasic::Vertex*, phasic::Vertex*) move.h:111
+    #6 0x000100aa9434 in phasic::Vertex* std::__1::move[abi:nqe220106]<phasic::Vertex*, phasic::Vertex*>(phasic::Vertex*, phasic::Vertex*, phasic::Vertex*) move.h:121
+    #7 0x000100aa2300 in std::__1::vector<phasic::Vertex, std::__1::allocator<phasic::Vertex>>::erase[abi:nqe220106](std::__1::__wrap_iter<phasic::Vertex const*>) vector.h:1164
+    #8 0x000100a6e868 in vec_erase() cpp_api_cases.cpp:116
+    #9 0x000100a68f2c in main cpp_api_cases.cpp:147
+    #10 0x00018a038d78 in start+0x19f8 (dyld:arm64e+0x31d78)
+
+previously allocated by thread T0 here:
+    #0 0x0001018cd274 in malloc+0x78 (libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)
+    #1 0x000100a720e8 in phasic::Graph::Graph(unsigned long) phasiccpp.h:304
+    #2 0x000100a7020c in phasic::Graph::Graph(unsigned long) phasiccpp.h:303
+    #3 0x000100a6e560 in vec_erase() cpp_api_cases.cpp:112
+    #4 0x000100a68f2c in main cpp_api_cases.cpp:147
+    #5 0x00018a038d78 in start+0x19f8 (dyld:arm64e+0x31d78)
+
+SUMMARY: AddressSanitizer: heap-use-after-free phasiccpp.h:1868 in phasic::Graph::operator=(phasic::Graph const&)
+Shadow bytes around the buggy address:
+  0x606ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x606ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x606fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x606fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x607000000000: fa fa fa fa 00 00 00 00 00 00 00 00 00 fa fa fa
+=>0x607000000080: fa fa fd fd[fd]fd fd fd fd fd fd fd fa fa fa fa
+  0x607000000100: 00 00 00 00 00 00 00 00 00 00 fa fa fa fa fa fa
+  0x607000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x607000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x607000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x607000000300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==11452==ABORTING

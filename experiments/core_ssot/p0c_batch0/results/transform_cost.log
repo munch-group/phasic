@@ -1,0 +1,14 @@
+== p0c-base
+N=60001 edges~96014 build 0.3s transform median 197.0 ms (min 172.3, max 210.7) -> 59940 vertices
+[runcap] exit 0, peak RSS 453 MB, 4s
+== p0c-derisk
+N=60001 edges~96014 build 0.3s transform median 191.3 ms (min 169.0, max 209.2) -> 59940 vertices
+[runcap] exit 0, peak RSS 580 MB, 4s
+== p0c-base
+N=60001 edges~96014 build 0.3s transform median 227.4 ms (min 170.6, max 255.0) -> 59940 vertices
+== p0c-derisk
+N=60001 edges~96014 build 0.3s transform median 235.9 ms (min 177.8, max 270.5) -> 59940 vertices
+== p0c-base
+N=60001 edges~96014 build 0.3s transform median 232.7 ms (min 186.0, max 284.2) -> 59940 vertices
+== p0c-derisk
+N=60001 edges~96014 build 0.2s transform median 226.6 ms (min 167.2, max 269.2) -> 59940 vertices

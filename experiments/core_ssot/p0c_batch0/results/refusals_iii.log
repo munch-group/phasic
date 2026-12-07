@@ -1,0 +1,36 @@
+== p0c-base
+joint n=2 fresh was_dph=True rewards=all0: OK V=3
+joint n=2 fresh was_dph=True rewards=all1: RAISED RuntimeError: Expected vertex with index 1 (state 2 0 0 0) to have outgoing rate <= 1. Is '3'. Are you sure this is a discrete phase-type distribution? 
+joint n=2 updated rewards=all0: OK V=3
+joint n=2 updated rewards=all1: OK V=10
+joint n=3 fresh was_dph=True rewards=all0: OK V=3
+joint n=3 fresh was_dph=True rewards=all1: RAISED RuntimeError: Expected vertex with index 1 (state 3 0 0 0 0 0) to have outgoing rate <= 1. Is '6'. Are you sure this is a discrete phase-type distribution? 
+joint n=3 updated rewards=all0: OK V=3
+joint n=3 updated rewards=all1: OK V=25
+joint n=4 fresh was_dph=True rewards=all0: OK V=3
+joint n=4 fresh was_dph=True rewards=all1: RAISED RuntimeError: Expected vertex with index 1 (state 4 0 0 0 0 0 0 0) to have outgoing rate <= 1. Is '10'. Are you sure this is a discrete phase-type distribution? 
+joint n=4 updated rewards=all0: OK V=3
+joint n=4 updated rewards=all1: OK V=79
+discretize(0.3) was_dph=True rewards=all0: OK V=2
+discretize(0.3) was_dph=True rewards=all1: OK V=10
+native_dph valid rewards=all0: OK V=2
+native_dph valid rewards=all1: OK V=4
+[runcap] exit 0, peak RSS 368 MB, 4s
+== p0c-derisk
+joint n=2 fresh was_dph=True rewards=all0: OK V=3
+joint n=2 fresh was_dph=True rewards=all1: RAISED RuntimeError: Expected vertex with index 1 (state 2 0 0 0) to have outgoing rate <= 1. Is '3'. Are you sure this is a discrete phase-type distribution? 
+joint n=2 updated rewards=all0: OK V=3
+joint n=2 updated rewards=all1: OK V=10
+joint n=3 fresh was_dph=True rewards=all0: OK V=3
+joint n=3 fresh was_dph=True rewards=all1: RAISED RuntimeError: Expected vertex with index 1 (state 3 0 0 0 0 0) to have outgoing rate <= 1. Is '6'. Are you sure this is a discrete phase-type distribution? 
+joint n=3 updated rewards=all0: OK V=3
+joint n=3 updated rewards=all1: OK V=25
+joint n=4 fresh was_dph=True rewards=all0: OK V=3
+joint n=4 fresh was_dph=True rewards=all1: RAISED RuntimeError: Expected vertex with index 1 (state 4 0 0 0 0 0 0 0) to have outgoing rate <= 1. Is '10'. Are you sure this is a discrete phase-type distribution? 
+joint n=4 updated rewards=all0: OK V=3
+joint n=4 updated rewards=all1: OK V=79
+discretize(0.3) was_dph=True rewards=all0: OK V=2
+discretize(0.3) was_dph=True rewards=all1: OK V=10
+native_dph valid rewards=all0: OK V=2
+native_dph valid rewards=all1: OK V=4
+[runcap] exit 0, peak RSS 372 MB, 3s
