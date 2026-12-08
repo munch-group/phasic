@@ -558,7 +558,10 @@ Decided by the user, 2026-12-07:
   box can write (Batch 0 step 2), never by running git in the walled
   clone (§4.5 item 5). The push clone fetches from the walled clone with
   `file://`, which uses `git-upload-pack`; git documents it as avoiding
-  the served repository's dangerous configuration and hooks. CI runs that need a manual start
+  the served repository's dangerous configuration and hooks. If walls gains
+  read-only protected paths (`plans-and-findings/walls-protected-paths-proposal.md`:
+  `.git/config`, `.git/hooks`, `.claude` settings, editor settings,
+  `.envrc`), the push clone becomes optional once that is tested. CI runs that need a manual start
   (`native-tests.yml` modes rerun, derisk, sweep) are started by the user;
   the session gives the `gh workflow run` command. Reason: jobs can change
   what the session runs (§4.5), and a token with push rights could push a
