@@ -1,7 +1,8 @@
 # Developing phasic on a SLURM cluster: gates, scale tier, session, walltime plugin, migration
 
-Plan v2.1, 2026-12-07 (decisions D-11, D-12 added 2026-12-08), branch `plan/cluster-gate` (from master `dc53eebe`,
-phase 0c merged). v1 was written before the security model and before walls
+Plan v2.2, 2026-12-08 (v2.1 of 2026-12-07 plus decisions D-11, D-12 and
+D-13: no GitHub credential in any box), branch `plan/cluster-gate` (from
+master `dc53eebe`, phase 0c merged). v1 was written before the security model and before walls
 gained Slurm access; v2 rebuilt the plan on the user's answers and
 decisions of 2026-12-07 (§4, §5); v2.1 folds in the findings of one Opus
 review (§11).
@@ -35,13 +36,15 @@ Labels used below:
 > prerequisites are open. Real jobs in Batch 0 only with my go-ahead. Never
 > try to change walls' configuration from inside a box. Every heavy run has
 > a memory limit (runcap inside the job, `--mem` on the job). Never push
-> any branch unless I say so for that push, and never master; never take
+> any branch unless I say so for that push, and never master (there is no
+> GitHub credential in your box: you fetch anonymously, I push); never take
 > destructive GitHub actions; merge only on my word, with
 > --no-ff. Plans and findings go in plans-and-findings/. Never edit
 > notebooks.
 
 State snapshot at v2: master `dc53eebe` (phase 0c merged, not pushed; the
-user pushes). Plan branch `plan/cluster-gate`, not pushed. Last gates on
+user pushes). Plan branch `plan/cluster-gate`, pushed on the user's word
+up to `53c54159`; later commits are local. Last gates on
 phase 0c: local macOS `.gate_p0c_b4` and base `.gate_p0c_base`
 (`d13ec650`); Linux CI base run 47556603186, tip run 47786844402. Nothing
 from this plan is built. Facts in §2 were read on `dc53eebe` unless noted.
@@ -346,7 +349,8 @@ which this plan neither uses nor changes.
   tools then needs no copy of them, and both sides of a gate use the same
   tools.
 - Claude Code's files (install, subscription login, global `CLAUDE.md`,
-  the auto-memory, the plugin, `gh`'s login) live in `~/.walls/home`.
+  the auto-memory, the plugin) live in `~/.walls/home`. No GitHub
+  credential is kept there or anywhere else in a box (D-13).
 
 ### 4.2 The session
 
@@ -474,23 +478,39 @@ The user starts it in tmux on the login node:
 1. **Every job is walled.** It can write only where the session can: the
    clone and the box home.
 2. **Credentials are visible to every box.** `~/.walls/home` holds the
-   Claude Code login and `gh`'s token, and every job's box can read them.
-   - GitHub: a fine-grained token limited to the phasic repository (Q8),
-     created by the user. A fine-grained token cannot be limited by
-     branch, so "never push master" stays a rule of conduct, not a
-     technical limit.
+   Claude Code login, and every job's box can read it.
    - Only phasic's own code and tests run in boxes; that code includes
      third-party packages (conda, pip build dependencies), which can read
      the same files.
+   - **Jobs can change what the session runs.** A job's box reuses the
+     session box's Apptainer command (walls broker.py:1188, template from
+     :1313), which mounts the box home read-write (launch.py:393), and the
+     clone is read-write too. So code in a job can change programs and
+     settings in the box home (`~/.local/bin`, Claude Code's settings and
+     hooks, `~/.gitconfig`) and files in the clone (git hooks, scripts)
+     that the session runs later. Keeping a credential out of job boxes
+     therefore does not keep it from a job that targets it.
+   - **No GitHub credential in any box (D-13).** For that reason the
+     session has no GitHub login: it fetches the public repository
+     anonymously over https, and the user pushes from the host. A
+     per-folder token feature for walls was drafted
+     (`plans-and-findings/walls-github-token-proposal.md`) and is not
+     needed for now.
 3. **No secrets in the session's environment:** walls stores job
-   environments in plain text for 14 days (§2.8). `gh` keeps its token in
-   its own file.
+   environments in plain text for 14 days (§2.8).
 4. **Mounts are fixed when the session starts,** so a mount added later
    needs a new session.
 5. **Files the session writes in the clone** (git hooks, scripts, pixi
    tasks) run with the user's full rights if the user runs them on the host
    (walls README). The user's practice of reviewing diffs before host use
    applies.
+   - **This includes git itself.** The clone's `.git/config` and hooks
+     can be written by the session and by every job, and git runs the
+     commands they name (git(1), section SECURITY: "it is not safe to run
+     Git commands in a .git directory ... when that .git directory itself
+     comes from an untrusted source"). Once a session has used the clone,
+     the user runs no git command in it on the host, not even
+     `git status`. Pushes go through a separate push clone (D-13).
 
 ## 5. Decisions
 
@@ -501,8 +521,13 @@ Decided by the user, 2026-12-07:
   exists only on macOS, for example
   `tests/pytest/test_thread_local_teardown.py`, which is reliable only on
   macOS/libc++.
-- **D-3 (a):** GitHub CI stays for merges and pushes, as an independent
-  Linux record; the cluster gate is used for batch gates.
+- **D-3 (a), revised 2026-12-08 with D-13:** the cluster gate is used for
+  batch gates and, with the macOS run (D-2), as the check before a merge.
+  GitHub CI runs when the user pushes master, as an independent Linux
+  record on a clean checkout, after the merge; a failure found there is
+  fixed on a new branch. When the user wants a CI run before a merge, the
+  user pushes a `stage*` branch (`native-tests.yml` runs on those). No
+  branch is pushed only to get a test run.
 - **D-4 (a):** typical-size scale tests that fit the gate window (about
   20 min) are part of the gate and block a merge; larger ones do not.
 - **D-5 (a), public:** the plugin gets its own PUBLIC GitHub repository,
@@ -521,14 +546,28 @@ Decided by the user, 2026-12-07:
 - **D-11 (a)** (2026-12-08): the plugin is developed and tested on the Mac,
   in a folder the user names; the user creates the public repository and
   pushes `main` (the assistant never pushes main); later fixes also go
-  through the Mac. No second token in the box home.
+  through the Mac. No GitHub credential in the box home (D-13).
 - **D-12 (smaller)** (2026-12-08): until Batch 3, the walls limits are 16
   live jobs, 8 CPUs and 64 GB per job, and 2 h. After calibration they are
   raised to the calibrated values (D-10), which takes a new session.
+- **D-13** (2026-12-08): no GitHub credential in any box; it replaces the
+  answer to Q8. The repository is public, so the session fetches
+  anonymously over https. The assistant pushes nothing unless the user
+  says so for that push, and the user pushes from the host (outside any
+  box) with their own credentials, through a separate push clone that no
+  box can write (Batch 0 step 2), never by running git in the walled
+  clone (§4.5 item 5). The push clone fetches from the walled clone with
+  `file://`, which uses `git-upload-pack`; git documents it as avoiding
+  the served repository's dangerous configuration and hooks. CI runs that need a manual start
+  (`native-tests.yml` modes rerun, derisk, sweep) are started by the user;
+  the session gives the `gh workflow run` command. Reason: jobs can change
+  what the session runs (§4.5), and a token with push rights could push a
+  `v*` tag, which starts the PyPI and conda release workflows.
 
 Answers, 2026-12-07:
 - **Q7:** the Claude subscription login.
 - **Q8:** a fine-grained GitHub token limited to the phasic repository.
+  Superseded 2026-12-08 by D-13 (no GitHub credential in boxes).
 - **Q9:** no managed Claude Code settings on the cluster.
 - **Q5** (`SLURM_JOB_END_TIME` under `srun`) and **Q6** (distribution,
   glibc, compilers): checked in Batch 0.
@@ -562,17 +601,40 @@ The user does these on the host:
    on the user's word (2026-12-08), so the plan is on GitHub too. The
    assistant pushes nothing unless the user says so for that push.
    Add `**/.claude/worktrees/` and `.gate_*` to the clone's
-   `.git/info/exclude`.
+   `.git/info/exclude`. The box has no SSH keys and no GitHub login
+   (D-13), so the clone's remote must be https (before the first session):
+   `git remote set-url origin https://github.com/munch-group/phasic.git`.
+   Then the push clone (D-13), once, outside the walled folder:
+   `git clone git@github.com:munch-group/phasic.git ~/phasic-push` and
+   `git -C ~/phasic-push checkout --detach` (no branch checked out, so
+   any branch, master included, can be fetched into). To push a branch B
+   that the session names, with its commit:
+
+       cd ~/phasic-push
+       git fetch origin
+       git fetch file:///home/kmt/phasic B:B
+       git log -1 B                    (the commit the session named)
+       git log -p origin/master..B     (the changes, if wanted)
+       git push origin B
+
+   Every command runs the push clone's own configuration only. A fetch
+   that is not a fast-forward is refused; that means history was
+   rewritten, which the session never does, and is a reason to stop.
 3. Apply the §4.3 settings.
-4. Start a first session (§4.2). Log in with the subscription (Q7). Install
-   `gh` in the box home, log it in with the fine-grained token (Q8), and
-   check `gh workflow run` on a non-master branch.
+4. Start a first session (§4.2). Log in with the subscription (Q7). No
+   GitHub login (D-13).
 
 The session moves the Mac's Claude files over (§9), then de-risks, one job
 at a time:
 - (a) the interactive session itself, under tmux;
 - (b) the Anthropic API and GitHub reachable from the box, adding proxy
-  variables to `shell.env_pass` if needed;
+  variables to `shell.env_pass` if needed. For GitHub, without a login:
+  `git fetch` over https; reading a CI run's status through
+  `api.github.com` (`gh` needs a login, so `curl`); whether a run's job
+  logs can be read without a login; and whether the anonymous limit of 60
+  API requests an hour, counted per address and so possibly shared with
+  other cluster users, is enough. If logs need a login, the user reads
+  them, or decides on a read-only token (Contents and Actions read);
 - (c) Q5: whether `srun` sets `SLURM_JOB_END_TIME`, and whether
   `squeue -h -j <id> -o %e` works through the broker;
 - (d) the size and device of `/tmp` on compute nodes (D-9);
@@ -633,8 +695,10 @@ loads in the session.
    - (i) a serial cluster run (one job) and the sharded cluster run give
      identical outcomes, twice, which also checks that jobs do not share
      state;
-   - (ii) the sharded run matches the GitHub Linux CI run, or every
-     difference is explained in the findings.
+   - (ii) the sharded run matches a GitHub Linux CI run on the same
+     commit, or every difference is explained in the findings. An
+     existing run is used, such as the one GitHub starts when the user
+     pushes master; no branch is pushed for it (D-3, D-13).
 
 ### Batch 3: calibration
 
@@ -804,8 +868,8 @@ durations.
      so it stays local), and the user copies it to the cluster.
    - Notes that name Mac paths are corrected there.
    - The index (`MEMORY.md`) loads at the next session start.
-5. **GitHub:** `gh` in the box home, logged in with the fine-grained token
-   (Q8).
+5. **GitHub:** no login in the box (D-13). The clone fetches anonymously
+   over https; the user pushes from the host (Batch 0 step 2).
 6. **The plugin:** in the session, run
    `claude plugin marketplace add <public repo>` and
    `claude plugin install slurm-walltime@<marketplace>` (user scope). Then
@@ -816,7 +880,7 @@ durations.
 7. **Verification checklist,** recorded in the findings:
    - install-dev OK;
    - one test file passes in a job;
-   - `gh` works;
+   - `git fetch` works in the box without a login;
    - the memory index is present;
    - the plugin's hooks fire;
    - `slurm-timeleft` agrees with `squeue`.

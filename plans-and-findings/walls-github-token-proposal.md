@@ -1,5 +1,21 @@
 # GitHub access from walls boxes: requirements and a proposed walls feature
 
+**Status 2026-12-08: not needed for now.** The cluster plan keeps no GitHub
+credential in any box (decision D-13 in
+`plans-and-findings/cluster-dev-environment-plan.md`): the session fetches
+the public repository anonymously and the user pushes from the host. Two
+findings after this proposal was written led there, and they also weaken
+the feature below:
+- Job boxes can write the box home and the walled folder (a job box reuses
+  the session box's Apptainer command, walls broker.py:1188 and :1313,
+  with the read-write box home mount, launch.py:393). Code in a job can
+  therefore change programs, hooks and scripts that the session runs
+  later, so keeping the token out of job boxes (§4) does not keep it from
+  a job that targets it.
+- A token with Contents write can push a `v*` tag, which starts phasic's
+  PyPI and conda release workflows; they have no approval step.
+Kept for reference, in case GitHub access from boxes is wanted later.
+
 Proposal, 2026-12-08, written for the user (walls author). It describes what
 a Claude session in a walls box needs to work with GitHub, why the
 straightforward setup is unsafe once more than one project uses walls, and a
