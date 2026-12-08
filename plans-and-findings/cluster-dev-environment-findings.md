@@ -90,3 +90,12 @@ walls package for a limits command; the wording of the push rule
 and commit, the user runs `walls push`). After the rule is settled, the
 plan's push-clone text (Batch 0 step 2, D-13) changes to `~/.walls/push`
 and `walls push`.
+
+### New session after the image change (2026-12-08, job 12098758, cn-1090)
+
+The box still does not run Ubuntu 24.04: `/etc/os-release` says "Ubuntu
+Tenacious T-Rex (development branch)", glibc 2.44 (24.04 has 2.39). Compared
+with the first session's box (26.04.1, glibc 2.43): `cc`/`gcc`, `curl` and
+`jq` are now MISSING; `git` now resolves to `~/.pixi/bin/git`; `perl`, `ps`
+present; `python3` still from walls' environment. Proxy variables present.
+Open until the user checks which image this folder's boxes use.
