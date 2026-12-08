@@ -108,3 +108,15 @@ Open until the user checks which image this folder's boxes use.
   The 27.04 image has neither, so `pixi run install-dev` (item e) and every
   test that JIT-compiles will fail in a box until a compiler is available.
   `curl` and `jq` are also gone (GitHub status reads can use python3).
+
+### Session on the devcontainer image (2026-12-08, job 12100430, cn-1041)
+
+User switched the image to `mcr.microsoft.com/devcontainers/universal:linux`
+(tag pinning still to be decided; `:linux` floats). Session box: Ubuntu
+24.04.5 LTS, glibc 2.39; `cc`/`gcc`/`g++` 13.3.0 at `/usr/bin`, `make`,
+`perl`, `ps`, `git` (`/usr/local/bin`), `jq`, `curl`, `conda` (`/opt/conda`).
+`python3` now resolves to the image's `/home/codespace/.python/current/bin`,
+ahead of walls' environment; the image puts about 30 folders (dotnet, nvm,
+java, ruby, go, conda, ...) on PATH before `/usr/bin`. Job scripts must put
+the worktree's pixi environment first (plan §4.4). The compiler gap
+(previous section) is closed in the session box; probe 1 checks job boxes.
