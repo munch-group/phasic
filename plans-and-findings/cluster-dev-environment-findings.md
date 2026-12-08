@@ -120,3 +120,37 @@ ahead of walls' environment; the image puts about 30 folders (dotnet, nvm,
 java, ruby, go, conda, ...) on PATH before `/usr/bin`. Job scripts must put
 the worktree's pixi environment first (plan §4.4). The compiler gap
 (previous section) is closed in the session box; probe 1 checks job boxes.
+
+### Probe 1 (job 12102517, 2026-12-08): the job box
+
+`sbatch --wait --account=xy-drive --time=00:05:00 --cpus-per-task=1
+--mem=1G --export=NONE --wrap 'sh .jobs/batch0/probe_env.sh'`; output
+`.jobs/batch0/probe_env-12102517.out`. COMPLETED, 2 s elapsed, queue wait
+54 s (submitted 15:48:12, started 15:49:06 local), partition `short`, node
+cn-1094.
+
+- **Same image as the session:** Ubuntu 24.04.5, glibc 2.39, `cc`/`g++`
+  13.3.0, `make`, `cmake` (`/usr/bin`), `jq`, `curl`, `git`, `perl`, `ps`;
+  `python3` is the image's (`/home/codespace/.python/current/bin`). PATH
+  is the image's long PATH plus the walls/pixi folders, as in the session.
+- **(c), job side:** `SLURM_JOB_END_TIME` and `SLURM_JOB_START_TIME` are
+  set (end = start + 300 s, the `--time`). Also present: job id, name,
+  account, partition, node list, `SLURM_CPUS_PER_TASK=1`,
+  `SLURM_CPUS_ON_NODE=1`, `SLURM_MEM_PER_NODE=1024`, `SLURM_SUBMIT_DIR`,
+  `SLURM_SUBMIT_HOST` (the session's node), cluster name.
+- **`--export=NONE` works as intended:** no proxy variables and nothing
+  else from the session reach the job. `HOME=/home/kmt` (the box home),
+  `TMPDIR=/tmp`, `LANG=C.UTF-8`. A job that needs the network must set the
+  proxy itself.
+- **(d), D-9: `/tmp` is node-local NVMe,** `/dev/nvme0n1p1`, xfs with
+  project quotas, 5.9 TB (5.6 TB free), mounted from a per-job folder
+  (`/12102517/walls-work/tmp`). `/scratch` is not mounted in the box and
+  is not needed. **D-9 is not needed.** Whether the project quota caps a
+  job's `/tmp` below the disk size is not known.
+- **CPUs:** `nproc` = 1 (affinity follows `--cpus-per-task`); the node has
+  192. No cgroup memory files in the box; `ulimit -v` unlimited, so the
+  memory cap inside a job is runcap's (plus Slurm's cgroup outside).
+- The clone is visible at its path, HEAD `dc98e160`.
+- The clone already has `.pixi/envs/default` (1.9 GB, Python 3.13.13,
+  created 2026-12-08 07:59, before this session) without phasic
+  installed. The box home's rattler cache is nearly empty (3 KB).
