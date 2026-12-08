@@ -99,3 +99,12 @@ with the first session's box (26.04.1, glibc 2.43): `cc`/`gcc`, `curl` and
 `jq` are now MISSING; `git` now resolves to `~/.pixi/bin/git`; `perl`, `ps`
 present; `python3` still from walls' environment. Proxy variables present.
 Open until the user checks which image this folder's boxes use.
+- User, same day: Ubuntu 27.04 is the intended image. Recorded as the
+  pin for now.
+- **Consequence (read from source on `599b83e4`):** the pixi environment
+  provides no C/C++ compiler (`pyproject.toml:123-172`: cmake, pybind11,
+  mpfr, gmp, pkg-config, but no `c-compiler`/`cxx-compiler`), and the
+  runtime JIT looks up `cc` and `g++` on PATH (`src/phasic/__init__.py:719-723`).
+  The 27.04 image has neither, so `pixi run install-dev` (item e) and every
+  test that JIT-compiles will fail in a box until a compiler is available.
+  `curl` and `jq` are also gone (GitHub status reads can use python3).
