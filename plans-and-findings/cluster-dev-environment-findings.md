@@ -187,3 +187,28 @@ Not yet shown:
   although the pixi environment has its own copies. If that is also what
   happens at runtime, the build's behaviour depends on the image's MPFR.
   Probe 3 reads `/proc/self/maps` to see what really loads.
+
+### Probe 3 (job 12123952, 2026-12-08): loading the build in a fresh job
+
+1 CPU, 4 GB, 10 min; queue wait 3 s; cn-1041; COMPLETED in 40 s.
+
+- **(e) settled: the FFI path is built.** `get_compute_pmf_ffi_capsule`
+  exists and `model_memory_info()` reports `ffi_available: True`. jax
+  0.7.2, x64 on. `OMP_NUM_THREADS=1` (from `SLURM_CPUS_PER_TASK`).
+- **Libraries at runtime come from the pixi environment,** not the image:
+  libmpfr 6.2.2, libgmp 10.5.0, libgomp, libstdc++ all from
+  `.pixi/envs/default/lib`. The session's `ldd` (image libraries) was
+  misleading: the environment's python supplies the search path. So the
+  build does not depend on the image's MPFR at runtime.
+- A 2-state graph's expectation is 0.5, equal to the closed form.
+- **(f) import times, on the network file system:** `import jax` 0.68 s,
+  then 0.52 s; `import phasic` (first in the job) **34.1 s**; the next
+  process importing phasic plus jax and building the graph took 3 s in
+  all (runcap: peak RSS 256 MB). So the first phasic import in a job
+  costs about 30 s once, and later processes in the same job do not.
+  Cause not identified (cold NFS reads of the environment, or one-time
+  work at first import). With one pytest process per test file, only the
+  first file of a shard should pay it; Batch 3 measures it per shard.
+- **Unrelated, pre-existing:** `phasic.__version__` says `0.20.0`
+  (`src/phasic/__init__.py:465`) while the package is 0.32.2
+  (`pyproject.toml:16`).
