@@ -77,3 +77,16 @@ queue wait for an 8-hour, 2-CPU request on account xy-drive.
   -J claude-session --pty walls --slurm -- claude`, from bash in tmux on
   the login node. Matches plan §4.2.
 - The clone stays in the user's home for now (not project space).
+- Later the same day the user updated the image to match the pin and
+  restarted the session in the new container. The next session re-checks
+  `/etc/os-release` and glibc in its box before probe 1.
+
+### State at the session change (2026-12-08)
+
+Waiting on the user: go-ahead for probe 1 (`.jobs/batch0/probe_env.sh`,
+1 CPU, 1 GB, 5 min, `--export=NONE`); permission to read the installed
+walls package for a limits command; the wording of the push rule
+(proposed: the assistant never pushes and never runs gh; it names branch
+and commit, the user runs `walls push`). After the rule is settled, the
+plan's push-clone text (Batch 0 step 2, D-13) changes to `~/.walls/push`
+and `walls push`.
