@@ -35,7 +35,8 @@ Labels used below:
 > prerequisites are open. Real jobs in Batch 0 only with my go-ahead. Never
 > try to change walls' configuration from inside a box. Every heavy run has
 > a memory limit (runcap inside the job, `--mem` on the job). Never push
-> master; never take destructive GitHub actions; merge only on my word, with
+> any branch unless I say so for that push, and never master; never take
+> destructive GitHub actions; merge only on my word, with
 > --no-ff. Plans and findings go in plans-and-findings/. Never edit
 > notebooks.
 
@@ -557,8 +558,9 @@ The user does these on the host:
    clone, then run `srun -A xy-drive ... walls setup` on a compute node.
 2. Push master (`dc53eebe` and earlier), then clone the repository into
    project space (not under `/opt`, `/srv` or `/tmp`, §2.8). This is the
-   user's call; a git bundle is the fallback. The assistant pushes
-   `plan/cluster-gate` (a non-master branch), so the plan is on GitHub too.
+   user's call; a git bundle is the fallback. `plan/cluster-gate` was pushed
+   on the user's word (2026-12-08), so the plan is on GitHub too. The
+   assistant pushes nothing unless the user says so for that push.
    Add `**/.claude/worktrees/` and `.gate_*` to the clone's
    `.git/info/exclude`.
 3. Apply the §4.3 settings.
