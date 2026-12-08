@@ -243,3 +243,28 @@ Output `.gate_b0_probe4` (provenance: `dc98e160`, clean tree, compilers
 - Queue waits seen: session 2 s (2 CPUs, 16 GB, 8 h); jobs 54 s, 3 s,
   3 s, 3 s (1-4 CPUs, 1-8 GB, 5-45 min). The 1-day and 7-day session
   waits are not measured.
+
+### Probe 5 (array 12123988, 2026-12-08): concurrent pytest in one tree
+
+`--array=1-4`, each task 1 CPU, 4 GB, 15 min, running
+`test_likelihood_correctness.py` through `run_suite.sh` with `pixi run`
+in the same tree (`/home/kmt/phasic`), each into its own output folder
+(`.gate_b0_probe5/taskN`), §4.4 environment.
+
+- **(g) settled:** all four tasks started at 20:27:42 UTC (cn-1041 and
+  three on cn-1110) and overlapped; all passed (9 passed, 2 xfailed each,
+  peak RSS ~490 MB, 14-22 s per task). No pixi install, solve or lock
+  messages; `git status` of the tree unchanged afterwards. Concurrent
+  `pixi run` in one worktree needs no extra option.
+- The ~30 s first-import cost of probe 3 did not recur here (tasks of
+  14-22 s in all), so it was most likely a cold-cache effect after the
+  build, not a per-job cost.
+
+## Batch 0 gate (2026-12-08)
+
+- (a)-(h) and (j) recorded above. (i) recorded for short requests only
+  (waits 2-54 s); the 1-day and 7-day session waits are not measured.
+  (k) partly: session peaks under 1 GB over sessions up to 3.5 h.
+- A test file passes in a job: yes (probes 4 and 5).
+- The memory index loads in the session: yes (MEMORY.md is loaded at
+  session start, with the corrected notes).
