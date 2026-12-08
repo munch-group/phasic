@@ -58,3 +58,22 @@ queue wait for an 8-hour, 2-CPU request on account xy-drive.
 - (k) The box sees no cgroup memory files, so the session's peak memory
   must come from `sacct` (MaxRSS) after the job or from sampling `ps`.
 - (i) First data point: 2 s wait for 2 CPUs, 16 GB, 8 h.
+
+### User answers, 2026-12-08
+
+- `walls setup` has been run.
+- The push clone is not `~/phasic-push` (plan §6 Batch 0 step 2): walls
+  keeps it under `~/.walls/push` and the user pushes with `walls push`
+  from the host. `~/.walls/push` is outside the box home
+  (`~/.walls/home`), so no box can write it.
+- §4.3 limits: the user would like them readable from inside a box;
+  today they are not (plan §2.8).
+- Image named by the user: `docker://ubuntu:24.04`. **Discrepancy:** the
+  session box reports Ubuntu 26.04.1 LTS with glibc 2.43, not 24.04
+  (glibc 2.39). Either the pin has not reached this folder's boxes, or
+  another image is in use. Open until the user checks; probe 1 records
+  what a job box runs.
+- The session: `srun -A xy-drive -t 0-08:00:00 -c 2 --mem-per-cpu 8g
+  -J claude-session --pty walls --slurm -- claude`, from bash in tmux on
+  the login node. Matches plan §4.2.
+- The clone stays in the user's home for now (not project space).
