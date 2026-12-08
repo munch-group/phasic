@@ -154,3 +154,13 @@ cn-1094.
 - The clone already has `.pixi/envs/default` (1.9 GB, Python 3.13.13,
   created 2026-12-08 07:59, before this session) without phasic
   installed. The box home's rattler cache is nearly empty (3 KB).
+
+### Probe 2, first attempt (2026-12-08): refused by walls, no job created
+
+`sbatch --cpus-per-task=4 --mem=8G --time=00:45:00 ...` was refused by the
+broker: "the job asks for 4 CPUs, over the limit for jobs from a box
+(slurm.max_cpus = 1)". So this folder's limits are not the §4.3 / D-12
+values (8 CPUs, 64 GB, 2 h, 16 jobs); `max_cpus` is 1, the others are
+unknown (1 GB and 5 min passed in probe 1). The refusal names the
+setting, as plan §2.8 says. Not retried: the limits are the user's to set
+on the host, and a change takes effect only in a new session.
