@@ -1,0 +1,60 @@
+# Cluster development environment: findings
+
+Records for `plans-and-findings/cluster-dev-environment-plan.md` (v2.2).
+Everything below was observed by the assistant from inside the session's
+walls box unless marked "user". No job had been submitted at this point.
+
+## Batch 0, 2026-12-08: what the session box shows before any job
+
+Session: Slurm job 12072424 on cn-1110, 2 CPUs, 16 GB (8 GB per CPU),
+8 h limit; submitted 12:14:50, started 12:14:52 (local time), so a 2 s
+queue wait for an 8-hour, 2-CPU request on account xy-drive.
+
+### Host steps (plan §6 Batch 0, 1-4)
+
+- walls 0.3.3 (plan assumes 0.3.2 or later), at `~/.pixi/envs/walls`,
+  mounted read-only in the box. Whether `walls setup` was run on a compute
+  node: user.
+- The clone is `/home/kmt/phasic` (the user's home on `/tank/home8`, NFS),
+  not project space as §4.1 assumed. It is mounted read-write at its own
+  path over the box home (`~/.walls/home`, also mounted at `/home/kmt`).
+  The file system reports 57 TB free in the pool; the user's quota is not
+  visible from the box.
+- Remote: `https://github.com/munch-group/phasic` (fetch and push URL).
+  `git ls-remote` works anonymously: master is `dc98e160` on GitHub.
+- `.git/info/exclude` holds `**/.claude/worktrees/` and `.gate_*`; the
+  session added `.jobs/` (job logs, plan §4.4).
+- Push clone (D-13): not visible from the box, as intended; user.
+- §4.3 limits: not visible from the box, by design; user. Visible effects:
+  the Slurm clients are in `/walls/slurm/bin`, and `SLURM_JOB_ID` and
+  `SLURM_JOB_END_TIME` reach the box (the env_pass line).
+
+### De-risk items answered without a job
+
+- (a) The interactive session runs in a walls box on a compute node.
+  Whether it is under tmux on the login node: user.
+- (b) Network: Anthropic API works (this session). Proxy variables
+  (`http_proxy`, `https_proxy`, `HTTPS_PROXY` = `http://proxy-default:3128`)
+  are already present in the session box. GitHub over https: `git
+  ls-remote`/`fetch` work anonymously. `api.github.com` anonymously: rate
+  limit 60 per hour (1 used at the first call, so no sign of sharing with
+  other cluster users at that moment); a CI run's job list and conclusions
+  are readable (run 47786844402: 12 jobs); a job's LOGS are not (403, "Must
+  have admin rights to Repository"). So CI status can be followed from the
+  box, CI logs cannot: the user reads them, or decides on a read-only token.
+  Note for jobs: under `--export=NONE` the proxy variables must be passed
+  explicitly to any job that needs the network (`pixi install`).
+- (c) Q5 in the session: `srun` sets `SLURM_JOB_END_TIME` (1796757292 =
+  2026-12-08 19:14:52 UTC, matching the 8 h limit), and walls passes it
+  in. `squeue -h -j <id> -o %e` works through the broker, also for the
+  session's own job (not submitted from a box), but prints LOCAL time
+  (20:14:52, UTC+1) while the box's clock is UTC: the plan's §8 rule
+  (use the epoch variable or `%L`, never absolute `%e`) is confirmed
+  necessary. `%L` printed 7:58:15.
+- (j), session box only: Ubuntu 26.04.1 LTS, glibc 2.43; `perl`, `ps`,
+  `git`, `jq`, `cc`/`gcc`, `curl`, `socat` present. `python3` resolves
+  to walls' own pixi environment (`~/.pixi/envs/walls/bin`, read-only
+  mount), not to the image. `pixi` is `~/.pixi/bin/pixi` (read-only mount).
+- (k) The box sees no cgroup memory files, so the session's peak memory
+  must come from `sacct` (MaxRSS) after the job or from sampling `ps`.
+- (i) First data point: 2 s wait for 2 CPUs, 16 GB, 8 h.
