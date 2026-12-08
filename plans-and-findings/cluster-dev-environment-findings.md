@@ -164,3 +164,26 @@ values (8 CPUs, 64 GB, 2 h, 16 jobs); `max_cpus` is 1, the others are
 unknown (1 GB and 5 min passed in probe 1). The refusal names the
 setting, as plan §2.8 says. Not retried: the limits are the user's to set
 on the host, and a change takes effect only in a new session.
+
+### Probe 2 (job 12123672, 2026-12-08): install-dev in a job box
+
+After the user applied the §4.3 limits and restarted the session (job
+12116307, cn-1055), resubmitted unchanged: 4 CPUs, 8 GB, 45 min. Queue
+wait 3 s; ran on cn-1041; COMPLETED in 61 s. `pixi run install-dev` exit
+0 in 58 s under runcap (peak RSS 1654 MB, so 8 GB is generous; 4 GB will
+do). phasic 0.32.2 installed into `.pixi/envs/default`. pixi 0.81.0 from
+`~/.pixi/bin`. `git status` unchanged afterwards: install-dev did NOT
+rewrite `pyproject.toml`/`pixi.lock` this time.
+
+Not yet shown:
+- **FFI path:** pip hides CMake's messages, so the log (13 lines) does not
+  say whether the XLA FFI headers were found. The FFI handler symbols are
+  not exported, so `nm` cannot tell either. Probe 3 checks it at runtime
+  (`phasic_pybind.parameterized.get_compute_pmf_ffi_capsule`, compiled
+  only under `HAVE_XLA_FFI`, `src/cpp/phasic_pybind.cpp:5710`).
+- **Which MPFR/GMP/libgomp load:** the extension has no RPATH/RUNPATH
+  (`readelf -d`), and `ldd` in the session resolves `libmpfr.so.6`,
+  `libgmp.so.10` and `libgomp.so.1` to the IMAGE's `/lib/x86_64-linux-gnu`,
+  although the pixi environment has its own copies. If that is also what
+  happens at runtime, the build's behaviour depends on the image's MPFR.
+  Probe 3 reads `/proc/self/maps` to see what really loads.
