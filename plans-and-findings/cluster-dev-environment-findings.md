@@ -212,3 +212,34 @@ Not yet shown:
 - **Unrelated, pre-existing:** `phasic.__version__` says `0.20.0`
   (`src/phasic/__init__.py:465`) while the package is 0.32.2
   (`pyproject.toml:16`).
+
+### Probe 4 (job 12123955, 2026-12-08): test files through run_suite.sh
+
+1 CPU, 8 GB, 30 min; queue wait 3 s; cn-1041; COMPLETED in 3 min 23 s.
+Job environment as plan §4.4: `HOME=/tmp/home`,
+`PHASIC_CACHE_DIR=/tmp/phasic-cache`, `TMPDIR=/tmp`, every `SLURM_*`
+except `SLURM_CPUS_PER_TASK` unset, `PHASIC_SOURCE_DIR` unset, no proxy.
+Output `.gate_b0_probe4` (provenance: `dc98e160`, clean tree, compilers
+`/usr/bin/cc` and `/usr/bin/g++`).
+
+- **Batch 0 gate item met: test files pass in a job.**
+  `test_jit_source_rule.py` 16 passed in 183 s (peak RSS 2331 MB);
+  `test_likelihood_correctness.py` 9 passed, 2 xfailed in 6 s (peak RSS
+  492 MB). The JIT compiles with the image's gcc 13.3. The
+  `PHASIC_SOURCE_DIR` warnings in the log come from the tests' own
+  deliberate overrides.
+- **(h) settled:** `pixi run` with `HOME=/tmp/home` needed no network and
+  installed nothing; the temporary home held 36 KB (`.cache`, `.config`)
+  afterwards. No `RATTLER_CACHE_DIR`, `--frozen` or `--python` option is
+  needed for a single job; concurrent `pixi run` is item (g).
+
+### (k) and (i), from accounting so far
+
+- Session peak memory (sacct MaxRSS of the session step): 925 MB over
+  1 h 54 min, 469 MB over 24 min, 666 MB over 3 h 28 min. 16 GB is far
+  more than needed, but billing is max(CPUs, memory / 8 GB) per hour, so
+  at 2 CPUs anything up to 16 GB costs the same 2 units. A full working
+  day is still to be measured.
+- Queue waits seen: session 2 s (2 CPUs, 16 GB, 8 h); jobs 54 s, 3 s,
+  3 s, 3 s (1-4 CPUs, 1-8 GB, 5-45 min). The 1-day and 7-day session
+  waits are not measured.
