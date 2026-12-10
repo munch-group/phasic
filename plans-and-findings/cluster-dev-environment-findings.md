@@ -296,3 +296,15 @@ mounted read-only in the box), and existence tests only for the configuration.
   are mounted read-only in every box and job (plan §2.8), here at least
   `~/bin` and all of `~/.pixi`. Anything secret in them is readable by
   phasic's tests and their dependencies.
+
+## OI-156 fix merged (2026-12-10)
+
+`phasic.__version__` from the installed metadata: branch
+`fix/version-from-metadata` (`cc54825a`), verified in cluster job 12396212
+(fix worktree: own `pixi install --frozen` 122 s, install-dev 35 s; new test
+2 passed, `test_graph_cache_key.py` 121 passed, `test_graph_cache.py` 19
+passed; the new test 2 failed against master's old install, as intended).
+Merged into master `95827df3` with `--no-ff` on the user's word, on these
+targeted tests without a full suite run (the cluster gate runner, Batch 2,
+does not exist yet). Not pushed. The main clone's environment still holds
+the package built from `dc98e160` until install-dev is run there again.
