@@ -1,7 +1,9 @@
 # Developing phasic on a SLURM cluster: gates, scale tier, session, walltime plugin, migration
 
-Plan v2.2, 2026-12-08 (v2.1 of 2026-12-07 plus decisions D-11, D-12 and
-D-13: no GitHub credential in any box), branch `plan/cluster-gate` (from
+Plan v2.3, 2026-12-10 (v2.2 with the push route of D-13 changed to walls'
+own push clone and `walls push`, and the push rule restated; v2.2 of
+2026-12-08 was v2.1 plus decisions D-11, D-12 and D-13: no GitHub
+credential in any box), branch `plan/cluster-gate` (from
 master `dc53eebe`, phase 0c merged). v1 was written before the security model and before walls
 gained Slurm access; v2 rebuilt the plan on the user's answers and
 decisions of 2026-12-07 (§4, §5); v2.1 folds in the findings of one Opus
@@ -40,7 +42,8 @@ Labels used below:
 > GitHub credential in your box: you fetch anonymously, I push); never take
 > destructive GitHub actions; merge only on my word, with
 > --no-ff. Plans and findings go in plans-and-findings/. Never edit
-> notebooks.
+> notebooks. (Since 2026-12-10: you never push and never run gh; name the
+> branch and commit, and I push with `walls push`.)
 
 State snapshot at v2: master `dc53eebe` (phase 0c merged, not pushed; the
 user pushes). Plan branch `plan/cluster-gate`, pushed on the user's word
@@ -510,7 +513,8 @@ The user starts it in tmux on the login node:
      Git commands in a .git directory ... when that .git directory itself
      comes from an untrusted source"). Once a session has used the clone,
      the user runs no git command in it on the host, not even
-     `git status`. Pushes go through a separate push clone (D-13).
+     `git status`. Pushes go through walls' push clone with `walls push`
+     (D-13).
 
 ## 5. Decisions
 
@@ -552,18 +556,19 @@ Decided by the user, 2026-12-07:
   raised to the calibrated values (D-10), which takes a new session.
 - **D-13** (2026-12-08): no GitHub credential in any box; it replaces the
   answer to Q8. The repository is public, so the session fetches
-  anonymously over https. The assistant pushes nothing unless the user
-  says so for that push, and the user pushes from the host (outside any
-  box) with their own credentials, through a separate push clone that no
-  box can write (Batch 0 step 2), never by running git in the walled
-  clone (§4.5 item 5). The push clone fetches from the walled clone with
-  `file://`, which uses `git-upload-pack`; git documents it as avoiding
-  the served repository's dangerous configuration and hooks. If walls gains
+  anonymously over https. **Push rule (user, 2026-12-10):** the
+  assistant never pushes any branch and never runs `gh`. When a push is
+  needed, it names the branch and commit, and the user pushes from the
+  host (outside any box) with `walls push`, never by running git in the
+  walled clone (§4.5 item 5). `walls push` uses a push clone that walls
+  keeps under `~/.walls/push`, outside the box home and so not writable
+  by any box (Batch 0 step 2); how it takes the branch from the walled
+  clone is walls' design and is not described here. If walls gains
   read-only protected paths (`plans-and-findings/walls-protected-paths-proposal.md`:
   `.git/config`, `.git/hooks`, `.claude` settings, editor settings,
   `.envrc`), the push clone becomes optional once that is tested. CI runs that need a manual start
   (`native-tests.yml` modes rerun, derisk, sweep) are started by the user;
-  the session gives the `gh workflow run` command. Reason: jobs can change
+  the session gives the `gh workflow run` command and does not run it. Reason: jobs can change
   what the session runs (§4.5), and a token with push rights could push a
   `v*` tag, which starts the PyPI and conda release workflows.
 
@@ -602,27 +607,17 @@ The user does these on the host:
    project space (not under `/opt`, `/srv` or `/tmp`, §2.8). This is the
    user's call; a git bundle is the fallback. `plan/cluster-gate` was pushed
    on the user's word (2026-12-08), so the plan is on GitHub too. The
-   assistant pushes nothing unless the user says so for that push.
+   assistant never pushes (D-13).
    Add `**/.claude/worktrees/` and `.gate_*` to the clone's
    `.git/info/exclude`. The box has no SSH keys and no GitHub login
    (D-13), so the clone's remote must be https (before the first session):
    `git remote set-url origin https://github.com/munch-group/phasic.git`.
-   Then the push clone (D-13), once, outside the walled folder:
-   `git clone git@github.com:munch-group/phasic.git ~/phasic-push` and
-   `git -C ~/phasic-push checkout --detach` (no branch checked out, so
-   any branch, master included, can be fetched into). To push a branch B
-   that the session names, with its commit:
-
-       cd ~/phasic-push
-       git fetch origin
-       git fetch file:///home/kmt/phasic B:B
-       git log -1 B                    (the commit the session named)
-       git log -p origin/master..B     (the changes, if wanted)
-       git push origin B
-
-   Every command runs the push clone's own configuration only. A fetch
-   that is not a fast-forward is refused; that means history was
-   rewritten, which the session never does, and is a reason to stop.
+   Pushing (D-13, revised 2026-12-10): walls keeps the push clone under
+   `~/.walls/push`, outside every box, and the user pushes a branch the
+   session names, at the commit it names, with `walls push` from the
+   host. There is no separate `~/phasic-push` (the v2.2 text described
+   one). A push that is not a fast-forward means history was rewritten,
+   which the session never does, and is a reason to stop.
 3. Apply the §4.3 settings.
 4. Start a first session (§4.2). Log in with the subscription (Q7). No
    GitHub login (D-13).
