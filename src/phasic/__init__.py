@@ -462,7 +462,14 @@ else:
     analyze_svgd_profile = None
     profile_svgd = None
 
-__version__ = '0.20.0'
+# The version comes from the installed package's metadata, which pip writes
+# from pyproject.toml at install time, so it cannot drift from the release
+# (OI-156: a hard-coded string here said 0.20.0 for 0.32.2). phasic only
+# runs installed (its native extension is built at install), so the metadata
+# is always present; a missing record raises PackageNotFoundError.
+from importlib.metadata import version as _metadata_version
+__version__ = _metadata_version('phasic')
+del _metadata_version
 
 GraphType = TypeVar('Graph')
 
