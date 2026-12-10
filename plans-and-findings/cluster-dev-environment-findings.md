@@ -268,3 +268,31 @@ in the same tree (`/home/kmt/phasic`), each into its own output folder
 - A test file passes in a job: yes (probes 4 and 5).
 - The memory index loads in the session: yes (MEMORY.md is loaded at
   session start, with the corrected notes).
+
+## walls checks from inside the box (2026-12-10, with the user's permission)
+
+Read from the installed walls package (`~/.pixi/envs/walls/lib/python3.15/site-packages/walls`,
+mounted read-only in the box), and existence tests only for the configuration.
+
+- **No box-side command reports the limits.** The box clients are exactly
+  `sbatch squeue scancel sacct sinfo scontrol walls-job-log`
+  (`shim.py:21`); the broker serves only the six Slurm tools
+  (`broker.py:60`). The one-line limits summary ("Slurm access: on; at most
+  N job(s) ... CPU(s), memory; account ...") exists only in `walls doctor`
+  on the host (`broker.py:1002-1030`, called from `provision.py:315`). The
+  defaults when nothing is set are 4 jobs, 1 CPU, 1 GB (`config.py:69-73`,
+  `slurm.py:755-759`), which explains probe 2's first refusal.
+  `sbatch --test-only` runs the same limit checks (`slurm.plan_sbatch`
+  before `broker.py:665`), so a box can learn whether one request fits,
+  but not the values. A read-only "show my limits" request would be a
+  walls change (the user's tool; not patched from here).
+- **The configuration is not visible in the box.** walls keeps all settings,
+  per-folder ones included, in one file, `~/.walls/config.toml` on the host
+  (`config.py:1-9`, `:101-111`); "nothing is ever read from inside a walled
+  folder". In the box, `/home/kmt/.walls`, `/home/kmt/.walls/config.toml`
+  and `/home/kmt/.config/walls` do not exist (the box's `/home/kmt` is
+  `~/.walls/home`). Only `/walls` (`bashrc`, `slurm/`) is visible.
+- **Exposure to note (not checked, the user's call):** host PATH folders
+  are mounted read-only in every box and job (plan §2.8), here at least
+  `~/bin` and all of `~/.pixi`. Anything secret in them is readable by
+  phasic's tests and their dependencies.
