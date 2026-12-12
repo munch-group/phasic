@@ -437,6 +437,20 @@ def t_submit_durations(c):
     check(all("--durations" not in a for a in group_lines(c, 2)), "no --durations by default")
 
 
+def t_submit_constraint(c):
+    r, gate = submit(c, "--constraint", "gen5", gate=os.path.join(c.root, "gc"))
+    check(r.returncode == 0, f"submit with --constraint failed: {r.stderr}")
+    for a in group_lines(c, 1):
+        check("--constraint=gen5" in a and a.index("--constraint=gen5") < a.index(c.script("shard_job.sh")),
+              f"constraint is an sbatch option of every line: {a}")
+    check("constraint\tgen5\n" in open(os.path.join(gate, "gate.tsv")).read(), "gate.tsv records the constraint")
+    for bad in ("", "gen5 --mem=1", "gen5;x"):
+        r, g = submit(c, "--constraint", bad, gate=os.path.join(c.root, "gcx"))
+        check(r.returncode == 2 and not os.path.exists(g), f"bad constraint {bad!r} refused: {r.stderr}")
+    r, gate = submit(c, gate=os.path.join(c.root, "gc2"))
+    check(all(not w.startswith("--constraint") for a in group_lines(c, 2) for w in a), "no constraint by default")
+
+
 def t_submit_existing_gate(c):
     gate = os.path.join(c.root, "gate")
     os.makedirs(gate)

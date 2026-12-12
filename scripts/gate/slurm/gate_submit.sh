@@ -1,7 +1,8 @@
 #!/bin/bash
 # usage: gate_submit.sh --gate DIR --side NAME=TREE[@N] [--side ...] --shards N
 #                       [--cpus C] [--mem M] [--time T] [--tools DIR] [--test-only]
-#                       [--durations FILE] [-- run_suite.sh options ...]
+#                       [--durations FILE] [--constraint FEATURE]
+#                       [-- run_suite.sh options ...]
 #
 # Submits a cluster gate (cluster plan §4.4, §6 Batch 2): one job array per
 # side, each task running slurm/shard_job.sh, all sides in ONE walls group
@@ -29,6 +30,9 @@
 #   options as "--durations FILE" (run_suite.sh takes the last value, so it
 #   replaces the job's default) and recorded in gate.tsv. For the cluster:
 #   TOOLS/scripts/gate/slurm/durations_cluster.json.
+# - --constraint FEATURE: every array gets sbatch --constraint=FEATURE (for
+#   example gen5: one CPU model, EPYC 9654, so runs at different times
+#   compare on equal hardware); recorded in gate.tsv. FEATURE: [A-Za-z0-9_&|]+.
 # - Side names done and logs are refused (folders of the gate).
 # - Every array: --export=NONE, --output DIR/logs/NAME-%a.out. The group file
 #   is kept as DIR/group.txt.
@@ -38,7 +42,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TOOLS="$(cd "$HERE/../../.." && pwd)"
-GATE=""; N=""; CPUS=2; MEM=12G; TIME=01:30:00; TEST=0; DURS=""
+GATE=""; N=""; CPUS=2; MEM=12G; TIME=01:30:00; TEST=0; DURS=""; CONS=""
 NAMES=(); TREES=(); SH=(); PASS=()
 die() { echo "gate_submit.sh: $*" >&2; exit 2; }
 while [ $# -gt 0 ]; do
@@ -55,6 +59,8 @@ while [ $# -gt 0 ]; do
     --mem) MEM="$2"; shift 2;;
     --time) TIME="$2"; shift 2;;
     --tools) TOOLS="$(cd "$2" && pwd)" || die "no tools dir $2"; shift 2;;
+    --constraint) CONS="$2"; shift 2
+                  case "$CONS" in ''|*[!A-Za-z0-9_\&\|]*) die "--constraint '$CONS' must be [A-Za-z0-9_&|]+";; esac;;
     --durations) [ -f "$2" ] || die "--durations: no file $2"
                  DURS="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2;;
     --) shift; PASS=("$@"); break;;
@@ -102,7 +108,7 @@ group_lines() {  # $1 = folder named in --output
   for k in "${!NAMES[@]}"; do
     python3 -c 'import shlex,sys; print(" ".join(map(shlex.quote, sys.argv[1:])))' \
       --array="1-${SH[$k]}" --export=NONE -J "gate-${NAMES[$k]}" \
-      --cpus-per-task="$CPUS" --mem="$MEM" --time="$TIME" --output="$1/logs/${NAMES[$k]}-%a.out" \
+      --cpus-per-task="$CPUS" --mem="$MEM" --time="$TIME" ${CONS:+--constraint="$CONS"} --output="$1/logs/${NAMES[$k]}-%a.out" \
       "$TOOLS/scripts/gate/slurm/shard_job.sh" "$TOOLS" "${TREES[$k]}" "$1" "${NAMES[$k]}" "${SH[$k]}" \
       ${PASS[@]+"${PASS[@]}"} || return 1
   done
@@ -124,6 +130,7 @@ group_lines "$GATE" > "$GATE/group.txt" || die "cannot write $GATE/group.txt"
   printf 'sizes\tcpus=%s mem=%s time=%s\n' "$CPUS" "$MEM" "$TIME"
   printf 'run_suite\t%s\n' "${PASS[*]:-}"
   [ -n "$DURS" ] && printf 'durations\t%s\n' "$DURS"
+  [ -n "$CONS" ] && printf 'constraint\t%s\n' "$CONS"
   printf 'submitted\t%s\n' "$(date -u +%FT%TZ)"
   for k in "${!NAMES[@]}"; do
     printf 'side\t%s\t%s\t%s\t%s\n' "${NAMES[$k]}" "${TREES[$k]}" "$(git -C "${TREES[$k]}" rev-parse HEAD 2>/dev/null)" "${SH[$k]}"
