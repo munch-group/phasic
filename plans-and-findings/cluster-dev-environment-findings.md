@@ -562,3 +562,35 @@ Same trees and tools as round 2 (`95827df3`, tools `a2f43de6`).
   serial 12691319; 2+2+1 tasks, 4 short files): one group, all 5 tasks
   COMPLETED in 11-24 s, peaks 0.6-0.75 GB; base vs cand and base vs
   serial, exact rule: both GATE PASS.
+
+## Gate (ii), first part (2026-12-12): GitHub CI on `95827df3`
+
+- The user pushed master (95827df3), plan/cluster-gate (fe61b7b4) and
+  feat/cluster-gate-runner (7d024144) with `walls push`; `git ls-remote`
+  (anonymous) shows all three at those commits.
+- native-tests run 49004143184 (push to master, read from the public API
+  without a login): CTest, equivalence gates, 5 suite shards (17:30-18:04
+  UTC) and Aggregate all **success**. In mode `suite`, `aggregate.py`
+  exits 1 on any failed or errored test case (`scripts/gate/aggregate.py`
+  :16-34, `classify` :98), so CI saw no failing test. Artifacts
+  `suite-suite-s1-shard1..5` exist; downloading them needs a login (job
+  logs too: HTTP 403), so the per-test comparison waits for the user to
+  download them into `.ci_95827df3/`.
+- **So the one cluster failure is a cluster/CI difference:**
+  `test_fd_domain_steps_batch2::test_gradients_at_fixed_particles_match_master[epoch-1e-05]`
+  fails on the cluster with element 1 at 4.7299258424597665 against a
+  Richardson finite-difference reference of 4.729920593563711, relative
+  1.110e-6 over its rtol 1e-6. The test's docstring records 7.1e-7 for
+  this case when written (on macOS): the margin was already small.
+- **Probes (jobs 12693608, 12693650, 12693682; all one-file runs):** the
+  numbers are bit-identical on cn-1096 and cn-1110 (AMD EPYC 9655, Zen 5,
+  AVX-512) under every variation tried: XLA `--xla_cpu_max_isa` default,
+  AVX2 and SSE4_2; numpy with its AVX-512 dispatch disabled
+  (`NPY_DISABLE_CPU_FEATURES`); OpenBLAS 0.3.33 forced to Haswell or Zen
+  kernels (default Cooperlake); OMP_NUM_THREADS 1, 2, 4 and 4 CPUs in the
+  job. phasic is built with the system `cc` at -O3, no -march=native
+  (CMakeLists.txt:15-16; JIT `__init__.py:753`). Not tested: whether the
+  XLA flag was honoured (no error either way), glibc libm or the compiler
+  differing on GitHub's runner. **Cause not found.**
+- Next: the CI artifacts, to confirm the test ran and passed there (not
+  skipped or deselected) and to compare all 216 files.
