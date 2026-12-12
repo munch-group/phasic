@@ -756,3 +756,63 @@ Kasper (2026-12-12): `sbatch --constraint gen5` gives the same CPU model
 accepts it. About 40 gen5 nodes are in normal/short. With every gate
 pinned to gen5, a base run reused across candidate gates runs on the
 same hardware as the candidate.
+
+## Batch 3 item 1: thread scaling (2026-12-12)
+
+The 12 files over 120 s plus the two files with 4-thread perf tests, at 1
+CPU (`.gate_b3_cpu1`, 2 jobs), 4 CPUs (`.gate_b3_cpu4`) and 8 CPUs
+(`.gate_b3_cpu8`), commit 95827df3; 2 CPUs = medians of rounds 2-3.
+Seconds per file (runcap):
+
+| file | 1 | 2 | 4 | 8 |
+|---|---|---|---|---|
+| inference/test_epoch_model.py | 313 | 164 | 106 | 74 |
+| inference/test_lrt_at.py | 382 | 272 | 287 | 271 |
+| inference/test_mcmc_accuracy.py | 275 | 304 | 292 | 269 |
+| inference/test_model_selection.py | 1714 | 1636 | 1784 | 1710 |
+| inference/test_nan_observations_correctness.py | 212 | 199 | 212 | 212 |
+| inference/test_svgd_correctness.py | 305 | 328 | 341 | 334 |
+| inference/test_svgd_exposure.py | 574 | 561 | 579 | 570 |
+| test_betaprior_transform_consistency.py | 213 | 232 | 220 | 202 |
+| test_daisy_chain_c_path.py | 20 | 19 | 26 | 22 |
+| test_exposure_daisy_chain.py | 118 | 65 | 49 | 35 |
+| test_fixed_values_exact.py | 157 | 135 | 167 | 135 |
+| test_jit_source_rule.py | 162 | 135 | 120 | 111 |
+| test_notebook_model_recovery.py | 314 | 308 | 314 | 304 |
+| test_weight_formula_theta_dim.py | 357 | 300 | 351 | 354 |
+| total | 5116 | 4658 | 4848 | 4603 |
+
+Reading: the long files are single-thread bound; only test_epoch_model
+(4.2x from 1 to 8) and test_exposure_daisy_chain (3.4x) scale. More CPUs
+per shard buy nothing for the gate; more shards do. Keep 2 CPUs a shard.
+Perf tests: at 4 and 8 CPUs the three tests skipped at 2 CPUs ("Need >=4
+OMP threads") run and pass (test_vmap_perf_baseline, test_vmap_perf_smoke,
+test_per_obs_vmap_perf_smoke); test_pmap_vmap_composition skips everywhere
+("needs >=2 local devices", as in CI). Item 4a (4 CPUs for these two
+files) would turn 3 cluster-only skips into passes, as in CI.
+
+Incident: the c1 shard 2, c4 and c8 jobs ended rc=2 because I edited
+run_suite.sh in the gate-runner worktree while they ran from it (bash read
+the changed file: "unexpected EOF"). All 14 files had finished; only the
+final provenance record and DONE are missing, so the times above stand.
+Lesson for the configuration: a gate must not run from a tools checkout
+that can change under it (proposal: gate_submit.sh snapshots the tools
+into the gate folder).
+
+## Batch 3 item 5, step 1: graph sizes per family (2026-12-12)
+
+`.jobs/batch3/ladder_family.sh` (2 CPUs, runcap 22 GB, 1800 s per build);
+builders from tests/pytest/test_notebook_model_recovery.py:
+
+| family (argument) | vertices | edges | build s | peak RSS MB |
+|---|---|---|---|---|
+| coalescent (37 / 43 / 50) | 21,638 / 63,262 / 204,227 | 0.23M / 0.79M / 2.98M | 3 / 12 / 48 | 381 / 446 / 692 |
+| two_locus (9 / 10 / 11) | 22,653 / 59,522 / 151,959 | 0.29M / 0.85M / 2.44M | 9 / 29 / 86 | 392 / 467 / 680 |
+| two_island (20 / 24 / 28) | 24,843 / 94,236 / 326,016 | 0.25M / 1.09M / 4.29M | 26 / 149 / 739 | 464 / 914 / 2879 |
+| joint_prob (n, reward_limit) (6,5 / 7,6 / 8,7) | 18,910 / 277,645 / 4,840,204 | 43k / 623k / - | 0.7 / 11 / 201 | 364 / 500 / 2974 |
+
+two_island 32 and joint_prob (9,8) hit the 1800 s build limit. Building is
+cheap in memory at every target size; step 2 (likelihood and gradient
+cost at these sizes, memory-capped) is next. two_locus 12 (~400k) not
+tried; joint_prob steps 15x per size, so 60k needs another (n,
+reward_limit) pair.
