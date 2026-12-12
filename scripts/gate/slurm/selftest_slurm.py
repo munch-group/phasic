@@ -14,6 +14,7 @@ scripts/gate folder DIR instead of the one holding this file.
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -241,7 +242,7 @@ def t_merge_refusals(c):
 def run_shard(c, task="2", rc=0, extra=()):
     gate = os.path.join(c.root, "gate")
     env = dict(SLURM_ARRAY_JOB_ID=77, SLURM_JOB_ID=78, SLURM_CPUS_PER_TASK=2, SLURM_JOB_END_TIME=1,
-               PHASIC_SOURCE_DIR="/x", HOME=os.path.join(c.root, "home"), FAKE_RUN_SUITE_RC=rc)
+               PHASIC_SOURCE_DIR="/x", PHASIC_CACHE_DIR="/y", HOME=os.path.join(c.root, "home"), FAKE_RUN_SUITE_RC=rc)
     if task is not None:
         env["SLURM_ARRAY_TASK_ID"] = task
     r = c.run(["bash", c.script("shard_job.sh"), c.tools, c.trees["treeA"], gate, "base", "3", *extra], **env)
@@ -259,8 +260,10 @@ def t_shard_env_and_args(c):
     env = dict(l.split("=", 1) for l in c.read("run_suite.suite-base-shard2.env").splitlines() if "=" in l)
     check(env["PATH"].split(":")[0] == os.path.join(c.trees["treeA"], ".pixi", "envs", "default", "bin"),
           f"PATH first {env['PATH'].split(':')[0]}")
-    check(env.get("HOME") == "/tmp/home", f"HOME {env.get('HOME')}")
-    check(env.get("PHASIC_CACHE_DIR") == "/tmp/phasic-cache", "PHASIC_CACHE_DIR")
+    home = env.get("HOME", "")
+    check(re.fullmatch(r"/tmp/home-77_2\.\w{6}", home) is not None, f"HOME {home}")
+    check(not os.path.exists(home), f"HOME {home} not removed at exit")
+    check("PHASIC_CACHE_DIR" not in env, "PHASIC_CACHE_DIR not unset (tests expect ~/.phasic_cache)")
     check("PHASIC_SOURCE_DIR" not in env, "PHASIC_SOURCE_DIR not unset")
     slurm = sorted(k for k in env if k.startswith("SLURM_"))
     check(slurm == ["SLURM_CPUS_PER_TASK"], f"SLURM vars left: {slurm}")

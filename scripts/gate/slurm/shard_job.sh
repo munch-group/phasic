@@ -9,10 +9,15 @@
 # GATE/done/SIDE-I holding run_suite.sh's exit code. A shard without a
 # done-marker did not finish (see walls-job-log for the reason).
 #
-# Job environment (§4.4): TREE's pixi env bin first on PATH; HOME=/tmp/home and
-# PHASIC_CACHE_DIR=/tmp/phasic-cache (node-local, private to the job);
-# TMPDIR left as the box's; PHASIC_SOURCE_DIR unset; every SLURM_* variable
-# unset except SLURM_CPUS_PER_TASK (so tests take the same branches as in CI).
+# Job environment (§4.4): TREE's pixi env bin first on PATH; HOME a fresh
+# folder /tmp/home-JOB.XXXXXX made by mktemp and removed at exit (several tasks
+# can share a node, so a fixed /tmp/home would let them share and wipe each
+# other's ~/.phasic_cache); TMPDIR left as the box's; PHASIC_SOURCE_DIR and
+# PHASIC_CACHE_DIR unset; every SLURM_* variable unset except
+# SLURM_CPUS_PER_TASK (so tests take the same branches as in CI).
+# PHASIC_CACHE_DIR is NOT set, unlike plan §4.4 first said: tests that
+# monkeypatch HOME or wipe ~/.phasic_cache expect the default location, and
+# 19 of them failed with it set (Batch 2 round 1, 2026-12-12).
 set -u
 if [ $# -lt 5 ]; then
   echo "usage: shard_job.sh TOOLS TREE GATE SIDE N [run_suite.sh options ...]" >&2; exit 2
@@ -24,9 +29,10 @@ JOB="${SLURM_ARRAY_JOB_ID:-?}_$I"
 [ "$I" -ge 1 ] && [ "$I" -le "$N" ] || { echo "shard_job.sh: task $I outside 1..$N" >&2; exit 2; }
 
 export PATH="$TREE/.pixi/envs/default/bin:$PATH"
-export HOME=/tmp/home PHASIC_CACHE_DIR=/tmp/phasic-cache
-mkdir -p "$HOME" "$PHASIC_CACHE_DIR"
-unset PHASIC_SOURCE_DIR
+HOME=$(mktemp -d "/tmp/home-$JOB.XXXXXX") || { echo "shard_job.sh: cannot make a HOME under /tmp" >&2; exit 2; }
+export HOME
+trap 'rm -rf "$HOME"' EXIT
+unset PHASIC_SOURCE_DIR PHASIC_CACHE_DIR
 for v in $(env | sed -n 's/^\(SLURM_[A-Za-z0-9_]*\)=.*/\1/p'); do
   [ "$v" = SLURM_CPUS_PER_TASK ] || unset "$v"
 done
