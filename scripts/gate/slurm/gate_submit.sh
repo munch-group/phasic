@@ -1,7 +1,7 @@
 #!/bin/bash
 # usage: gate_submit.sh --gate DIR --side NAME=TREE[@N] [--side ...] --shards N
 #                       [--cpus C] [--mem M] [--time T] [--tools DIR] [--test-only]
-#                       [-- run_suite.sh options ...]
+#                       [--durations FILE] [-- run_suite.sh options ...]
 #
 # Submits a cluster gate (cluster plan §4.4, §6 Batch 2): one job array per
 # side, each task running slurm/shard_job.sh, all sides in ONE walls group
@@ -23,6 +23,12 @@
 #   nothing is created or submitted; exits with sbatch's code.
 # - Options after -- go to run_suite.sh; --tree, --shard, --out, --durations
 #   and --list are refused there (the job sets them).
+# - --durations FILE: the per-file durations the shards are balanced by
+#   (default: shard_job.sh's TOOLS/scripts/gate/durations.json, CI's times).
+#   FILE must exist; it is made absolute, appended to every job's run_suite.sh
+#   options as "--durations FILE" (run_suite.sh takes the last value, so it
+#   replaces the job's default) and recorded in gate.tsv. For the cluster:
+#   TOOLS/scripts/gate/slurm/durations_cluster.json.
 # - Side names done and logs are refused (folders of the gate).
 # - Every array: --export=NONE, --output DIR/logs/NAME-%a.out. The group file
 #   is kept as DIR/group.txt.
@@ -32,7 +38,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TOOLS="$(cd "$HERE/../../.." && pwd)"
-GATE=""; N=""; CPUS=2; MEM=12G; TIME=01:30:00; TEST=0
+GATE=""; N=""; CPUS=2; MEM=12G; TIME=01:30:00; TEST=0; DURS=""
 NAMES=(); TREES=(); SH=(); PASS=()
 die() { echo "gate_submit.sh: $*" >&2; exit 2; }
 while [ $# -gt 0 ]; do
@@ -49,6 +55,8 @@ while [ $# -gt 0 ]; do
     --mem) MEM="$2"; shift 2;;
     --time) TIME="$2"; shift 2;;
     --tools) TOOLS="$(cd "$2" && pwd)" || die "no tools dir $2"; shift 2;;
+    --durations) [ -f "$2" ] || die "--durations: no file $2"
+                 DURS="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2;;
     --) shift; PASS=("$@"); break;;
     *) die "unknown option $1";;
   esac
@@ -60,6 +68,7 @@ for o in ${PASS[@]+"${PASS[@]}"}; do
   case "$o" in --tree|--tree=*|--shard|--shard=*|--out|--out=*|--durations|--durations=*|--list)
     die "run_suite.sh option $o is set by the job itself and cannot be passed after --";; esac
 done
+[ -n "$DURS" ] && PASS+=(--durations "$DURS")
 [ -n "$GATE" ] || die "--gate DIR is required"
 [ ${#NAMES[@]} -ge 1 ] || die "at least one --side NAME=TREE is required"
 case "$N" in ''|*[!0-9]*|0) die "--shards N (a positive number) is required";; esac
@@ -114,6 +123,7 @@ group_lines "$GATE" > "$GATE/group.txt" || die "cannot write $GATE/group.txt"
   printf 'shards\t%s\n' "$N"
   printf 'sizes\tcpus=%s mem=%s time=%s\n' "$CPUS" "$MEM" "$TIME"
   printf 'run_suite\t%s\n' "${PASS[*]:-}"
+  [ -n "$DURS" ] && printf 'durations\t%s\n' "$DURS"
   printf 'submitted\t%s\n' "$(date -u +%FT%TZ)"
   for k in "${!NAMES[@]}"; do
     printf 'side\t%s\t%s\t%s\t%s\n' "${NAMES[$k]}" "${TREES[$k]}" "$(git -C "${TREES[$k]}" rev-parse HEAD 2>/dev/null)" "${SH[$k]}"

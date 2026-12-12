@@ -416,6 +416,27 @@ def t_submit_per_side_shards_and_quoting(c):
           f"tree with '@': {r.stderr}")
 
 
+def t_submit_durations(c):
+    # --durations FILE: appended after the pass-through options (run_suite.sh takes the last
+    # value), made absolute, recorded in gate.tsv; a missing file is refused before anything
+    d = os.path.join(c.root, "durs.json")
+    open(d, "w").write("{}")
+    rel = os.path.relpath(d, c.root)
+    r, gate = submit(c, "--durations", rel, "--", "--mb", "100", gate=os.path.join(c.root, "gd"))
+    check(r.returncode == 0, f"submit with --durations failed: {r.stderr}")
+    for a in group_lines(c, 1):
+        i = a.index(c.script("shard_job.sh"))
+        check(a[i + 6:] == ["--mb", "100", "--durations", d], f"durations appended last and absolute: {a[i + 6:]}")
+    check(f"durations\t{d}\n" in open(os.path.join(gate, "gate.tsv")).read(), "gate.tsv records the durations file")
+    r, gate = submit(c, "--durations", os.path.join(c.root, "nope.json"), gate=os.path.join(c.root, "gd2"))
+    check(r.returncode == 2 and "no file" in r.stderr and not os.path.exists(gate), f"missing durations refused: {r.stderr}")
+    r, gate = submit(c, "--", "--durations", d, gate=os.path.join(c.root, "gd3"))
+    check(r.returncode == 2 and "set by the job" in r.stderr, "--durations after -- still refused")
+    # without --durations the group lines carry none
+    r, gate = submit(c, gate=os.path.join(c.root, "gd4"))
+    check(all("--durations" not in a for a in group_lines(c, 2)), "no --durations by default")
+
+
 def t_submit_existing_gate(c):
     gate = os.path.join(c.root, "gate")
     os.makedirs(gate)
