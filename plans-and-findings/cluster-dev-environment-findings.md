@@ -637,3 +637,53 @@ Same trees and tools as round 2 (`95827df3`, tools `a2f43de6`).
   (read from source, not tested by a job). The per-job `mktemp` HOME does
   not rely on it either way. Network: the machine's own. Git identity
   goes in the project's config.
+
+## Batch 2 implementation review (2026-12-12)
+
+One Opus reviewer, read-only, on `feat/cluster-gate-runner` at `7d024144`
+against master and the plan; it was given the code and the requirements,
+not my conclusions. No blocker. Each finding checked against the source,
+then:
+
+1. Only shard 1's source.txt reached the merged side, so a tree changed
+   while the tasks ran (queue waits can be hours) would mix two builds
+   unnoticed. **Fixed:** `merge_shards.py --prefix` refuses unless every
+   shard records one tree, commit, tree-diff and installed hash with no
+   change since start; all records go to `source-shards.txt`. (The five CI
+   shards, built separately, share one installed hash, so the check also
+   holds for CI artifacts.)
+2. Tests skipping below 4 threads are skipped on every cluster side; the
+   memory cap and per-file timeout differ from CI. **To Batch 3** (plan
+   item 4a).
+3. run_suite options after `--` override the job's own (`-- --tree X`
+   would make every side test X). **Fixed:** refused in `gate_submit.sh`.
+4. collect's default compare rule is not the exact rule. **Fixed as
+   documented behaviour:** the header says so and collect prints a note
+   when no compare options are given; the default stays compare.py's
+   (gates of a change expect failed->passed).
+5. A one-side gate exits 0. Kept: it says "no comparison".
+6. A gate inside another repository's worktree fails late (every shard
+   refuses). Kept: fails safely.
+7. Side names done/logs. **Fixed:** refused.
+8. Wrong id count after sbatch exit 0 lost the ids. **Fixed:** sbatch's
+   output is kept in the "failed" line of gate.tsv.
+9. Untracked test files are not run and collect never showed it.
+   **Fixed:** collect refuses such a gate, listing them.
+10. collect uses its own checkout's tools. **Fixed:** warning when it
+    differs from gate.tsv's tools.
+11. Self-test gaps (marker without DONE, squeue arguments, id-count
+    mismatch, linked-worktree refusal, pass-through override). **Fixed:**
+    cases added.
+- Plausible: concurrent `pixi run` in one tree could install if the lock
+  file and pyproject disagree. **Fixed:** `shard_job.sh` sets PIXI_FROZEN and
+  PIXI_NO_INSTALL (pixi 0.81 reads both from the environment).
+
+Tools commit `a984c199`. Self-test 29/29; 21 mutants (11 for these fixes,
+10 earlier) all caught (job 12696330). Real 5-task group gate
+`.gate_b2_review_derisk` (base 12696522, cand 12696523, serial 12696524):
+all COMPLETED in 11-20 s, provenance check passed, base vs cand and base
+vs serial GATE PASS under the exact rule.
+
+**Batch 2 is complete:** tools built and self-tested, gate (i) met (rounds
+2-3), gate (ii) met by the user's decision (four recorded differences,
+OI-157), review done and its findings fixed or assigned to Batch 3.

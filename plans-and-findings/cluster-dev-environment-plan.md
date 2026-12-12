@@ -718,6 +718,15 @@ loads in the session.
    one file (`merge_shards.py:24-25` refuses a file in two shards), and the
    same in `compare.py`'s file sets.
 4. Plan A grid timing (`scripts/gate/plan_a_grid.py`) as a job.
+4a. From Batch 2's review and gate (ii) (2026-12-12): (i) files whose tests
+   need 4 OpenMP threads (`test_daisy_chain_c_path.py`,
+   `test_exposure_daisy_chain.py`: "Need >=4 OMP threads") get at least 4
+   CPUs, otherwise they are skipped on every side and a regression in them
+   passes every cluster gate; a way for the tools to report tests skipped
+   on every side for lack of CPUs; (ii) align run_suite.sh's per-file
+   memory cap and timeout with CI (cluster gates so far: --mb 8000,
+   --file-timeout 3000; CI: 12000 and 2400, native-tests.yml:155-163), so
+   a file between 2400 and 3000 s does not pass here and time out in CI.
 5. Scale ladder, memory-capped, one family per job: for coalescent,
    two-island, two-locus ARG and joint probability, find the builder
    argument that gives ~20k, ~60k and (where feasible) ~200k vertices.
