@@ -343,8 +343,11 @@ user's go-ahead to start Batch 2 here, given 2026-12-12.
   - `scripts/gate/merge_shards.py`: the experiments copy, plus `--prefix`
     (one side at a time), `--shards N` (a missing shard folder refuses: the
     old copy merged whatever folders existed), and `source.txt` taken from
-    the folder named exactly `<prefix>shard1` (the old `endswith("shard1")`
-    also matches shard11).
+    the side's own shard-1 folder. (Correction, same day: an earlier line
+    here said the old `endswith("shard1")` also matches shard11. It does
+    not; the mutation check showed it. The old copy's real weakness is that,
+    with several sides in one folder, it takes the last side's shard-1
+    `source.txt`.)
   - `scripts/gate/slurm/shard_job.sh TOOLS TREE GATE SIDE N [run_suite
     options]`: the §4.4 job environment, then `run_suite.sh --tree TREE
     --shard I/N --durations TOOLS/scripts/gate/durations.json --out
@@ -379,3 +382,29 @@ user's go-ahead to start Batch 2 here, given 2026-12-12.
   login, which the box does not have (D-13); the user downloads the suite
   artifacts, or we compare against the run's per-file summary. To be agreed
   when it is reached.
+
+## Batch 2 runs (2026-12-12)
+
+- **Tools** on `feat/cluster-gate-runner`, commit `a3b1e569` (additive:
+  `scripts/gate/merge_shards.py`, `scripts/gate/slurm/`).
+- **Self-test** (job 12666533): `selftest_slurm.py` 20/20 PASS, 5 s, 32 MB.
+- **Mutation check** (job 12666607, `.jobs/batch2/mutants.sh`): ten broken
+  copies of the tools; every one is caught by the case aimed at it
+  (environment not cleaned, HOME not set, marker exit code lost, no
+  scancel after a refused second side, no limits check, --export=ALL, no
+  live-job check, marker exit code ignored, no walls-job-log), and the old
+  experiments `merge_shards.py` fails the missing-shard and side-prefix
+  cases. It passes the shard-1 source case, which corrected a wrong claim
+  in the design section (see there).
+- **Build** (job 12666401, 4 CPUs, 8 GB, 4:45, peak 4.2 GB): install-dev in
+  the main clone 52 s; `pixi install --frozen` in `gate-b` 173 s, then
+  install-dev 31 s. Both report phasic 0.32.2 (the OI-156 fix is now live
+  in the main clone too); no FFI fallback; no tracked file changed.
+- **De-risk gate** `.gate_b2_derisk` (arrays 12666623, 12666626; 2 shards
+  a side, 4 short files, 2 CPUs, 6 GB): all four tasks COMPLETED in
+  14-20 s, peaks 421-648 MB; 44 passed on each side; GATE PASS. Provenance:
+  both trees clean at `95827df3`, PHASIC_SOURCE_DIR unset, cc and g++ from
+  `/usr/bin`. **The installed-package hashes differ** (`afd62c77` main
+  clone, `9e2ec157` gate-b) although the commit is the same: two builds of
+  one commit are not byte-identical. Harmless for outcome comparison; it
+  means the "installed" hash identifies a build, not a commit.
