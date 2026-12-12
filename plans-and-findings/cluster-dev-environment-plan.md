@@ -687,11 +687,13 @@ loads in the session.
    folder ending in `shard1`).
 2. Add `scripts/gate/slurm/`:
    - `shard_job.sh`, the job script of §4.4;
-   - `gate_submit.sh`, run by the session: it submits the two arrays and
-     prints their ids;
+   - `gate_submit.sh`, run by the session: it submits the arrays (one per
+     side; a side may have its own shard count, so base, cand and serial
+     form one round) as ONE walls group (`sbatch --group`, walls >= 0.4.3:
+     all queued or none) and prints their ids;
    - `gate_collect.sh`: once both arrays have ended, it checks every
      done-marker (and shows `walls-job-log` for missing ones), merges, and
-     runs `compare.py`.
+     runs `compare.py` of the first side against each other side.
 3. Baseline and candidate run at the same time from two worktrees, each
    with its own pixi environment, both driven by the one tools checkout
    (§4.1).

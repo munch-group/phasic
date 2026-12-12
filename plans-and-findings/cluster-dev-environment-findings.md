@@ -534,3 +534,31 @@ Same trees and tools as round 2 (`95827df3`, tools `a2f43de6`).
   `95827df3` (needs master pushed by the user); switching `gate_submit.sh`
   to `sbatch --group` (walls 0.4.3, needs a new session); then the
   implementation review.
+
+## Gate submission as one walls group (2026-12-12, new box on walls 0.4.3)
+
+- This box's sbatch wrapper has "want path"; a two-line `--test-only
+  --group` with `afterok:%1` passed.
+- **Tools commit `7d024144`** on `feat/cluster-gate-runner`:
+  `gate_submit.sh` writes `GATE/group.txt` (one shlex-quoted line per side)
+  and submits `sbatch --group GATE/group.txt --parsable`; the walls-limits
+  pre-check and the scancel-after-refusal step are removed (walls does
+  both for the whole group). `--side NAME=TREE@N` gives a side its own
+  shard count, so a round (base 6, cand 6, serial 2) is one group of 14
+  tasks. `--test-only` checks the group and creates nothing.
+  `gate_collect.sh` merges each side with its own count (column 5 of the
+  side line; older gate.tsv files fall back to the shards line) and
+  compares the first side with every other side.
+- Self-test 24/24 (job 12691239). It caught one bug of mine on the way:
+  `read` with IFS=tab merges an empty commit field (tab is IFS
+  whitespace), shifting the shard count; now read with `awk -F'\t'`.
+  Mutation check (`.jobs/batch2g/mutants.sh`): 10 of 10 mutants caught,
+  after adding a case where the middle side fails (the first version let
+  "exit with the last comparison's code" through).
+- **Real walls:** `--test-only` of a full round (base@6, cand@6,
+  serial@2) passed; a group over jobs_left was refused "later" (exit 75)
+  with walls' explanation, nothing created.
+- **Real run** `.gate_b2_group_derisk` (base 12691317, cand 12691318,
+  serial 12691319; 2+2+1 tasks, 4 short files): one group, all 5 tasks
+  COMPLETED in 11-24 s, peaks 0.6-0.75 GB; base vs cand and base vs
+  serial, exact rule: both GATE PASS.
