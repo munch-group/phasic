@@ -408,3 +408,45 @@ user's go-ahead to start Batch 2 here, given 2026-12-12.
   clone, `9e2ec157` gate-b) although the commit is the same: two builds of
   one commit are not byte-identical. Harmless for outcome comparison; it
   means the "installed" hash identifies a build, not a commit.
+
+## Batch 2 round 1 (2026-12-12): gate (i), first round
+
+Both trees at `95827df3`, tools `a3b1e569`.
+
+- **Sharded** `.gate_b2_r1_sharded` (arrays 12666741 base = main clone,
+  12666742 cand = gate-b; 6 shards a side, 2 CPUs, 12 GB, 1:30 limit): all
+  12 tasks COMPLETED in 15:49-28:27, peaks 2.0-4.7 GB; 216 files a side;
+  3474 passed, 20 failed/error, 128 skipped, 78 xfailed on both sides;
+  test time 100 and 102 min. Base vs cand under the exact rule
+  (`--expect-change` with an empty file): GATE PASS.
+- **Serial** `.gate_b2_r1_serial` (job 12666743, 2 CPUs, 12 GB, 2:00
+  limit, one task on cn-1055): COMPLETED, 216 files, 3473 passed and 21
+  failed/error. Serial vs sharded base under the exact rule: GATE FAIL on
+  one test, `test_scc_compose_telemetry::test_first_compose_records_only_misses`
+  (failed serial, passed sharded; serial log: `assert 4 == 0` on cache
+  hits).
+- **Cause, for 20 of the 21 failures: the job environment, not phasic.**
+  `shard_job.sh` set `PHASIC_CACHE_DIR=/tmp/phasic-cache` as plan §4.4
+  said. `test_cache_module` (3), `test_scc_prc_cache` (12),
+  `test_scc_prc_corrupt_cache` (3) and `test_scc_compose_telemetry` (2)
+  monkeypatch HOME or wipe `~/.phasic_cache` and expect the cache there;
+  with the variable set, the cache sits elsewhere and is never wiped. The
+  serial-only failure is the same effect depending on order: in one long
+  job, files run earlier leave SCC tapes in `/tmp/phasic-cache` that this
+  test then hits; in its shard no earlier file had written them.
+- **Fix** (tools commit on feat/cluster-gate-runner, self-test 20/20 job 12680201): `shard_job.sh`
+  unsets `PHASIC_CACHE_DIR`, and sets HOME to a fresh
+  `mktemp -d /tmp/home-JOB.XXXXXX` removed at exit. The per-job folder
+  matters because tasks share nodes (cn-1098 ran four cand tasks at
+  once); plan §2.2 says each box has a private `/tmp`, which round 1 does
+  not contradict, but the tools no longer depend on it. Plan §2.2 and
+  §4.4 are updated. Self-test extended (PHASIC_CACHE_DIR absent, HOME
+  unique and removed).
+- **The one remaining shared failure**:
+  `test_fd_domain_steps_batch2::test_gradients_at_fixed_particles_match_master[epoch-1e-05]`,
+  1 of 4 elements outside rtol 1e-6, on both sides, sharded and serial.
+  Not cache-related. To be checked against GitHub CI on the same commit
+  in gate (ii); if CI passes it, it is a platform difference (Ubuntu 24.04
+  image, gcc 13.3) to record, not a gate defect.
+- Round 1 does not count toward the two clean rounds of gate (i): it ran
+  with the old environment. Rounds 2 and 3 use the fixed tools.

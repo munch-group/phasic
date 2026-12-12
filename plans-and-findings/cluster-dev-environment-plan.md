@@ -113,8 +113,9 @@ Read from source (file:line on `dc53eebe`) or measured, as marked.
 - phasic's caches live under `$PHASIC_CACHE_DIR` or `~/.phasic_cache`
   (`src/phasic/config.py:331`, `:933`); JIT artifacts in a per-process 0700
   directory under the temp dir (`src/phasic/__init__.py:777`).
-- Consequence: parallel processes need their own `HOME`,
-  `PHASIC_CACHE_DIR` and `TMPDIR`, and two `test_pull_push_cache.py` runs
+- Consequence: parallel processes need their own `HOME` (with
+  `PHASIC_CACHE_DIR` unset, since tests expect the default location) and
+  `TMPDIR`, and two `test_pull_push_cache.py` runs
   must not share a `/tmp`. On the cluster, each job's box has a private
   node-local `/tmp`, and §4.4 sets the rest per job.
 
@@ -446,7 +447,12 @@ The user starts it in tmux on the login node:
   - puts the worktree's `.pixi/envs/default/bin` first on `PATH`: the
     image has no `python3`, and `run_suite.sh` calls `python3` for
     `suite_files.py`, `runcap.py` and `provenance.py` (`:44-86`);
-  - sets `HOME=/tmp/home` and `PHASIC_CACHE_DIR=/tmp/phasic-cache`;
+  - sets `HOME` to a fresh folder made by `mktemp -d /tmp/home-JOB.XXXXXX`,
+    removed at exit, and UNSETS `PHASIC_CACHE_DIR`, so phasic's cache is
+    the default `~/.phasic_cache` inside that private HOME. (Changed in
+    Batch 2 round 1, 2026-12-12: with `PHASIC_CACHE_DIR` set, 19-20 tests
+    that monkeypatch HOME or wipe `~/.phasic_cache` failed; see findings
+    "Batch 2 round 1".)
   - leaves `TMPDIR` at the box's `/tmp`;
   - unsets `PHASIC_SOURCE_DIR`;
   - unsets the `SLURM_*` variables except `SLURM_CPUS_PER_TASK` before
