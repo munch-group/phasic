@@ -1,0 +1,488 @@
+#!/usr/bin/env python3
+"""Synthetic self-test of the cluster gate runner (cluster plan §6 Batch 2).
+
+usage: selftest_slurm.py [--only NAME,...] [--keep]
+
+Tests merge_shards.py, slurm/shard_job.sh, slurm/gate_submit.sh and
+slurm/gate_collect.sh without Slurm and without pytest: fake sbatch, squeue,
+sacct, scancel, walls-limits and walls-job-log come first on PATH, and the
+tools are copied into a temporary tools folder whose run_suite.sh is a fake
+that records its arguments and environment. compare.py is the real one.
+Exit code 0 when every case passes. Env SELFTEST_SLURM_TOOLS=DIR tests the
+scripts/gate folder DIR instead of the one holding this file.
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import traceback
+
+GATE_DIR = os.environ.get("SELFTEST_SLURM_TOOLS") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+FAKES = {
+    # sbatch: log argv; answer FAKE_SBATCH_IDS in turn; fail (exit FAKE_SBATCH_FAIL_RC) at call FAKE_SBATCH_FAIL_AT
+    "sbatch": r'''#!/bin/bash
+d=$FAKE_DIR; n=$(( $(cat $d/sbatch.n 2>/dev/null || echo 0) + 1 )); echo $n > $d/sbatch.n
+printf '%s\0' "$@" > $d/sbatch.$n.argv
+if [ "${FAKE_SBATCH_FAIL_AT:-0}" = "$n" ]; then echo "walls: refused (later): fake" >&2; exit ${FAKE_SBATCH_FAIL_RC:-75}; fi
+echo $(( 1000 + n ))
+''',
+    "squeue": r'''#!/bin/bash
+printf '%s\n' "$@" > $FAKE_DIR/squeue.argv
+[ -f $FAKE_DIR/squeue.rc ] && exit $(cat $FAKE_DIR/squeue.rc)
+cat $FAKE_DIR/squeue.out 2>/dev/null; exit 0
+''',
+    "sacct": r'''#!/bin/bash
+echo "fake-sacct $*"
+''',
+    "scancel": r'''#!/bin/bash
+echo "$@" >> $FAKE_DIR/scancel.log
+''',
+    "walls-limits": r'''#!/bin/bash
+cat $FAKE_DIR/limits; exit $(cat $FAKE_DIR/limits.rc 2>/dev/null || echo 0)
+''',
+    "walls-job-log": r'''#!/bin/bash
+echo "$1" >> $FAKE_DIR/joblog.log; echo "fake log of $1: DUE TO TIME LIMIT"
+''',
+}
+
+FAKE_RUN_SUITE = r'''#!/bin/bash
+# fake run_suite.sh: record argv and env; make an --out folder like the real one
+d=$FAKE_DIR; out=""; prev=""
+for a in "$@"; do [ "$prev" = --out ] && out=$a; prev=$a; done
+k=$(basename "$out")
+printf '%s\0' "$@" > $d/run_suite.$k.argv
+env > $d/run_suite.$k.env
+mkdir -p "$out"; : > "$out/status.tsv"; echo DONE > "$out/DONE"
+exit ${FAKE_RUN_SUITE_RC:-0}
+'''
+
+LIMITS_OK = "format=1\nmax_jobs=16\nlive_jobs=0\njobs_left=16\nsubmissions_left=100\nmax_array=16\n"
+
+
+class Ctx:
+    def __init__(self, keep):
+        self.root = tempfile.mkdtemp(prefix="selftest_slurm_")
+        self.keep = keep
+        self.fake = os.path.join(self.root, "fake")
+        self.bin = os.path.join(self.root, "bin")
+        self.tools = os.path.join(self.root, "tools")
+        os.makedirs(self.fake)
+        os.makedirs(self.bin)
+        g = os.path.join(self.tools, "scripts", "gate")
+        os.makedirs(os.path.join(g, "slurm"))
+        for f in ("merge_shards.py", "compare.py"):
+            shutil.copy(os.path.join(GATE_DIR, f), g)
+        for f in ("shard_job.sh", "gate_submit.sh", "gate_collect.sh"):
+            shutil.copy(os.path.join(GATE_DIR, "slurm", f), os.path.join(g, "slurm"))
+        self.write(os.path.join(g, "run_suite.sh"), FAKE_RUN_SUITE, 0o755)
+        self.write(os.path.join(g, "durations.json"), "{}")
+        for name, text in FAKES.items():
+            self.write(os.path.join(self.bin, name), text, 0o755)
+        self.write(os.path.join(self.fake, "limits"), LIMITS_OK)
+        self.trees = {}
+        for t in ("treeA", "treeB"):
+            p = os.path.join(self.root, t, ".pixi", "envs", "default", "bin")
+            os.makedirs(p)
+            self.write(os.path.join(p, "python"), "#!/bin/sh\n", 0o755)
+            self.trees[t] = os.path.join(self.root, t)
+
+    @staticmethod
+    def write(path, text, mode=None):
+        with open(path, "w") as fh:
+            fh.write(text)
+        if mode is not None:
+            os.chmod(path, mode)
+
+    def env(self, **kw):
+        e = {k: v for k, v in os.environ.items() if not k.startswith("SLURM_")}
+        e["PATH"] = self.bin + os.pathsep + e.get("PATH", "")
+        e["FAKE_DIR"] = self.fake
+        e.update({k: str(v) for k, v in kw.items()})
+        return e
+
+    def script(self, name):
+        return os.path.join(self.tools, "scripts", "gate", "slurm", name)
+
+    def run(self, argv, **env):
+        return subprocess.run(argv, capture_output=True, text=True, env=self.env(**env), cwd=self.root)
+
+    def read(self, name):
+        p = os.path.join(self.fake, name)
+        return open(p).read() if os.path.exists(p) else None
+
+    def argv(self, name):
+        t = self.read(name)
+        return None if t is None else t.split("\0")[:-1]
+
+    def close(self):
+        if not self.keep:
+            shutil.rmtree(self.root, ignore_errors=True)
+
+
+def check(cond, msg):
+    if not cond:
+        raise AssertionError(msg)
+
+
+# --- helpers for run_suite-style folders -------------------------------------
+
+def make_shard(d, files, done=True, source=None):
+    """files: {test file: {test name: outcome}}; outcome passed/failed/skipped."""
+    os.makedirs(d, exist_ok=True)
+    rows = []
+    for f, tests in files.items():
+        n = f.replace("/", "_")
+        cases = []
+        for t, o in tests.items():
+            inner = {"passed": "", "failed": "<failure message='x'/>", "skipped": "<skipped message='s'/>"}[o]
+            cases.append(f"<testcase classname='{n[:-3]}' name='{t}' time='0.1'>{inner}</testcase>")
+        with open(os.path.join(d, n + ".xml"), "w") as fh:
+            fh.write("<testsuites><testsuite>" + "".join(cases) + "</testsuite></testsuites>")
+        with open(os.path.join(d, n + ".log"), "w") as fh:
+            fh.write("log\n")
+        rc = "1" if "failed" in tests.values() else "0"
+        rows.append(f"{f}\t{rc}\t{len(tests)} passed\n")
+    with open(os.path.join(d, "status.tsv"), "w") as fh:
+        fh.writelines(rows)
+    if done:
+        Ctx.write(os.path.join(d, "DONE"), "DONE\n")
+    if source is not None:
+        Ctx.write(os.path.join(d, "source.txt"), source)
+
+
+def merge(c, *args):
+    return c.run([sys.executable, os.path.join(c.tools, "scripts", "gate", "merge_shards.py"), *args])
+
+
+# --- merge_shards.py ---------------------------------------------------------
+
+def t_merge_basic(c):
+    src = os.path.join(c.root, "g")
+    make_shard(os.path.join(src, "suite-base-shard2"), {"tests/pytest/test_b.py": {"t1": "passed"}}, source="two\n")
+    make_shard(os.path.join(src, "suite-base-shard1"), {"tests/pytest/test_a.py": {"t1": "passed"}}, source="one\n")
+    out = os.path.join(src, "base")
+    r = merge(c, src, out, "--prefix", "suite-base-", "--shards", "2")
+    check(r.returncode == 0, f"merge failed: {r.stderr}")
+    st = open(os.path.join(out, "status.tsv")).read().splitlines()
+    check([l.split("\t")[0] for l in st] == ["tests/pytest/test_a.py", "tests/pytest/test_b.py"], f"rows {st}")
+    check(open(os.path.join(out, "source.txt")).read() == "one\n", "source.txt not from shard1")
+    check(os.path.exists(os.path.join(out, "tests_pytest_test_b.py.xml")), "xml not copied")
+    check(open(os.path.join(out, "DONE")).read().startswith("merged from 2 shards"), "DONE text")
+
+
+def t_merge_missing_shard(c):
+    src = os.path.join(c.root, "g")
+    make_shard(os.path.join(src, "suite-base-shard1"), {"tests/pytest/test_a.py": {"t1": "passed"}})
+    make_shard(os.path.join(src, "suite-base-shard3"), {"tests/pytest/test_c.py": {"t1": "passed"}})
+    r = merge(c, src, os.path.join(src, "base"), "--prefix", "suite-base-", "--shards", "3")
+    check(r.returncode != 0 and "suite-base-shard2" in r.stderr, f"missing shard not refused: {r.stderr}")
+    check(not os.path.exists(os.path.join(src, "base")), "output created on refusal")
+    r = merge(c, src, os.path.join(src, "base"), "--prefix", "suite-base-", "--shards", "1")
+    check(r.returncode != 0 and "extra" in r.stderr and "suite-base-shard3" in r.stderr, f"extra shard: {r.stderr}")
+
+
+def t_merge_no_done(c):
+    src = os.path.join(c.root, "g")
+    make_shard(os.path.join(src, "suite-base-shard1"), {"tests/pytest/test_a.py": {"t1": "passed"}}, done=False)
+    r = merge(c, src, os.path.join(src, "base"), "--prefix", "suite-base-", "--shards", "1")
+    check(r.returncode != 0 and "no DONE" in r.stderr, f"no DONE not refused: {r.stderr}")
+
+
+def t_merge_duplicate_file(c):
+    src = os.path.join(c.root, "g")
+    make_shard(os.path.join(src, "suite-base-shard1"), {"tests/pytest/test_a.py": {"t1": "passed"}})
+    make_shard(os.path.join(src, "suite-base-shard2"), {"tests/pytest/test_a.py": {"t1": "passed"}})
+    r = merge(c, src, os.path.join(src, "base"), "--prefix", "suite-base-", "--shards", "2")
+    check(r.returncode != 0 and "in both" in r.stderr, f"duplicate not refused: {r.stderr}")
+
+
+def t_merge_shard11(c):
+    src = os.path.join(c.root, "g")
+    for i in range(1, 12):
+        make_shard(os.path.join(src, f"suite-base-shard{i}"), {f"tests/pytest/test_{i:02d}.py": {"t": "passed"}},
+                   source=f"shard{i}\n")
+    out = os.path.join(src, "base")
+    r = merge(c, src, out, "--prefix", "suite-base-", "--shards", "11")
+    check(r.returncode == 0, r.stderr)
+    # regression guard: shard 1 sorts before shards 10 and 11 by name, not by number
+    check(open(os.path.join(out, "source.txt")).read() == "shard1\n", "source.txt not from shard1")
+
+
+def t_merge_prefix_selects_side(c):
+    src = os.path.join(c.root, "g")
+    make_shard(os.path.join(src, "suite-base-shard1"), {"tests/pytest/test_a.py": {"t1": "passed"}})
+    make_shard(os.path.join(src, "suite-cand-shard1"), {"tests/pytest/test_a.py": {"t1": "failed"}})
+    out = os.path.join(src, "base")
+    r = merge(c, src, out, "--prefix", "suite-base-", "--shards", "1")
+    check(r.returncode == 0, r.stderr)
+    check(len(open(os.path.join(out, "status.tsv")).read().splitlines()) == 1, "other side merged too")
+
+
+def t_merge_refusals(c):
+    src = os.path.join(c.root, "g")
+    make_shard(os.path.join(src, "suite-base-shard1"), {"tests/pytest/test_a.py": {"t1": "passed"}})
+    r = merge(c, src, os.path.join(src, "x"), "--shards", "1")
+    check(r.returncode != 0 and "needs --prefix" in r.stderr, f"--shards without --prefix: {r.stderr}")
+    os.makedirs(os.path.join(src, "full"))
+    Ctx.write(os.path.join(src, "full", "keep"), "x")
+    r = merge(c, src, os.path.join(src, "full"), "--prefix", "suite-base-")
+    check(r.returncode != 0 and "not empty" in r.stderr, f"non-empty out: {r.stderr}")
+    # the old rule without --prefix still works
+    r = merge(c, src, os.path.join(src, "old"))
+    check(r.returncode == 0, f"no-prefix merge: {r.stderr}")
+
+
+# --- shard_job.sh --------------------------------------------------------------
+
+def run_shard(c, task="2", rc=0, extra=()):
+    gate = os.path.join(c.root, "gate")
+    env = dict(SLURM_ARRAY_JOB_ID=77, SLURM_JOB_ID=78, SLURM_CPUS_PER_TASK=2, SLURM_JOB_END_TIME=1,
+               PHASIC_SOURCE_DIR="/x", HOME=os.path.join(c.root, "home"), FAKE_RUN_SUITE_RC=rc)
+    if task is not None:
+        env["SLURM_ARRAY_TASK_ID"] = task
+    r = c.run(["bash", c.script("shard_job.sh"), c.tools, c.trees["treeA"], gate, "base", "3", *extra], **env)
+    return r, gate
+
+
+def t_shard_env_and_args(c):
+    r, gate = run_shard(c, extra=("--mb", "100", "--files", "tests/pytest/test_a.py"))
+    check(r.returncode == 0, f"shard_job failed: {r.stdout}{r.stderr}")
+    argv = c.argv("run_suite.suite-base-shard2.argv")
+    want = ["--tree", c.trees["treeA"], "--shard", "2/3", "--durations",
+            os.path.join(c.tools, "scripts", "gate", "durations.json"),
+            "--out", os.path.join(gate, "suite-base-shard2"), "--mb", "100", "--files", "tests/pytest/test_a.py"]
+    check(argv == want, f"run_suite argv {argv}")
+    env = dict(l.split("=", 1) for l in c.read("run_suite.suite-base-shard2.env").splitlines() if "=" in l)
+    check(env["PATH"].split(":")[0] == os.path.join(c.trees["treeA"], ".pixi", "envs", "default", "bin"),
+          f"PATH first {env['PATH'].split(':')[0]}")
+    check(env.get("HOME") == "/tmp/home", f"HOME {env.get('HOME')}")
+    check(env.get("PHASIC_CACHE_DIR") == "/tmp/phasic-cache", "PHASIC_CACHE_DIR")
+    check("PHASIC_SOURCE_DIR" not in env, "PHASIC_SOURCE_DIR not unset")
+    slurm = sorted(k for k in env if k.startswith("SLURM_"))
+    check(slurm == ["SLURM_CPUS_PER_TASK"], f"SLURM vars left: {slurm}")
+    m = open(os.path.join(gate, "done", "base-2")).read()
+    check(m.startswith("rc=0 job=77_2 "), f"marker {m!r}")
+
+
+def t_shard_failure_rc(c):
+    r, gate = run_shard(c, rc=4)
+    check(r.returncode == 4, f"exit {r.returncode}")
+    check(open(os.path.join(gate, "done", "base-2")).read().startswith("rc=4 "), "marker rc")
+
+
+def t_shard_not_array(c):
+    r, gate = run_shard(c, task=None)
+    check(r.returncode == 2 and "not an array task" in r.stderr, f"{r.returncode} {r.stderr}")
+    check(not os.path.exists(os.path.join(gate, "done")), "marker written for a non-array run")
+    r, gate = run_shard(c, task="4")
+    check(r.returncode == 2 and "outside 1..3" in r.stderr, f"task outside: {r.stderr}")
+
+
+# --- gate_submit.sh -------------------------------------------------------------
+
+def submit(c, *extra, gate=None, sides=("base=treeA", "cand=treeB"), shards="3", **env):
+    gate = gate or os.path.join(c.root, "gate")
+    argv = ["bash", c.script("gate_submit.sh"), "--gate", gate, "--shards", shards]
+    for s in sides:
+        n, t = s.split("=")
+        argv += ["--side", f"{n}={c.trees.get(t, t)}"]
+    return c.run(argv + list(extra), **env), gate
+
+
+def t_submit_two_sides(c):
+    r, gate = submit(c, "--cpus", "4", "--", "--mb", "100")
+    check(r.returncode == 0, f"submit failed: {r.stderr}")
+    check(r.stdout.split("\n")[:2] == ["base 1001", "cand 1002"], f"stdout {r.stdout!r}")
+    for n, side, tree in ((1, "base", "treeA"), (2, "cand", "treeB")):
+        a = c.argv(f"sbatch.{n}.argv")
+        for opt in ("--parsable", "--array=1-3", "--export=NONE", "--cpus-per-task=4", "--mem=12G",
+                    "--time=01:30:00", f"--output={gate}/logs/{side}-%a.out", f"-J"):
+            check(opt in a, f"sbatch {n} lacks {opt}: {a}")
+        i = a.index(c.script("shard_job.sh"))
+        check(a[i + 1:] == [c.tools, c.trees[tree], gate, side, "3", "--mb", "100"], f"script args {a[i + 1:]}")
+    t = open(os.path.join(gate, "gate.tsv")).read()
+    check("job\tbase\t1001\n" in t and "job\tcand\t1002\n" in t and "shards\t3\n" in t, f"gate.tsv {t}")
+    check(f"side\tbase\t{c.trees['treeA']}\t" in t, "side line")
+
+
+def t_submit_existing_gate(c):
+    gate = os.path.join(c.root, "gate")
+    os.makedirs(gate)
+    r, _ = submit(c, gate=gate)
+    check(r.returncode == 2 and "exists" in r.stderr, r.stderr)
+    check(c.read("sbatch.n") is None, "sbatch called")
+
+
+def t_submit_limits(c):
+    c.write(os.path.join(c.fake, "limits"), LIMITS_OK.replace("jobs_left=16", "jobs_left=5"))
+    r, gate = submit(c)
+    check(r.returncode == 2 and "jobs_left=5" in r.stderr, r.stderr)
+    check(c.read("sbatch.n") is None and not os.path.exists(gate), "submitted or created despite limits")
+    c.write(os.path.join(c.fake, "limits"), LIMITS_OK.replace("submissions_left=100", "submissions_left=1"))
+    r, gate = submit(c)
+    check(r.returncode == 2 and "submissions_left=1" in r.stderr, r.stderr)
+    c.write(os.path.join(c.fake, "limits"), "format=1\nmax_jobs=16\n")
+    c.write(os.path.join(c.fake, "limits.rc"), "75")
+    r, gate = submit(c)
+    check(r.returncode == 2 and "no counts" in r.stderr, r.stderr)
+    os.remove(os.path.join(c.fake, "limits.rc"))
+    c.write(os.path.join(c.fake, "limits"), LIMITS_OK.replace("max_array=16", "max_array=2"))
+    r, gate = submit(c)
+    check(r.returncode == 2 and "max_array=2" in r.stderr, r.stderr)
+    check(c.read("sbatch.n") is None, "sbatch called")
+
+
+def t_submit_second_refused(c):
+    r, gate = submit(c, FAKE_SBATCH_FAIL_AT=2, FAKE_SBATCH_FAIL_RC=75)
+    check(r.returncode == 75, f"exit {r.returncode}: {r.stderr}")
+    check(c.read("scancel.log") == "1001\n", f"scancel {c.read('scancel.log')!r}")
+    t = open(os.path.join(gate, "gate.tsv")).read()
+    check("failed\tcand\t" in t and "job\tbase\t1001" in t, t)
+    # and collect refuses such a gate
+    r = c.run(["bash", c.script("gate_collect.sh"), gate])
+    check(r.returncode == 2 and "not fully submitted" in r.stderr, r.stderr)
+
+
+def t_submit_bad_args(c):
+    r, _ = submit(c, sides=("base=treeA", "base=treeB"))
+    check(r.returncode == 2 and "twice" in r.stderr, r.stderr)
+    r, _ = submit(c, sides=("Base=treeA",))
+    check(r.returncode == 2 and "[a-z0-9]" in r.stderr, r.stderr)
+    nobuilt = os.path.join(c.root, "nobuilt")
+    os.makedirs(nobuilt)
+    r, _ = submit(c, sides=(f"base={nobuilt}",))
+    check(r.returncode == 2 and "no built pixi environment" in r.stderr, r.stderr)
+    r, _ = submit(c, shards="0")
+    check(r.returncode == 2 and "--shards" in r.stderr, r.stderr)
+    check(c.read("sbatch.n") is None, "sbatch called")
+
+
+# --- gate_collect.sh ------------------------------------------------------------
+
+def submitted_gate(c, outcomes_b, outcomes_c, shards=2, skip=()):
+    """A gate as gate_submit.sh + finished shard jobs leave it."""
+    r, gate = submit(c, shards=str(shards))
+    check(r.returncode == 0, r.stderr)
+    for side, outs in (("base", outcomes_b), ("cand", outcomes_c)):
+        for i in range(1, shards + 1):
+            if (side, i) in skip:
+                continue
+            files = {f: t for k, (f, t) in enumerate(sorted(outs.items())) if k % shards == i - 1}
+            make_shard(os.path.join(gate, f"suite-{side}-shard{i}"), files)
+            os.makedirs(os.path.join(gate, "done"), exist_ok=True)
+            Ctx.write(os.path.join(gate, "done", f"{side}-{i}"), "rc=0 job=x host=y end=z\n")
+    return gate
+
+
+SUITE = {"tests/pytest/test_a.py": {"t1": "passed", "t2": "passed"},
+         "tests/pytest/test_b.py": {"t1": "passed"},
+         "tests/pytest/test_c.py": {"t1": "skipped"}}
+
+
+def collect(c, gate, *extra):
+    return c.run(["bash", c.script("gate_collect.sh"), gate, *extra])
+
+
+def t_collect_live(c):
+    gate = submitted_gate(c, SUITE, SUITE)
+    c.write(os.path.join(c.fake, "squeue.out"), "999\n1002\n")
+    r = collect(c, gate)
+    check(r.returncode == 3 and "cand:1002" in r.stderr, f"{r.returncode} {r.stderr}")
+    check(not os.path.exists(os.path.join(gate, "base")), "merged while live")
+    c.write(os.path.join(c.fake, "squeue.rc"), "1")
+    r = collect(c, gate)
+    check(r.returncode == 3 and "squeue failed" in r.stderr, r.stderr)
+
+
+def t_collect_missing(c):
+    gate = submitted_gate(c, SUITE, SUITE, skip={("cand", 2)})
+    r = collect(c, gate)
+    check(r.returncode == 1 and "MISSING: side cand shard 2" in r.stdout, f"{r.returncode} {r.stdout} {r.stderr}")
+    check("DUE TO TIME LIMIT" in r.stdout and c.read("joblog.log") == "1002_2\n", "walls-job-log not shown")
+    check(not os.path.exists(os.path.join(gate, "base")), "merged with a shard missing")
+    # a marker with a non-zero rc counts as missing too
+    Ctx.write(os.path.join(gate, "done", "cand-2"), "rc=4 job=x host=y end=z\n")
+    make_shard(os.path.join(gate, "suite-cand-shard2"), {})
+    r = collect(c, gate)
+    check(r.returncode == 1 and "rc=4" in r.stdout, r.stdout)
+
+
+def t_collect_pass_and_recollect(c):
+    gate = submitted_gate(c, SUITE, SUITE)
+    r = collect(c, gate)
+    check(r.returncode == 0 and "GATE PASS" in r.stdout, f"{r.returncode} {r.stdout} {r.stderr}")
+    check(os.path.exists(os.path.join(gate, "base", "DONE")) and os.path.exists(os.path.join(gate, "cand", "DONE")),
+          "merge folders")
+    empty = os.path.join(c.root, "empty.tsv")
+    Ctx.write(empty, "")
+    r = collect(c, gate, "--", "--expect-change", empty)
+    check(r.returncode == 0 and "GATE PASS" in r.stdout, f"re-collect with exact rule: {r.stdout} {r.stderr}")
+
+
+def t_collect_fail(c):
+    cand = json.loads(json.dumps(SUITE))
+    cand["tests/pytest/test_b.py"]["t1"] = "failed"
+    gate = submitted_gate(c, SUITE, cand)
+    r = collect(c, gate)
+    check(r.returncode == 1 and "GATE FAIL" in r.stdout, f"{r.returncode} {r.stdout}")
+    # exact rule: a skipped -> passed change also fails
+    cand = json.loads(json.dumps(SUITE))
+    cand["tests/pytest/test_c.py"]["t1"] = "passed"
+    shutil.rmtree(gate)
+    for f in ("sbatch.n",):
+        os.remove(os.path.join(c.fake, f))
+    gate = submitted_gate(c, SUITE, cand)
+    empty = os.path.join(c.root, "empty.tsv")
+    Ctx.write(empty, "")
+    r = collect(c, gate, "--", "--expect-change", empty)
+    check(r.returncode == 1 and "GATE FAIL" in r.stdout, f"exact rule let a change pass: {r.stdout}")
+    r = collect(c, gate)
+    check(r.returncode == 0, "default rule should accept skipped -> passed")
+
+
+def t_collect_one_side(c):
+    r, gate = submit(c, sides=("serial=treeA",), shards="1")
+    check(r.returncode == 0, r.stderr)
+    make_shard(os.path.join(gate, "suite-serial-shard1"), SUITE)
+    os.makedirs(os.path.join(gate, "done"))
+    Ctx.write(os.path.join(gate, "done", "serial-1"), "rc=0 job=x host=y end=z\n")
+    r = collect(c, gate)
+    check(r.returncode == 0 and "no comparison" in r.stdout, r.stdout + r.stderr)
+    check(len(open(os.path.join(gate, "serial", "status.tsv")).read().splitlines()) == 3, "serial merge")
+
+
+CASES = [v for k, v in sorted(globals().items()) if k.startswith("t_")]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only")
+    ap.add_argument("--keep", action="store_true")
+    a = ap.parse_args()
+    only = set(a.only.split(",")) if a.only else None
+    failed = 0
+    for f in CASES:
+        name = f.__name__[2:]
+        if only and name not in only:
+            continue
+        c = Ctx(a.keep)
+        try:
+            f(c)
+            print(f"PASS {name}")
+        except Exception as e:
+            failed += 1
+            print(f"FAIL {name}: {e}")
+            if not isinstance(e, AssertionError):
+                traceback.print_exc()
+        finally:
+            c.close()
+    print(f"{'ALL PASS' if not failed else f'{failed} FAILED'} ({GATE_DIR})")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,44 @@
+#!/bin/bash
+# usage (as an array job): shard_job.sh TOOLS TREE GATE SIDE N [run_suite.sh options ...]
+#
+# One shard of one side of a cluster gate (cluster plan §4.4, §6 Batch 2),
+# submitted by gate_submit.sh as task I of an array --array=1-N. It runs
+#   TOOLS/scripts/gate/run_suite.sh --tree TREE --shard I/N
+#       --durations TOOLS/scripts/gate/durations.json --out GATE/suite-SIDE-shardI
+# with the job environment of §4.4, then writes the done-marker
+# GATE/done/SIDE-I holding run_suite.sh's exit code. A shard without a
+# done-marker did not finish (see walls-job-log for the reason).
+#
+# Job environment (§4.4): TREE's pixi env bin first on PATH; HOME=/tmp/home and
+# PHASIC_CACHE_DIR=/tmp/phasic-cache (node-local, private to the job);
+# TMPDIR left as the box's; PHASIC_SOURCE_DIR unset; every SLURM_* variable
+# unset except SLURM_CPUS_PER_TASK (so tests take the same branches as in CI).
+set -u
+if [ $# -lt 5 ]; then
+  echo "usage: shard_job.sh TOOLS TREE GATE SIDE N [run_suite.sh options ...]" >&2; exit 2
+fi
+TOOLS=$1 TREE=$2 GATE=$3 SIDE=$4 N=$5; shift 5
+I=${SLURM_ARRAY_TASK_ID:-}
+case "$I" in ''|*[!0-9]*) echo "shard_job.sh: not an array task (SLURM_ARRAY_TASK_ID='$I')" >&2; exit 2;; esac
+JOB="${SLURM_ARRAY_JOB_ID:-?}_$I"
+[ "$I" -ge 1 ] && [ "$I" -le "$N" ] || { echo "shard_job.sh: task $I outside 1..$N" >&2; exit 2; }
+
+export PATH="$TREE/.pixi/envs/default/bin:$PATH"
+export HOME=/tmp/home PHASIC_CACHE_DIR=/tmp/phasic-cache
+mkdir -p "$HOME" "$PHASIC_CACHE_DIR"
+unset PHASIC_SOURCE_DIR
+for v in $(env | sed -n 's/^\(SLURM_[A-Za-z0-9_]*\)=.*/\1/p'); do
+  [ "$v" = SLURM_CPUS_PER_TASK ] || unset "$v"
+done
+
+OUT="$GATE/suite-$SIDE-shard$I"
+echo "== shard_job $SIDE $I/$N job $JOB on $(hostname) cpus ${SLURM_CPUS_PER_TASK:-?} start $(date -u +%FT%TZ)"
+echo "== tree $TREE ($(git -C "$TREE" rev-parse --short HEAD 2>/dev/null)) tools $TOOLS ($(git -C "$TOOLS" rev-parse --short HEAD 2>/dev/null))"
+bash "$TOOLS/scripts/gate/run_suite.sh" --tree "$TREE" --shard "$I/$N" \
+  --durations "$TOOLS/scripts/gate/durations.json" --out "$OUT" "$@"
+rc=$?
+mkdir -p "$GATE/done"
+printf 'rc=%s job=%s host=%s end=%s\n' "$rc" "$JOB" "$(hostname)" "$(date -u +%FT%TZ)" > "$GATE/done/$SIDE-$I"
+echo "== shard_job $SIDE $I/$N rc=$rc end $(date -u +%FT%TZ)"
+[ -f "$OUT/status.tsv" ] && cut -f2 "$OUT/status.tsv" | sort | uniq -c | sed 's/^/== exit codes: /'
+exit $rc
