@@ -515,3 +515,22 @@ its box was made before the upgrade, so its sbatch wrapper has no "want
 path" and the running broker refuses `--group` ("sbatch option --group is
 not allowed in a box", exit 77, tried with `--test-only`). A new session
 is needed.
+
+## Batch 2 round 3 (2026-12-12): gate (i) done
+
+Same trees and tools as round 2 (`95827df3`, tools `a2f43de6`).
+
+- **Sharded** `.gate_b2_r3_sharded` (arrays 12686267 base, 12686271
+  cand): 12 tasks COMPLETED in 15:49-32:25. Both sides 3493 passed, 1
+  failed, 128 skipped, 78 xfailed. Base vs cand, exact rule: GATE PASS.
+- **Serial in two jobs** `.gate_b2_r3_serial` (array 12686279): 1:01:38
+  and 52:15. Serial vs sharded base, exact rule: GATE PASS.
+- Peaks over the round 2.0-4.5 GB (12 GB requested: Batch 3 can lower it).
+- **Gate (i) is met**: rounds 2 and 3 each give identical outcomes for
+  base vs cand and for serial vs sharded, with no shared state between
+  jobs. The same single failure (`test_fd_domain_steps_batch2 ...
+  [epoch-1e-05]`) appears in every run and goes to gate (ii).
+- **Open for Batch 2:** gate (ii), the comparison with GitHub Linux CI on
+  `95827df3` (needs master pushed by the user); switching `gate_submit.sh`
+  to `sbatch --group` (walls 0.4.3, needs a new session); then the
+  implementation review.
