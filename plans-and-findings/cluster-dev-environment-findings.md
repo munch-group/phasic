@@ -749,3 +749,10 @@ shards each (24 jobs) do not fit. Options for the Batch 3 configuration
 proposal: 8 shards per side (16 jobs, predicted ~14-15 min), or run the
 base once per base commit and reuse it, so a candidate gate is one side of
 12 shards (~11 min).
+
+Kasper (2026-12-12): `sbatch --constraint gen5` gives the same CPU model
+(EPYC 9654) every time. gate_submit.sh `--constraint FEATURE` added
+(feat/cluster-gate-runner `0c0d6dd0`-series commit, see git log); walls
+accepts it. About 40 gen5 nodes are in normal/short. With every gate
+pinned to gen5, a base run reused across candidate gates runs on the
+same hardware as the candidate.
