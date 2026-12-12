@@ -21,6 +21,9 @@
 #   with a "failed" line, and gate_collect.sh refuses such a gate.
 # - --test-only: walls and Slurm check the group (sbatch --test-only --group);
 #   nothing is created or submitted; exits with sbatch's code.
+# - Options after -- go to run_suite.sh; --tree, --shard, --out, --durations
+#   and --list are refused there (the job sets them).
+# - Side names done and logs are refused (folders of the gate).
 # - Every array: --export=NONE, --output DIR/logs/NAME-%a.out. The group file
 #   is kept as DIR/group.txt.
 # - DIR/gate.tsv records the tools, default shards, sizes, sides (tree,
@@ -50,6 +53,13 @@ while [ $# -gt 0 ]; do
     *) die "unknown option $1";;
   esac
 done
+# run_suite.sh options the job sets itself: run_suite.sh takes the last value of a repeated
+# option, so one of these after -- would silently override the job's own (--tree X would
+# make every side test X while gate.tsv names different trees)
+for o in ${PASS[@]+"${PASS[@]}"}; do
+  case "$o" in --tree|--tree=*|--shard|--shard=*|--out|--out=*|--durations|--durations=*|--list)
+    die "run_suite.sh option $o is set by the job itself and cannot be passed after --";; esac
+done
 [ -n "$GATE" ] || die "--gate DIR is required"
 [ ${#NAMES[@]} -ge 1 ] || die "at least one --side NAME=TREE is required"
 case "$N" in ''|*[!0-9]*|0) die "--shards N (a positive number) is required";; esac
@@ -61,6 +71,7 @@ case "$GATE" in /*) ;; *) GATE="$(pwd)/$GATE";; esac
 for k in "${!NAMES[@]}"; do
   n="${NAMES[$k]}"; t="${TREES[$k]}"
   case "$n" in ''|*[!a-z0-9]*) die "side name '$n' must be [a-z0-9]+";; esac
+  case "$n" in done|logs) die "side name '$n' is a folder of the gate itself";; esac
   for j in "${!NAMES[@]}"; do [ "$j" -lt "$k" ] && [ "${NAMES[$j]}" = "$n" ] && die "side '$n' given twice"; done
   [ -d "$t" ] || die "side $n: no tree $t"
   t="$(cd "$t" && pwd)"; TREES[$k]="$t"
@@ -119,7 +130,8 @@ IDS=($(printf '%s\n' "$out" | sed 's/;.*//' | grep -E '^[0-9]+$'))
 if [ ${#IDS[@]} -ne ${#NAMES[@]} ]; then
   echo "gate_submit.sh: sbatch exit 0 but ${#IDS[@]} job id(s) for ${#NAMES[@]} side(s); its output:" >&2
   printf '%s\n' "$out" >&2
-  printf 'failed\tgroup\tunreadable ids\n' >> "$GATE/gate.tsv"
+  # the jobs may exist: keep what sbatch said, so they can be found and cancelled
+  printf 'failed\tgroup\tunreadable ids: %s\n' "$(printf '%s' "$out" | tr '\n\t' '  ')" >> "$GATE/gate.tsv"
   exit 1
 fi
 for k in "${!NAMES[@]}"; do

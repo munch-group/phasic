@@ -13,7 +13,13 @@
 #    collect is replaced);
 # 5. with two or more sides, runs compare.py GATE/<first side> GATE/<side>
 #    [compare.py options] for every other side, and exits 0 only if each
-#    comparison does (otherwise with the first non-zero code).
+#    comparison does (otherwise with the first non-zero code). Without
+#    options compare.py's default rule applies, which accepts failed->passed
+#    and skipped->passed; for an identity gate (same commit on every side)
+#    pass "-- --expect-change EMPTY" (an empty file): any change then fails.
+# Before merging it refuses (exit 2) when a shard lists untracked test files
+# (run_suite.sh does not run them, so the side would pass without them), and
+# warns when this collect script is not from the tools checkout in gate.tsv.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 GATE="${1:-}"; [ $# -gt 0 ] && shift
@@ -54,6 +60,21 @@ for s in "${SIDES[@]}"; do
 done
 [ $bad = 0 ] || { echo "gate_collect.sh: shards missing; nothing merged" >&2; exit 1; }
 
+# untracked test files: not run by run_suite.sh, so not in the results
+unt=0
+for s in "${SIDES[@]}"; do
+  for i in $(seq 1 "${NS[$s]}"); do
+    u="$GATE/suite-$s-shard$i/untracked.txt"
+    if [ -s "$u" ]; then unt=1; echo "== UNTRACKED test files in side $s (shard $i), not run:"; sed 's/^/   /' "$u"; fi
+  done
+done
+[ $unt = 0 ] || { echo "gate_collect.sh: untracked test files were not run; commit them (or remove them) and run the gate again" >&2; exit 2; }
+TOOLS_TSV="$(awk -F'\t' '$1=="tools"{print $2}' "$T")"
+TOOLS_HERE="$(cd "$HERE/../../.." && pwd)"
+if [ -n "$TOOLS_TSV" ] && [ "$TOOLS_TSV" != "$TOOLS_HERE" ]; then
+  echo "gate_collect.sh: WARNING: the gate was submitted with tools $TOOLS_TSV; merging and comparing with $TOOLS_HERE" >&2
+fi
+
 # 3. resources
 for s in "${SIDES[@]}"; do
   echo "== side $s (array ${ID[$s]}): JobID|State|Elapsed|MaxRSS"
@@ -75,6 +96,7 @@ if [ ${#SIDES[@]} -ge 2 ]; then
   worst=0
   for s in "${SIDES[@]:1}"; do
     echo "##### compare ${SIDES[0]} (baseline) vs $s (candidate)"
+    [ $# -gt 0 ] || echo "(compare.py default rule: failed->passed and skipped->passed are accepted)"
     python3 "$HERE/../compare.py" "$GATE/${SIDES[0]}" "$GATE/$s" "$@"; rc=$?
     echo "##### ${SIDES[0]} vs $s: compare exit $rc"
     [ $worst -ne 0 ] || worst=$rc

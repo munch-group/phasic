@@ -46,6 +46,8 @@ if "--group" in a:
         for k, l in enumerate(lines, 1):
             print(f"line {k} of the group: sbatch: Job 1 to start", file=sys.stderr)
         sys.exit(int(os.environ.get("FAKE_SBATCH_TESTONLY_RC", "0")))
+    if os.environ.get("FAKE_SBATCH_GROUP_OUT"):
+        print(os.environ["FAKE_SBATCH_GROUP_OUT"]); sys.exit(0)
     first = int(open(d + "/ids").read()) if os.path.exists(d + "/ids") else 1001
     for k in range(len(lines)):
         print(first + k)
@@ -153,8 +155,16 @@ def check(cond, msg):
 
 # --- helpers for run_suite-style folders -------------------------------------
 
-def make_shard(d, files, done=True, source=None):
-    """files: {test file: {test name: outcome}}; outcome passed/failed/skipped."""
+def src_txt(tag="t", commit="c1", installed="i1", tree="/tree", diff="sha256:0 clean", changed=None):
+    """A run_suite.sh source.txt (provenance.py records) with a start and an end record."""
+    rec = f"tree: {tree}\ncommit: {commit}\nbranch: b\ntree-diff: {diff}\ninstalled: {installed}\n"
+    end = f"changed since start: {changed}\n" if changed else "unchanged since start\n"
+    return f"record: start {tag}\n{rec}record: end {tag}\n{rec}{end}"
+
+
+def make_shard(d, files, done=True, source=""):
+    """files: {test file: {test name: outcome}}; outcome passed/failed/skipped.
+    source: the source.txt text ("" = a valid default record, None = no source.txt)."""
     os.makedirs(d, exist_ok=True)
     rows = []
     for f, tests in files.items():
@@ -174,7 +184,7 @@ def make_shard(d, files, done=True, source=None):
     if done:
         Ctx.write(os.path.join(d, "DONE"), "DONE\n")
     if source is not None:
-        Ctx.write(os.path.join(d, "source.txt"), source)
+        Ctx.write(os.path.join(d, "source.txt"), source or src_txt())
 
 
 def merge(c, *args):
@@ -185,14 +195,17 @@ def merge(c, *args):
 
 def t_merge_basic(c):
     src = os.path.join(c.root, "g")
-    make_shard(os.path.join(src, "suite-base-shard2"), {"tests/pytest/test_b.py": {"t1": "passed"}}, source="two\n")
-    make_shard(os.path.join(src, "suite-base-shard1"), {"tests/pytest/test_a.py": {"t1": "passed"}}, source="one\n")
+    make_shard(os.path.join(src, "suite-base-shard2"), {"tests/pytest/test_b.py": {"t1": "passed"}}, source=src_txt("two"))
+    make_shard(os.path.join(src, "suite-base-shard1"), {"tests/pytest/test_a.py": {"t1": "passed"}}, source=src_txt("one"))
     out = os.path.join(src, "base")
     r = merge(c, src, out, "--prefix", "suite-base-", "--shards", "2")
     check(r.returncode == 0, f"merge failed: {r.stderr}")
     st = open(os.path.join(out, "status.tsv")).read().splitlines()
     check([l.split("\t")[0] for l in st] == ["tests/pytest/test_a.py", "tests/pytest/test_b.py"], f"rows {st}")
-    check(open(os.path.join(out, "source.txt")).read() == "one\n", "source.txt not from shard1")
+    check(open(os.path.join(out, "source.txt")).read() == src_txt("one"), "source.txt not from shard1")
+    both = open(os.path.join(out, "source-shards.txt")).read()
+    check("===== suite-base-shard1\n" + src_txt("one") in both and "===== suite-base-shard2\n" + src_txt("two") in both,
+          f"source-shards.txt {both!r}")
     check(os.path.exists(os.path.join(out, "tests_pytest_test_b.py.xml")), "xml not copied")
     check(open(os.path.join(out, "DONE")).read().startswith("merged from 2 shards"), "DONE text")
 
@@ -227,12 +240,40 @@ def t_merge_shard11(c):
     src = os.path.join(c.root, "g")
     for i in range(1, 12):
         make_shard(os.path.join(src, f"suite-base-shard{i}"), {f"tests/pytest/test_{i:02d}.py": {"t": "passed"}},
-                   source=f"shard{i}\n")
+                   source=src_txt(f"shard{i}"))
     out = os.path.join(src, "base")
     r = merge(c, src, out, "--prefix", "suite-base-", "--shards", "11")
     check(r.returncode == 0, r.stderr)
     # regression guard: shard 1 sorts before shards 10 and 11 by name, not by number
-    check(open(os.path.join(out, "source.txt")).read() == "shard1\n", "source.txt not from shard1")
+    check(open(os.path.join(out, "source.txt")).read() == src_txt("shard1"), "source.txt not from shard1")
+
+
+def t_merge_provenance(c):
+    # one side's shards must have tested one build: a tree changed while the tasks ran is refused
+    files = {"tests/pytest/test_a.py": {"t1": "passed"}}
+    cases = [("commit", src_txt(commit="c2")), ("installed", src_txt(installed="i2")),
+             ("tree-diff", src_txt(diff="sha256:1 dirty (1 changed path(s), 0 untracked file(s) under tests/ scripts/)")),
+             ("tree", src_txt(tree="/other")), ("changed while", src_txt(changed="commit, installed")),
+             ("no source.txt", None)]
+    for k, (what, second) in enumerate(cases):
+        src = os.path.join(c.root, f"g{k}")
+        make_shard(os.path.join(src, "suite-base-shard1"), files)
+        make_shard(os.path.join(src, "suite-base-shard2"), {"tests/pytest/test_b.py": {"t1": "passed"}}, source=second)
+        out = os.path.join(src, "base")
+        r = merge(c, src, out, "--prefix", "suite-base-", "--shards", "2")
+        check(r.returncode != 0 and what in r.stderr and "suite-base-shard2" in r.stderr, f"{what}: {r.returncode} {r.stderr}")
+        check(not os.path.exists(out), f"{what}: output created on refusal")
+    # changed only in shard 1's end record is refused too (not just later shards)
+    src = os.path.join(c.root, "g9")
+    make_shard(os.path.join(src, "suite-base-shard1"), files, source=src_txt(changed="installed"))
+    r = merge(c, src, os.path.join(src, "base"), "--prefix", "suite-base-", "--shards", "1")
+    check(r.returncode != 0 and "changed while" in r.stderr, f"shard 1 changed: {r.stderr}")
+    # without --prefix (the old rule, sides mixed) there is no provenance check
+    src = os.path.join(c.root, "g10")
+    make_shard(os.path.join(src, "suite-base-shard1"), files)
+    make_shard(os.path.join(src, "suite-cand-shard2"), {"tests/pytest/test_b.py": {"t1": "passed"}}, source=src_txt(commit="c2"))
+    r = merge(c, src, os.path.join(src, "x"))
+    check(r.returncode == 0, f"no-prefix merge checked provenance: {r.stderr}")
 
 
 def t_merge_prefix_selects_side(c):
@@ -287,6 +328,8 @@ def t_shard_env_and_args(c):
     check(not os.path.exists(home), f"HOME {home} not removed at exit")
     check("PHASIC_CACHE_DIR" not in env, "PHASIC_CACHE_DIR not unset (tests expect ~/.phasic_cache)")
     check("PHASIC_SOURCE_DIR" not in env, "PHASIC_SOURCE_DIR not unset")
+    check(env.get("PIXI_FROZEN") == "true" and env.get("PIXI_NO_INSTALL") == "true",
+          f"pixi run may update the environment: PIXI_FROZEN={env.get('PIXI_FROZEN')} PIXI_NO_INSTALL={env.get('PIXI_NO_INSTALL')}")
     slurm = sorted(k for k in env if k.startswith("SLURM_"))
     check(slurm == ["SLURM_CPUS_PER_TASK"], f"SLURM vars left: {slurm}")
     m = open(os.path.join(gate, "done", "base-2")).read()
@@ -393,6 +436,29 @@ def t_submit_refused_by_walls(c):
     check(r.returncode == 2 and "not fully submitted" in r.stderr, r.stderr)
 
 
+def t_submit_unreadable_ids(c):
+    # sbatch exit 0 but not one id per side: the jobs may exist, so what sbatch said is kept
+    r, gate = submit(c, FAKE_SBATCH_GROUP_OUT="1001\nweird")
+    check(r.returncode == 1 and "1 job id(s) for 2 side(s)" in r.stderr, f"{r.returncode} {r.stderr}")
+    t = open(os.path.join(gate, "gate.tsv")).read()
+    check("failed\tgroup\tunreadable ids: 1001 weird\n" in t and "\njob\t" not in t, t)
+
+
+def t_submit_linked_worktree(c):
+    # a gate folder inside a linked worktree of the tools checkout is refused (deleted with it)
+    if shutil.which("git") is None:
+        raise AssertionError("git not found")
+    g = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", c.tools]
+    for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "x"], ["worktree", "add", "-q", os.path.join(c.root, "wt")]):
+        r = subprocess.run(g + cmd, capture_output=True, text=True)
+        check(r.returncode == 0, f"git {cmd}: {r.stderr}")
+    r, gate = submit(c, gate=os.path.join(c.root, "wt", "gate"))
+    check(r.returncode == 2 and "linked worktree" in r.stderr, f"{r.returncode} {r.stderr}")
+    check(c.read("sbatch.n") is None and not os.path.exists(gate), "submitted or created inside a worktree")
+    r, gate = submit(c, gate=os.path.join(c.root, "gate"))
+    check(r.returncode == 0, f"gate outside the worktree refused: {r.stderr}")
+
+
 def t_submit_test_only(c):
     gate = os.path.join(c.root, "gate")
     r, _ = submit(c, "--test-only", gate=gate)
@@ -419,6 +485,12 @@ def t_submit_bad_args(c):
     check(r.returncode == 2 and "--shards" in r.stderr, r.stderr)
     r, _ = submit(c, sides=("base=treeA@0",))
     check(r.returncode == 2 and "shard count" in r.stderr, r.stderr)
+    for n in ("done", "logs"):
+        r, _ = submit(c, sides=(f"{n}=treeA",))
+        check(r.returncode == 2 and "folder of the gate" in r.stderr, f"side name {n}: {r.stderr}")
+    for o in (["--tree", "/x"], ["--tree=/x"], ["--out", "/x"], ["--shard", "1/2"], ["--durations", "d"], ["--list"]):
+        r, _ = submit(c, "--", "--mb", "100", *o)
+        check(r.returncode == 2 and "set by the job itself" in r.stderr, f"pass-through {o}: {r.stderr}")
     check(c.read("sbatch.n") is None, "sbatch called")
 
 
@@ -453,6 +525,7 @@ def t_collect_live(c):
     c.write(os.path.join(c.fake, "squeue.out"), "999\n1002\n")
     r = collect(c, gate)
     check(r.returncode == 3 and "cand:1002" in r.stderr, f"{r.returncode} {r.stderr}")
+    check(c.read("squeue.argv") == "-h\n-o\n%F\n", f"squeue args {c.read('squeue.argv')!r} (%F: array ids of pending and running tasks)")
     check(not os.path.exists(os.path.join(gate, "base")), "merged while live")
     c.write(os.path.join(c.fake, "squeue.rc"), "1")
     r = collect(c, gate)
@@ -470,6 +543,34 @@ def t_collect_missing(c):
     make_shard(os.path.join(gate, "suite-cand-shard2"), {})
     r = collect(c, gate)
     check(r.returncode == 1 and "rc=4" in r.stdout, r.stdout)
+
+
+def t_collect_marker_without_done(c):
+    # a done-marker with rc=0 but no DONE in the shard folder is a missing shard
+    gate = submitted_gate(c, SUITE, SUITE)
+    os.remove(os.path.join(gate, "suite-cand-shard1", "DONE"))
+    r = collect(c, gate)
+    check(r.returncode == 1 and "MISSING: side cand shard 1" in r.stdout and "DONE no" in r.stdout,
+          f"{r.returncode} {r.stdout}")
+
+
+def t_collect_untracked(c):
+    gate = submitted_gate(c, SUITE, SUITE)
+    Ctx.write(os.path.join(gate, "suite-cand-shard2", "untracked.txt"), "untracked: tests/pytest/test_new.py\n")
+    Ctx.write(os.path.join(gate, "suite-base-shard1", "untracked.txt"), "")
+    r = collect(c, gate)
+    check(r.returncode == 2 and "test_new.py" in r.stdout and "untracked" in r.stderr, f"{r.returncode} {r.stdout} {r.stderr}")
+    check(not os.path.exists(os.path.join(gate, "base")), "merged despite untracked test files")
+
+
+def t_collect_tools_warning(c):
+    gate = submitted_gate(c, SUITE, SUITE)
+    r = collect(c, gate)
+    check(r.returncode == 0 and "WARNING" not in r.stderr, f"warning with the same tools: {r.stderr}")
+    t = os.path.join(gate, "gate.tsv")
+    Ctx.write(t, open(t).read().replace(f"tools\t{c.tools}\t", "tools\t/elsewhere\t"))
+    r = collect(c, gate)
+    check(r.returncode == 0 and "WARNING" in r.stderr and "/elsewhere" in r.stderr, f"no tools warning: {r.stderr}")
 
 
 def t_collect_pass_and_recollect(c):

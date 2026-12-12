@@ -13,7 +13,8 @@
 # folder /tmp/home-JOB.XXXXXX made by mktemp and removed at exit (several tasks
 # can share a node, so a fixed /tmp/home would let them share and wipe each
 # other's ~/.phasic_cache); TMPDIR left as the box's; PHASIC_SOURCE_DIR and
-# PHASIC_CACHE_DIR unset; every SLURM_* variable unset except
+# PHASIC_CACHE_DIR unset; PIXI_FROZEN and PIXI_NO_INSTALL set (pixi run uses
+# the environment as built); every SLURM_* variable unset except
 # SLURM_CPUS_PER_TASK (so tests take the same branches as in CI).
 # PHASIC_CACHE_DIR is NOT set, unlike plan §4.4 first said: tests that
 # monkeypatch HOME or wipe ~/.phasic_cache expect the default location, and
@@ -33,6 +34,9 @@ HOME=$(mktemp -d "/tmp/home-$JOB.XXXXXX") || { echo "shard_job.sh: cannot make a
 export HOME
 trap 'rm -rf "$HOME"' EXIT
 unset PHASIC_SOURCE_DIR PHASIC_CACHE_DIR
+# run_suite.sh calls 'pixi run' for every file: use the environment exactly as built,
+# never update the lock file or install (several tasks share one tree)
+export PIXI_FROZEN=true PIXI_NO_INSTALL=true
 for v in $(env | sed -n 's/^\(SLURM_[A-Za-z0-9_]*\)=.*/\1/p'); do
   [ "$v" = SLURM_CPUS_PER_TASK ] || unset "$v"
 done

@@ -16,6 +16,12 @@ output.
 - source.txt is taken from the shard-1 folder. Without --prefix and with
   several sides' folders in SRC, the first shard-1 folder in sorted order is
   used (the old copy took the last one it met).
+- With --prefix (one side), every shard's source.txt must exist and every
+  record in them must name the same tree, commit, tree-diff and installed
+  package, with no "changed since start"; otherwise it refuses, naming the
+  shard. (A tree changed while the gate's tasks ran would otherwise mix two
+  builds in one side unnoticed: compare.py shows only the merged
+  source.txt.) All shards' records are kept in OUT/source-shards.txt.
 - OUT gets DONE naming the merged folders. OUT must not exist yet, or be empty.
 """
 import argparse
@@ -23,6 +29,35 @@ import os
 import re
 import shutil
 import sys
+
+
+#: source.txt fields that must be the same in every record of every shard of one side
+SAME = ("tree", "commit", "tree-diff", "installed")
+
+
+def check_provenance(src, shards):
+    """Refuse unless all shards' source.txt records name one tree, commit, diff and build."""
+    first = {}
+    for d in shards:
+        path = os.path.join(src, d, "source.txt")
+        if not os.path.exists(path):
+            sys.exit(f"merge_shards: {d}: no source.txt, so the tested build is unknown")
+        with open(path) as fh:
+            for ln in fh:
+                key, sep, val = ln.strip().partition(": ")
+                if not sep:
+                    continue
+                if key == "changed since start" and val != "":
+                    sys.exit(f"merge_shards: {d}: the tree or build changed while the shard ran ({val})")
+                if key in SAME:
+                    if key not in first:
+                        first[key] = (val, d)
+                    elif first[key][0] != val:
+                        sys.exit(f"merge_shards: {d} records {key} {val!r}, but {first[key][1]} "
+                                 f"records {first[key][0]!r}: the shards did not test one build")
+    missing = [k for k in SAME if k not in first]
+    if missing:
+        sys.exit(f"merge_shards: no {', '.join(missing)} in the shards' source.txt")
 
 
 def main(argv=None):
@@ -53,6 +88,8 @@ def main(argv=None):
     if os.path.exists(a.out) and os.listdir(a.out):
         sys.exit(f"merge_shards: {a.out} exists and is not empty")
 
+    if a.prefix is not None:
+        check_provenance(a.src, sorted(found, key=lambda d: (found[d], d)))
     rows, seen = [], {}
     for d in sorted(found, key=lambda d: (found[d], d)):
         p = os.path.join(a.src, d)
@@ -78,6 +115,11 @@ def main(argv=None):
             source = os.path.join(p, "source.txt")
     if source:
         shutil.copy(source, os.path.join(a.out, "source.txt"))
+    if a.prefix is not None:
+        with open(os.path.join(a.out, "source-shards.txt"), "w") as out:
+            for d in sorted(found, key=lambda d: (found[d], d)):
+                with open(os.path.join(a.src, d, "source.txt")) as fh:
+                    out.write(f"===== {d}\n" + fh.read())
     with open(os.path.join(a.out, "status.tsv"), "w") as fh:
         fh.writelines(sorted(rows))
     names = sorted(found, key=lambda d: (found[d], d))
