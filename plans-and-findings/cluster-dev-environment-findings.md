@@ -816,3 +816,12 @@ cheap in memory at every target size; step 2 (likelihood and gradient
 cost at these sizes, memory-capped) is next. two_locus 12 (~400k) not
 tried; joint_prob steps 15x per size, so 60k needs another (n,
 reward_limit) pair.
+
+## Batch 3 item 4: Plan A grid timing (2026-12-12)
+
+`scripts/gate/plan_a_grid.py --source-dir none` on the main clone
+(95827df3), one job, 2 CPUs, gen5 (job 12722461, cn-1055): 25 probe runs,
+0 non-zero exits, 232 s (3:54 job). It refuses an --out inside the
+repository, so the job writes to its private /tmp and copies the result
+to `.gate_b3_plan_a_grid` (28 KB). No sharding needed: it fits beside a
+gate as one extra job.
