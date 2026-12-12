@@ -708,3 +708,44 @@ than on CI because one test's SVGD run diverges on the cluster (particles
 at theta 1e6-1.7e7 after two iterations, 8-9 s per forward call; probe
 job 12698144; plain reruns 12697344: 336 s, passes). A cProfile run of the
 same test (job 12697263) failed after 86 s and is not used.
+
+## D-7 done: test_model_selection.py split by test id (2026-12-12)
+
+Tools on feat/cluster-gate-runner `e1a109ce` (split) and `20f2f8f7`
+(gate_submit.sh `--durations`):
+- `run_suite.sh --split F=K` runs F as K pytest processes; the plugin
+  `scripts/gate/pytest_split/gate_split.py` keeps part i of K of the selected
+  tests (greedy by `scripts/gate/test_durations.json`, built by
+  `test_durations.py` from rounds 2-3) and writes a report (kept ids, count
+  and hash of all ids). Seeds come from node ids, so a test's draws do not
+  depend on its part.
+- `merge_shards.py` joins the parts into one record of F and refuses
+  missing, overlapping or incomplete parts, missing reports, differing
+  collections and a file run whole and in parts; a crashed part makes F's
+  row carry its exit. `compare.py` refuses unjoined parts. Without --split
+  every tool's output is unchanged (checked against the pre-split
+  suite_files.py).
+- `selftest_split.py` (real pytest, synthetic tree): split+merged equals
+  unsplit under the exact rule, seeded draws equal; 13 of 13 mutants caught
+  (job 12721516). selftest_slurm.py all pass with the new submit_durations
+  case.
+- Per-test spread: 34 tests, 1763 s; longest test 325-361 s. K=5 gives parts
+  of 352-353 s (predicted). `test_svgd_exposure.py` does not split usefully:
+  one test is 511 s of its 558 s.
+
+Real checks on 95827df3 (main clone, built as in round 3):
+- `.gate_d7_split5` (job 12721579, 5 shards, the one file in 5 parts): parts
+  5:12-5:52 min against 27 min whole; 34 passed; GATE PASS under the exact
+  rule against round 3 base and against round 2 base.
+- `.gate_d7_full12` (job 12721807): the whole suite, ONE side, 12 shards x 2
+  CPUs, 12G, balanced by `slurm/durations_cluster.json`, model_selection in 5
+  parts. Queue wait 18 s; shards 9:21-10:27 min; submit to last shard done
+  10.8 min. GATE PASS (exact rule) against round 3 base: 3493 passed, 1
+  failed (OI-157 on both), 128 skipped, 78 xfailed. With CI's durations
+  instead the predicted spread was 7.6-13.9 min.
+
+Consequence for a two-sided gate: max_jobs is 16, so base and cand at 12
+shards each (24 jobs) do not fit. Options for the Batch 3 configuration
+proposal: 8 shards per side (16 jobs, predicted ~14-15 min), or run the
+base once per base commit and reuse it, so a candidate gate is one side of
+12 shards (~11 min).
