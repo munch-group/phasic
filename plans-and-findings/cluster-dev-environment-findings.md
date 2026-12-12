@@ -594,3 +594,32 @@ Same trees and tools as round 2 (`95827df3`, tools `a2f43de6`).
   differing on GitHub's runner. **Cause not found.**
 - Next: the CI artifacts, to confirm the test ran and passed there (not
   skipped or deselected) and to compare all 216 files.
+
+## Gate (ii), comparison (2026-12-12): cluster round 3 vs GitHub CI
+
+- The user downloaded `suite-suite-s1-shard1..5` of run 49004143184 into
+  `.ci_95827df3/` (5.5 MB). Merged with `merge_shards.py --prefix
+  suite-suite-s1- --shards 5`: 216 files. CI provenance: commit 95827df3,
+  clean tree, PHASIC_SOURCE_DIR unset, cc and g++ from `/usr/bin`, installed
+  hash e06574f9 (builds differ per machine, as between the two cluster
+  trees).
+- `compare.py .gate_b2_r3_sharded/base .ci_95827df3/merged --expect-change
+  EMPTY`: GATE FAIL on 4 outcome changes; cluster 3493 passed / 1 failed /
+  128 skipped / 78 xfailed, CI 3497 / 0 / 125 / 78.
+  - **3 explained, CPU count:**
+    `test_daisy_chain_c_path::TestDaisyChainParticleVmapFusion::test_vmap_perf_baseline`,
+    `...::test_vmap_perf_smoke` and
+    `test_exposure_daisy_chain::test_per_obs_vmap_perf_smoke` skip
+    themselves below 4 OpenMP threads ("Need >=4 OMP threads; got 2"). The
+    cluster shards had 2 CPUs, CI runners 4. Removed by giving those two
+    files 4 CPUs (Batch 3 calibration) or listed as expected.
+  - **1 not explained in its cause:**
+    `test_fd_domain_steps_batch2::test_gradients_at_fixed_particles_match_master[epoch-1e-05]`
+    passes on CI and fails on the cluster (1.110e-6 relative vs rtol 1e-6).
+    Bit-identical on the cluster on EPYC 9655 (gen6, cn-1096, cn-1110 and
+    the gate nodes) and EPYC 9654 (gen5, cn-1060, job 12695511), and under
+    every variation in the "first part" section. The artifacts do not
+    record the runner's CPU, and a passing test prints no values, so CI's
+    number is unknown. What remains different is the machine below the
+    pixi environment (the cluster's Ubuntu 24.04.5 image vs GitHub's
+    runner: system libm and compiler builds, CPU vendor/model).
