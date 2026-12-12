@@ -450,3 +450,24 @@ Both trees at `95827df3`, tools `a3b1e569`.
   image, gcc 13.3) to record, not a gate defect.
 - Round 1 does not count toward the two clean rounds of gate (i): it ran
   with the old environment. Rounds 2 and 3 use the fixed tools.
+
+## Batch 2 round 2 (2026-12-12): gate (i), first counted round
+
+Both trees at `95827df3`, tools `a2f43de6` (per-job HOME, PHASIC_CACHE_DIR
+unset).
+
+- **Sharded** `.gate_b2_r2_sharded` (arrays 12680399 base, 12680400
+  cand; 6 shards, 2 CPUs, 12 GB, 1:30): all 12 tasks COMPLETED in
+  16:10-37:14, peaks 1.9-4.4 GB. Both sides 3493 passed, 1 failed, 128
+  skipped, 78 xfailed (216 files). Base vs cand, exact rule: GATE PASS.
+- **Serial, split in two jobs** `.gate_b2_r2_serial` (array 12680424; 2
+  shards, 2 CPUs, 12 GB, 2:00): round 1's single serial job took 1:55 of
+  the 2:00 cap, so per plan §4.3 it is split by file list. Tasks took
+  1:01:42 and 50:36, peaks 4.6 and 3.5 GB. Serial vs sharded base, exact
+  rule: GATE PASS.
+- The cache fix removed all 20 environment failures. The one failure
+  left on every side is
+  `test_fd_domain_steps_batch2::test_gradients_at_fixed_particles_match_master[epoch-1e-05]`
+  (see round 1); it fails in every run so far (rounds 1-2, sharded and serial, both trees); for gate (ii).
+- walls counts array tasks against `max_jobs`: one round (12 + 2 tasks)
+  used 14 of 16, so rounds run one after the other.
