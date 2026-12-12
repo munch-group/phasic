@@ -2,9 +2,11 @@
 """File listing, sharding and per-file timeouts for run_suite.sh (plan §2.1, §11.2-3).
 
 usage: suite_files.py --tree DIR [--shard I/N] [--durations FILE]
-                      [--file-timeout S] [--timeouts FILE] [--files F ...]
+                      [--file-timeout S] [--timeouts FILE] [--split F=K ...]
+                      [--files F ...]
 
-Prints one line per file to run: "<path>\t<timeout seconds>".
+Prints one line per file to run: "<path>\t<timeout seconds>", or, for a file
+split with --split F=K, one line per part: "<path>\t<timeout>\t<i>/<K>".
 - The file list is `git ls-files ':(glob)tests/pytest/**/test_*.py'` (tracked
   files only; the :(glob) magic is required), or --files.
 - Untracked test_*.py files are reported on stderr ("untracked: <path>"); they
@@ -12,7 +14,13 @@ Prints one line per file to run: "<path>\t<timeout seconds>".
 - --shard I/N assigns files greedily by duration (longest first, ties broken
   by path) to the currently lightest shard; files missing from the durations
   file get the median duration (or 1 s) and are never dropped.
-- Per-file timeout: the --timeouts file (lines "<test file> <seconds>")
+- --split F=K (cluster plan D-7) runs file F as K parts, each one pytest
+  process selecting part i of K of F's tests by test id
+  (pytest_split/gate_split.py); merge_shards.py joins the parts into one
+  record of F. F must be in the run (refused otherwise) and K >= 2. For
+  sharding each part weighs F's duration / K; parts are named
+  "F#part<i>of<K>" there. Without --split the output is unchanged.
+- Per-file timeout (each part of a split file gets the file's): the --timeouts file (lines "<test file> <seconds>")
   overrides --file-timeout.
 """
 import argparse
@@ -56,6 +64,7 @@ def main():
     ap.add_argument("--durations")
     ap.add_argument("--file-timeout", type=int, default=3000)
     ap.add_argument("--timeouts")
+    ap.add_argument("--split", action="append", default=[])
     ap.add_argument("--files", nargs="*")
     a = ap.parse_args()
 
@@ -63,6 +72,23 @@ def main():
     if not a.files:
         for u in git_files(a.tree, others=True):
             print(f"untracked: {u}", file=sys.stderr)
+    splits = {}
+    for spec in a.split:
+        f, sep, k = spec.rpartition("=")
+        if not sep or not f or not k.isdigit() or int(k) < 2:
+            sys.exit(f"suite_files: bad --split {spec!r} (want FILE=K with K >= 2)")
+        if f in splits:
+            sys.exit(f"suite_files: --split {f} given twice")
+        if f not in files:
+            sys.exit(f"suite_files: --split {f}: not a file of this run")
+        splits[f] = int(k)
+    # units: a whole file, or "F#part<i>of<K>" for each part of a split file
+    units = []
+    for f in files:
+        if f in splits:
+            units += [f"{f}#part{i}of{splits[f]}" for i in range(1, splits[f] + 1)]
+        else:
+            units.append(f)
     if a.shard:
         i, n = (int(x) for x in a.shard.split("/"))
         if not (1 <= i <= n):
@@ -71,7 +97,11 @@ def main():
         if a.durations:
             with open(a.durations) as fh:
                 durations = json.load(fh)
-        files = assign(files, durations, n)[i - 1]
+        for f, k in splits.items():
+            if f in durations:
+                for j in range(1, k + 1):
+                    durations[f"{f}#part{j}of{k}"] = durations[f] / k
+        units = assign(units, durations, n)[i - 1]
     overrides = {}
     if a.timeouts and os.path.exists(a.timeouts):
         with open(a.timeouts) as fh:
@@ -79,8 +109,14 @@ def main():
                 line = line.split("#", 1)[0].split()
                 if len(line) == 2:
                     overrides[line[0]] = int(line[1])
-    for f in files:
-        print(f"{f}\t{overrides.get(f, a.file_timeout)}")
+    for u in units:
+        f, sep, part = u.partition("#part")
+        to = overrides.get(f, a.file_timeout)
+        if sep:
+            j, k = part.split("of")
+            print(f"{f}\t{to}\t{j}/{k}")
+        else:
+            print(f"{f}\t{to}")
 
 
 if __name__ == "__main__":

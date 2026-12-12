@@ -22,13 +22,25 @@ output.
   shard. (A tree changed while the gate's tasks ran would otherwise mix two
   builds in one side unnoticed: compare.py shows only the merged
   source.txt.) All shards' records are kept in OUT/source-shards.txt.
+- Parts of a file split with run_suite.sh --split F=K (rows "F#part<i>of<K>")
+  are joined into one row of F (join_parts): every part 1..K must be
+  present with its <name>.split.json report, all reports must name the same
+  count and sha256 of F's tests, and the kept tests must be disjoint and
+  cover them all; otherwise it refuses. A part that crashed (exit not 0, 1
+  or 5, or KILLED) makes F's row carry that part's exit and summary, so
+  compare.py reports F as unusable, as it would an unsplit crash. Otherwise
+  F's exit is 1 if any part's is, else 0 if any part's is, else 5; its xml
+  holds every part's test cases in one testsuite, its log the parts' logs in
+  order. The parts' own files go to OUT/parts/.
 - OUT gets DONE naming the merged folders. OUT must not exist yet, or be empty.
 """
 import argparse
+import json
 import os
 import re
 import shutil
 import sys
+import xml.etree.ElementTree as ET
 
 
 #: source.txt fields that must be the same in every record of every shard of one side
@@ -58,6 +70,99 @@ def check_provenance(src, shards):
     missing = [k for k in SAME if k not in first]
     if missing:
         sys.exit(f"merge_shards: no {', '.join(missing)} in the shards' source.txt")
+
+
+PART = re.compile(r"(.+)#part(\d+)of(\d+)")
+
+
+def join_parts(out, rows):
+    """Replace the part rows of split files by one row per file (see the docstring)."""
+    groups, keep = {}, []
+    for ln in rows:
+        key, rc, summ = (ln.rstrip("\n").split("\t") + ["", ""])[:3]
+        m = PART.fullmatch(key)
+        if m:
+            groups.setdefault(m.group(1), []).append((int(m.group(2)), int(m.group(3)), key, rc, summ))
+        else:
+            keep.append(ln)
+    whole = {ln.split("\t", 1)[0] for ln in keep}
+    if groups:
+        os.makedirs(os.path.join(out, "parts"), exist_ok=True)
+    for f, parts in sorted(groups.items()):
+        if f in whole:
+            sys.exit(f"merge_shards: {f} ran both whole and in parts")
+        ks = {k for _, k, _, _, _ in parts}
+        idx = sorted(i for i, _, _, _, _ in parts)
+        if len(ks) != 1 or idx != list(range(1, next(iter(ks)) + 1)):
+            sys.exit(f"merge_shards: {f}: parts {idx} of {sorted(ks)}; need each of 1..K exactly once")
+        parts.sort()
+        names = [key.replace("/", "_") for _, _, key, _, _ in parts]
+        crashed = [(key, rc, summ) for _, _, key, rc, summ in parts
+                   if rc not in ("0", "1", "5") or "KILLED" in summ]
+        reports = []
+        for (i, k, key, rc, summ), n in zip(parts, names):
+            p = os.path.join(out, n + ".split.json")
+            if not os.path.exists(p):
+                if crashed:
+                    continue
+                sys.exit(f"merge_shards: {key}: no split report {n}.split.json (was the gate_split plugin loaded?)")
+            with open(p) as fh:
+                reports.append(json.load(fh))
+        if not crashed:
+            if {(r["total"], r["sha256"]) for r in reports} != {(reports[0]["total"], reports[0]["sha256"])}:
+                sys.exit(f"merge_shards: {f}: the parts collected different tests")
+            kept = [t for r in reports for t in r["kept"]]
+            if len(kept) != len(set(kept)) or len(kept) != reports[0]["total"]:
+                sys.exit(f"merge_shards: {f}: parts keep {len(kept)} tests ({len(set(kept))} distinct) "
+                         f"of {reports[0]['total']}")
+        rcs = [rc for _, _, _, rc, _ in parts]
+        if crashed:
+            key, rc, summ = crashed[0]
+            row_rc, row_s = rc, f"{key.rsplit('#', 1)[1]}: {summ}"
+        else:
+            row_rc = "1" if "1" in rcs else "0" if "0" in rcs else "5"
+            row_s = f"joined from {len(parts)} parts: " + "; ".join(s for _, _, _, _, s in parts)
+        fn = f.replace("/", "_")
+        suite = ET.Element("testsuite", name="pytest")
+        counts = dict(tests=0, failures=0, errors=0, skipped=0)
+        total_time = 0.0
+        for n in names:
+            x = os.path.join(out, n + ".xml")
+            if not os.path.exists(x):
+                continue
+            try:
+                root = ET.parse(x).getroot()
+            except ET.ParseError:
+                if crashed:
+                    continue
+                sys.exit(f"merge_shards: {n}.xml is unparsable")
+            for ts in root.iter("testsuite"):
+                for c in counts:
+                    counts[c] += int(ts.get(c) or 0)
+                total_time += float(ts.get("time") or 0)
+                for tc in ts.findall("testcase"):
+                    suite.append(tc)
+        for c, v in counts.items():
+            suite.set(c, str(v))
+        suite.set("time", f"{total_time:.3f}")
+        if not crashed:  # a crashed file is unusable for compare.py with or without an xml
+            top = ET.Element("testsuites")
+            top.append(suite)
+            ET.ElementTree(top).write(os.path.join(out, fn + ".xml"), encoding="utf-8", xml_declaration=True)
+        with open(os.path.join(out, fn + ".log"), "w") as log:
+            for (_, _, key, _, _), n in zip(parts, names):
+                log.write(f"===== {key}\n")
+                p = os.path.join(out, n + ".log")
+                if os.path.exists(p):
+                    with open(p, errors="replace") as fh:
+                        log.write(fh.read())
+        for n in names:
+            for ext in (".xml", ".log", ".split.json"):
+                p = os.path.join(out, n + ext)
+                if os.path.exists(p):
+                    shutil.move(p, os.path.join(out, "parts", n + ext))
+        keep.append(f"{f}\t{row_rc}\t{row_s}\n")
+    return keep, len(groups)
 
 
 def main(argv=None):
@@ -109,7 +214,7 @@ def main(argv=None):
     for d in sorted(found, key=lambda d: (found[d], d)):
         p = os.path.join(a.src, d)
         for f in os.listdir(p):
-            if f.endswith((".xml", ".log")):
+            if f.endswith((".xml", ".log", ".split.json")):
                 shutil.copy(os.path.join(p, f), os.path.join(a.out, f))
         if source is None and found[d] == 1 and os.path.exists(os.path.join(p, "source.txt")):
             source = os.path.join(p, "source.txt")
@@ -120,12 +225,14 @@ def main(argv=None):
             for d in sorted(found, key=lambda d: (found[d], d)):
                 with open(os.path.join(a.src, d, "source.txt")) as fh:
                     out.write(f"===== {d}\n" + fh.read())
+    rows, njoined = join_parts(a.out, rows)
     with open(os.path.join(a.out, "status.tsv"), "w") as fh:
         fh.writelines(sorted(rows))
     names = sorted(found, key=lambda d: (found[d], d))
     with open(os.path.join(a.out, "DONE"), "w") as fh:
         fh.write(f"merged from {len(names)} shards: {' '.join(names)}\n")
-    print(f"{len(names)} shards, {len(rows)} files -> {a.out}")
+    print(f"{len(names)} shards, {len(rows)} files -> {a.out}"
+          + (f" ({njoined} joined from parts)" if njoined else ""))
 
 
 if __name__ == "__main__":

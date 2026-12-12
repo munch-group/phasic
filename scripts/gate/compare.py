@@ -65,6 +65,11 @@ def load(d):
     tests, bad, status = {}, {}, {}
     for line in open(os.path.join(d, 'status.tsv')):
         f, rc, s = (line.rstrip('\n').split('\t') + ['', ''])[:3]
+        if '#part' in f:
+            # a run_suite.sh --split part (cluster plan D-7): parts are joined
+            # by merge_shards.py; comparing parts would compare partitions
+            print(f'FAIL: {d} holds the unjoined part {f}; merge the shards with merge_shards.py first')
+            print('GATE FAIL'); sys.exit(2)
         status[f] = (rc, s)
         xml = os.path.join(d, f.replace('/', '_') + '.xml')
         if rc not in ('0', '1', '5') or 'KILLED' in s or not os.path.exists(xml):
