@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -24,12 +25,33 @@ import traceback
 GATE_DIR = os.environ.get("SELFTEST_SLURM_TOOLS") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FAKES = {
-    # sbatch: log argv; answer FAKE_SBATCH_IDS in turn; fail (exit FAKE_SBATCH_FAIL_RC) at call FAKE_SBATCH_FAIL_AT
-    "sbatch": r'''#!/bin/bash
-d=$FAKE_DIR; n=$(( $(cat $d/sbatch.n 2>/dev/null || echo 0) + 1 )); echo $n > $d/sbatch.n
-printf '%s\0' "$@" > $d/sbatch.$n.argv
-if [ "${FAKE_SBATCH_FAIL_AT:-0}" = "$n" ]; then echo "walls: refused (later): fake" >&2; exit ${FAKE_SBATCH_FAIL_RC:-75}; fi
-echo $(( 1000 + n ))
+    # sbatch: log argv (sbatch.N.argv). With --group FILE (as walls >= 0.4.3): keep a copy of FILE
+    # (sbatch.N.group) and print one id per line, 1001 upward across calls; with --test-only print
+    # a line per group line and exit FAKE_SBATCH_TESTONLY_RC (0). Exit FAKE_SBATCH_FAIL_RC (75)
+    # with a walls refusal at call FAKE_SBATCH_FAIL_AT, submitting nothing.
+    "sbatch": "#!" + sys.executable + r'''
+import os, shlex, sys
+d = os.environ["FAKE_DIR"]
+n = int(open(d + "/sbatch.n").read()) + 1 if os.path.exists(d + "/sbatch.n") else 1
+open(d + "/sbatch.n", "w").write(f"{n}\n")
+open(f"{d}/sbatch.{n}.argv", "w").write("".join(a + "\0" for a in sys.argv[1:]))
+if os.environ.get("FAKE_SBATCH_FAIL_AT") == str(n):
+    print("walls: refused (later): fake", file=sys.stderr); sys.exit(int(os.environ.get("FAKE_SBATCH_FAIL_RC", "75")))
+a = sys.argv[1:]
+if "--group" in a:
+    text = open(a[a.index("--group") + 1]).read()
+    open(f"{d}/sbatch.{n}.group", "w").write(text)
+    lines = [l for l in text.split("\n") if l.strip() and not l.lstrip().startswith("#")]
+    if "--test-only" in a:
+        for k, l in enumerate(lines, 1):
+            print(f"line {k} of the group: sbatch: Job 1 to start", file=sys.stderr)
+        sys.exit(int(os.environ.get("FAKE_SBATCH_TESTONLY_RC", "0")))
+    first = int(open(d + "/ids").read()) if os.path.exists(d + "/ids") else 1001
+    for k in range(len(lines)):
+        print(first + k)
+    open(d + "/ids", "w").write(str(first + len(lines)))
+    sys.exit(0)
+print(1000 + n)
 ''',
     "squeue": r'''#!/bin/bash
 printf '%s\n' "$@" > $FAKE_DIR/squeue.argv
@@ -296,20 +318,59 @@ def submit(c, *extra, gate=None, sides=("base=treeA", "cand=treeB"), shards="3",
     return c.run(argv + list(extra), **env), gate
 
 
+def group_lines(c, n):
+    """The group file of sbatch call n, each line split as walls splits it."""
+    text = c.read(f"sbatch.{n}.group")
+    return None if text is None else [shlex.split(l) for l in text.splitlines() if l.strip()]
+
+
 def t_submit_two_sides(c):
     r, gate = submit(c, "--cpus", "4", "--", "--mb", "100")
     check(r.returncode == 0, f"submit failed: {r.stderr}")
     check(r.stdout.split("\n")[:2] == ["base 1001", "cand 1002"], f"stdout {r.stdout!r}")
-    for n, side, tree in ((1, "base", "treeA"), (2, "cand", "treeB")):
-        a = c.argv(f"sbatch.{n}.argv")
-        for opt in ("--parsable", "--array=1-3", "--export=NONE", "--cpus-per-task=4", "--mem=12G",
-                    "--time=01:30:00", f"--output={gate}/logs/{side}-%a.out", f"-J"):
-            check(opt in a, f"sbatch {n} lacks {opt}: {a}")
+    check(c.read("sbatch.n") == "1\n", "one sbatch call for the whole gate")
+    check(c.argv("sbatch.1.argv") == ["--group", os.path.join(gate, "group.txt"), "--parsable"],
+          f"sbatch argv {c.argv('sbatch.1.argv')}")
+    lines = group_lines(c, 1)
+    check(len(lines) == 2, f"group lines {lines}")
+    for a, side, tree in ((lines[0], "base", "treeA"), (lines[1], "cand", "treeB")):
+        for opt in ("--array=1-3", "--export=NONE", "--cpus-per-task=4", "--mem=12G",
+                    "--time=01:30:00", f"--output={gate}/logs/{side}-%a.out", "-J", f"gate-{side}"):
+            check(opt in a, f"group line for {side} lacks {opt}: {a}")
+        for opt in ("--parsable", "--wait", "--test-only", "--group"):
+            check(opt not in a, f"group line for {side} has {opt}, which walls refuses on a line")
         i = a.index(c.script("shard_job.sh"))
         check(a[i + 1:] == [c.tools, c.trees[tree], gate, side, "3", "--mb", "100"], f"script args {a[i + 1:]}")
     t = open(os.path.join(gate, "gate.tsv")).read()
     check("job\tbase\t1001\n" in t and "job\tcand\t1002\n" in t and "shards\t3\n" in t, f"gate.tsv {t}")
-    check(f"side\tbase\t{c.trees['treeA']}\t" in t, "side line")
+    check(f"side\tbase\t{c.trees['treeA']}\t" in t and t.split(f"side\tbase\t")[1].split("\n")[0].endswith("\t3"),
+          f"side line with its shard count: {t}")
+
+
+def t_submit_per_side_shards_and_quoting(c):
+    # a round in one group: base and cand at --shards, serial at its own count; a gate path
+    # and a run_suite option with a space and quotes must reach walls' shlex split intact
+    gate = os.path.join(c.root, "my gate's dir")
+    r, gate = submit(c, "--", "--files", "tests/pytest/a b.py", gate=gate,
+                     sides=("base=treeA", "cand=treeB", "serial=treeA@2"), shards="6")
+    check(r.returncode == 0, f"submit failed: {r.stderr}")
+    check(r.stdout.split("\n")[:3] == ["base 1001", "cand 1002", "serial 1003"], f"stdout {r.stdout!r}")
+    lines = group_lines(c, 1)
+    check([[w for w in a if w.startswith("--array=")] for a in lines] == [["--array=1-6"], ["--array=1-6"], ["--array=1-2"]],
+          f"arrays {lines}")
+    a = lines[2]
+    i = a.index(c.script("shard_job.sh"))
+    check(a[i + 1:] == [c.tools, c.trees["treeA"], gate, "serial", "2", "--files", "tests/pytest/a b.py"],
+          f"serial script args {a[i + 1:]}")
+    check(f"--output={gate}/logs/serial-%a.out" in a, f"output {a}")
+    t = open(os.path.join(gate, "gate.tsv")).read()
+    check(t.split("side\tserial\t")[1].split("\n")[0].endswith("\t2") and "job\tserial\t1003\n" in t, t)
+    # @N only as digits at the end: a tree path holding '@' is a path
+    at = os.path.join(c.root, "tree@x")
+    shutil.copytree(c.trees["treeA"], at)
+    r, _ = submit(c, gate=os.path.join(c.root, "g2"), sides=(f"base={at}",), shards="1")
+    check(r.returncode == 0 and f"side\tbase\t{at}\t" in open(os.path.join(c.root, "g2", "gate.tsv")).read(),
+          f"tree with '@': {r.stderr}")
 
 
 def t_submit_existing_gate(c):
@@ -320,34 +381,29 @@ def t_submit_existing_gate(c):
     check(c.read("sbatch.n") is None, "sbatch called")
 
 
-def t_submit_limits(c):
-    c.write(os.path.join(c.fake, "limits"), LIMITS_OK.replace("jobs_left=16", "jobs_left=5"))
-    r, gate = submit(c)
-    check(r.returncode == 2 and "jobs_left=5" in r.stderr, r.stderr)
-    check(c.read("sbatch.n") is None and not os.path.exists(gate), "submitted or created despite limits")
-    c.write(os.path.join(c.fake, "limits"), LIMITS_OK.replace("submissions_left=100", "submissions_left=1"))
-    r, gate = submit(c)
-    check(r.returncode == 2 and "submissions_left=1" in r.stderr, r.stderr)
-    c.write(os.path.join(c.fake, "limits"), "format=1\nmax_jobs=16\n")
-    c.write(os.path.join(c.fake, "limits.rc"), "75")
-    r, gate = submit(c)
-    check(r.returncode == 2 and "no counts" in r.stderr, r.stderr)
-    os.remove(os.path.join(c.fake, "limits.rc"))
-    c.write(os.path.join(c.fake, "limits"), LIMITS_OK.replace("max_array=16", "max_array=2"))
-    r, gate = submit(c)
-    check(r.returncode == 2 and "max_array=2" in r.stderr, r.stderr)
-    check(c.read("sbatch.n") is None, "sbatch called")
-
-
-def t_submit_second_refused(c):
-    r, gate = submit(c, FAKE_SBATCH_FAIL_AT=2, FAKE_SBATCH_FAIL_RC=75)
-    check(r.returncode == 75, f"exit {r.returncode}: {r.stderr}")
-    check(c.read("scancel.log") == "1001\n", f"scancel {c.read('scancel.log')!r}")
+def t_submit_refused_by_walls(c):
+    # walls refuses the whole group (here: "later"): nothing to cancel, exit code passed on,
+    # gate.tsv says failed, and collect refuses the gate
+    r, gate = submit(c, FAKE_SBATCH_FAIL_AT=1, FAKE_SBATCH_FAIL_RC=75)
+    check(r.returncode == 75 and "walls: refused (later)" in r.stderr, f"exit {r.returncode}: {r.stderr}")
+    check(c.read("scancel.log") is None, "scancel called after a group refusal")
     t = open(os.path.join(gate, "gate.tsv")).read()
-    check("failed\tcand\t" in t and "job\tbase\t1001" in t, t)
-    # and collect refuses such a gate
+    check("failed\tgroup\tsbatch exit 75" in t and "\njob\t" not in t, t)
     r = c.run(["bash", c.script("gate_collect.sh"), gate])
     check(r.returncode == 2 and "not fully submitted" in r.stderr, r.stderr)
+
+
+def t_submit_test_only(c):
+    gate = os.path.join(c.root, "gate")
+    r, _ = submit(c, "--test-only", gate=gate)
+    check(r.returncode == 0 and "line 2 of the group" in r.stderr, f"{r.returncode} {r.stderr}")
+    a = c.argv("sbatch.1.argv")
+    check(a[0:2] == ["--test-only", "--group"] and len(a) == 3, f"argv {a}")
+    check(len(group_lines(c, 1)) == 2, "test-only group file")
+    check(not os.path.exists(gate), "test-only created the gate folder")
+    check(not os.path.exists(a[2]), "test-only left its group file behind")
+    r, _ = submit(c, "--test-only", gate=gate, FAKE_SBATCH_TESTONLY_RC=76)
+    check(r.returncode == 76 and not os.path.exists(gate), f"test-only exit {r.returncode}")
 
 
 def t_submit_bad_args(c):
@@ -361,6 +417,8 @@ def t_submit_bad_args(c):
     check(r.returncode == 2 and "no built pixi environment" in r.stderr, r.stderr)
     r, _ = submit(c, shards="0")
     check(r.returncode == 2 and "--shards" in r.stderr, r.stderr)
+    r, _ = submit(c, sides=("base=treeA@0",))
+    check(r.returncode == 2 and "shard count" in r.stderr, r.stderr)
     check(c.read("sbatch.n") is None, "sbatch called")
 
 
@@ -436,7 +494,7 @@ def t_collect_fail(c):
     cand = json.loads(json.dumps(SUITE))
     cand["tests/pytest/test_c.py"]["t1"] = "passed"
     shutil.rmtree(gate)
-    for f in ("sbatch.n",):
+    for f in ("sbatch.n", "ids"):
         os.remove(os.path.join(c.fake, f))
     gate = submitted_gate(c, SUITE, cand)
     empty = os.path.join(c.root, "empty.tsv")
@@ -456,6 +514,48 @@ def t_collect_one_side(c):
     r = collect(c, gate)
     check(r.returncode == 0 and "no comparison" in r.stdout, r.stdout + r.stderr)
     check(len(open(os.path.join(gate, "serial", "status.tsv")).read().splitlines()) == 3, "serial merge")
+
+
+def t_collect_three_sides(c):
+    # a round as one gate: base, cand (3 shards) and serial (1 shard); base is compared with each
+    r, gate = submit(c, sides=("base=treeA", "cand=treeB", "serial=treeA@1"), shards="3")
+    check(r.returncode == 0, r.stderr)
+    serial = json.loads(json.dumps(SUITE))
+    os.makedirs(os.path.join(gate, "done"))
+    for side, n, outs in (("base", 3, SUITE), ("cand", 3, SUITE), ("serial", 1, serial)):
+        for i in range(1, n + 1):
+            files = {f: t for k, (f, t) in enumerate(sorted(outs.items())) if k % n == i - 1}
+            make_shard(os.path.join(gate, f"suite-{side}-shard{i}"), files)
+            Ctx.write(os.path.join(gate, "done", f"{side}-{i}"), "rc=0 job=x host=y end=z\n")
+    r = collect(c, gate)
+    check(r.returncode == 0 and r.stdout.count("GATE PASS") == 2 and "base vs serial: compare exit 0" in r.stdout,
+          f"{r.returncode} {r.stdout} {r.stderr}")
+    check(len(open(os.path.join(gate, "serial", "status.tsv")).read().splitlines()) == 3, "serial merge of 1 shard")
+    # a change on the third side only fails the collect
+    shutil.rmtree(os.path.join(gate, "suite-serial-shard1"))
+    serial["tests/pytest/test_b.py"]["t1"] = "failed"
+    make_shard(os.path.join(gate, "suite-serial-shard1"), serial)
+    r = collect(c, gate)
+    check(r.returncode == 1 and "base vs cand: compare exit 0" in r.stdout and "base vs serial: compare exit 1" in r.stdout,
+          f"{r.returncode} {r.stdout}")
+    # and a change on the middle side fails it even though the last comparison passes
+    shutil.rmtree(os.path.join(gate, "suite-serial-shard1"))
+    make_shard(os.path.join(gate, "suite-serial-shard1"), SUITE)
+    shutil.rmtree(os.path.join(gate, "suite-cand-shard2"))
+    make_shard(os.path.join(gate, "suite-cand-shard2"), {"tests/pytest/test_b.py": {"t1": "failed"}})
+    r = collect(c, gate)
+    check(r.returncode == 1 and "base vs cand: compare exit 1" in r.stdout and "base vs serial: compare exit 0" in r.stdout,
+          f"middle side failing: {r.returncode} {r.stdout}")
+
+
+def t_collect_old_gate_tsv(c):
+    # a gate.tsv from before per-side shard counts (side lines of 4 columns) still collects
+    gate = submitted_gate(c, SUITE, SUITE)
+    t = os.path.join(gate, "gate.tsv")
+    lines = open(t).read().splitlines()
+    Ctx.write(t, "".join("\t".join(l.split("\t")[:4]) + "\n" if l.startswith("side\t") else l + "\n" for l in lines))
+    r = collect(c, gate)
+    check(r.returncode == 0 and "GATE PASS" in r.stdout, f"{r.returncode} {r.stdout} {r.stderr}")
 
 
 CASES = [v for k, v in sorted(globals().items()) if k.startswith("t_")]

@@ -9,9 +9,11 @@
 #    state (sacct) and the job's walls-job-log, and exits 1 after the list;
 # 3. prints each task's state, elapsed time and peak memory (sacct);
 # 4. merges each side into GATE/SIDE (merge_shards.py --prefix suite-SIDE-
-#    --shards N; a merge folder from an earlier collect is replaced);
-# 5. with two sides, runs compare.py GATE/<first side> GATE/<second side>
-#    [compare.py options] and exits with its code.
+#    --shards N, N the side's own shard count; a merge folder from an earlier
+#    collect is replaced);
+# 5. with two or more sides, runs compare.py GATE/<first side> GATE/<side>
+#    [compare.py options] for every other side, and exits 0 only if each
+#    comparison does (otherwise with the first non-zero code).
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 GATE="${1:-}"; [ $# -gt 0 ] && shift
@@ -24,7 +26,10 @@ if grep -q '^failed	' "$T"; then
 fi
 N="$(awk -F'\t' '$1=="shards"{print $2}' "$T")"
 SIDES=($(awk -F'\t' '$1=="side"{print $2}' "$T"))
-declare -A ID
+declare -A ID NS
+# a side's own shard count is column 5 of its side line (gates from before it: the shards line)
+# (awk -F'\t', not read: read with IFS=tab merges the empty commit field of a tree outside git)
+while read -r n ns; do NS[$n]=${ns:-$N}; done < <(awk -F'\t' '$1=="side"{print $2, $5}' "$T")
 while IFS=$'\t' read -r k n id; do [ "$k" = job ] && ID[$n]=$id; done < "$T"
 for s in "${SIDES[@]}"; do [ -n "${ID[$s]:-}" ] || { echo "gate_collect.sh: no job id for side $s in gate.tsv" >&2; exit 2; }; done
 
@@ -38,7 +43,7 @@ if [ ${#live[@]} -gt 0 ]; then echo "gate_collect.sh: still pending or running: 
 # 2. every shard finished
 bad=0
 for s in "${SIDES[@]}"; do
-  for i in $(seq 1 "$N"); do
+  for i in $(seq 1 "${NS[$s]}"); do
     m="$GATE/done/$s-$i"; d="$GATE/suite-$s-shard$i/DONE"
     if [ -f "$m" ] && grep -q '^rc=0 ' "$m" && [ -f "$d" ]; then continue; fi
     bad=1
@@ -62,12 +67,18 @@ for s in "${SIDES[@]}"; do
     if [ -f "$out/DONE" ] && grep -q '^merged from' "$out/DONE"; then rm -rf "$out"
     else echo "gate_collect.sh: $out exists and is not a merge folder; refusing to replace it" >&2; exit 2; fi
   fi
-  python3 "$HERE/../merge_shards.py" "$GATE" "$out" --prefix "suite-$s-" --shards "$N" || exit 1
+  python3 "$HERE/../merge_shards.py" "$GATE" "$out" --prefix "suite-$s-" --shards "${NS[$s]}" || exit 1
 done
 
 # 5. compare
-if [ ${#SIDES[@]} -eq 2 ]; then
-  python3 "$HERE/../compare.py" "$GATE/${SIDES[0]}" "$GATE/${SIDES[1]}" "$@"
-  exit $?
+if [ ${#SIDES[@]} -ge 2 ]; then
+  worst=0
+  for s in "${SIDES[@]:1}"; do
+    echo "##### compare ${SIDES[0]} (baseline) vs $s (candidate)"
+    python3 "$HERE/../compare.py" "$GATE/${SIDES[0]}" "$GATE/$s" "$@"; rc=$?
+    echo "##### ${SIDES[0]} vs $s: compare exit $rc"
+    [ $worst -ne 0 ] || worst=$rc
+  done
+  exit $worst
 fi
 echo "gate_collect.sh: ${#SIDES[@]} side(s); merged, no comparison"
