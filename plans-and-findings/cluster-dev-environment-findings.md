@@ -308,3 +308,74 @@ Merged into master `95827df3` with `--no-ff` on the user's word, on these
 targeted tests without a full suite run (the cluster gate runner, Batch 2,
 does not exist yet). Not pushed. The main clone's environment still holds
 the package built from `dc98e160` until install-dev is run there again.
+
+## walls 0.4.1 (2026-12-12)
+
+Read from the installed package and run read-only in the box. New for the
+box: `walls-limits` (key=value report of limits, counts and what is left;
+here 16 jobs, 100 submissions a day, 8 CPUs, 64 GiB, 2 h, account
+xy-drive); refusal kinds by stderr prefix and exit code (75 later, 76
+tomorrow, 77 never, 74 unknown); `--test-only` runs the count checks
+(`broker.py:1348-1353`); Slurm timeouts settled through the job folder's
+claim (`broker.py:1499`), and an identical request after an unknown outcome
+refused for 30 minutes (`broker.py:1703`); counts per walled folder plus
+user-wide caps (`slurm.user_max_jobs`, `slurm.user_max_submissions_per_day`);
+every job gets `--no-requeue`; `walls-job-log JOBID` shows Slurm's own
+messages about a job, which are not in its output file. Items 1-3 and 5 of
+`walls-limits-proposal.md` are done; item 4 (all-or-nothing `sbatch --group`)
+is not, and its spec went to the user (`walls-group-submission-spec.md`).
+The image is `linux-noble.sif` (Ubuntu 24.04.5, gcc 13.3, glibc 2.39).
+
+## Batch 2 design (2026-12-12; user: Batch 2 before Batch 1)
+
+Prerequisites: Batch 0's gate, met apart from (i) long session queue waits
+and (k) a full day of session memory, both left open by the user; the
+user's go-ahead to start Batch 2 here, given 2026-12-12.
+
+- **Branch and tools checkout.** `feat/cluster-gate-runner` from master
+  `95827df3`, worktree `.claude/worktrees/gate-runner`. Its `scripts/gate/`
+  is the tools checkout (plan §4.1) for every Batch 2 run.
+- **Trees under test.** Side `base` is the main clone (master `95827df3`,
+  after install-dev there, which was due anyway); side `cand` is a detached
+  worktree `.claude/worktrees/gate-b` at the same commit with its own pixi
+  environment. One extra 2 GB environment instead of two.
+- **New files (additive; nothing existing changes):**
+  - `scripts/gate/merge_shards.py`: the experiments copy, plus `--prefix`
+    (one side at a time), `--shards N` (a missing shard folder refuses: the
+    old copy merged whatever folders existed), and `source.txt` taken from
+    the folder named exactly `<prefix>shard1` (the old `endswith("shard1")`
+    also matches shard11).
+  - `scripts/gate/slurm/shard_job.sh TOOLS TREE GATE SIDE N [run_suite
+    options]`: the §4.4 job environment, then `run_suite.sh --tree TREE
+    --shard I/N --durations TOOLS/scripts/gate/durations.json --out
+    GATE/suite-SIDE-shardI`, then a done-marker `GATE/done/SIDE-I` holding
+    run_suite's exit code.
+  - `scripts/gate/slurm/gate_submit.sh --gate DIR --side NAME=TREE ...
+    --shards N [--cpus C --mem M --time T] [-- run_suite options]`: refuses
+    an existing gate folder or one inside a linked worktree; checks
+    `walls-limits` (jobs_left at least sides x N, submissions_left at least
+    sides) before submitting; one array per side with `--export=NONE`,
+    `--output` into `GATE/logs/`; if a later side is refused, cancels the
+    arrays already submitted and exits non-zero (no `--group` in walls
+    0.4.1); writes `GATE/gate.env` (trees, commits, tools commit, ids).
+  - `scripts/gate/slurm/gate_collect.sh GATE [-- compare options]`: refuses
+    while any of the gate's jobs is live; checks every done-marker and
+    `DONE`, showing `walls-job-log` and the `sacct` state for each missing
+    one; merges each side to `GATE/SIDE`; with two sides runs `compare.py`.
+  - `scripts/gate/slurm/selftest_slurm.py`: synthetic tests of all four with
+    fake `sbatch`, `squeue`, `sacct`, `scancel`, `walls-limits`,
+    `walls-job-log` and a fake `run_suite.sh` (no Slurm, no pytest).
+- **Sizes for the Batch 2 runs** (Batch 3 calibrates): 6 shards a side,
+  2 CPUs and 12 GB a shard (billing 2 units), runcap 8000 MB a file (the
+  default; Mac peak 8 GB), time 1:30 a shard; the serial run is one job of
+  2 h. 6 + 6 + 1 = 13 jobs, under the 16 limit.
+- **De-risk first:** the same commands on 4 short files, 2 shards a side.
+- **Gate (i):** on `95827df3`, twice: the sharded run (base + cand) and a
+  serial run (gate with one side `serial`, `--shards 1`). Identical
+  outcomes = `compare.py --expect-change EMPTY` (the exact-match rule; any
+  outcome change fails) for base vs cand, and for serial vs base.
+- **Gate (ii):** needs the GitHub CI run on `95827df3`, which exists only
+  after the user pushes master. Downloading CI artifacts needs a GitHub
+  login, which the box does not have (D-13); the user downloads the suite
+  artifacts, or we compare against the run's per-file summary. To be agreed
+  when it is reached.
