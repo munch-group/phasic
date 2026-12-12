@@ -1,5 +1,9 @@
 # walls proposal: Slurm limits that explain themselves to a box
 
+Status (2026-12-12): done. Parts 1-3 and 5 shipped in walls 0.4.1, part 4
+(groups) in 0.4.3, by a different mechanism (held submission, then release);
+review in cluster-dev-environment-findings.md, "walls 0.4.3".
+
 Proposal, 2026-12-10, written for the user (walls author). Facts about walls
 were read from the installed v0.3.3 package
 (`~/.pixi/envs/walls/lib/python3.15/site-packages/walls`, mounted read-only in

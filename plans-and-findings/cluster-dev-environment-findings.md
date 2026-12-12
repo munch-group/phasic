@@ -471,3 +471,47 @@ unset).
   (see round 1); it fails in every run so far (rounds 1-2, sharded and serial, both trees); for gate (ii).
 - walls counts array tasks against `max_jobs`: one round (12 + 2 tasks)
   used 14 of 16, so rounds run one after the other.
+
+## walls 0.4.3 (2026-12-12): `sbatch --group`, reviewed against the spec
+
+Read from the installed package (`broker.py` `_sbatch_group` :1452-1642,
+`_give_up_group` :1644, `_group_refusal` :1684; `slurm.py` `parse_group`
+:1092, `group_refs` :1139; `shim.py` "want path" :102), with one job
+(12690329) running `parse_group`/`group_refs` on the gate's own lines.
+
+**How it differs from the spec.** The spec submitted the lines in order
+and, if one failed, gave up the earlier ones through their claims. 0.4.3
+submits every line with `--hold`, reads each back against the limits, and
+only then releases all of them with one `scontrol release`. So no line can
+start before the whole group stands, which is stronger than the spec
+(there, a first array could start running before the second was refused;
+its claim stopped the script, but the allocation had begun). Everything
+else follows the spec: per-line checks first, refused "never" naming the
+line; one lock; the summed array tasks against jobs_left and the line
+count against submissions_left before anything is submitted; given-up
+lines still count as submissions; an unknown outcome refuses "unknown"
+with the ids and notes the group unsettled; ids printed one per line in
+line order (`--parsable`: ids only); `--test-only` checks counts and runs
+Slurm's `--test-only` per line (dependencies on earlier lines dropped).
+
+**Additions/limits that matter to the gate:** at most 32 lines; group file
+plus scripts at most 8 MiB; `%N` only in `--dependency`/`-d` on the line
+itself (not in `#SBATCH`, not elsewhere: `--output=...-%a.out` and
+`--wrap 'echo %1'` are left alone, checked in job 12690329); a line must
+name a script or `--wrap`; `--group` takes only `--test-only` and
+`--parsable` beside it. The lock is given up after about 240 s of
+submitting (refused "later"), far above three lines. If walls' broker dies
+between submission and release, the held jobs never run and are given up
+after 30 min (`GROUP_HELD_FOR`).
+
+**Verdict: it works for the gate as it is.** One round becomes one group of
+three lines (base array, cand array, serial array), 14 tasks: either all
+of it is queued or none, and a refusal for jobs_left is "later". Changes
+needed on our side: `gate_submit.sh` writes the group file, submits
+`sbatch --group FILE --parsable`, maps the printed ids to its lines in
+order, and drops its own scancel-on-second-refusal and its walls-limits
+pre-check (kept only as an early message). Not yet usable in this session:
+its box was made before the upgrade, so its sbatch wrapper has no "want
+path" and the running broker refuses `--group` ("sbatch option --group is
+not allowed in a box", exit 77, tried with `--test-only`). A new session
+is needed.

@@ -1,6 +1,8 @@
 # walls: all-or-nothing group submission (sbatch --group)
 
-Status: request for walls after 0.4.1. Parts 1-3 and 5 of the earlier
+Status: shipped in walls 0.4.3 (2026-12-12), with held submission and
+release instead of steps 4-5 as written; review in
+cluster-dev-environment-findings.md, "walls 0.4.3". Originally: request for walls after 0.4.1. Parts 1-3 and 5 of the earlier
 limits proposal (walls-limits, refusal kinds, --test-only with count
 checks, settling timeouts) shipped in 0.4.1; this is the remaining part.
 
