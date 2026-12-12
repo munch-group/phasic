@@ -623,3 +623,17 @@ Same trees and tools as round 2 (`95827df3`, tools `a2f43de6`).
     number is unknown. What remains different is the machine below the
     pixi environment (the cluster's Ubuntu 24.04.5 image vs GitHub's
     runner: system libm and compiler builds, CPU vendor/model).
+- **Decision (user, 2026-12-12): gate (ii) is met** with the four
+  differences recorded here: the three perf tests are skips at 2 CPUs (in
+  the gate their files will get 4 CPUs, Batch 3), and the epoch-1e-05
+  test is an accepted cluster/CI difference, tracked as OI-157.
+- **Box facts from walls 0.4.5's info file** (`/walls/info/info.txt`, read
+  2026-12-12): it describes the session box. Its /tmp and /var/tmp are
+  shared by the boxes of this folder and kept after a box ends (as plan
+  §2.2 says). Job boxes differ: `job_argv` gives each job a fresh
+  `walls-work-<random>` --workdir under the node's TMPDIR
+  (`broker.py:3034-3040`, created at `:3106`), which is the job box's
+  /tmp, so plan §2.2/§4.4 "private to the job" still holds in 0.4.5
+  (read from source, not tested by a job). The per-job `mktemp` HOME does
+  not rely on it either way. Network: the machine's own. Git identity
+  goes in the project's config.
