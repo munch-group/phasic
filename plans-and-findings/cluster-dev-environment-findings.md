@@ -687,3 +687,24 @@ vs serial GATE PASS under the exact rule.
 **Batch 2 is complete:** tools built and self-tested, gate (i) met (rounds
 2-3), gate (ii) met by the user's decision (four recorded differences,
 OI-157), review done and its findings fixed or assigned to Batch 3.
+
+## Batch 3, item 2: Linux per-file times and peaks (2026-12-12)
+
+From the runcap lines of rounds 2-3 (base, cand and serial, 2 CPUs) and
+CI's merged artifacts (`.jobs/batch3/file_stats.py`, data in
+`.jobs/batch3/file_stats.json`): 216 files, sum of per-file medians 114.6
+min on the cluster against 102.4 min on CI. 12 files take over 120 s
+(the plan counted 9 on macOS). Longest: `inference/test_model_selection.py`
+1636 s (CI 1967 s), then `test_svgd_exposure.py` 561, `test_svgd_correctness.py`
+328, `test_notebook_model_recovery.py` 308, `test_mcmc_accuracy.py` 304,
+`test_weight_formula_theta_dim.py` 300 (CI 18), `test_lrt_at.py` 272,
+`test_betaprior_transform_consistency.py` 232, `test_nan_observations_correctness.py`
+199, `test_epoch_model.py` 164, `test_fixed_values_exact.py` 135,
+`test_jit_source_rule.py` 135. Largest per-file peak RSS 4045 MB
+(`test_weight_formula_theta_dim.py`); none over 8000 MB.
+
+**Anomaly, now OI-158:** `test_weight_formula_theta_dim.py` is 17x slower
+than on CI because one test's SVGD run diverges on the cluster (particles
+at theta 1e6-1.7e7 after two iterations, 8-9 s per forward call; probe
+job 12698144; plain reruns 12697344: 336 s, passes). A cProfile run of the
+same test (job 12697263) failed after 86 s and is not used.
