@@ -982,3 +982,50 @@ What this means for the scale tier (Batch 4):
   Batch 4) needs a clean error. Today the process dies with SIGSEGV or
   SIGABRT (OI-159), so such a test can only recognise runcap's exit code,
   not a reason.
+
+## Batch 3: new stored base with the item 4a settings (2026-12-13)
+
+`.gate_a2_base_95827df3` (jobs 12744817 + wide 12744818), master 95827df3,
+the configuration of the item 4a section: 12 shards of 9:4x-10:28 and the
+wide shard of 1:13; 216 files. Against the previous base under the exact
+rule, with the three expected changes listed: GATE PASS, exactly 3 changes
+(test_vmap_perf_baseline, test_vmap_perf_smoke, test_per_obs_vmap_perf_smoke:
+skipped -> passed, now run at 4 CPUs as in CI). Everything else is identical:
+3496 passed, 1 failed (OI-157), 125 skipped, 78 xfailed. Still skipped on
+every side for lack of resources: 10 tests needing at least 2 JAX devices
+(also skipped in CI).
+
+This is the stored base for master 95827df3 from now on:
+/home/kmt/phasic/.gate_a2_base_95827df3/base. The earlier
+.gate_a_base_95827df3 no longer matches the settings (gate_match refuses it).
+
+## Batch 3 gate: proposed configuration (for the user's approval, 2026-12-13)
+
+1. Suite gate, setup A (stored base per base commit, one candidate side):
+   12 shards x 2 CPUs, 14G, 40 min limit, gen5; wide shard of 4 CPUs for
+   test_daisy_chain_c_path.py and test_exposure_daisy_chain.py; durations
+   durations_cluster.json; test_model_selection.py split in 5;
+   `--mb 12000 --file-timeout 2400`. 13 jobs, about 11 min, about 1.6 DKK a
+   gate. Exact rule (`--expect-change`, listing intended changes).
+2. Setup B (fallback when the base does not match): the same settings with
+   6 shards + the wide shard per side, 14 jobs, about 19 min (estimated),
+   about 3.3 DKK.
+3. Scale tier (Batch 4), sizes from item 5, each as its own job beside the
+   gate. Every size must stay within walls' limits and the gate window:
+   - coalescent 21,638 and 63,262: forward, FD and exact gradient,
+     checked against a second path; 4 GB jobs; about 2 and 7 min.
+   - joint_prob (6,5) 18,910, (6,7) 75,468, (7,6) 277,645: forward and FD
+     gradient; 4 GB jobs; under 1 min each.
+   - two_locus 22,653 and two_island 24,843: forward and FD gradient in
+     32 GB jobs (about 2 and 6 min). The exact moment gradient is a
+     memory-capped expected failure, recognised by runcap's exit code until
+     OI-159 gives a clean error.
+   - Not in the gate: the cyclic families at 60k and above (out of reach
+     within 64 GB, OI-160), and coalescent 204k (about 17 min; long tier,
+     Batch 5).
+4. walls limits: max_jobs 16 -> 20 (a gate of 13 jobs, the session and the
+   scale-tier jobs at once); max_mem stays 64 GB (enough for the ~20k cyclic
+   jobs; larger sizes wait for OI-160); max_cpus 8, max_time 2 h, max_array 16
+   and 100 submissions a day unchanged. The long tier (Batch 5) asks again.
+5. The Plan A grid (232 s, one job) runs beside a gate only when the change
+   touches its code.
