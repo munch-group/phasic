@@ -836,3 +836,53 @@ reward_limit) pair.
 repository, so the job writes to its private /tmp and copies the result
 to `.gate_b3_plan_a_grid` (28 KB). No sharding needed: it fits beside a
 gate as one extra job.
+
+## Batch 3 item 6: gate setup decided, A with B as fallback (2026-12-13)
+
+Decision (user, 2026-12-13): setup A, with setup B as the fallback.
+
+- A: the base side runs once per base commit on gen5 (12 shards x 2 CPUs,
+  12G, 40 min limit, durations_cluster.json, test_model_selection.py split
+  in 5) and is kept; each candidate gate runs one side with the same
+  settings and `--base OLDGATE/base`. About 11 min and 1.5-2 DKK a gate;
+  12 of the 16 job slots, so a probe or the Plan A grid job fits beside it.
+- B: both sides in one gate, 8 shards each (16 jobs, all slots), about
+  15 min (estimated from the per-file times, not measured). Used when the
+  base does not match: master moved, pixi.lock changed, new gate tools.
+
+Guard (feat/cluster-gate-runner 6cc5b741): `gate_submit.sh --base` runs
+slurm/gate_match.py before submitting and gate_collect.sh runs it again;
+the candidate must equal the base in tools content, sizes, run_suite.sh
+options, durations content, constraint (required), shard count and the
+tree's pixi.lock hash, or nothing is submitted (collect: not compared).
+Self-tests pass and six mutants of the guard are each caught (job 12739830).
+
+Confirming run, master 95827df3 on both sides, exact rule:
+
+| gate | tree | shards' run time | submit to last end |
+|---|---|---|---|
+| .gate_a_base_95827df3 (job 12739917) | main checkout | 9:42-10:38 | about 11 min |
+| .gate_a_cand_confirm (job 12740003) | gate-b | 9:43-10:42 | 11.0 min (queue 17 s) |
+
+Both: 3493 passed, 1 failed (OI-157), 128 skipped, 78 xfailed, 216 files.
+The candidate against the stored base: GATE PASS under the exact rule
+(compare.py --expect-change on an empty file). The base also matches the
+earlier full run made without the gen5 constraint (.gate_d7_full12) under
+the exact rule. So outcomes did not change between runs at different times
+here; this is evidence from one pair of runs on one commit, not a proof.
+
+Stored base for master 95827df3: /home/kmt/phasic/.gate_a_base_95827df3/base
+(12 MB; keep it while master is at 95827df3).
+
+Usage, setup A (from the main checkout; T = the tools' slurm folder):
+
+    bash T/gate_submit.sh --gate /home/kmt/phasic/.gate_<tag> \
+      --side cand=<candidate tree> --shards 12 --cpus 2 --mem 12G \
+      --time 00:40:00 --constraint gen5 --durations T/durations_cluster.json \
+      --base /home/kmt/phasic/.gate_a_base_95827df3/base \
+      -- --split tests/pytest/inference/test_model_selection.py=5
+    bash /home/kmt/phasic/.gate_<tag>/tools/scripts/gate/slurm/gate_collect.sh \
+      /home/kmt/phasic/.gate_<tag> -- --expect-change <empty file>
+
+(the expect-change file lists intended outcome changes; empty for an identity
+gate). Setup B: two --side options, --shards 8, no --base.
