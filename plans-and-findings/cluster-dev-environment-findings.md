@@ -1150,3 +1150,58 @@ the same source, and between two runs of one tree (the two stored bases) no
 file moved by 300 MB. So 300 MB is near the noise for separately built
 trees; the report stays report-only. If it is noisy in use, 500 MB (which
 the earlier pair also passed silently) is the next setting.
+
+## Batch 4 implementation review (2026-12-13) and fixes
+
+One Opus reviewer, read-only, adversarial. No defect in the gate tools' task
+numbering or job-id mapping; four real defects in the scale tests and six
+gaps. Dispositions:
+
+1. A strict xfail could pass for a reason other than memory (any non-zero
+   exit after the stage; the 60k case only required "build"). FIXED: a
+   memory death is required (SIGSEGV/SIGABRT, runcap's RSS kill, MemoryError
+   or std::bad_alloc), the child marks "times" and "model", and the 60k case
+   must die in the forward (Batch 3 showed the model builds at 1.2 GB).
+2. pytest's global --timeout=600 fired before the child's 1200 s and left the
+   child unwatched; the 63k coalescent case runs ~480 s. FIXED: every scale
+   test has its own 1800 s timeout.
+3. Coalescent gradient tolerance loose (1e-2 of the per-term scale). FIXED:
+   5e-3; scale measured 1.44 / 1.49 (job 12756217), error 1.7e-3 of it.
+4. joint_prob_table() shares the C sojourn core with the model, so that check
+   is not independent of the sojourn values. DOCUMENTED in the test: it
+   checks FFI against pybind, mapping, normalisation, fixed mask and FD
+   gradient at scale; values are checked on small graphs elsewhere.
+5. A scale file skipped on both sides passed silently. FIXED: gate_collect.sh
+   refuses a scale shard whose file ran no tests.
+6. Larger sizes (coalescent 204k, two-island 94k/326k, two-locus 152k) are
+   not tests. AS DECIDED: the approved configuration puts 204k in the long
+   tier (Batch 5) and keeps the cyclic families above ~25k out until OI-160;
+   one cyclic limit (two-locus 59,522) is pinned as a strict xfail.
+7. --scale accepted a per-file cap above the job's memory. FIXED (refused).
+8. Unquoted file lists. FIXED: names must match [A-Za-z0-9_./-]+.
+9. resources.py read a killed file as 0 MB / 0 s; files in one run only were
+   dropped. FIXED: killed files are noted, not compared; one-run files noted.
+10. Self-test gaps (two specs, no --wide, NAME=TREE@N). FIXED: new case.
+
+Commits: feat/cluster-gate-runner 2f6f3281 (19 mutants caught, job
+12756224), feat/scale-tier 737a3815 (trial: jobs 12756225/6, all pass),
+test/scale-control 0323fba4 (737a3815 plus the 2000 MB ballast).
+
+## Batch 4 gate after the review fixes (2026-12-13): passed; Batch 4 done
+
+`.gate_b4_scale2` (jobs 12775408-12775415), the same configuration as
+`.gate_b4_scale`, tools 2f6f3281, base = gate-b at 737a3815, cand = scale-ctl
+at 0323fba4. Normal shards 17:52-21:02, wide 1:13, scale jobs 8:52-10:41.
+GATE PASS under the exact rule; both sides 3503 passed, 1 failed (OI-157),
+125 skipped, 80 xfailed, 221 files. Scale files on both sides: coalescent 2
+passed, joint_prob 3 passed, two_island 1 passed, two_locus 1 passed, limits
+2 xfailed. resources.py: the five scale files at +1952 to +2002 MB (the
+control), plus test_constant_parameterized_consistency.py at +389 MB (two
+builds; see the first Batch 4 gate).
+
+Batch 4 is done. Branches for Kasper: feat/scale-tier 737a3815 (to merge into
+master on his word), feat/cluster-gate-runner 2f6f3281, plan/cluster-gate
+(this commit). test/scale-control is never merged.
+
+For setup A after the merge: a new stored base with the scale specs is
+needed (gate_match compares them), on the merged master.
