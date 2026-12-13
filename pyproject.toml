@@ -103,6 +103,7 @@ addopts = "--capture=tee-sys --timeout=600" # capture stdout/stderr AND print it
 markers = [
     "slow: long-running tests (large-model inference fits). Deselect with -m \"not slow\".",
     "equivalence: Stage-2 bit-identity / equivalence gate pinning duplicate implementations before the Stage-3 refactor unifies them (see tests/pytest/test_gate_*.py).",
+    "scale: production-size models (20k-280k vertices; minutes, up to ~30 GB). Also skip unless PHASIC_SCALE_TESTS=1 (tests/pytest/_scale_support.py); the cluster gate's scale jobs set it.",
 ]
 
 [tool.setuptools.packages.find]
