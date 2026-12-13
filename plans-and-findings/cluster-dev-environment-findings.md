@@ -1029,3 +1029,93 @@ This is the stored base for master 95827df3 from now on:
    and 100 submissions a day unchanged. The long tier (Batch 5) asks again.
 5. The Plan A grid (232 s, one job) runs beside a gate only when the change
    touches its code.
+
+Approved by the user (2026-12-13); the user raised max_jobs and user_max_jobs
+to 20 and restarted the box (walls 0.4.9). In this box the session's own job
+no longer counts in walls-limits (live_jobs 0 with the session running), so a
+gate may use 20 jobs.
+
+## Batch 4 de-risk: second-path checks per family (2026-12-13)
+
+Probe `.jobs/batch4/derisk.py` (jobs 12755767, 12755768, 12755787; gate-b's
+environment, master 95827df3; 2 CPUs, gen5, runcap). Second computations:
+the lumped chain on lineage counts for the coalescent (n-1 states) and
+two-island (228 states at n=20) families, exact with scipy (expm,
+expm_frechet, solves); phasic's pybind path (graph.pdf, graph.moments) and its
+central difference for two-locus; joint_prob_table() for joint probability.
+L = sum log pdf + m1 + m2 over quantile times, as in Batch 3.
+
+| model (vertices) | theta | density vs second path | moments | gradient of L |
+|---|---|---|---|---|
+| coalescent 6 (12) | 7 | 4.6e-2 (pybind identical) | 7e-16 | 30% off (FD = exact) |
+| coalescent 13 (102) | 7.3 | 2.0e-2 | 3e-16 | 0.014 off a total of -0.028 |
+| coalescent 37 (21,638) | 7 | 2.9e-3 | 8e-16 | **-2548 against 0.002** (FD = exact) |
+| coalescent 37 (21,638) | 7.3 | 2.7e-3 | 1e-15 | 0.0025 off; FD = exact to 1e-7 |
+| coalescent 43 (63,262) | 7.3 | 1.6e-3 | 2e-15 | 1.3e-3 off (0.8%) |
+| two_island 6 / 8 / 20 (66 / 186 / 24,843) | 0.7, 0.3 | 3e-4 / 3e-4 / 8.7e-4 | 3e-16 - 2e-15 | 7e-5 / 7e-5 / 1.6e-4 |
+| two_locus 5 (340) | 2, 0.5 | model = pybind | model = pybind | 6e-9 vs pybind central difference |
+| joint_prob (3,2) / (6,5) | 1e-4, 1e-2 | equal to the table normalised by its mass | - | 4e-7 / 5e-7 vs normalised table |
+
+Findings:
+
+1. **FD gradient at a granularity jump (new, OI-161).** Above an exit rate
+   of 512 the default pdf's granularity is int(2 x max exit rate(theta)),
+   so the density jumps where that product crosses an integer (known:
+   deferred-2 plan, b3 master plan). Those notes say FD tolerates this
+   because the density is smooth almost everywhere. Measured here: with
+   integer rate coefficients an integer theta sits exactly on a jump, and the
+   recovery tests' true value 7.0 is one. There the FD gradient is
+   jump / (2h): -2548 against 0.002 on the 21,638-vertex coalescent, and
+   3817 / 38 at h = 1e-7 / 1e-5 against 0.0078 at n=13 (job 12755778). With a
+   fixed granularity (4096, 65536) the same central difference is smooth
+   and converges to the closed form; below rate 512 (n=10) it is smooth.
+   At theta = 7.3 (2 x max rate = 9723.6) FD is fine. So the defect hits a
+   measure-zero set of theta, but one that integer true values and
+   integer-valued starting points land on.
+2. **The default pdf's error at early times is larger than OI-040's 2.5e-3:**
+   4.6% at the 5% quantile time for the 6-sample coalescent, 2% at 13
+   samples, 0.16-0.29% at 21k-63k vertices. The gradient error follows it.
+   Added to OI-040.
+3. two-locus at 22,653 vertices: graph.moments + graph.pdf (pybind) alone
+   peak at 22.9 GB; with the JAX model in the same process the pair crashed
+   at 30 GB RSS under a 40 GB cap. So the pybind moments' tape is about as
+   large as the model's (added to OI-160), and the scale test runs its
+   reference in a separate capped process.
+4. The exact moment gradient declines as ill-conditioned (and uses FD) on
+   two-island (66 and 186 vertices) and two-locus (340); at 22k it is not
+   reached within memory (OI-160).
+
+## Batch 4 items 1-3: scale tests, scale jobs, resource report (2026-12-13)
+
+- **Scale tests** (feat/scale-tier 72fa64bd, tests only plus the `scale`
+  marker in pyproject.toml): tests/pytest/_scale_support.py and five
+  test_scale_*.py files. Each skips unless PHASIC_SCALE_TESTS=1.
+
+  | file | sizes (vertices) | second computation | trial run (jobs 12755796/7) |
+  |---|---|---|---|
+  | test_scale_coalescent.py | 21,638; 63,262 | lumped chain (exact) | 2 passed, 595 s, 2.4 GB |
+  | test_scale_joint_prob.py | 18,910; 75,468; 277,645 | normalised joint_prob_table() | 3 passed, 49 s, 2.4 GB |
+  | test_scale_two_island.py | 24,843 | lumped chain (exact) | 1 passed, 213 s, 27.3 GB |
+  | test_scale_two_locus.py | 22,653 | pybind path, separate capped process | 1 passed, 168 s, 23.2 GB |
+  | test_scale_limits.py | 22,653; 59,522 (two-locus) | stages reached by a capped child | 2 xfailed (strict), 103 s, 30.9 GB |
+
+  The limits: the exact moment gradient at 22,653 and the default
+  likelihood at 59,522 exceed 34 GB. A case passes as an expected failure
+  only when its child got exactly as far as the limit says; if it gets
+  further, strict xfail fails the test (limit lifted); if it fails earlier,
+  the test fails. Tolerances are a few times the de-risk measurements;
+  gradient errors are judged against the summed per-term contributions,
+  because near a maximum the total is a small difference of large terms.
+- **Gate tools** (feat/cluster-gate-runner 580bf5d4): `gate_submit.sh
+  --scale C:MEM:MB:FILES` adds one job per side and spec after the normal
+  and wide shards; shard_job.sh exports PHASIC_SCALE_TESTS=1 there;
+  gate_collect.sh merges, checks and lists them, and runs
+  `scripts/gate/resources.py` after each comparison: per-file peak RSS and
+  time from runcap's lines, changes beyond max(300 MB, 5%) and max(60 s,
+  50%), report only. Between the two full stored bases of 95827df3 no file
+  moved by more than 300 MB or 5%, so memory is a quiet signal. gate_match.py
+  compares the scale specs (setup A). Self-tests pass; 13 mutants caught
+  (job 12755824).
+- **Scale jobs in the gate:** small 2 CPUs, 8G, cap 6000 MB (joint_prob,
+  coalescent; about 11 min); large 2 CPUs, 40G, cap 38000 MB (limits,
+  two_locus, two_island; about 8 min).
