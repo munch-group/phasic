@@ -886,3 +886,99 @@ Usage, setup A (from the main checkout; T = the tools' slurm folder):
 
 (the expect-change file lists intended outcome changes; empty for an identity
 gate). Setup B: two --side options, --shards 8, no --base.
+
+## Batch 3 item 4a: wide shard, resource-skip report, CI limits (2026-12-13)
+
+Tools (feat/cluster-gate-runner 5c6f7261):
+
+- `gate_submit.sh --wide FILE ... [--wide-cpus C]` (default 4): every side gets
+  one extra shard, task N+1 of a one-task array at C CPUs, that runs only these
+  files; the N normal shards get `--exclude FILE` (new in suite_files.py and
+  run_suite.sh). gate_collect.sh merges N+1 shards; gate_match.py requires
+  the same wide setting as the stored base.
+- compare.py lists tests skipped on both sides with a resource skip message
+  (threads, CPUs, cores, devices) as "not tested by this gate". On the stored
+  base and confirming candidate it lists 13: the 3 tests needing 4 OpenMP
+  threads, which the wide shard now runs, and 10 needing at least 2 JAX
+  devices, which skip in GitHub CI too.
+- Self-tests pass (job 12741931). Seven mutants are each caught, including a
+  real-pytest case in which 2 excluding shards plus the wide shard, merged,
+  equal the unsplit run under the exact rule. A real `--test-only` of one
+  side with the wide line was accepted by walls (4-CPU line placed beside
+  the 2-CPU shards).
+
+CI limits (item 4a (ii)): from the next base on, the gate passes
+`--mb 12000 --file-timeout 2400` (CI's values) and asks 14G a shard, so that
+runcap's 12000 MB cap and not Slurm's limit stops a file (no cost change:
+14G is 1.75 memory units, below the 2 CPU units).
+
+Job limit correction: the session's own job counts against max_jobs 16
+(walls refused a 16-job group with 5 jobs live, the session among them). So
+a gate can use at most 15 jobs while a session runs. Setup A with the wide
+shard is 12 + 1 = 13 jobs. Setup B becomes 6 + 1 shards per side (14 jobs,
+about 19 min estimated), not 8 per side.
+
+Gate configuration from now on (needs a new stored base, because the settings
+change):
+
+    --shards 12 --cpus 2 --mem 14G --time 00:40:00 --constraint gen5
+    --durations T/durations_cluster.json
+    --wide tests/pytest/test_daisy_chain_c_path.py
+    --wide tests/pytest/test_exposure_daisy_chain.py
+    -- --mb 12000 --file-timeout 2400
+       --split tests/pytest/inference/test_model_selection.py=5
+
+## Batch 3 item 5, step 2: forward and gradient cost per family and size (2026-12-13)
+
+Probe `.jobs/batch3/cost_probe.py` (one process per gradient mode, under
+runcap; 2 CPUs, gen5). For the continuous families it uses the model that
+`Graph.svgd` builds by default, `pmf_and_moments_from_graph(nr_moments=2)`,
+on 20 sampled times at the true parameters. The loss is the sum of log pdf
+plus the sum of the moments, so the moment adjoint is exercised.
+`exact_moment_grad` is False (FD) or True (exact). For joint_prob it uses
+`pmf_from_graph_joint_index` with the indices baked in, 1000 sampled
+observations and the mutation rate fixed, as in the recovery test, with FD
+only. The exact joint-index gradient excludes was_dph graphs by design
+(OI-052), and every joint_prob_graph is was_dph. phasic's log was set to INFO
+to see which path ran: test_notebook_model_recovery.py sets ERROR at import.
+
+Seconds per call (the second call where there is one) and peak RSS:
+
+| family | vertices | build | graph.pdf x20 | forward | FD gradient | exact gradient | peak GB (FD / exact) |
+|---|---|---|---|---|---|---|---|
+| coalescent | 21,638 | 3.6 | 24 | 12.8 | 38 | 39 | 0.6 / 0.7 |
+| coalescent | 63,262 | 14 | 112 | 52 | 154 | 162 | 1.1 / 1.7 |
+| coalescent | 204,227 | 57 | 637 | 257 | 764 (1st call) | 785 (1st call) | 2.8 / 5.2 |
+| two_locus | 22,653 | 9 | 17-20 | 8.0 | 40 | crash at 37.7 GB (48 GB cap) | 23.0 / - |
+| two_locus | 59,522 | 29 | 52 | crash at the 24 GB cap | - | - | - |
+| two_locus | 151,959 | 86 | 220 | crash at the 24 GB cap | - | - | - |
+| two_island | 24,843 | 26 | 54-85 | 33-39 | 169 | crash at 42 GB (48 GB cap) | 27.3 / - |
+| two_island | 94,236 | 151 | 301 | crash at the 24 GB cap | - | - | - |
+| two_island | 326,016 | 746 | 1178 | abort (std::bad_alloc) at the 24 GB cap | - | - | - |
+| joint_prob (6,5) | 18,910 | 0.8 | - | 0.1 | 0.3 | n/a | 0.5 |
+| joint_prob (6,7) | 75,468 | 2.7 | - | 0.4 | 1.2 | n/a | 0.8 |
+| joint_prob (7,6) | 277,645 | 11 | - | 1.6 | 4.9 | n/a | 2.0 |
+
+joint_prob (6,7) is the pair nearest 60k (search job 12741380: (6,6) 39,603,
+(6,8) 133,663, (7,4) 39,959, (7,5) 113,734). The two_locus and two_island
+~22-25k rows come from reruns at a 48 GB cap (jobs 12742116, 12742245): at
+12 GB both crashed in the first forward call. Jobs: 12741795, 12741796
+(arrays), 12742116, 12742245. About 4.5 DKK.
+
+What this means for the scale tier (Batch 4):
+
+- coalescent and joint_prob are feasible at every size, in a few GB. At
+  20k-60k a coalescent forward plus gradient takes 1-4 min, so these fit a
+  gate window. 204k (about 17 min for one forward and one gradient) belongs to
+  the long tier. joint_prob is cheap at every size.
+- For the cyclic families (two_locus, two_island), the default SVGD likelihood
+  needs 23-27 GB already at 22-25k vertices, more than 24 GB at every larger
+  size, and a crash, not an error, when memory runs out. The exact moment
+  gradient needs more than 48 GB at 22-25k. Within walls' 64 GB per job, the
+  scale tier can run these families only at ~20k, FD only, in about 32 GB
+  jobs. This falls short of the project's scale target (20k-60k must work);
+  recorded as OI-160.
+- A memory-capped strict expected failure "that states the limit" (plan
+  Batch 4) needs a clean error. Today the process dies with SIGSEGV or
+  SIGABRT (OI-159), so such a test can only recognise runcap's exit code,
+  not a reason.
