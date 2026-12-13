@@ -25,6 +25,7 @@ run_capped; see child_main.
 """
 import json
 import os
+import re
 import random
 import subprocess
 import sys
@@ -59,6 +60,23 @@ def scale_ballast():
 
 class ScaleLimitReached(Exception):
     """A known scale limit was hit for the stated reason (strict xfail)."""
+
+
+# pytest's global --timeout=600 (pyproject addopts) would fire before a scale
+# test's own child timeout and SIGKILL the inner runcap, leaving its child
+# without a watchdog. Every scale test sets this instead; CHILD_TIMEOUT < it.
+TEST_TIMEOUT = 1800
+CHILD_TIMEOUT = 1200
+
+
+def memory_death(rc, cap, stderr):
+    """Did a run_capped child end because of memory? True for a death by SIGSEGV
+    or SIGABRT (what an exhausted RLIMIT_DATA gives today, OI-159), runcap's RSS
+    kill, or a MemoryError / std::bad_alloc in its output. A timeout, another
+    signal or an ordinary exception is not a memory death."""
+    if re.match(r"\[runcap\] exit -(11|6),", cap) or re.match(r"\[runcap\] KILLED: RSS ", cap):
+        return True
+    return rc not in (0, None) and ("MemoryError" in stderr or "std::bad_alloc" in stderr)
 
 
 def seed_all(n):
@@ -157,7 +175,7 @@ def loss_reference(f, m, df, dm):
 def run_capped(args, mb, timeout):
     """Run `python _scale_support.py child ARGS` under scripts/gate/runcap.py.
 
-    Returns (exit code, [stage dicts], runcap's last line). The child prints one
+    Returns (exit code, [stage dicts], runcap's last line, stderr). The child prints one
     JSON line per finished stage, so a child killed or crashed at a memory cap
     still shows how far it got."""
     cmd = [sys.executable, RUNCAP, "--mb", str(mb), "--timeout", str(timeout), "--",
@@ -171,7 +189,7 @@ def run_capped(args, mb, timeout):
             except ValueError:
                 pass
     cap = [l for l in r.stderr.splitlines() if l.startswith("[runcap]")]
-    return r.returncode, stages, (cap[-1] if cap else r.stderr[-2000:])
+    return r.returncode, stages, (cap[-1] if cap else r.stderr[-2000:]), r.stderr
 
 
 def _emit(stage, **kw):
@@ -196,6 +214,7 @@ def child_main(argv):
     g = build(n)
     _emit("build", vertices=g.vertices_length())
     times = quantile_times(g, theta, k)
+    _emit("times")
     if what == "pybind_reference":
         def at(th):
             g.update_weights(list(th))
@@ -222,6 +241,7 @@ def child_main(argv):
     model = Graph.pmf_and_moments_from_graph(
         g, nr_moments=2, exact_moment_grad=(what == "exact_moment_grad"),
         param_domains=["positive"] * len(theta))
+    _emit("model")
     th, tj = jnp.asarray(theta), jnp.asarray(times)
     f, mm = jax.block_until_ready(model(th, tj))
     _emit("forward", f=np.asarray(f).tolist(), m=np.asarray(mm).tolist())

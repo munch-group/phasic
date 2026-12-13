@@ -18,18 +18,19 @@ import numpy as np
 import pytest
 
 import test_notebook_model_recovery as M
-from _scale_support import (requires_scale, scale_ballast, model_values, quantile_times,  # noqa: F401
-                            run_capped)
+from _scale_support import (CHILD_TIMEOUT, TEST_TIMEOUT, requires_scale, scale_ballast,  # noqa: F401
+                            model_values, quantile_times, run_capped)
 
-pytestmark = [pytest.mark.scale, requires_scale, pytest.mark.usefixtures("scale_ballast")]
+pytestmark = [pytest.mark.scale, requires_scale, pytest.mark.usefixtures("scale_ballast"),
+              pytest.mark.timeout(TEST_TIMEOUT)]
 
 N, VERTICES = 9, 22_653
 THETA = M.MIXED_LOCUS_TRUE       # [2.0, 0.5]
 
 
 def test_two_locus_likelihood_and_fd_gradient_at_scale():
-    rc, stages, cap = run_capped(["two_locus", N, ",".join(map(str, THETA)), "pybind_reference", 5],
-                                 mb=34000, timeout=1200)
+    rc, stages, cap, _ = run_capped(["two_locus", N, ",".join(map(str, THETA)), "pybind_reference", 5],
+                                    mb=34000, timeout=CHILD_TIMEOUT)
     got = {s["stage"]: s for s in stages}
     assert rc == 0 and "central_difference" in got, f"reference process failed: exit {rc}, {cap}, stages {list(got)}"
     assert got["build"]["vertices"] == VERTICES

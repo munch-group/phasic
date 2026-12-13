@@ -19,10 +19,11 @@ import numpy as np
 import pytest
 
 import test_notebook_model_recovery as M
-from _scale_support import (requires_scale, scale_ballast, lumped_chain, lumped_reference,  # noqa: F401
+from _scale_support import (TEST_TIMEOUT, requires_scale, scale_ballast, lumped_chain, lumped_reference,  # noqa: F401
                             loss_reference, model_values, quantile_times)
 
-pytestmark = [pytest.mark.scale, requires_scale, pytest.mark.usefixtures("scale_ballast")]
+pytestmark = [pytest.mark.scale, requires_scale, pytest.mark.usefixtures("scale_ballast"),
+              pytest.mark.timeout(TEST_TIMEOUT)]
 
 N, VERTICES = 20, 24_843
 THETA = M.ISLAND_TRUE        # [0.7, 0.3]: max exit rate 0.7*190 + 0.3*20 = 139 < 512, fixed granularity

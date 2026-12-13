@@ -10,16 +10,25 @@ design, OI-052). Second computation: graph.joint_prob_table(). The model
 returns each observation's probability normalised by the table's total mass
 (CLAUDE.md: the joint-probability likelihood is conditional on every path), and
 its gradient must match a central difference of the normalised table
-log-likelihood. Measured at 18,910 vertices (de-risk job 12755767): values
+log-likelihood.
+
+What this does and does not check: joint_prob_table() reads the same C
+expected-sojourn core as the joint-index model, so this is NOT an independent
+check of the sojourn values. It checks, at production size, everything
+between that core and the likelihood: the FFI path against the pybind path,
+the observation-to-index mapping, the normalisation, the fixed mutation rate
+and the FD gradient. The values themselves are checked against closed forms on
+small graphs elsewhere (test_likelihood_correctness.py, the recovery tests). Measured at 18,910 vertices (de-risk job 12755767): values
 equal to the last bit, gradient within 5e-7 relative.
 """
 import numpy as np
 import pytest
 
 import test_notebook_model_recovery as M
-from _scale_support import requires_scale, scale_ballast  # noqa: F401
+from _scale_support import TEST_TIMEOUT, requires_scale, scale_ballast  # noqa: F401
 
-pytestmark = [pytest.mark.scale, requires_scale, pytest.mark.usefixtures("scale_ballast")]
+pytestmark = [pytest.mark.scale, requires_scale, pytest.mark.usefixtures("scale_ballast"),
+              pytest.mark.timeout(TEST_TIMEOUT)]
 
 # (samples, reward_limit, vertices): ~20k, ~75k (nearest pair to 60k) and ~280k
 SIZES = [(6, 5, 18_910), (6, 7, 75_468), (7, 6, 277_645)]

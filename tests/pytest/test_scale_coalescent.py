@@ -17,10 +17,11 @@ import numpy as np
 import pytest
 
 import test_notebook_model_recovery as M
-from _scale_support import (requires_scale, scale_ballast, lumped_chain, lumped_reference,  # noqa: F401
+from _scale_support import (TEST_TIMEOUT, requires_scale, scale_ballast, lumped_chain, lumped_reference,  # noqa: F401
                             loss_reference, model_values, quantile_times, off_granularity_jump)
 
-pytestmark = [pytest.mark.scale, requires_scale, pytest.mark.usefixtures("scale_ballast")]
+pytestmark = [pytest.mark.scale, requires_scale, pytest.mark.usefixtures("scale_ballast"),
+              pytest.mark.timeout(TEST_TIMEOUT)]
 
 # 2 * theta * C(n, 2) is 9723.6 (n=37) and 13183.8 (n=43): away from the
 # granularity jumps (_scale_support.GRANULARITY_JUMP)
@@ -51,5 +52,8 @@ def test_coalescent_likelihood_and_gradient_at_scale(n, vertices, ftol):
     np.testing.assert_allclose(m2, m, rtol=1e-12)
     # FD and exact moment gradients: measured equal to 1e-7 relative
     assert np.all(np.abs(g_ex - g_fd) <= 1e-6 * scale), (g_ex, g_fd, scale)
-    # against the oracle: measured |error| / scale ~1e-3 at 21,638 vertices
-    assert np.all(np.abs(g_fd - g_ref) <= 1e-2 * scale), (g_fd, g_ref, scale)
+    # against the oracle: scale is 1.44 (21,638) and 1.49 (63,262) at these times
+    # (job 12756217); measured |error| 0.0025 at 21,638 vertices (1.7e-3 of scale),
+    # 1.3e-3 at 63,262 (4 times). 5e-3 of scale (~0.007) catches a 10% error in the
+    # 63,262-vertex gradient (-0.244).
+    assert np.all(np.abs(g_fd - g_ref) <= 5e-3 * scale), (g_fd, g_ref, scale)
