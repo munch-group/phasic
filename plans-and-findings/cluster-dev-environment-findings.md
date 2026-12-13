@@ -799,6 +799,17 @@ Lesson for the configuration: a gate must not run from a tools checkout
 that can change under it (proposal: gate_submit.sh snapshots the tools
 into the gate folder).
 
+Fixed 2026-12-13 (approved; feat/cluster-gate-runner e60290e4):
+gate_submit.sh copies scripts/gate as committed at the tools checkout's
+HEAD (git archive) into GATE/tools, records the commit (GATE/tools/COMMIT,
+"snapshot" line in gate.tsv) and points every job at the copy; it refuses
+uncommitted or untracked changes under scripts/gate. A --durations file is
+copied to GATE/durations.json. gate_collect.sh merges and compares with the
+gate's copy. About 280 KB per gate. Self-tests pass (job 12739180); four
+mutants of the change are each caught (job 12739170). Side finding: git
+2.54 runs its automatic maintenance detached after a commit; the self-test
+now turns it off (it left processes that runcap had to kill).
+
 ## Batch 3 item 5, step 1: graph sizes per family (2026-12-12)
 
 `.jobs/batch3/ladder_family.sh` (2 CPUs, runcap 22 GB, 1800 s per build);
