@@ -1119,3 +1119,34 @@ Findings:
 - **Scale jobs in the gate:** small 2 CPUs, 8G, cap 6000 MB (joint_prob,
   coalescent; about 11 min); large 2 CPUs, 40G, cap 38000 MB (limits,
   two_locus, two_island; about 8 min).
+
+## Batch 4 gate (2026-12-13): passed
+
+`.gate_b4_scale`, setup B: base = gate-b at feat/scale-tier 72fa64bd (its
+environment built from 95827df3; the library sources are identical), cand =
+worktree scale-ctl at test/scale-control e38ab6e7 (72fa64bd plus
+CONTROL_EXTRA_MB = 2000; its own environment, built by job 12755827: pixi
+install --frozen 177 s, install-dev 29 s, tree clean). Each side: 6 shards x
+2 CPUs, 14G, gen5, wide shard, scale jobs 2 CPUs/8G/6000 MB (joint_prob,
+coalescent) and 2 CPUs/40G/38000 MB (limits, two_locus, two_island);
+-- --mb 12000 --file-timeout 2400, test_model_selection.py split in 5.
+18 jobs (12755898-12755905), tools 580bf5d4. Normal shards 18:14-19:18, wide
+1:18; whole gate about 20 min.
+
+The three criteria:
+- the scale files pass on both sides: coalescent 2 passed (570 s), joint_prob
+  3 passed (48 s), two_island 1 passed (207 s), two_locus 1 passed (161 s);
+- the expected failures fail for the stated reason on both sides:
+  test_scale_limits.py 2 xfailed (strict; reason read from the stages);
+- the deliberate memory regression is reported: resources.py lists all five
+  scale files at +1998 to +2012 MB, largest first.
+
+Outcomes, exact rule (empty --expect-change): GATE PASS. Both: 3503 passed,
+1 failed (OI-157), 125 skipped, 80 xfailed, 221 files. Besides the control,
+resources.py also lists four small files at +351 to +419 MB
+(test_weight_formula_theta_dim, test_cpp_add_epoch_lossless,
+test_cpp_from_callback, test_cpp_api_assignment): the sides are two builds of
+the same source, and between two runs of one tree (the two stored bases) no
+file moved by 300 MB. So 300 MB is near the noise for separately built
+trees; the report stays report-only. If it is noisy in use, 500 MB (which
+the earlier pair also passed silently) is the next setting.
