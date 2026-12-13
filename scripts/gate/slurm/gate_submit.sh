@@ -64,7 +64,8 @@
 #   per-file cap, appended so it replaces an --mb given after --). The normal
 #   shards get --exclude for every scale file. A scale file given twice, also
 #   given to --wide or --split, or a bad spec is refused, as are --files and
-#   --exclude after --. gate.tsv records "scale\tJ\tC\tMEM\tMB\tFILE ..." and each
+#   --exclude after --, as are a per-file cap MB above the job's MEM and file
+#   names other than [A-Za-z0-9_./-]+. gate.tsv records "scale\tJ\tC\tMEM\tMB\tFILE ..." and each
 #   side's "jobscale\tSIDE\tJ\tID"; gate_collect.sh merges N+W+S shards.
 # - Side names done and logs are refused (folders of the gate).
 # - Every array: --export=NONE, --output DIR/logs/NAME-%a.out. The group file
@@ -146,9 +147,13 @@ for sp in ${SCALES[@]+"${SCALES[@]}"}; do
   SC_C+=("${BASH_REMATCH[1]}"); SC_M+=("${BASH_REMATCH[2]}"); SC_MB+=("${BASH_REMATCH[3]}")
   fl="${BASH_REMATCH[4]}"; SC_F+=("${fl//,/ }")
   case ",$fl," in *,,*) die "--scale '$sp': empty file name";; esac
+  # runcap's per-file cap must fit in the job's memory, or the cgroup kills the job first
+  m="${SC_M[${#SC_M[@]}-1]}"; v="${m%[MG]}"; [ "${m: -1}" = G ] && v=$((v * 1024))
+  [ "${SC_MB[${#SC_MB[@]}-1]}" -le "$v" ] || die "--scale '$sp': the per-file cap ${SC_MB[${#SC_MB[@]}-1]} MB exceeds the job's memory $m"
   IFS=, read -r -a fs <<< "$fl"
   for f in "${fs[@]}"; do
     [ -n "$f" ] || die "--scale '$sp': empty file name"
+    [[ "$f" =~ ^[A-Za-z0-9_./-]+$ ]] || die "--scale file '$f': only letters, digits and _ . / - are allowed"
     for g in ${SCF[@]+"${SCF[@]}"}; do [ "$g" = "$f" ] && die "--scale file $f given twice"; done
     for g in ${WIDE[@]+"${WIDE[@]}"}; do [ "$g" = "$f" ] && die "--scale file $f is also given to --wide"; done
     for i in "${!PASS[@]}"; do

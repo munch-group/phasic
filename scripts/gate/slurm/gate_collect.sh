@@ -24,7 +24,8 @@
 #    equal again (exit 2 when not), with one side or more.
 #    After each comparison, resources.py reports per-file peak memory and
 #    time changes (report only: it never changes the exit code).
-# Before merging it refuses (exit 2) when a shard lists untracked test files
+# Before merging it refuses (exit 2) when a scale shard's file ran no tests (all
+# skipped or none collected), and when a shard lists untracked test files
 # (run_suite.sh does not run them, so the side would pass without them).
 # Merging and comparing use the gate's own copy of the tools (GATE/tools, made
 # by gate_submit.sh), so a gate is judged by the tools that ran it. A gate
@@ -98,6 +99,21 @@ for s in "${SIDES[@]}"; do
   done
 done
 [ $bad = 0 ] || { echo "gate_collect.sh: shards missing; nothing merged" >&2; exit 1; }
+
+# a scale shard must have run its tests: a file whose tests all skipped (PHASIC_SCALE_TESTS
+# lost, a skip condition changed) would compare equal on both sides and pass unnoticed
+noscale=0
+for s in "${SIDES[@]}"; do
+  for i in $(seq $(( NS[$s] + WIDE_ON + 1 )) "${TOT[$s]}"); do
+    while IFS=$'\t' read -r f rc summ; do
+      [ -z "$f" ] && continue
+      if printf '%s' "$summ" | grep -qE 'passed|failed|xfailed|xpassed|error'; then continue; fi
+      [ "$rc" = 0 ] || [ "$rc" = 5 ] || continue      # a crash: compare.py reports it
+      noscale=1; echo "== SCALE FILE RAN NO TESTS: side $s shard $i: $f ($summ)"
+    done < "$GATE/suite-$s-shard$i/status.tsv"
+  done
+done
+[ $noscale = 0 ] || { echo "gate_collect.sh: scale files ran no tests (all skipped: is PHASIC_SCALE_TESTS=1 set in the scale jobs?); nothing merged" >&2; exit 2; }
 
 # untracked test files: not run by run_suite.sh, so not in the results
 unt=0

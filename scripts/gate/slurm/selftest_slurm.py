@@ -1088,7 +1088,7 @@ def t_submit_scale(c):
                 "jobscale\tcand\t2\t1008\n", "jobwide\tcand\t1006\n", "job\tcand\t1005\n"):
         check(row in t, f"gate.tsv lacks {row!r}: {t}")
     # without --wide the scale job follows the normal shards directly
-    r, gate = submit(c, "--scale", f"2:8G:6000:{SA}", gate=os.path.join(c.root, "gs2"))
+    r, gate = submit(c, "--scale", f"2:8G:8192:{SA}", gate=os.path.join(c.root, "gs2"))   # MB = MEM is allowed
     l = group_lines(c, 2)
     check(r.returncode == 0 and len(l) == 4 and "--array=4-4" in l[1] and "gate-base-scale1" in l[1], f"no wide: {l}")
     check(r.stdout.split("\n")[:4] == ["base 1009", "base-scale1 1010", "cand 1011", "cand-scale1 1012"], r.stdout)
@@ -1104,6 +1104,10 @@ def t_submit_scale(c):
                       (["--scale", f"2:8G:x:{SA}"], "must be C:MEM:MB"),
                       (["--scale", "2:8G:6000:"], "must be C:MEM:MB"),
                       (["--scale", f"2:8G:6000:{SA},"], "empty file name"),
+                      (["--scale", f"2:8G:9000:{SA}"], "exceeds the job's memory"),
+                      (["--scale", f"2:4000M:4001:{SA}"], "exceeds the job's memory"),
+                      (["--scale", "2:8G:6000:tests/pytest/test_*.py"], "only letters"),
+                      (["--scale", "2:8G:6000:tests/pytest/a b.py"], "only letters"),
                       (["--scale"], "takes C:MEM:MB")):
         r, g = submit(c, *args, gate=os.path.join(c.root, "gsx"))
         check(r.returncode == 2 and why in r.stderr and not os.path.exists(g), f"--scale refusal ({why}): {args} {r.stderr}")
@@ -1184,6 +1188,58 @@ def t_collect_scale(c):
     check(r.returncode == 2 and "no scale job 1 id for side cand" in r.stderr, r.stderr)
 
 
+def t_collect_scale_ran_nothing(c):
+    # a scale file whose tests all skipped (env var lost) refuses the gate, on either side
+    gate = scale_gate(c)
+    st = os.path.join(gate, "suite-cand-shard5", "status.tsv")
+    Ctx.write(st, open(st).read().replace(f"{SA}\t0\t1 passed", f"{SA}\t0\t1 skipped in 0.01s"))
+    r = collect(c, gate)
+    check(r.returncode == 2 and f"SCALE FILE RAN NO TESTS: side cand shard 5: {SA}" in r.stdout
+          and not os.path.exists(os.path.join(gate, "cand")), f"{r.returncode} {r.stdout} {r.stderr}")
+    Ctx.write(st, open(st).read().replace(f"{SA}\t0\t1 skipped in 0.01s", f"{SA}\t5\tno tests ran in 0.01s"))
+    r = collect(c, gate)
+    check(r.returncode == 2 and "RAN NO TESTS" in r.stdout, f"no tests ran: {r.stdout}")
+    # a crashed scale file is left to compare.py (it is reported there as unusable)
+    Ctx.write(st, open(st).read().replace(f"{SA}\t5\tno tests ran in 0.01s", f"{SA}\t137\tKILLED"))
+    r = collect(c, gate)
+    check("RAN NO TESTS" not in r.stdout and "GATE FAIL" in r.stdout, f"crash: {r.stdout}")
+
+
+def t_collect_scale_specs(c):
+    # two scale specs, no --wide, per-side shard counts: tasks and job ids map per side
+    r, gate = submit(c, "--scale", f"2:8G:6000:{SA}", "--scale", f"1:4G:3000:{SB}", sides=("base=treeA@2", "cand=treeB"))
+    check(r.returncode == 0, r.stderr)
+    check(r.stdout.split("\n")[:6] == ["base 1001", "base-scale1 1002", "base-scale2 1003",
+                                       "cand 1004", "cand-scale1 1005", "cand-scale2 1006"], r.stdout)
+    lines = group_lines(c, 1)
+    check("--array=3-3" in lines[1] and "--array=4-4" in lines[2] and "--array=4-4" in lines[4]
+          and "--array=5-5" in lines[5], f"tasks: {[l[0] for l in lines]}")
+    outs = {f: t for f, t in SUITE.items()}
+    os.makedirs(os.path.join(gate, "done"))
+    for side, n in (("base", 2), ("cand", 3)):
+        groups = {i: {f: t for k, (f, t) in enumerate(sorted(outs.items())) if k % n == i - 1} for i in range(1, n + 1)}
+        groups[n + 1] = {SA: {"t1": "passed"}}
+        groups[n + 2] = {SB: {"t1": "passed"}}
+        for i, files in groups.items():
+            if (side, i) == ("cand", 5):
+                continue
+            make_shard(os.path.join(gate, f"suite-{side}-shard{i}"), files)
+            Ctx.write(os.path.join(gate, "done", f"{side}-{i}"), "rc=0 job=x host=y end=z\n")
+    r = collect(c, gate)
+    check(r.returncode == 1 and "MISSING: side cand shard 5 (task 1006_5)" in r.stdout
+          and "MISSING: side base" not in r.stdout, r.stdout)
+    make_shard(os.path.join(gate, "suite-cand-shard5"), {SB: {"t1": "passed"}})
+    Ctx.write(os.path.join(gate, "done", "cand-5"), "rc=0 job=x host=y end=z\n")
+    c.write(os.path.join(c.fake, "squeue.out"), "1003\n")
+    r = collect(c, gate)
+    check(r.returncode == 3 and "base-scale2:1003" in r.stderr, f"live: {r.stderr}")
+    os.remove(os.path.join(c.fake, "squeue.out"))
+    r = collect(c, gate)
+    check(r.returncode == 0 and "GATE PASS" in r.stdout and "scale 1002,1003" in r.stdout
+          and "scale 1005,1006" in r.stdout, f"{r.returncode} {r.stdout} {r.stderr}")
+    check(len(open(os.path.join(gate, "base", "status.tsv")).read().splitlines()) == 5, "merge holds both scale files")
+
+
 def t_base_scale_mismatch(c):
     r, bg = submit(c, "--constraint", "gen5", "--scale", f"2:8G:6000:{SA}", gate=os.path.join(c.root, "gb"),
                    sides=("base=treeA",))
@@ -1223,12 +1279,12 @@ def t_resources(c):
     L = "[runcap] exit {rc}, peak RSS {mb} MB, {s}s, peak VSZ 1 MB\n"
     b = run_dir("rb", {"t/a.py": L.format(rc=0, mb=1000, s=100), "t/b.py": L.format(rc=0, mb=10000, s=100),
                        "t/c.py": L.format(rc=0, mb=100, s=10) + "x\n" + L.format(rc=0, mb=300, s=20),
-                       "t/d.py": "no line\n", "t/e.py": L.format(rc=0, mb=100, s=10),
+                       "t/d.py": "no line\n", "t/e.py": L.format(rc=0, mb=5000, s=500),
                        "t/f.py": L.format(rc=0, mb=10000, s=1000)})
     cd = run_dir("rc", {"t/a.py": L.format(rc=0, mb=1250, s=140), "t/b.py": L.format(rc=0, mb=13000, s=400),
                         "t/c.py": L.format(rc=0, mb=900, s=10) + L.format(rc=0, mb=100, s=20),
                         "t/d.py": L.format(rc=0, mb=5, s=1), "t/e.py": "[runcap] KILLED: rss 9000 MB > 8000 MB\n",
-                        "t/f.py": L.format(rc=0, mb=10450, s=1400)})
+                        "t/f.py": L.format(rc=0, mb=10450, s=1400), "t/g.py": L.format(rc=0, mb=1, s=1)})
     r = c.run([sys.executable, os.path.join(c.tools, "scripts", "gate", "resources.py"), b, cd])
     o = r.stdout
     check(r.returncode == 0, f"exit {r.returncode}")
@@ -1238,7 +1294,9 @@ def t_resources(c):
     check(o.index("t/b.py: peak RSS") < o.index("t/c.py: peak RSS"), "largest change first")
     check("time changes (1):" in o and "t/b.py: 100 -> 400 s (+300 s)" in o and "t/f.py: 1000" not in o,
           f"time (t/f: +400 s is under 50% of 1000): {o}")
-    check("t/d.py: no runcap line in base" in o and "t/e.py: KILLED in candidate (rss 9000 MB > 8000 MB)" in o, f"notes: {o}")
+    check("t/d.py: no runcap line in base" in o and "t/e.py: KILLED in candidate (rss 9000 MB > 8000 MB)" in o
+          and "t/g.py: only in candidate" in o, f"notes: {o}")
+    check("t/e.py: peak RSS" not in o and "t/e.py: 500" not in o, f"a killed file is not compared: {o}")
     check("max(300 MB, 0.05 x base)" in o, f"default memory thresholds: {o}")
     r = c.run([sys.executable, os.path.join(c.tools, "scripts", "gate", "resources.py"), b, cd, "--mb-abs", "5000"])
     check("peak memory changes (0):" in r.stdout, f"--mb-abs: {r.stdout}")

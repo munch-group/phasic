@@ -12,8 +12,9 @@ log: the peak is the largest, the time the sum.
 Prints every file whose peak RSS changed by more than max(--mb-abs MB,
 --mb-rel x base) (defaults 300 MB and 5%: between two full cluster runs of
 the same commit no file moved by more than either, 2026-12-13) or whose time changed by more than max(--s-abs s, --s-rel x
-base), largest memory change first, plus files killed by runcap and files
-without a runcap line on one side. Memory is the signal; time is noisy on
+base), largest memory change first, plus (as notes, not compared) files killed by
+runcap on either side, files without a runcap line on one side and files in
+one run only. Memory is the signal; time is noisy on
 shared nodes. Always exits 0 when both folders can be read (report only), 2
 when one cannot.
 """
@@ -63,6 +64,8 @@ def main():
     a = ap.parse_args()
     b, c = read(a.base), read(a.cand)
     mem, tim, notes = [], [], []
+    for f in sorted(set(b) ^ set(c)):
+        notes.append(f"    {f}: only in {'base' if f in b else 'candidate'}")
     for f in sorted(set(b) & set(c)):
         if b[f] is None or c[f] is None:
             notes.append(f"    {f}: no runcap line in {'base' if b[f] is None else 'candidate'}")
@@ -71,6 +74,8 @@ def main():
         for side, k in (("base", bk), ("candidate", ck)):
             for why in k:
                 notes.append(f"    {f}: KILLED in {side} ({why})")
+        if bk or ck:
+            continue          # a killed run has no exit line: its peak and time are not comparable
         if abs(cm - bm) > max(a.mb_abs, a.mb_rel * bm):
             mem.append((abs(cm - bm), f"    {f}: peak RSS {bm} -> {cm} MB ({cm - bm:+d} MB)"))
         if abs(cs - bs) > max(a.s_abs, a.s_rel * bs):
