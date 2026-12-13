@@ -46,7 +46,7 @@ requires_scale = pytest.mark.skipif(
 # of MB: every scale test then holds that much extra, touched memory while it
 # runs, and the report must show the increase. Never non-zero on a branch
 # that is merged.
-CONTROL_EXTRA_MB = 0
+CONTROL_EXTRA_MB = 2000
 
 
 @pytest.fixture
