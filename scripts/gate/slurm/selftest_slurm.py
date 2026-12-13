@@ -6,8 +6,11 @@ usage: selftest_slurm.py [--only NAME,...] [--keep]
 Tests merge_shards.py, slurm/shard_job.sh, slurm/gate_submit.sh and
 slurm/gate_collect.sh without Slurm and without pytest: fake sbatch, squeue,
 sacct, scancel, walls-limits and walls-job-log come first on PATH, and the
-tools are copied into a temporary tools folder whose run_suite.sh is a fake
-that records its arguments and environment. compare.py is the real one.
+tools are copied into a temporary tools folder (a git repository with one
+commit, as gate_submit.sh copies the committed scripts/gate into the gate)
+whose run_suite.sh is a fake that records its arguments and environment.
+compare.py is the real one. GIT_* variables are removed from every command's
+environment, so no git command here can reach another repository.
 Exit code 0 when every case passes. Env SELFTEST_SLURM_TOOLS=DIR tests the
 scripts/gate folder DIR instead of the one holding this file.
 """
@@ -114,6 +117,21 @@ class Ctx:
             os.makedirs(p)
             self.write(os.path.join(p, "python"), "#!/bin/sh\n", 0o755)
             self.trees[t] = os.path.join(self.root, t)
+        self.git("init", "-q")
+        self.commit_tools("tools")
+
+    def git(self, *args):
+        # no automatic maintenance: git >= 2.47 detaches it into the background after a commit
+        r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "maintenance.auto=false",
+                            "-c", "gc.auto=0", "-C", self.tools, *args],
+                           capture_output=True, text=True, env=self.env())
+        check(r.returncode == 0, f"git {args}: {r.stderr}")
+        return r.stdout
+
+    def commit_tools(self, msg):
+        self.git("add", "-A")
+        self.git("commit", "-qm", msg)
+        return self.git("rev-parse", "HEAD").strip()
 
     @staticmethod
     def write(path, text, mode=None):
@@ -123,7 +141,7 @@ class Ctx:
             os.chmod(path, mode)
 
     def env(self, **kw):
-        e = {k: v for k, v in os.environ.items() if not k.startswith("SLURM_")}
+        e = {k: v for k, v in os.environ.items() if not k.startswith(("SLURM_", "GIT_"))}
         e["PATH"] = self.bin + os.pathsep + e.get("PATH", "")
         e["FAKE_DIR"] = self.fake
         e.update({k: str(v) for k, v in kw.items()})
@@ -131,6 +149,15 @@ class Ctx:
 
     def script(self, name):
         return os.path.join(self.tools, "scripts", "gate", "slurm", name)
+
+    @staticmethod
+    def snap(gate):
+        """The gate's copy of the tools, which its jobs run."""
+        return os.path.join(gate, "tools")
+
+    @staticmethod
+    def snap_script(gate, name):
+        return os.path.join(gate, "tools", "scripts", "gate", "slurm", name)
 
     def run(self, argv, **env):
         return subprocess.run(argv, capture_output=True, text=True, env=self.env(**env), cwd=self.root)
@@ -382,8 +409,8 @@ def t_submit_two_sides(c):
             check(opt in a, f"group line for {side} lacks {opt}: {a}")
         for opt in ("--parsable", "--wait", "--test-only", "--group"):
             check(opt not in a, f"group line for {side} has {opt}, which walls refuses on a line")
-        i = a.index(c.script("shard_job.sh"))
-        check(a[i + 1:] == [c.tools, c.trees[tree], gate, side, "3", "--mb", "100"], f"script args {a[i + 1:]}")
+        i = a.index(c.snap_script(gate, "shard_job.sh"))
+        check(a[i + 1:] == [c.snap(gate), c.trees[tree], gate, side, "3", "--mb", "100"], f"script args {a[i + 1:]}")
     t = open(os.path.join(gate, "gate.tsv")).read()
     check("job\tbase\t1001\n" in t and "job\tcand\t1002\n" in t and "shards\t3\n" in t, f"gate.tsv {t}")
     check(f"side\tbase\t{c.trees['treeA']}\t" in t and t.split(f"side\tbase\t")[1].split("\n")[0].endswith("\t3"),
@@ -402,8 +429,8 @@ def t_submit_per_side_shards_and_quoting(c):
     check([[w for w in a if w.startswith("--array=")] for a in lines] == [["--array=1-6"], ["--array=1-6"], ["--array=1-2"]],
           f"arrays {lines}")
     a = lines[2]
-    i = a.index(c.script("shard_job.sh"))
-    check(a[i + 1:] == [c.tools, c.trees["treeA"], gate, "serial", "2", "--files", "tests/pytest/a b.py"],
+    i = a.index(c.snap_script(gate, "shard_job.sh"))
+    check(a[i + 1:] == [c.snap(gate), c.trees["treeA"], gate, "serial", "2", "--files", "tests/pytest/a b.py"],
           f"serial script args {a[i + 1:]}")
     check(f"--output={gate}/logs/serial-%a.out" in a, f"output {a}")
     t = open(os.path.join(gate, "gate.tsv")).read()
@@ -417,17 +444,22 @@ def t_submit_per_side_shards_and_quoting(c):
 
 
 def t_submit_durations(c):
-    # --durations FILE: appended after the pass-through options (run_suite.sh takes the last
-    # value), made absolute, recorded in gate.tsv; a missing file is refused before anything
+    # --durations FILE: copied into the gate as durations.json, whose absolute path is appended
+    # after the pass-through options (run_suite.sh takes the last value); gate.tsv records the
+    # copy and its source; a missing file is refused before anything
     d = os.path.join(c.root, "durs.json")
-    open(d, "w").write("{}")
+    open(d, "w").write('{"x": 1}')
     rel = os.path.relpath(d, c.root)
     r, gate = submit(c, "--durations", rel, "--", "--mb", "100", gate=os.path.join(c.root, "gd"))
     check(r.returncode == 0, f"submit with --durations failed: {r.stderr}")
+    cp = os.path.join(gate, "durations.json")
     for a in group_lines(c, 1):
-        i = a.index(c.script("shard_job.sh"))
-        check(a[i + 6:] == ["--mb", "100", "--durations", d], f"durations appended last and absolute: {a[i + 6:]}")
-    check(f"durations\t{d}\n" in open(os.path.join(gate, "gate.tsv")).read(), "gate.tsv records the durations file")
+        i = a.index(c.snap_script(gate, "shard_job.sh"))
+        check(a[i + 6:] == ["--mb", "100", "--durations", cp], f"durations copy appended last: {a[i + 6:]}")
+    check(open(cp).read() == '{"x": 1}', "durations copied into the gate")
+    open(d, "w").write("{}")
+    check(open(cp).read() == '{"x": 1}', "the gate's durations follow the source file")
+    check(f"durations\t{cp}\t{d}\n" in open(os.path.join(gate, "gate.tsv")).read(), "gate.tsv records the durations copy")
     r, gate = submit(c, "--durations", os.path.join(c.root, "nope.json"), gate=os.path.join(c.root, "gd2"))
     check(r.returncode == 2 and "no file" in r.stderr and not os.path.exists(gate), f"missing durations refused: {r.stderr}")
     r, gate = submit(c, "--", "--durations", d, gate=os.path.join(c.root, "gd3"))
@@ -441,7 +473,7 @@ def t_submit_constraint(c):
     r, gate = submit(c, "--constraint", "gen5", gate=os.path.join(c.root, "gc"))
     check(r.returncode == 0, f"submit with --constraint failed: {r.stderr}")
     for a in group_lines(c, 1):
-        check("--constraint=gen5" in a and a.index("--constraint=gen5") < a.index(c.script("shard_job.sh")),
+        check("--constraint=gen5" in a and a.index("--constraint=gen5") < a.index(c.snap_script(gate, "shard_job.sh")),
               f"constraint is an sbatch option of every line: {a}")
     check("constraint\tgen5\n" in open(os.path.join(gate, "gate.tsv")).read(), "gate.tsv records the constraint")
     for bad in ("", "gen5 --mem=1", "gen5;x"):
@@ -483,10 +515,7 @@ def t_submit_linked_worktree(c):
     # a gate folder inside a linked worktree of the tools checkout is refused (deleted with it)
     if shutil.which("git") is None:
         raise AssertionError("git not found")
-    g = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", c.tools]
-    for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "x"], ["worktree", "add", "-q", os.path.join(c.root, "wt")]):
-        r = subprocess.run(g + cmd, capture_output=True, text=True)
-        check(r.returncode == 0, f"git {cmd}: {r.stderr}")
+    c.git("worktree", "add", "-q", os.path.join(c.root, "wt"))
     r, gate = submit(c, gate=os.path.join(c.root, "wt", "gate"))
     check(r.returncode == 2 and "linked worktree" in r.stderr, f"{r.returncode} {r.stderr}")
     check(c.read("sbatch.n") is None and not os.path.exists(gate), "submitted or created inside a worktree")
@@ -501,6 +530,8 @@ def t_submit_test_only(c):
     a = c.argv("sbatch.1.argv")
     check(a[0:2] == ["--test-only", "--group"] and len(a) == 3, f"argv {a}")
     check(len(group_lines(c, 1)) == 2, "test-only group file")
+    check(all(c.script("shard_job.sh") in l for l in group_lines(c, 1)),
+          "test-only lines name the checkout's shard_job.sh (no copy is made)")
     check(not os.path.exists(gate), "test-only created the gate folder")
     check(not os.path.exists(a[2]), "test-only left its group file behind")
     r, _ = submit(c, "--test-only", gate=gate, FAKE_SBATCH_TESTONLY_RC=76)
@@ -598,14 +629,82 @@ def t_collect_untracked(c):
     check(not os.path.exists(os.path.join(gate, "base")), "merged despite untracked test files")
 
 
-def t_collect_tools_warning(c):
+def t_collect_uses_gate_tools(c):
+    # collect merges and compares with the gate's copy: a broken compare.py in the checkout
+    # (edited after the submit) does not change the verdict
     gate = submitted_gate(c, SUITE, SUITE)
+    Ctx.write(os.path.join(c.tools, "scripts", "gate", "compare.py"), "import sys; print('BROKEN'); sys.exit(9)\n")
     r = collect(c, gate)
-    check(r.returncode == 0 and "WARNING" not in r.stderr, f"warning with the same tools: {r.stderr}")
+    check(r.returncode == 0 and "GATE PASS" in r.stdout and "BROKEN" not in r.stdout, f"{r.returncode} {r.stdout} {r.stderr}")
+    check(f"== tools: the gate's copy {c.snap(gate)} (commit " in r.stdout and "WARNING" not in r.stderr, r.stdout + r.stderr)
+    # a copy without compare.py is refused, not replaced by the checkout's
+    os.remove(os.path.join(c.snap(gate), "scripts", "gate", "compare.py"))
+    r = collect(c, gate)
+    check(r.returncode == 2 and "lacks" in r.stderr, f"{r.returncode} {r.stderr}")
+
+
+def t_collect_tools_warning_old_gate(c):
+    # a gate from before the copy (no snapshot line) uses the scripts beside gate_collect.sh
+    gate = submitted_gate(c, SUITE, SUITE)
     t = os.path.join(gate, "gate.tsv")
+    Ctx.write(t, "".join(l for l in open(t).read().splitlines(True) if not l.startswith("snapshot\t")))
+    shutil.rmtree(c.snap(gate))
+    r = collect(c, gate)
+    check(r.returncode == 0 and "WARNING" not in r.stderr and "GATE PASS" in r.stdout, f"warning with the same tools: {r.stderr}")
     Ctx.write(t, open(t).read().replace(f"tools\t{c.tools}\t", "tools\t/elsewhere\t"))
     r = collect(c, gate)
     check(r.returncode == 0 and "WARNING" in r.stderr and "/elsewhere" in r.stderr, f"no tools warning: {r.stderr}")
+
+
+def t_submit_snapshot(c):
+    # the jobs run scripts/gate as committed at the tools checkout's HEAD, copied into GATE/tools
+    head = c.git("rev-parse", "HEAD").strip()
+    r, gate = submit(c, gate=os.path.join(c.root, "gs"))
+    check(r.returncode == 0, f"submit failed: {r.stderr}")
+    snap = c.snap(gate)
+    check(open(os.path.join(snap, "COMMIT")).read() == head + "\n", "COMMIT file")
+    t = open(os.path.join(gate, "gate.tsv")).read()
+    check(f"tools\t{c.tools}\t{head}\n" in t and f"snapshot\t{snap}\t{head}\n" in t, f"gate.tsv {t}")
+    for rel in ("scripts/gate/slurm/shard_job.sh", "scripts/gate/run_suite.sh", "scripts/gate/compare.py"):
+        a, b = os.path.join(c.tools, rel), os.path.join(snap, rel)
+        check(open(a).read() == open(b).read(), f"copy of {rel} differs")
+    check(os.access(os.path.join(snap, "scripts/gate/run_suite.sh"), os.X_OK), "exec bit kept")
+    # only scripts/gate is copied
+    check(sorted(os.listdir(snap)) == ["COMMIT", "scripts"] and os.listdir(os.path.join(snap, "scripts")) == ["gate"],
+          f"copy holds {os.listdir(snap)}")
+    # a job runs the copy: run the group line's script as Slurm would
+    a = group_lines(c, 1)[0]
+    i = a.index(c.snap_script(gate, "shard_job.sh"))
+    env = dict(SLURM_ARRAY_TASK_ID=1, SLURM_ARRAY_JOB_ID=5, SLURM_CPUS_PER_TASK=2, HOME=os.path.join(c.root, "home"))
+    r = c.run(["bash", *a[i:]], **env)
+    check(r.returncode == 0 and f"tools {snap} ({head[:8]})" in r.stdout, f"shard from the copy: {r.stdout} {r.stderr}")
+    argv = c.argv("run_suite.suite-base-shard1.argv")
+    check(argv[argv.index("--durations") + 1] == os.path.join(snap, "scripts", "gate", "durations.json"),
+          f"default durations from the copy: {argv}")
+    # editing the checkout after the submit does not reach the gate's copy
+    rs = os.path.join(c.tools, "scripts", "gate", "run_suite.sh")
+    Ctx.write(rs, "#!/bin/bash\nexit 42\n", 0o755)
+    check(open(os.path.join(snap, "scripts/gate/run_suite.sh")).read() == FAKE_RUN_SUITE, "copy changed with the checkout")
+    # uncommitted and untracked changes under scripts/gate are refused, before anything is made
+    r, g = submit(c, gate=os.path.join(c.root, "gs2"))
+    check(r.returncode == 2 and "uncommitted changes" in r.stderr and "run_suite.sh" in r.stderr
+          and not os.path.exists(g), f"modified file: {r.returncode} {r.stderr}")
+    r, g = submit(c, "--test-only", gate=os.path.join(c.root, "gs2"))
+    check(r.returncode == 2 and "uncommitted changes" in r.stderr, f"test-only with a modified file: {r.stderr}")
+    c.git("checkout", "--", "scripts/gate/run_suite.sh")
+    Ctx.write(os.path.join(c.tools, "scripts", "gate", "new.py"), "")
+    r, g = submit(c, gate=os.path.join(c.root, "gs3"))
+    check(r.returncode == 2 and "new.py" in r.stderr and not os.path.exists(g), f"untracked file: {r.stderr}")
+    # changes outside scripts/gate do not matter; a new commit is what the next gate copies
+    Ctx.write(os.path.join(c.tools, "elsewhere.txt"), "x")
+    new = c.commit_tools("add new.py")
+    r, g = submit(c, gate=os.path.join(c.root, "gs4"))
+    check(r.returncode == 0 and os.path.exists(os.path.join(c.snap(g), "scripts", "gate", "new.py"))
+          and open(os.path.join(c.snap(g), "COMMIT")).read() == new + "\n", f"after commit: {r.stderr}")
+    Ctx.write(os.path.join(c.tools, "elsewhere.txt"), "changed")
+    r, g = submit(c, gate=os.path.join(c.root, "gs5"))
+    check(r.returncode == 0, f"a change outside scripts/gate refused: {r.stderr}")
+    check(not os.path.exists(os.path.join(c.snap(g), "elsewhere.txt")), "copied files outside scripts/gate")
 
 
 def t_collect_pass_and_recollect(c):

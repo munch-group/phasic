@@ -18,8 +18,11 @@
 #    and skipped->passed; for an identity gate (same commit on every side)
 #    pass "-- --expect-change EMPTY" (an empty file): any change then fails.
 # Before merging it refuses (exit 2) when a shard lists untracked test files
-# (run_suite.sh does not run them, so the side would pass without them), and
-# warns when this collect script is not from the tools checkout in gate.tsv.
+# (run_suite.sh does not run them, so the side would pass without them).
+# Merging and comparing use the gate's own copy of the tools (GATE/tools, made
+# by gate_submit.sh), so a gate is judged by the tools that ran it. A gate
+# from before that copy uses the scripts beside this one, with a warning when
+# they are not from the tools checkout in gate.tsv.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 GATE="${1:-}"; [ $# -gt 0 ] && shift
@@ -69,10 +72,19 @@ for s in "${SIDES[@]}"; do
   done
 done
 [ $unt = 0 ] || { echo "gate_collect.sh: untracked test files were not run; commit them (or remove them) and run the gate again" >&2; exit 2; }
-TOOLS_TSV="$(awk -F'\t' '$1=="tools"{print $2}' "$T")"
-TOOLS_HERE="$(cd "$HERE/../../.." && pwd)"
-if [ -n "$TOOLS_TSV" ] && [ "$TOOLS_TSV" != "$TOOLS_HERE" ]; then
-  echo "gate_collect.sh: WARNING: the gate was submitted with tools $TOOLS_TSV; merging and comparing with $TOOLS_HERE" >&2
+SNAP="$(awk -F'\t' '$1=="snapshot"{print $2}' "$T")"
+if [ -n "$SNAP" ]; then
+  G="$SNAP/scripts/gate"
+  [ -f "$G/merge_shards.py" ] && [ -f "$G/compare.py" ] \
+    || { echo "gate_collect.sh: the gate's copy of the tools $SNAP lacks merge_shards.py or compare.py" >&2; exit 2; }
+  echo "== tools: the gate's copy $SNAP (commit $(cat "$SNAP/COMMIT" 2>/dev/null))"
+else
+  G="$HERE/.."
+  TOOLS_TSV="$(awk -F'\t' '$1=="tools"{print $2}' "$T")"
+  TOOLS_HERE="$(cd "$HERE/../../.." && pwd)"
+  if [ -n "$TOOLS_TSV" ] && [ "$TOOLS_TSV" != "$TOOLS_HERE" ]; then
+    echo "gate_collect.sh: WARNING: the gate was submitted with tools $TOOLS_TSV; merging and comparing with $TOOLS_HERE" >&2
+  fi
 fi
 
 # 3. resources
@@ -88,7 +100,7 @@ for s in "${SIDES[@]}"; do
     if [ -f "$out/DONE" ] && grep -q '^merged from' "$out/DONE"; then rm -rf "$out"
     else echo "gate_collect.sh: $out exists and is not a merge folder; refusing to replace it" >&2; exit 2; fi
   fi
-  python3 "$HERE/../merge_shards.py" "$GATE" "$out" --prefix "suite-$s-" --shards "${NS[$s]}" || exit 1
+  python3 "$G/merge_shards.py" "$GATE" "$out" --prefix "suite-$s-" --shards "${NS[$s]}" || exit 1
 done
 
 # 5. compare
@@ -97,7 +109,7 @@ if [ ${#SIDES[@]} -ge 2 ]; then
   for s in "${SIDES[@]:1}"; do
     echo "##### compare ${SIDES[0]} (baseline) vs $s (candidate)"
     [ $# -gt 0 ] || echo "(compare.py default rule: failed->passed and skipped->passed are accepted)"
-    python3 "$HERE/../compare.py" "$GATE/${SIDES[0]}" "$GATE/$s" "$@"; rc=$?
+    python3 "$G/compare.py" "$GATE/${SIDES[0]}" "$GATE/$s" "$@"; rc=$?
     echo "##### ${SIDES[0]} vs $s: compare exit $rc"
     [ $worst -ne 0 ] || worst=$rc
   done

@@ -29,7 +29,8 @@
 #   FILE must exist; it is made absolute, appended to every job's run_suite.sh
 #   options as "--durations FILE" (run_suite.sh takes the last value, so it
 #   replaces the job's default) and recorded in gate.tsv. For the cluster:
-#   TOOLS/scripts/gate/slurm/durations_cluster.json.
+#   TOOLS/scripts/gate/slurm/durations_cluster.json. The file is copied to
+#   DIR/durations.json and the jobs read that copy.
 # - --constraint FEATURE: every array gets sbatch --constraint=FEATURE (for
 #   example gen5: one CPU model, EPYC 9654, so runs at different times
 #   compare on equal hardware); recorded in gate.tsv. FEATURE: [A-Za-z0-9_&|]+.
@@ -38,6 +39,16 @@
 #   is kept as DIR/group.txt.
 # - DIR/gate.tsv records the tools, default shards, sizes, sides (tree,
 #   commit, shards) and job ids; gate_collect.sh reads it.
+# - The jobs run a copy of the tools, never the tools checkout itself: bash
+#   reads a script while it runs it, so editing run_suite.sh under a running
+#   job breaks or silently changes that job (Batch 3 scaling run, 2026-12-13).
+#   The copy is scripts/gate at the tools checkout's HEAD commit (git archive),
+#   put in DIR/tools with the commit in DIR/tools/COMMIT and gate.tsv
+#   ("snapshot" line); gate_collect.sh merges and compares with that copy too.
+#   Uncommitted changes or untracked files under the checkout's scripts/gate
+#   are refused, so a gate never runs other tools than the commit it names.
+#   --test-only creates nothing, so its group lines name the checkout's
+#   shard_job.sh (sbatch reads the script).
 # - Defaults: 2 CPUs, 12G, 01:30:00 a shard; tools = the checkout holding this script.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -74,13 +85,20 @@ for o in ${PASS[@]+"${PASS[@]}"}; do
   case "$o" in --tree|--tree=*|--shard|--shard=*|--out|--out=*|--durations|--durations=*|--list)
     die "run_suite.sh option $o is set by the job itself and cannot be passed after --";; esac
 done
-[ -n "$DURS" ] && PASS+=(--durations "$DURS")
 [ -n "$GATE" ] || die "--gate DIR is required"
 [ ${#NAMES[@]} -ge 1 ] || die "at least one --side NAME=TREE is required"
 case "$N" in ''|*[!0-9]*|0) die "--shards N (a positive number) is required";; esac
 case "$GATE" in /*) ;; *) GATE="$(pwd)/$GATE";; esac
 [ -e "$GATE" ] && die "$GATE exists; a gate folder is used once"
 [ -f "$TOOLS/scripts/gate/slurm/shard_job.sh" ] || die "no scripts/gate/slurm/shard_job.sh under tools $TOOLS"
+# the jobs read the gate's own copy of the durations file
+[ -n "$DURS" ] && PASS+=(--durations "$GATE/durations.json")
+# the tools the jobs run: scripts/gate as committed at the tools checkout's HEAD
+TCOMMIT="$(git -C "$TOOLS" rev-parse --verify -q HEAD)" || die "tools $TOOLS is not a git checkout with a commit"
+dirty="$(git -C "$TOOLS" status --porcelain --untracked-files=all -- scripts/gate)" \
+  || die "git status failed in tools $TOOLS"
+[ -z "$dirty" ] || die "uncommitted changes under $TOOLS/scripts/gate (the jobs run the committed tools; commit first):
+$dirty"
 
 # sides: names unique and simple, trees absolute with a built environment
 for k in "${!NAMES[@]}"; do
@@ -104,12 +122,12 @@ while IFS= read -r wt; do
 done <<< "$(git -C "$TOOLS" worktree list --porcelain | awk '/^worktree /{n++; if (n>1) print substr($0,10)}')"
 
 # the group file: one sbatch line per side, words quoted for walls' shlex split
-group_lines() {  # $1 = folder named in --output
+group_lines() {  # $1 = folder named in --output, $2 = the tools the jobs run
   for k in "${!NAMES[@]}"; do
     python3 -c 'import shlex,sys; print(" ".join(map(shlex.quote, sys.argv[1:])))' \
       --array="1-${SH[$k]}" --export=NONE -J "gate-${NAMES[$k]}" \
       --cpus-per-task="$CPUS" --mem="$MEM" --time="$TIME" ${CONS:+--constraint="$CONS"} --output="$1/logs/${NAMES[$k]}-%a.out" \
-      "$TOOLS/scripts/gate/slurm/shard_job.sh" "$TOOLS" "${TREES[$k]}" "$1" "${NAMES[$k]}" "${SH[$k]}" \
+      "$2/scripts/gate/slurm/shard_job.sh" "$2" "${TREES[$k]}" "$1" "${NAMES[$k]}" "${SH[$k]}" \
       ${PASS[@]+"${PASS[@]}"} || return 1
   done
 }
@@ -117,19 +135,27 @@ group_lines() {  # $1 = folder named in --output
 if [ $TEST = 1 ]; then
   tmp="$(mktemp -d)" || die "cannot make a temporary folder"
   trap 'rm -rf "$tmp"' EXIT
-  group_lines "$GATE" > "$tmp/group.txt" || die "cannot write the group file"
+  group_lines "$GATE" "$TOOLS" > "$tmp/group.txt" || die "cannot write the group file"
   sbatch --test-only --group "$tmp/group.txt"
   exit $?
 fi
 
-mkdir -p "$GATE/logs" || die "cannot create $GATE"
-group_lines "$GATE" > "$GATE/group.txt" || die "cannot write $GATE/group.txt"
+mkdir -p "$GATE/logs" "$GATE/tools" || die "cannot create $GATE"
+# nothing is submitted yet: on a failed copy remove the folder just made
+undo() { echo "gate_submit.sh: $*" >&2; rm -rf "$GATE"; exit 2; }
+git -C "$TOOLS" archive --format=tar "$TCOMMIT" scripts/gate | tar -x -C "$GATE/tools" \
+  || undo "cannot copy scripts/gate at $TCOMMIT into $GATE/tools"
+[ -f "$GATE/tools/scripts/gate/slurm/shard_job.sh" ] || undo "commit $TCOMMIT of $TOOLS has no scripts/gate/slurm/shard_job.sh"
+printf '%s\n' "$TCOMMIT" > "$GATE/tools/COMMIT" || undo "cannot write $GATE/tools/COMMIT"
+if [ -n "$DURS" ]; then cp "$DURS" "$GATE/durations.json" || undo "cannot copy $DURS"; fi
+group_lines "$GATE" "$GATE/tools" > "$GATE/group.txt" || undo "cannot write $GATE/group.txt"
 {
-  printf 'tools\t%s\t%s\n' "$TOOLS" "$(git -C "$TOOLS" rev-parse HEAD 2>/dev/null)"
+  printf 'tools\t%s\t%s\n' "$TOOLS" "$TCOMMIT"
+  printf 'snapshot\t%s\t%s\n' "$GATE/tools" "$TCOMMIT"
   printf 'shards\t%s\n' "$N"
   printf 'sizes\tcpus=%s mem=%s time=%s\n' "$CPUS" "$MEM" "$TIME"
   printf 'run_suite\t%s\n' "${PASS[*]:-}"
-  [ -n "$DURS" ] && printf 'durations\t%s\n' "$DURS"
+  [ -n "$DURS" ] && printf 'durations\t%s\t%s\n' "$GATE/durations.json" "$DURS"
   [ -n "$CONS" ] && printf 'constraint\t%s\n' "$CONS"
   printf 'submitted\t%s\n' "$(date -u +%FT%TZ)"
   for k in "${!NAMES[@]}"; do

@@ -43,7 +43,9 @@ done
 
 OUT="$GATE/suite-$SIDE-shard$I"
 echo "== shard_job $SIDE $I/$N job $JOB on $(hostname) cpus ${SLURM_CPUS_PER_TASK:-?} start $(date -u +%FT%TZ)"
-echo "== tree $TREE ($(git -C "$TREE" rev-parse --short HEAD 2>/dev/null)) tools $TOOLS ($(git -C "$TOOLS" rev-parse --short HEAD 2>/dev/null))"
+# TOOLS is the gate's copy of scripts/gate (gate_submit.sh), not a checkout: its commit is in TOOLS/COMMIT
+TC="$(cat "$TOOLS/COMMIT" 2>/dev/null || git -C "$TOOLS" rev-parse HEAD 2>/dev/null)"
+echo "== tree $TREE ($(git -C "$TREE" rev-parse --short HEAD 2>/dev/null)) tools $TOOLS (${TC:0:8})"
 bash "$TOOLS/scripts/gate/run_suite.sh" --tree "$TREE" --shard "$I/$N" \
   --durations "$TOOLS/scripts/gate/durations.json" --out "$OUT" "$@"
 rc=$?
