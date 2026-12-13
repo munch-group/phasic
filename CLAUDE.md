@@ -321,6 +321,18 @@ worktree>`, and compare runs with `scripts/gate/compare.py`; see
 (on by default; `PHASIC_TEST_SEEDING=0` turns it off). On macOS no memory rlimit applies, so runcap's RSS
 watchdog is the only cap there.
 
+**Where gates run (since 2026-12, OI-155):** on the SLURM cluster, as jobs,
+with `scripts/gate/slurm/gate_submit.sh` and `gate_collect.sh` (commands and
+the standard configuration in `scripts/README.md`). The session itself runs in
+a walls box on a compute node; every build, test, probe and gate is a job
+submitted through the box's `sbatch`, sized to what it needs (2 CPUs and a few
+GB per shard, never whole nodes), with `--mem` on the job and runcap inside it.
+Nothing heavy runs in the session process. A gate includes the scale tier
+(`tests/pytest/test_scale_*.py`, skipped unless `PHASIC_SCALE_TESTS=1`):
+likelihood and gradient checks at 19k-278k vertices and pinned memory limits.
+The local `run_suite.sh` gate still works on a laptop (one heavy run at a time
+there).
+
 ```bash
 pixi run test                                        # full suite (also converts tutorial notebooks to scripts first)
 pixi run pytest tests/pytest/                        # pytest only
