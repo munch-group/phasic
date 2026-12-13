@@ -1,7 +1,7 @@
 #!/bin/bash
 # usage: gate_submit.sh --gate DIR --side NAME=TREE[@N] [--side ...] --shards N
 #                       [--cpus C] [--mem M] [--time T] [--tools DIR] [--test-only]
-#                       [--durations FILE] [--constraint FEATURE]
+#                       [--durations FILE] [--constraint FEATURE] [--base SIDE_DIR]
 #                       [-- run_suite.sh options ...]
 #
 # Submits a cluster gate (cluster plan §4.4, §6 Batch 2): one job array per
@@ -34,11 +34,22 @@
 # - --constraint FEATURE: every array gets sbatch --constraint=FEATURE (for
 #   example gen5: one CPU model, EPYC 9654, so runs at different times
 #   compare on equal hardware); recorded in gate.tsv. FEATURE: [A-Za-z0-9_&|]+.
+# - --base SIDE_DIR (setup A, plan §6 Batch 3 item 6): compare every side of
+#   this gate with a stored, collected base side (OLDGATE/SIDE, merged by
+#   gate_collect.sh) instead of with each other. Before submitting,
+#   slurm/gate_match.py (from this gate's copy of the tools) must find every
+#   side's settings equal to the base's: tools content, sizes, run_suite.sh
+#   options, durations, constraint (required), shard count and the tree's
+#   pixi.lock hash; otherwise nothing is submitted and the folder is removed.
+#   Recorded in gate.tsv as "base\tSIDE_DIR"; gate_collect.sh checks again.
+#   When the base does not match (master moved, lock changed, new tools), run
+#   both sides in one gate (setup B).
 # - Side names done and logs are refused (folders of the gate).
 # - Every array: --export=NONE, --output DIR/logs/NAME-%a.out. The group file
 #   is kept as DIR/group.txt.
 # - DIR/gate.tsv records the tools, default shards, sizes, sides (tree,
-#   commit, shards) and job ids; gate_collect.sh reads it.
+#   commit, shards, sha256 of the tree's pixi.lock or "none") and job ids;
+#   gate_collect.sh reads it.
 # - The jobs run a copy of the tools, never the tools checkout itself: bash
 #   reads a script while it runs it, so editing run_suite.sh under a running
 #   job breaks or silently changes that job (Batch 3 scaling run, 2026-12-13).
@@ -53,7 +64,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TOOLS="$(cd "$HERE/../../.." && pwd)"
-GATE=""; N=""; CPUS=2; MEM=12G; TIME=01:30:00; TEST=0; DURS=""; CONS=""
+GATE=""; N=""; CPUS=2; MEM=12G; TIME=01:30:00; TEST=0; DURS=""; CONS=""; BASE=""
 NAMES=(); TREES=(); SH=(); PASS=()
 die() { echo "gate_submit.sh: $*" >&2; exit 2; }
 while [ $# -gt 0 ]; do
@@ -74,6 +85,8 @@ while [ $# -gt 0 ]; do
                   case "$CONS" in ''|*[!A-Za-z0-9_\&\|]*) die "--constraint '$CONS' must be [A-Za-z0-9_&|]+";; esac;;
     --durations) [ -f "$2" ] || die "--durations: no file $2"
                  DURS="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2;;
+    --base) [ -d "$2" ] || die "--base: no folder $2"
+            BASE="$(cd "$2" && pwd)"; shift 2;;
     --) shift; PASS=("$@"); break;;
     *) die "unknown option $1";;
   esac
@@ -132,6 +145,11 @@ group_lines() {  # $1 = folder named in --output, $2 = the tools the jobs run
   done
 }
 
+if [ -n "$BASE" ]; then
+  [ -f "$BASE/DONE" ] && grep -q '^merged from' "$BASE/DONE" \
+    || die "--base $BASE is not a collected side (no DONE 'merged from'); collect that gate first"
+fi
+
 if [ $TEST = 1 ]; then
   tmp="$(mktemp -d)" || die "cannot make a temporary folder"
   trap 'rm -rf "$tmp"' EXIT
@@ -158,10 +176,21 @@ group_lines "$GATE" "$GATE/tools" > "$GATE/group.txt" || undo "cannot write $GAT
   [ -n "$DURS" ] && printf 'durations\t%s\t%s\n' "$GATE/durations.json" "$DURS"
   [ -n "$CONS" ] && printf 'constraint\t%s\n' "$CONS"
   printf 'submitted\t%s\n' "$(date -u +%FT%TZ)"
+  [ -n "$BASE" ] && printf 'base\t%s\n' "$BASE"
   for k in "${!NAMES[@]}"; do
-    printf 'side\t%s\t%s\t%s\t%s\n' "${NAMES[$k]}" "${TREES[$k]}" "$(git -C "${TREES[$k]}" rev-parse HEAD 2>/dev/null)" "${SH[$k]}"
+    lock=none; [ -f "${TREES[$k]}/pixi.lock" ] && lock="$(sha256sum < "${TREES[$k]}/pixi.lock" | cut -d' ' -f1)"
+    printf 'side\t%s\t%s\t%s\t%s\t%s\n' "${NAMES[$k]}" "${TREES[$k]}" "$(git -C "${TREES[$k]}" rev-parse HEAD 2>/dev/null)" "${SH[$k]}" "$lock"
   done
 } > "$GATE/gate.tsv"
+
+# setup A: every side must match the stored base before anything is submitted
+if [ -n "$BASE" ]; then
+  for k in "${!NAMES[@]}"; do
+    echo "== settings of side ${NAMES[$k]} against the base $BASE"
+    python3 "$GATE/tools/scripts/gate/slurm/gate_match.py" "$BASE" "$GATE" "${NAMES[$k]}" \
+      || undo "side ${NAMES[$k]} does not match the base; nothing submitted"
+  done
+fi
 
 out="$(sbatch --group "$GATE/group.txt" --parsable)"; rc=$?
 if [ $rc -ne 0 ]; then

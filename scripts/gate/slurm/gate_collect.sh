@@ -17,6 +17,9 @@
 #    options compare.py's default rule applies, which accepts failed->passed
 #    and skipped->passed; for an identity gate (same commit on every side)
 #    pass "-- --expect-change EMPTY" (an empty file): any change then fails.
+#    A gate submitted with --base SIDE_DIR (setup A) is instead compared side
+#    by side with that stored base, after gate_match.py finds the settings
+#    equal again (exit 2 when not), with one side or more.
 # Before merging it refuses (exit 2) when a shard lists untracked test files
 # (run_suite.sh does not run them, so the side would pass without them).
 # Merging and comparing use the gate's own copy of the tools (GATE/tools, made
@@ -104,6 +107,24 @@ for s in "${SIDES[@]}"; do
 done
 
 # 5. compare
+BASE="$(awk -F'\t' '$1=="base"{print $2}' "$T")"
+if [ -n "$BASE" ]; then
+  [ -f "$G/slurm/gate_match.py" ] || { echo "gate_collect.sh: the tools copy has no slurm/gate_match.py" >&2; exit 2; }
+  for s in "${SIDES[@]}"; do
+    echo "== settings of side $s against the base $BASE"
+    python3 "$G/slurm/gate_match.py" "$BASE" "$GATE" "$s" \
+      || { echo "gate_collect.sh: side $s does not match the base $BASE; not compared" >&2; exit 2; }
+  done
+  worst=0
+  for s in "${SIDES[@]}"; do
+    echo "##### compare stored base $BASE vs $s (candidate)"
+    [ $# -gt 0 ] || echo "(compare.py default rule: failed->passed and skipped->passed are accepted)"
+    python3 "$G/compare.py" "$BASE" "$GATE/$s" "$@"; rc=$?
+    echo "##### base vs $s: compare exit $rc"
+    [ $worst -ne 0 ] || worst=$rc
+  done
+  exit $worst
+fi
 if [ ${#SIDES[@]} -ge 2 ]; then
   worst=0
   for s in "${SIDES[@]:1}"; do

@@ -104,7 +104,7 @@ class Ctx:
         os.makedirs(os.path.join(g, "slurm"))
         for f in ("merge_shards.py", "compare.py"):
             shutil.copy(os.path.join(GATE_DIR, f), g)
-        for f in ("shard_job.sh", "gate_submit.sh", "gate_collect.sh"):
+        for f in ("shard_job.sh", "gate_submit.sh", "gate_collect.sh", "gate_match.py"):
             shutil.copy(os.path.join(GATE_DIR, "slurm", f), os.path.join(g, "slurm"))
         self.write(os.path.join(g, "run_suite.sh"), FAKE_RUN_SUITE, 0o755)
         self.write(os.path.join(g, "durations.json"), "{}")
@@ -413,8 +413,8 @@ def t_submit_two_sides(c):
         check(a[i + 1:] == [c.snap(gate), c.trees[tree], gate, side, "3", "--mb", "100"], f"script args {a[i + 1:]}")
     t = open(os.path.join(gate, "gate.tsv")).read()
     check("job\tbase\t1001\n" in t and "job\tcand\t1002\n" in t and "shards\t3\n" in t, f"gate.tsv {t}")
-    check(f"side\tbase\t{c.trees['treeA']}\t" in t and t.split(f"side\tbase\t")[1].split("\n")[0].endswith("\t3"),
-          f"side line with its shard count: {t}")
+    check(f"side\tbase\t{c.trees['treeA']}\t" in t and t.split(f"side\tbase\t")[1].split("\n")[0].split("\t")[2:] == ["3", "none"],
+          f"side line with its shard count and no pixi.lock: {t}")
 
 
 def t_submit_per_side_shards_and_quoting(c):
@@ -434,7 +434,7 @@ def t_submit_per_side_shards_and_quoting(c):
           f"serial script args {a[i + 1:]}")
     check(f"--output={gate}/logs/serial-%a.out" in a, f"output {a}")
     t = open(os.path.join(gate, "gate.tsv")).read()
-    check(t.split("side\tserial\t")[1].split("\n")[0].endswith("\t2") and "job\tserial\t1003\n" in t, t)
+    check(t.split("side\tserial\t")[1].split("\n")[0].split("\t")[2] == "2" and "job\tserial\t1003\n" in t, t)
     # @N only as digits at the end: a tree path holding '@' is a path
     at = os.path.join(c.root, "tree@x")
     shutil.copytree(c.trees["treeA"], at)
@@ -663,6 +663,13 @@ def t_submit_snapshot(c):
     check(r.returncode == 0, f"submit failed: {r.stderr}")
     snap = c.snap(gate)
     check(open(os.path.join(snap, "COMMIT")).read() == head + "\n", "COMMIT file")
+    # the side line records the sha256 of the tree's pixi.lock
+    Ctx.write(os.path.join(c.trees["treeA"], "pixi.lock"), "lock\n")
+    r2, g2 = submit(c, gate=os.path.join(c.root, "gs0"), sides=("base=treeA",))
+    import hashlib
+    check(r2.returncode == 0 and open(os.path.join(g2, "gate.tsv")).read().split("side\tbase\t")[1].split("\n")[0]
+          .split("\t")[3] == hashlib.sha256(b"lock\n").hexdigest(), "pixi.lock hash on the side line")
+    os.remove(os.path.join(c.trees["treeA"], "pixi.lock"))
     t = open(os.path.join(gate, "gate.tsv")).read()
     check(f"tools\t{c.tools}\t{head}\n" in t and f"snapshot\t{snap}\t{head}\n" in t, f"gate.tsv {t}")
     for rel in ("scripts/gate/slurm/shard_job.sh", "scripts/gate/run_suite.sh", "scripts/gate/compare.py"):
@@ -791,6 +798,120 @@ def t_collect_old_gate_tsv(c):
     Ctx.write(t, "".join("\t".join(l.split("\t")[:4]) + "\n" if l.startswith("side\t") else l + "\n" for l in lines))
     r = collect(c, gate)
     check(r.returncode == 0 and "GATE PASS" in r.stdout, f"{r.returncode} {r.stdout} {r.stderr}")
+
+
+# --- setup A: a stored base ------------------------------------------------------
+
+def finish(c, gate, side, shards, outs):
+    """Fake the finished shard jobs of one side."""
+    os.makedirs(os.path.join(gate, "done"), exist_ok=True)
+    for i in range(1, shards + 1):
+        files = {f: t for k, (f, t) in enumerate(sorted(outs.items())) if k % shards == i - 1}
+        make_shard(os.path.join(gate, f"suite-{side}-shard{i}"), files)
+        Ctx.write(os.path.join(gate, "done", f"{side}-{i}"), "rc=0 job=x host=y end=z\n")
+
+
+def stored_base(c, *opts, name="gb"):
+    """A collected one-side base gate (3 shards); returns its merged side folder."""
+    r, gate = submit(c, *opts, gate=os.path.join(c.root, name), sides=("base=treeA",))
+    check(r.returncode == 0, f"base submit: {r.stderr}")
+    finish(c, gate, "base", 3, SUITE)
+    r = collect(c, gate)
+    check(r.returncode == 0 and "no comparison" in r.stdout, f"base collect: {r.stdout} {r.stderr}")
+    return os.path.join(gate, "base")
+
+
+def n_sbatch(c):
+    return int((c.read("sbatch.n") or "0").strip())
+
+
+def t_base_pass_and_fail(c):
+    d = os.path.join(c.root, "d1.json"); Ctx.write(d, '{"a": 1}')
+    d2 = os.path.join(c.root, "d2.json"); Ctx.write(d2, '{"a": 1}')   # same content, other path
+    base = stored_base(c, "--constraint", "gen5", "--durations", d, "--", "--mb", "100")
+    r, gate = submit(c, "--constraint", "gen5", "--durations", d2, "--base", base + "/", "--", "--mb", "100",
+                     gate=os.path.join(c.root, "gc"), sides=("cand=treeB",))
+    check(r.returncode == 0, f"matching candidate refused: {r.stdout} {r.stderr}")
+    check("DIFF" not in r.stdout and "same  constraint" in r.stdout, r.stdout)
+    check(f"base\t{base}\n" in open(os.path.join(gate, "gate.tsv")).read(), "gate.tsv records the base")
+    finish(c, gate, "cand", 3, SUITE)
+    r = collect(c, gate)
+    check(r.returncode == 0 and "GATE PASS" in r.stdout and f"compare stored base {base} vs cand" in r.stdout,
+          f"{r.returncode} {r.stdout} {r.stderr}")
+    # a changed outcome fails, also under the exact rule
+    cand = json.loads(json.dumps(SUITE)); cand["tests/pytest/test_c.py"]["t1"] = "passed"
+    r, gate = submit(c, "--constraint", "gen5", "--durations", d, "--base", base, "--", "--mb", "100",
+                     gate=os.path.join(c.root, "gc2"), sides=("cand=treeB",))
+    check(r.returncode == 0, r.stderr)
+    finish(c, gate, "cand", 3, cand)
+    empty = os.path.join(c.root, "empty.tsv"); Ctx.write(empty, "")
+    r = collect(c, gate, "--", "--expect-change", empty)
+    check(r.returncode == 1 and "GATE FAIL" in r.stdout, f"{r.returncode} {r.stdout}")
+    # settings changed after the submit are caught again at collect
+    t = os.path.join(gate, "gate.tsv")
+    Ctx.write(t, open(t).read().replace("sizes\tcpus=2 ", "sizes\tcpus=4 "))
+    r = collect(c, gate)
+    check(r.returncode == 2 and "does not match the base" in r.stderr and "DIFF  sizes" in r.stdout,
+          f"collect re-check: {r.returncode} {r.stdout} {r.stderr}")
+
+
+def t_base_mismatches_refused(c):
+    base = stored_base(c, "--constraint", "gen5", "--", "--mb", "100")
+    other = os.path.join(c.root, "other.json"); Ctx.write(other, "{}")
+    cases = [
+        ("sizes", ["--cpus", "4", "--constraint", "gen5"], ("cand=treeB",), "3"),
+        ("constraint", [], ("cand=treeB",), "3"),
+        ("constraint", ["--constraint", "gen6"], ("cand=treeB",), "3"),
+        ("durations", ["--constraint", "gen5", "--durations", other], ("cand=treeB",), "3"),
+        ("shards", ["--constraint", "gen5"], ("cand=treeB",), "4"),
+    ]
+    for k, (key, opts, sides, shards) in enumerate(cases):
+        before = n_sbatch(c)
+        g = os.path.join(c.root, f"m{k}")
+        r, _ = submit(c, *opts, "--base", base, "--", "--mb", "100", gate=g, sides=sides, shards=shards)
+        check(r.returncode == 2 and f"DIFF  {key}" in r.stdout and "nothing submitted" in r.stderr,
+              f"{key} {opts}: {r.returncode} {r.stdout} {r.stderr}")
+        check(n_sbatch(c) == before and not os.path.exists(g), f"{key}: submitted or folder left")
+    # run_suite options differ
+    r, g = submit(c, "--constraint", "gen5", "--base", base, "--", "--mb", "200", gate=os.path.join(c.root, "m5"),
+                  sides=("cand=treeB",))
+    check(r.returncode == 2 and "DIFF  run_suite" in r.stdout, r.stdout)
+    # the tree's pixi.lock differs
+    Ctx.write(os.path.join(c.trees["treeB"], "pixi.lock"), "lock v2\n")
+    r, g = submit(c, "--constraint", "gen5", "--base", base, "--", "--mb", "100", gate=os.path.join(c.root, "m6"),
+                  sides=("cand=treeB",))
+    check(r.returncode == 2 and "DIFF  lock" in r.stdout, r.stdout)
+    os.remove(os.path.join(c.trees["treeB"], "pixi.lock"))
+    # the tools differ (a new commit changing compare.py)
+    Ctx.write(os.path.join(c.tools, "scripts", "gate", "compare.py"),
+              open(os.path.join(c.tools, "scripts", "gate", "compare.py")).read() + "\n# changed\n")
+    c.commit_tools("change compare")
+    r, g = submit(c, "--constraint", "gen5", "--base", base, "--", "--mb", "100", gate=os.path.join(c.root, "m7"),
+                  sides=("cand=treeB",))
+    check(r.returncode == 2 and "DIFF  tools" in r.stdout and "same  sizes" in r.stdout, r.stdout)
+
+
+def t_base_unusable(c):
+    # a base without a constraint cannot serve setup A, even to a candidate without one
+    base = stored_base(c, name="gn")
+    r, g = submit(c, "--base", base, gate=os.path.join(c.root, "u1"), sides=("cand=treeB",))
+    check(r.returncode == 2 and "DIFF  constraint" in r.stdout and "needs a constraint" in r.stdout
+          and "same  run_suite" in r.stdout, r.stdout)
+    # an uncollected base is refused before anything is made
+    r, gb = submit(c, "--constraint", "gen5", gate=os.path.join(c.root, "gu"), sides=("base=treeA",))
+    check(r.returncode == 0, r.stderr)
+    os.makedirs(os.path.join(gb, "base"))
+    r, g = submit(c, "--constraint", "gen5", "--base", os.path.join(gb, "base"), gate=os.path.join(c.root, "u2"),
+                  sides=("cand=treeB",))
+    check(r.returncode == 2 and "not a collected side" in r.stderr and not os.path.exists(g), r.stderr)
+    r, g = submit(c, "--base", os.path.join(c.root, "nowhere"), gate=os.path.join(c.root, "u3"), sides=("cand=treeB",))
+    check(r.returncode == 2 and "no folder" in r.stderr, r.stderr)
+    # a base from before the tools copy
+    base = stored_base(c, "--constraint", "gen5", name="go")
+    t = os.path.join(os.path.dirname(base), "gate.tsv")
+    Ctx.write(t, "".join(l for l in open(t).read().splitlines(True) if not l.startswith("snapshot\t")))
+    r, g = submit(c, "--constraint", "gen5", "--base", base, gate=os.path.join(c.root, "u4"), sides=("cand=treeB",))
+    check(r.returncode == 2 and "no tools copy" in r.stderr and not os.path.exists(g), r.stderr)
 
 
 CASES = [v for k, v in sorted(globals().items()) if k.startswith("t_")]
