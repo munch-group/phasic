@@ -17,6 +17,8 @@ This script compares, from the two gates' gate.tsv and files:
   constraint   the sbatch --constraint; must be set (equal CPU model)
   shards       the side's shard count
   wide         the --wide shard's CPUs and files ("" without one)
+  scale        every --scale job's CPUs, memory, per-file cap and files, in
+               order ("" without any)
   lock         sha256 of the side tree's pixi.lock at submit (equal environment)
 
 BASE_SIDE_DIR is the merged base side (GATE/SIDE, made by gate_collect.sh);
@@ -58,7 +60,8 @@ def settings(gate, side):
     if not os.path.isfile(t):
         die(f"no gate.tsv in {gate}")
     rows = [l.rstrip("\n").split("\t") for l in open(t) if l.strip()]
-    one = {r[0]: r[1:] for r in rows if r[0] != "side" and r[0] != "job"}
+    one = {r[0]: r[1:] for r in rows if r[0] not in ("side", "job", "scale", "jobscale")}
+    scale = " | ".join(" ".join(r[2:]) for r in sorted((r for r in rows if r[0] == "scale"), key=lambda r: int(r[1])))
     if "failed" in one:
         die(f"{gate} was not fully submitted")
     sides = {r[1]: r for r in rows if r[0] == "side"}
@@ -94,6 +97,7 @@ def settings(gate, side):
         "constraint": (one.get("constraint") or [""])[0],
         "shards": s[4] if len(s) > 4 and s[4] else (one.get("shards") or [""])[0],
         "wide": " ".join(one["wide"]) if "wide" in one else "",
+        "scale": scale,
         "lock": s[5] if len(s) > 5 else "",
         "commit": s[3] if len(s) > 3 else "",
     }
@@ -110,7 +114,7 @@ def main():
     b = settings(os.path.dirname(base_dir), os.path.basename(base_dir))
     c = settings(cand_gate, cand_side)
     bad = 0
-    for k in ("tools", "sizes", "run_suite", "durations", "constraint", "shards", "wide", "lock"):
+    for k in ("tools", "sizes", "run_suite", "durations", "constraint", "shards", "wide", "scale", "lock"):
         ok = b[k] == c[k] and (k not in ("constraint", "lock") or b[k] != "")
         if k == "constraint" and not b[k]:
             note = "  (setup A needs a constraint: equal CPU model)"

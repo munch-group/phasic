@@ -10,8 +10,9 @@
 # 3. prints each task's state, elapsed time and peak memory (sacct);
 # 4. merges each side into GATE/SIDE (merge_shards.py --prefix suite-SIDE-
 #    --shards N, N the side's own shard count, plus 1 for a gate with --wide,
-#    whose extra shard N+1 is its own job "jobwide"; a merge folder from an
-#    earlier collect is replaced);
+#    whose extra shard N+1 is its own job "jobwide", plus S for a gate with S
+#    --scale specs, whose shards N+W+1..N+W+S are their own jobs "jobscale";
+#    a merge folder from an earlier collect is replaced);
 # 5. with two or more sides, runs compare.py GATE/<first side> GATE/<side>
 #    [compare.py options] for every other side, and exits 0 only if each
 #    comparison does (otherwise with the first non-zero code). Without
@@ -21,6 +22,8 @@
 #    A gate submitted with --base SIDE_DIR (setup A) is instead compared side
 #    by side with that stored base, after gate_match.py finds the settings
 #    equal again (exit 2 when not), with one side or more.
+#    After each comparison, resources.py reports per-file peak memory and
+#    time changes (report only: it never changes the exit code).
 # Before merging it refuses (exit 2) when a shard lists untracked test files
 # (run_suite.sh does not run them, so the side would pass without them).
 # Merging and comparing use the gate's own copy of the tools (GATE/tools, made
@@ -48,12 +51,25 @@ while IFS=$'\t' read -r k n id; do [ "$k" = job ] && ID[$n]=$id; [ "$k" = jobwid
 for s in "${SIDES[@]}"; do [ -n "${ID[$s]:-}" ] || { echo "gate_collect.sh: no job id for side $s in gate.tsv" >&2; exit 2; }; done
 # with --wide every side has an extra shard N+1 (its own job, "jobwide")
 WIDE_ON=0; grep -q '^wide	' "$T" && WIDE_ON=1
+# with --scale every side has S extra shards N+W+1..N+W+S (one job each, "jobscale")
+SC="$(awk -F'\t' '$1=="scale"' "$T" | wc -l)"
+declare -A IDS_SC
+while IFS=$'\t' read -r n j id; do IDS_SC[$n,$j]=$id; done < <(awk -F'\t' '$1=="jobscale"{print $2 "\t" $3 "\t" $4}' "$T")
 for s in "${SIDES[@]}"; do
-  TOT[$s]=$(( NS[$s] + WIDE_ON ))
+  TOT[$s]=$(( NS[$s] + WIDE_ON + SC ))
   [ $WIDE_ON = 0 ] || [ -n "${IDW[$s]:-}" ] || { echo "gate_collect.sh: no wide job id for side $s in gate.tsv" >&2; exit 2; }
+  for j in $(seq 1 "$SC"); do
+    [ -n "${IDS_SC[$s,$j]:-}" ] || { echo "gate_collect.sh: no scale job $j id for side $s in gate.tsv" >&2; exit 2; }
+  done
 done
 taskid() {  # side, shard -> the Slurm task id
-  if [ $WIDE_ON = 1 ] && [ "$2" -gt "${NS[$1]}" ]; then echo "${IDW[$1]}_$2"; else echo "${ID[$1]}_$2"; fi
+  if [ "$2" -gt $(( NS[$1] + WIDE_ON )) ]; then echo "${IDS_SC[$1,$(( $2 - NS[$1] - WIDE_ON ))]}_$2"
+  elif [ $WIDE_ON = 1 ] && [ "$2" -gt "${NS[$1]}" ]; then echo "${IDW[$1]}_$2"; else echo "${ID[$1]}_$2"; fi
+}
+extra_ids() {  # side -> its wide and scale job ids, comma-separated (empty without)
+  local o="${IDW[$1]:-}" j
+  for j in $(seq 1 "$SC"); do o="${o:+$o,}${IDS_SC[$1,$j]}"; done
+  printf '%s' "$o"
 }
 
 # 1. live jobs
@@ -63,6 +79,9 @@ live=()
 for s in "${SIDES[@]}"; do
   printf '%s\n' "$q" | grep -qx "${ID[$s]}" && live+=("$s:${ID[$s]}")
   [ -n "${IDW[$s]:-}" ] && printf '%s\n' "$q" | grep -qx "${IDW[$s]}" && live+=("$s-wide:${IDW[$s]}")
+  for j in $(seq 1 "$SC"); do
+    printf '%s\n' "$q" | grep -qx "${IDS_SC[$s,$j]}" && live+=("$s-scale$j:${IDS_SC[$s,$j]}")
+  done
 done
 if [ ${#live[@]} -gt 0 ]; then echo "gate_collect.sh: still pending or running: ${live[*]}" >&2; exit 3; fi
 
@@ -106,8 +125,10 @@ fi
 
 # 3. resources
 for s in "${SIDES[@]}"; do
-  echo "== side $s (array ${ID[$s]}${IDW[$s]:+, wide ${IDW[$s]}}): JobID|State|Elapsed|MaxRSS"
-  sacct -n -P -j "${ID[$s]}${IDW[$s]:+,${IDW[$s]}}" -o JobID,State,Elapsed,MaxRSS 2>&1 | grep -E '\.batch\||^[0-9]+_[0-9]+\|' | sed 's/^/   /'
+  x="$(extra_ids "$s")"
+  xs="$x"; [ -n "${IDW[$s]:-}" ] && xs="${xs#${IDW[$s]}}" && xs="${xs#,}"
+  echo "== side $s (array ${ID[$s]}${IDW[$s]:+, wide ${IDW[$s]}}${xs:+, scale $xs}): JobID|State|Elapsed|MaxRSS"
+  sacct -n -P -j "${ID[$s]}${x:+,$x}" -o JobID,State,Elapsed,MaxRSS 2>&1 | grep -E '\.batch\||^[0-9]+_[0-9]+\|' | sed 's/^/   /'
 done
 
 # 4. merge
@@ -120,7 +141,11 @@ for s in "${SIDES[@]}"; do
   python3 "$G/merge_shards.py" "$GATE" "$out" --prefix "suite-$s-" --shards "${TOT[$s]}" || exit 1
 done
 
-# 5. compare
+# 5. compare (resources: report only; a tools copy without resources.py says so)
+resources() {
+  if [ -f "$G/resources.py" ]; then python3 "$G/resources.py" "$1" "$2" || echo "(resources.py failed; report only)"
+  else echo "(no resources.py in the tools; no resource report)"; fi
+}
 BASE="$(awk -F'\t' '$1=="base"{print $2}' "$T")"
 if [ -n "$BASE" ]; then
   [ -f "$G/slurm/gate_match.py" ] || { echo "gate_collect.sh: the tools copy has no slurm/gate_match.py" >&2; exit 2; }
@@ -135,6 +160,7 @@ if [ -n "$BASE" ]; then
     [ $# -gt 0 ] || echo "(compare.py default rule: failed->passed and skipped->passed are accepted)"
     python3 "$G/compare.py" "$BASE" "$GATE/$s" "$@"; rc=$?
     echo "##### base vs $s: compare exit $rc"
+    resources "$BASE" "$GATE/$s"
     [ $worst -ne 0 ] || worst=$rc
   done
   exit $worst
@@ -146,6 +172,7 @@ if [ ${#SIDES[@]} -ge 2 ]; then
     [ $# -gt 0 ] || echo "(compare.py default rule: failed->passed and skipped->passed are accepted)"
     python3 "$G/compare.py" "$GATE/${SIDES[0]}" "$GATE/$s" "$@"; rc=$?
     echo "##### ${SIDES[0]} vs $s: compare exit $rc"
+    resources "$GATE/${SIDES[0]}" "$GATE/$s"
     [ $worst -ne 0 ] || worst=$rc
   done
   exit $worst

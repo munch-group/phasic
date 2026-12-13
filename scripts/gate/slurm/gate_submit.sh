@@ -2,7 +2,7 @@
 # usage: gate_submit.sh --gate DIR --side NAME=TREE[@N] [--side ...] --shards N
 #                       [--cpus C] [--mem M] [--time T] [--tools DIR] [--test-only]
 #                       [--durations FILE] [--constraint FEATURE] [--base SIDE_DIR]
-#                       [--wide FILE ... [--wide-cpus C]]
+#                       [--wide FILE ... [--wide-cpus C]] [--scale C:MEM:MB:FILE[,FILE...] ...]
 #                       [-- run_suite.sh options ...]
 #
 # Submits a cluster gate (cluster plan §4.4, §6 Batch 2): one job array per
@@ -54,6 +54,18 @@
 #   FILE. gate.tsv records "wide\tC\tFILE ..." and each side's "jobwide" id;
 #   gate_collect.sh merges N+1 shards. Refused with --files after -- and for a
 #   file also given to --split. Jobs per side: N+1.
+# - --scale C:MEM:MB:FILE[,FILE...] (repeatable; plan §6 Batch 4, D-4): scale
+#   test files, which skip unless PHASIC_SCALE_TESTS=1. Each spec is one extra
+#   one-task job per side, after the normal (and wide) shards: task
+#   N+W+j for the j-th spec (W = 1 with --wide, else 0), C CPUs, --mem=MEM,
+#   same time and constraint, -J gate-SIDE-scaleJ. It runs only these files
+#   (shard_job.sh --scale, which exports PHASIC_SCALE_TESTS=1), with the
+#   run_suite.sh options minus --split and with --mb MB (run_suite.sh's
+#   per-file cap, appended so it replaces an --mb given after --). The normal
+#   shards get --exclude for every scale file. A scale file given twice, also
+#   given to --wide or --split, or a bad spec is refused, as are --files and
+#   --exclude after --. gate.tsv records "scale\tJ\tC\tMEM\tMB\tFILE ..." and each
+#   side's "jobscale\tSIDE\tJ\tID"; gate_collect.sh merges N+W+S shards.
 # - Side names done and logs are refused (folders of the gate).
 # - Every array: --export=NONE, --output DIR/logs/NAME-%a.out. The group file
 #   is kept as DIR/group.txt.
@@ -75,7 +87,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TOOLS="$(cd "$HERE/../../.." && pwd)"
 GATE=""; N=""; CPUS=2; MEM=12G; TIME=01:30:00; TEST=0; DURS=""; CONS=""; BASE=""; WCPUS=4
-NAMES=(); TREES=(); SH=(); PASS=(); WIDE=()
+NAMES=(); TREES=(); SH=(); PASS=(); WIDE=(); SCALES=(); SCF=()
 die() { echo "gate_submit.sh: $*" >&2; exit 2; }
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -98,6 +110,7 @@ while [ $# -gt 0 ]; do
     --base) [ -d "$2" ] || die "--base: no folder $2"
             BASE="$(cd "$2" && pwd)"; shift 2;;
     --wide) [ -n "${2:-}" ] || die "--wide takes a test file"; WIDE+=("$2"); shift 2;;
+    --scale) [ -n "${2:-}" ] || die "--scale takes C:MEM:MB:FILE[,FILE...]"; SCALES+=("$2"); shift 2;;
     --wide-cpus) WCPUS="$2"; shift 2
                  case "$WCPUS" in ''|*[!0-9]*|0) die "--wide-cpus '$WCPUS' must be a positive number";; esac;;
     --) shift; PASS=("$@"); break;;
@@ -123,6 +136,31 @@ if [ ${#WIDE[@]} -gt 0 ]; then
       [ "${PASS[$i]}" = --split ] && [ "${PASS[$((i + 1))]:-}" != "${PASS[$((i + 1))]#${WIDE[$k]}=}" ] \
         && die "--wide ${WIDE[$k]} is also given to --split"
     done
+  done
+fi
+# --scale: specs well formed; every scale file once, not wide, not split
+SC_C=(); SC_M=(); SC_MB=(); SC_F=()
+for sp in ${SCALES[@]+"${SCALES[@]}"}; do
+  [[ "$sp" =~ ^([1-9][0-9]*):([1-9][0-9]*[MG]):([1-9][0-9]*):([^:]+)$ ]] \
+    || die "--scale '$sp' must be C:MEM:MB:FILE[,FILE...] (MEM like 8G, MB a number)"
+  SC_C+=("${BASH_REMATCH[1]}"); SC_M+=("${BASH_REMATCH[2]}"); SC_MB+=("${BASH_REMATCH[3]}")
+  fl="${BASH_REMATCH[4]}"; SC_F+=("${fl//,/ }")
+  case ",$fl," in *,,*) die "--scale '$sp': empty file name";; esac
+  IFS=, read -r -a fs <<< "$fl"
+  for f in "${fs[@]}"; do
+    [ -n "$f" ] || die "--scale '$sp': empty file name"
+    for g in ${SCF[@]+"${SCF[@]}"}; do [ "$g" = "$f" ] && die "--scale file $f given twice"; done
+    for g in ${WIDE[@]+"${WIDE[@]}"}; do [ "$g" = "$f" ] && die "--scale file $f is also given to --wide"; done
+    for i in "${!PASS[@]}"; do
+      [ "${PASS[$i]}" = --split ] && [ "${PASS[$((i + 1))]:-}" != "${PASS[$((i + 1))]#$f=}" ] \
+        && die "--scale file $f is also given to --split"
+    done
+    SCF+=("$f")
+  done
+done
+if [ ${#SCALES[@]} -gt 0 ]; then
+  for o in ${PASS[@]+"${PASS[@]}"}; do
+    case "$o" in --files|--files=*|--exclude|--exclude=*) die "--scale cannot be combined with run_suite.sh option $o";; esac
   done
 fi
 # the wide shard's run_suite.sh options: PASS without --split F=K
@@ -170,7 +208,8 @@ done <<< "$(git -C "$TOOLS" worktree list --porcelain | awk '/^worktree /{n++; i
 
 # the group file: one sbatch line per side (and with --wide a second line per side, right
 # after it), words quoted for walls' shlex split
-EXCL=(); for f in ${WIDE[@]+"${WIDE[@]}"}; do EXCL+=(--exclude "$f"); done
+EXCL=(); for f in ${WIDE[@]+"${WIDE[@]}"} ${SCF[@]+"${SCF[@]}"}; do EXCL+=(--exclude "$f"); done
+WON=0; [ ${#WIDE[@]} -gt 0 ] && WON=1
 group_lines() {  # $1 = folder named in --output, $2 = the tools the jobs run
   for k in "${!NAMES[@]}"; do
     python3 -c 'import shlex,sys; print(" ".join(map(shlex.quote, sys.argv[1:])))' \
@@ -178,13 +217,22 @@ group_lines() {  # $1 = folder named in --output, $2 = the tools the jobs run
       --cpus-per-task="$CPUS" --mem="$MEM" --time="$TIME" ${CONS:+--constraint="$CONS"} --output="$1/logs/${NAMES[$k]}-%a.out" \
       "$2/scripts/gate/slurm/shard_job.sh" "$2" "${TREES[$k]}" "$1" "${NAMES[$k]}" "${SH[$k]}" \
       ${PASS[@]+"${PASS[@]}"} ${EXCL[@]+"${EXCL[@]}"} || return 1
-    [ ${#WIDE[@]} -gt 0 ] || continue
-    w=$((SH[$k] + 1))
-    python3 -c 'import shlex,sys; print(" ".join(map(shlex.quote, sys.argv[1:])))' \
-      --array="$w-$w" --export=NONE -J "gate-${NAMES[$k]}-wide" \
-      --cpus-per-task="$WCPUS" --mem="$MEM" --time="$TIME" ${CONS:+--constraint="$CONS"} --output="$1/logs/${NAMES[$k]}-%a.out" \
-      "$2/scripts/gate/slurm/shard_job.sh" "$2" "${TREES[$k]}" "$1" "${NAMES[$k]}" "${SH[$k]}" --wide \
-      ${WPASS[@]+"${WPASS[@]}"} --files "${WIDE[@]}" || return 1
+    if [ ${#WIDE[@]} -gt 0 ]; then
+      w=$((SH[$k] + 1))
+      python3 -c 'import shlex,sys; print(" ".join(map(shlex.quote, sys.argv[1:])))' \
+        --array="$w-$w" --export=NONE -J "gate-${NAMES[$k]}-wide" \
+        --cpus-per-task="$WCPUS" --mem="$MEM" --time="$TIME" ${CONS:+--constraint="$CONS"} --output="$1/logs/${NAMES[$k]}-%a.out" \
+        "$2/scripts/gate/slurm/shard_job.sh" "$2" "${TREES[$k]}" "$1" "${NAMES[$k]}" "${SH[$k]}" --wide \
+        ${WPASS[@]+"${WPASS[@]}"} --files "${WIDE[@]}" || return 1
+    fi
+    for j in "${!SCALES[@]}"; do
+      w=$((SH[$k] + WON + j + 1))
+      python3 -c 'import shlex,sys; print(" ".join(map(shlex.quote, sys.argv[1:])))' \
+        --array="$w-$w" --export=NONE -J "gate-${NAMES[$k]}-scale$((j + 1))" \
+        --cpus-per-task="${SC_C[$j]}" --mem="${SC_M[$j]}" --time="$TIME" ${CONS:+--constraint="$CONS"} --output="$1/logs/${NAMES[$k]}-%a.out" \
+        "$2/scripts/gate/slurm/shard_job.sh" "$2" "${TREES[$k]}" "$1" "${NAMES[$k]}" "${SH[$k]}" --scale \
+        ${WPASS[@]+"${WPASS[@]}"} --mb "${SC_MB[$j]}" --files ${SC_F[$j]} || return 1
+    done
   done
 }
 
@@ -219,6 +267,7 @@ group_lines "$GATE" "$GATE/tools" > "$GATE/group.txt" || undo "cannot write $GAT
   [ -n "$DURS" ] && printf 'durations\t%s\t%s\n' "$GATE/durations.json" "$DURS"
   [ -n "$CONS" ] && printf 'constraint\t%s\n' "$CONS"
   [ ${#WIDE[@]} -gt 0 ] && printf 'wide\t%s\t%s\n' "$WCPUS" "${WIDE[*]}"
+  for j in "${!SCALES[@]}"; do printf 'scale\t%s\t%s\t%s\t%s\t%s\n' "$((j + 1))" "${SC_C[$j]}" "${SC_M[$j]}" "${SC_MB[$j]}" "${SC_F[$j]}"; done
   printf 'submitted\t%s\n' "$(date -u +%FT%TZ)"
   [ -n "$BASE" ] && printf 'base\t%s\n' "$BASE"
   for k in "${!NAMES[@]}"; do
@@ -243,7 +292,7 @@ if [ $rc -ne 0 ]; then
   exit $rc
 fi
 IDS=($(printf '%s\n' "$out" | sed 's/;.*//' | grep -E '^[0-9]+$'))
-PER=1; [ ${#WIDE[@]} -gt 0 ] && PER=2
+PER=$((1 + WON + ${#SCALES[@]}))
 if [ ${#IDS[@]} -ne $((PER * ${#NAMES[@]})) ]; then
   echo "gate_submit.sh: sbatch exit 0 but ${#IDS[@]} job id(s) for ${#NAMES[@]} side(s) of $PER line(s); its output:" >&2
   printf '%s\n' "$out" >&2
@@ -254,8 +303,12 @@ fi
 for k in "${!NAMES[@]}"; do
   printf 'job\t%s\t%s\n' "${NAMES[$k]}" "${IDS[$((PER * k))]}" >> "$GATE/gate.tsv"
   printf '%s %s\n' "${NAMES[$k]}" "${IDS[$((PER * k))]}"
-  if [ $PER = 2 ]; then
+  if [ $WON = 1 ]; then
     printf 'jobwide\t%s\t%s\n' "${NAMES[$k]}" "${IDS[$((PER * k + 1))]}" >> "$GATE/gate.tsv"
     printf '%s-wide %s\n' "${NAMES[$k]}" "${IDS[$((PER * k + 1))]}"
   fi
+  for j in "${!SCALES[@]}"; do
+    printf 'jobscale\t%s\t%s\t%s\n' "${NAMES[$k]}" "$((j + 1))" "${IDS[$((PER * k + 1 + WON + j))]}" >> "$GATE/gate.tsv"
+    printf '%s-scale%s %s\n' "${NAMES[$k]}" "$((j + 1))" "${IDS[$((PER * k + 1 + WON + j))]}"
+  done
 done

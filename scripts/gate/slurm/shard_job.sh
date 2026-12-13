@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage (as an array job): shard_job.sh TOOLS TREE GATE SIDE N [--wide] [run_suite.sh options ...]
+# usage (as an array job): shard_job.sh TOOLS TREE GATE SIDE N [--wide|--scale] [run_suite.sh options ...]
 #
 # One shard of one side of a cluster gate (cluster plan §4.4, §6 Batch 2),
 # submitted by gate_submit.sh as task I of an array --array=1-N. It runs
@@ -14,6 +14,11 @@
 #   run_suite.sh --tree TREE --out GATE/suite-SIDE-shard<N+1> [options]
 # with no --shard and no --durations: the options carry --files with the files
 # the N normal shards leave out (--exclude). Its done-marker is GATE/done/SIDE-<N+1>.
+#
+# --scale (cluster plan §6 Batch 4): one of the side's scale jobs, a task
+# after N (gate_submit.sh numbers them N+W+j). Like --wide, but it exports
+# PHASIC_SCALE_TESTS=1 (the scale test files skip without it) and requires
+# only that the task lies after N. Its done-marker is GATE/done/SIDE-<task>.
 #
 # Job environment (§4.4): TREE's pixi env bin first on PATH; HOME a fresh
 # folder /tmp/home-JOB.XXXXXX made by mktemp and removed at exit (several tasks
@@ -30,11 +35,15 @@ if [ $# -lt 5 ]; then
   echo "usage: shard_job.sh TOOLS TREE GATE SIDE N [run_suite.sh options ...]" >&2; exit 2
 fi
 TOOLS=$1 TREE=$2 GATE=$3 SIDE=$4 N=$5; shift 5
-WIDE=0; [ "${1:-}" = --wide ] && { WIDE=1; shift; }
+WIDE=0; SCALE=0
+case "${1:-}" in --wide) WIDE=1; shift;; --scale) SCALE=1; shift;; esac
 I=${SLURM_ARRAY_TASK_ID:-}
 case "$I" in ''|*[!0-9]*) echo "shard_job.sh: not an array task (SLURM_ARRAY_TASK_ID='$I')" >&2; exit 2;; esac
 JOB="${SLURM_ARRAY_JOB_ID:-?}_$I"
-if [ $WIDE = 1 ]; then
+if [ $SCALE = 1 ]; then
+  [ "$I" -gt "$N" ] || { echo "shard_job.sh: a scale job must be a task after $N, not $I" >&2; exit 2; }
+  export PHASIC_SCALE_TESTS=1
+elif [ $WIDE = 1 ]; then
   [ "$I" -eq $((N + 1)) ] || { echo "shard_job.sh: the wide shard must be task $((N + 1)), not $I" >&2; exit 2; }
 else
   [ "$I" -ge 1 ] && [ "$I" -le "$N" ] || { echo "shard_job.sh: task $I outside 1..$N" >&2; exit 2; }
@@ -53,11 +62,11 @@ for v in $(env | sed -n 's/^\(SLURM_[A-Za-z0-9_]*\)=.*/\1/p'); do
 done
 
 OUT="$GATE/suite-$SIDE-shard$I"
-echo "== shard_job $SIDE $I/$N$( [ $WIDE = 1 ] && echo ' (wide)') job $JOB on $(hostname) cpus ${SLURM_CPUS_PER_TASK:-?} start $(date -u +%FT%TZ)"
+echo "== shard_job $SIDE $I/$N$( [ $WIDE = 1 ] && echo ' (wide)')$( [ $SCALE = 1 ] && echo ' (scale)') job $JOB on $(hostname) cpus ${SLURM_CPUS_PER_TASK:-?} start $(date -u +%FT%TZ)"
 # TOOLS is the gate's copy of scripts/gate (gate_submit.sh), not a checkout: its commit is in TOOLS/COMMIT
 TC="$(cat "$TOOLS/COMMIT" 2>/dev/null || git -C "$TOOLS" rev-parse HEAD 2>/dev/null)"
 echo "== tree $TREE ($(git -C "$TREE" rev-parse --short HEAD 2>/dev/null)) tools $TOOLS (${TC:0:8})"
-if [ $WIDE = 1 ]; then
+if [ $WIDE = 1 ] || [ $SCALE = 1 ]; then
   bash "$TOOLS/scripts/gate/run_suite.sh" --tree "$TREE" --out "$OUT" "$@"
 else
   bash "$TOOLS/scripts/gate/run_suite.sh" --tree "$TREE" --shard "$I/$N" \
