@@ -1205,3 +1205,16 @@ master on his word), feat/cluster-gate-runner 2f6f3281, plan/cluster-gate
 
 For setup A after the merge: a new stored base with the scale specs is
 needed (gate_match compares them), on the merged master.
+
+## Stored base on master 1c857868 (2026-12-14)
+
+After the merge of feat/scale-tier (master `1c857868`, --no-ff, tree equal to
+the gated 737a3815): `.gate_a2_base_1c857868/base`, jobs 12778076-12778079,
+tools 2f6f3281, 12 shards x 2 CPUs / 14G / 40 min, gen5, the wide shard
+(4 CPUs) and the two --scale jobs of the Batch 4 gate, run_suite options
+`--mb 12000 --file-timeout 2400 --split
+tests/pytest/inference/test_model_selection.py=5`. Shards 9:57-10:25, wide
+1:33, scale 11:04 and 8:22. 221 files: 3502 passed + 1 xpassed, 1 failed
+(OI-157), 125 skipped, 80 xfailed, the same as both sides of the Batch 4
+gates. Setup A gates on master 1c857868 compare with this base (--shards 12
+and the same options, tools at 2f6f3281 or with equal content).
