@@ -587,10 +587,10 @@ Answers, 2026-12-07:
   glibc, compilers): checked in Batch 0.
 
 Still open:
-- **D-8, the memory rule on the cluster.** The laptop rule is "one heavy
-  job at a time". On the cluster it would become "every heavy run is its
-  own job with an explicit memory limit, and the number of live jobs is
-  bounded by the walls limits". Decided after Batch 2 passes.
+- **D-8, the memory rule on the cluster. DECIDED 2026-12-14 (user: yes):**
+  the laptop rule "one heavy job at a time" becomes, on the cluster, "every
+  heavy run is its own job with an explicit memory limit, and the number of
+  live jobs is bounded by the walls limits".
 - **D-9, scratch.** Only needed if Batch 0 finds the compute nodes' `/tmp`
   too small or not on the NVMe. Then: (a) mount `/scratch` read-write for
   the clone, with each job making and removing its own folder inside its
