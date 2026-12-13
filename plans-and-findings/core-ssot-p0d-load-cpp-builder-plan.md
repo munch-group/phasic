@@ -1,7 +1,9 @@
 # Refactor phase 0d: `load_cpp_builder` disabled (D19)
 
-**Status: v1, 2026-12-14. Draft for review; not signed off. No library code
-changed.**
+**Status: v2, 2026-12-14. v1 (`9c2223d1`) had one adversarial review (Opus,
+read-only): CHANGES REQUIRED, 0 blockers, 4 majors, 6 minors; all folded in
+(§10). Awaiting the user's sign-off, including the new decision D-3 (a
+master-plan amendment). No library code changed.**
 
 This is a sub-plan of [core-engine-ssot-plan.md](core-engine-ssot-plan.md)
 v2.17, §5 row 0d:
@@ -12,9 +14,9 @@ v2.17, §5 row 0d:
 > phase 12. Size S.
 
 User decision D19 (2026-11-26, master plan §2) moved all work on this route to
-phase 12 and disabled it from 0d. Tracker row: OI-089. It is also the first
-refactor phase gated on the SLURM cluster (cluster plan Batch 6 item 2,
-[cluster-dev-environment-plan.md](cluster-dev-environment-plan.md)).
+phase 12 and disabled it from 0d. Tracker rows: OI-089 and OI-116. It is also
+the first refactor phase gated on the SLURM cluster (cluster plan Batch 6
+item 2, [cluster-dev-environment-plan.md](cluster-dev-environment-plan.md)).
 
 ## 0. Copy-paste prompt for the implementing session
 
@@ -33,11 +35,14 @@ refactor phase gated on the SLURM cluster (cluster plan Batch 6 item 2,
 - master `1c857868` (feat/scale-tier merged). Phases Plan A, 0a, 0b, 0c
   merged. Stored cluster base for setup A:
   `/home/kmt/phasic/.gate_a2_base_1c857868/base` (12 shards, the wide shard,
-  two scale jobs; tools `2f6f3281` on `feat/cluster-gate-runner`, which is
-  not yet merged into master).
+  two scale jobs; tools `2f6f3281` on `feat/cluster-gate-runner`).
 - Not yet on master: `feat/cluster-gate-runner` (`c9d0f0e7`) and
   `plan/cluster-gate` (`134a6b52`). The gate tools run from the gate-runner
-  worktree either way.
+  worktree either way. Its head `c9d0f0e7` differs from the base's tools
+  `2f6f3281` only in `scripts/README.md`; `gate_match.py` compares the tools'
+  content, so the base should still match (inference; `gate_submit.sh`
+  refuses before submitting if it does not, and the remedy is then a setup-B
+  gate).
 
 ## 2. Facts this plan rests on (read from source at `1c857868`)
 
@@ -46,43 +51,72 @@ refactor phase gated on the SLURM cluster (cluster plan Batch 6 item 2,
      module-level Python function. It resolves the path, raises
      `FileNotFoundError` when missing, and calls the pybind function.
    - `phasic.phasic_pybind.load_cpp_builder` (`src/cpp/phasic_pybind.cpp:5136`,
-     lambda body to `:5272`, docstring to about `:5296`), importable on its
-     own. It reads the file, writes `/tmp/ptd_wrapper_<hash>.cpp`, compiles
-     `/tmp/ptd_builder_<hash>.so` when that file does not exist, `dlopen`s it
-     and returns a builder closure. The hash is `std::hash` of the user's
-     source text only.
+     lambda body to `:5272`, docstring `:5277-5296`), importable on its own.
+     It reads the file, writes `/tmp/ptd_wrapper_<hash>.cpp` (deleted after
+     the compile, `:5203`/`:5208`), compiles `/tmp/ptd_builder_<hash>.so`
+     when that file does not exist, `dlopen`s it and returns a builder
+     closure. The hash is `std::hash` of the user's source text only.
+   - `__init__.py:333` does `from .phasic_pybind import *`, so the pybind
+     function first lands in `phasic.*`, and the Python def at `:13457`
+     replaces it. No other route: no `.pyi` stub, no `__all__`, no lazy
+     `__getattr__` entry, no `docs/cpp_api` page, no test (review, grep
+     over py/cpp/h/qmd/md/txt/toml/yml/ipynb).
+   - Nothing runs at import: `m.def` only registers the lambda.
 2. Why it must not run (OI-089, master plan D19): the library path is
    predictable and shared, so an existing `/tmp/ptd_builder_<hash>.so`,
    planted by another user or left by an older phasic, is loaded without
    compiling. Its structs then cross between two compiled copies of phasic
-   (memory corruption on any layout change). On a fresh compile it does not
-   build at all (review 12, `experiments/core_ssot/review12/p_today_compile.log`:
-   `phasic_log.h` not found, then missing symbols). Disabling only the
+   (`:5262` copies through the pointer; memory corruption on any layout
+   change). On a fresh compile it does not build at all (review 12,
+   `experiments/core_ssot/review12/p_today_compile.log`). Disabling only the
    Python function would leave the pybind function reachable, so both are
    disabled.
-3. Users of the route: no test (`grep -rn load_cpp_builder tests` is
-   empty), no docs notebook (`docs/**/*.ipynb` empty), no example
-   (`examples/user_models/` does not exist). It is mentioned in two
-   docstrings of `Graph.pmf_from_cpp` (`__init__.py:4735`, `:4797`) and in the
-   generated `docs/api/Graph.qmd` (`:2032`, `:2084`).
-4. Precedent in this repository for disabling an API:
-   `Graph.pmf_from_graph_parameterized` raises `NotImplementedError` at the
-   top and keeps the old implementation below the raise, unreachable, for
-   revival (CLAUDE.md, "Disabled paths").
+3. Users of the route: no test, no notebook under `docs/pages/`
+   (`docs/**/*.ipynb`: none), no example (`examples/user_models/` does not
+   exist). Mentioned in `Graph.pmf_from_cpp`'s docstring (`__init__.py:4735`,
+   "use load_cpp_builder() instead", and `:4797`) and in the generated
+   `docs/api/Graph.qmd` (`:2032`, `:2084`).
+4. Precedent for disabling an API: `Graph.pmf_from_graph_parameterized`
+   raises `NotImplementedError` at the top and keeps the old implementation
+   below the raise, unreachable, for revival (CLAUDE.md, "Disabled paths").
+5. pybind11 is 3.0.3 in the environment, floor `>=2.10` (`pyproject.toml:6`);
+   it has no built-in `NotImplementedError` wrapper. `PyErr_SetString(...)`
+   plus `throw py::error_already_set()` works on every version from 2.10
+   (`py::set_error` needs 2.12). CMake sets no `-Werror` or `-Wall`
+   (`CMakeLists.txt:10-15`), so the unreachable old body compiles without
+   error (inference for Clang on macOS; CI confirms).
+6. The master plan still carries pre-D19 text that contradicts 0d (D-3):
+   row 3 (`:702`) gates phase 3 on "`pmf_from_cpp` and `load_cpp_builder`
+   still compiling and loading on macOS and Linux"; R7 (`:133-138`, `:149`,
+   `:237`, `:267-268`, `:281`) says the `load_cpp_builder` fixes land in 0d;
+   `:595` and `:618` say 0d changes `load_cpp_builder`'s return type; row 12
+   (`:713`) says a pybind getter for the epoch fields "may be added in 0d".
+   The D19 note (`:1142`) says these were updated. `:1008` ("phase 3 keeps
+   the 0d binding's exceptions") already matches 0d.
 
 ## 3. Goal and definition of done
 
-1. Calling either entry point, with any argument (an existing model file, a
-   missing path, a non-string), raises `NotImplementedError` with the message
-   in §4.1, before anything is read, written, compiled or loaded.
-2. The docstrings of both, and the two mentions in `pmf_from_cpp`'s
-   docstring, say the route is disabled until phase 12 and point to
-   `Graph.pmf_from_cpp`.
+1. Calling `phasic.load_cpp_builder` with any argument, or
+   `phasic.phasic_pybind.load_cpp_builder` with any string, raises
+   `NotImplementedError` with the message in §4.1 before anything is read,
+   written, compiled or loaded. (A non-string to the pybind function is
+   refused by pybind's own `TypeError` before the lambda runs; nothing is
+   read then either. Tested.)
+2. Both docstrings, and `pmf_from_cpp`'s two mentions, say the route is
+   disabled until refactor phase 12 and point to `Graph.pmf_from_cpp`; the
+   sentence "use load_cpp_builder() instead" is gone.
 3. A test file pins 1 and 2 (§4.3).
 4. The cluster gate passes against the stored base with only the new test
    file as a change (§7).
-5. Records: OI-089 updated, the master plan's row 0d marked done, CLAUDE.md's
-   "Disabled paths" section gains an entry.
+5. Records:
+   - OPEN-ITEMS: both OI-089 rows (Tier-3 priority row `:113` and the detail
+     row `:118`) and both OI-116 rows (`:114`, `:117`) say the route is
+     disabled since 0d and the fix belongs to phase 12; OI-090 lists the
+     stale `docs/api/Graph.qmd` lines (`:2032`, `:2084`) for the next
+     regeneration.
+   - The master plan: row 0d marked done; the amendment of D-3 if signed
+     off.
+   - CLAUDE.md "Disabled paths": an entry for `load_cpp_builder`.
 
 ## 4. The change
 
@@ -98,43 +132,71 @@ evaluates the model inside its own library.
 
 ### 4.2 Code
 
-- Python (`__init__.py`): `raise NotImplementedError(_LOAD_CPP_BUILDER_DISABLED)`
-  as the first statement of `load_cpp_builder`, the original body kept
-  below it (unreachable), as in the `pmf_from_graph_parameterized` precedent.
-  The string is a module constant so the test reads one source.
-- pybind (`phasic_pybind.cpp`): the lambda's first statement sets
-  `PyErr_SetString(PyExc_NotImplementedError, msg)` and throws
-  `py::error_already_set()`; the original body stays below it (decision
-  D-1). The same message text, as a C string constant. A pybind
-  `NotImplementedError` cannot be raised with a plain C++ exception type, so
-  this is the documented pybind11 way.
-- The signature (`cpp_file: str | pathlib.Path` / `py::arg("cpp_file")`) is
-  unchanged, so a call with a wrong type still reaches the raise in Python;
-  the pybind function is called with any string only (pybind refuses other
-  types with its own `TypeError` before the lambda runs: a stated exception
-  to item 1 of §3 for the pybind entry point, tested as such).
+- Python (`__init__.py`): a module constant `_LOAD_CPP_BUILDER_DISABLED` with
+  the message, and `raise NotImplementedError(_LOAD_CPP_BUILDER_DISABLED)` as
+  the first statement of `load_cpp_builder`, the original body kept below it
+  (unreachable), as in fact 4. Docstring: a first paragraph saying it is
+  disabled, why, and what to use; the old text kept below under "Former
+  behaviour (phase 12)".
+- pybind (`phasic_pybind.cpp`): the lambda's first statements are
+  `PyErr_SetString(PyExc_NotImplementedError, kLoadCppBuilderDisabled);
+  throw py::error_already_set();`, with a one-line comment pointing to the
+  master plan's row 12 and OI-089/OI-116; the original body stays below it
+  (D-1). Docstring rewritten as for Python.
+- `pmf_from_cpp`'s docstring: `:4735` and `:4797` reworded (no code change).
+- Signatures unchanged.
+- The test compares the Python and the C string, so the two copies of the
+  message cannot drift.
 
 ### 4.3 Test (`tests/pytest/test_load_cpp_builder_disabled.py`)
 
-- Both entry points raise `NotImplementedError` whose message equals the
-  constant, for an existing C++ file (written to `tmp_path`, implementing
-  `build_model`) and for a missing path.
-- The raise comes first: for a missing path the error is
-  `NotImplementedError`, not the old `FileNotFoundError` (Python) or
-  `RuntimeError("Cannot open file")` (pybind).
-- Nothing is written: the set of `ptd_builder_*` and `ptd_wrapper_*` files in
-  `/tmp` is the same before and after the calls.
-- The four docstrings contain "disabled" and "pmf_from_cpp".
+Each case below fails on today's code (old outcome in brackets):
+
+1. Python, missing path: `NotImplementedError`, message equal to the constant
+   [`FileNotFoundError`].
+2. Python, an existing C++ file implementing `build_model` (in `tmp_path`):
+   same [a compile attempt and `RuntimeError`].
+3. Python, a non-string (`42`): same [`TypeError` from `pathlib`].
+4. pybind, missing path: same [`RuntimeError("Cannot open file")`].
+5. pybind, an existing but unreadable path (a directory in `tmp_path`):
+   same [`RuntimeError("Cannot open file")`, or a read of the directory];
+   this pins "nothing is read".
+6. pybind, an existing model file: same [a compile attempt].
+7. pybind, a non-string: `TypeError` from pybind's argument conversion (the
+   stated exception in §3 item 1; does not change with the fix, pinned so a
+   future binding change is noticed).
+8. The two message copies are equal (Python constant vs. the pybind error's
+   text).
+9. Docstrings (skipped when `sys.flags.optimize >= 2`): both entry points'
+   docstrings contain "disabled until refactor phase 12" and
+   "Graph.pmf_from_cpp"; `Graph.pmf_from_cpp.__doc__` does not contain "use
+   load_cpp_builder() instead" and does contain "disabled".
+
+No check of `/tmp` contents: the old code deletes its wrapper and, failing
+to compile, writes no library, so such a check could not fail; on a shared
+`/tmp` it could fail for unrelated files (review major 1).
 
 ## 5. Decisions for the user
 
 - **D-1: keep the old pybind body below the raise, or delete it.**
   (a) keep it (recommended): matches the Python precedent, phase 12 starts
-  from it, and the master plan's phase-12 specification cites its lines;
-  (b) delete it: smaller binary, no dead code; phase 12 reads it from git.
+  from it, and the master plan's row 12 cites its lines; (b) delete it.
 - **D-2: the generated `docs/api/Graph.qmd`.** (a) leave it to the next API
-  regeneration (OI-090, phase 16), recommended: regenerating now rewrites
-  unrelated pages; (b) regenerate now with `pixi run api`.
+  regeneration and list its two stale lines under OI-090 (recommended);
+  (b) regenerate now with `pixi run api` (rewrites unrelated pages).
+- **D-3 (new, review major 3): amend the master plan's pre-D19 text** (fact
+  6). (a) in Batch 2, amend: row 3's gate keeps `pmf_from_cpp` compiling and
+  loading and asserts that `load_cpp_builder` still raises (matching `:1008`);
+  R7's and `:595`/`:618`'s 0d mentions of the compile fix, OI-116, the bytes
+  hand-off and the return type point to phase 12; row 12's "a pybind getter
+  may be added in 0d" becomes "in phase 12"; the phase-1 refusal matrix
+  records `load_cpp_builder` as "raises `NotImplementedError`" (recommended:
+  wording only, no scope moves, every change already follows from D19);
+  (b) leave the master plan and open an OPEN-ITEMS row for the next master
+  plan revision.
+
+0d adds no pybind getter for epoch fields (row 12's "may be added in 0d");
+under D19 it belongs to phase 12.
 
 ## 6. Pushing and GitHub actions
 
@@ -144,8 +206,6 @@ branch, before the merge.
 
 ## 7. Batches
 
-One review of this plan (Opus, adversarial, read-only), then:
-
 ### Batch 1: implementation (`refactor/p0d-load-cpp-builder`)
 
 1. Worktree `.claude/worktrees/p0d` from master; its own environment as a
@@ -153,18 +213,33 @@ One review of this plan (Opus, adversarial, read-only), then:
    `pyproject.toml` and `pixi.lock`: restore both with `git checkout` after
    the build, so the lock hash equals the stored base's).
 2. The change of §4.2 and the test of §4.3; rebuild as a job.
-3. The test file alone as a job (2 CPUs, 4G).
-4. Cluster gate, setup A: `--side cand=.claude/worktrees/p0d --base
-   /home/kmt/phasic/.gate_a2_base_1c857868/base --shards 12`, the standard
-   options (`scripts/README.md`), collected with `-- --new-file
-   tests/pytest/test_load_cpp_builder_disabled.py`. Pass: no test changes
-   outcome; the new file passes; resources report reviewed.
-5. Notebook scan (`scripts/nbscan.py` with a `load_cpp_builder` pattern):
-   expected empty (fact 3).
+3. The new test file alone, as a job (2 CPUs, 4G), and once on the old build
+   (the base worktree) to see every case of §4.3 fail there except 7.
+4. Cluster gate, setup A, as in `scripts/README.md` (gate-runner worktree):
+
+   ```bash
+   T=/home/kmt/phasic/.claude/worktrees/gate-runner/scripts/gate/slurm
+   COMMON=(--cpus 2 --mem 14G --time 00:40:00 --constraint gen5
+     --durations $T/durations_cluster.json
+     --wide tests/pytest/test_daisy_chain_c_path.py --wide tests/pytest/test_exposure_daisy_chain.py
+     --scale 2:8G:6000:tests/pytest/test_scale_joint_prob.py,tests/pytest/test_scale_coalescent.py
+     --scale 2:40G:38000:tests/pytest/test_scale_limits.py,tests/pytest/test_scale_two_locus.py,tests/pytest/test_scale_two_island.py)
+   RS=(-- --mb 12000 --file-timeout 2400 --split tests/pytest/inference/test_model_selection.py=5)
+   bash $T/gate_submit.sh --gate /home/kmt/phasic/.gate_p0d_b1 \
+     --side cand=/home/kmt/phasic/.claude/worktrees/p0d \
+     --base /home/kmt/phasic/.gate_a2_base_1c857868/base --shards 12 "${COMMON[@]}" "${RS[@]}"
+   bash $T/gate_collect.sh /home/kmt/phasic/.gate_p0d_b1 -- --new-file tests/pytest/test_load_cpp_builder_disabled.py
+   ```
+
+   Pass: no existing test changes outcome; the new file passes; the
+   resources report reviewed (no change expected).
+5. Notebook scan: `scripts/nbscan.py --src /home/kmt/phasic` with
+   `scripts/nbscan_patterns/core_ssot.py` (its P12 entry covers
+   `load_cpp_builder`); expected: no notebook calls it (fact 3).
 
 ### Batch 2: records, implementation review, CI, merge
 
-1. Records (§3 item 5); the findings in this file's §9.
+1. Records (§3 item 5, and D-3 if signed off); findings in §9.
 2. One implementation review (Opus, adversarial, read-only).
 3. Kasper pushes; `suite` CI on Linux and macOS.
 4. Merge into master on Kasper's word (`--no-ff`); a new stored base for the
@@ -172,13 +247,11 @@ One review of this plan (Opus, adversarial, read-only), then:
 
 ## 8. Risks
 
-- The pybind module does not rebuild (stale install): the test catches it,
-  since the pybind entry point would still read the file and raise
-  `RuntimeError` for a missing path.
+- The pybind module does not rebuild (stale install): cases 4-6 catch it.
 - A downstream user relies on `load_cpp_builder`: none known in the
-  repository. The route did not compile when review 12 measured it (fact 2),
-  so a working user is unlikely, though one with an old library already in
-  `/tmp` could have one; the message tells them what to use instead.
+  repository. The route did not compile when review 12 measured it, so a
+  working user is unlikely, though one with an old library already in `/tmp`
+  could have one; the message tells them what to use instead.
 
 ## 9. Findings
 
@@ -186,4 +259,23 @@ One review of this plan (Opus, adversarial, read-only), then:
 
 ## 10. Review dispositions
 
-(filled in after the review)
+### Round 1 (Opus, adversarial, read-only, v1 at `9c2223d1`): CHANGES REQUIRED
+
+0 blockers, 4 majors, 6 minors. Confirmed: every §2 line number, no other
+route, nothing at import, the raise mechanism.
+
+- M1 the `/tmp` check could not fail and could be flaky: dropped; case 5
+  (unreadable path) added (§4.3).
+- M2 docstring checks partly passing today ("pmf_from_cpp" already present):
+  distinctive substrings, the removed sentence, `-OO` skip (§4.3 case 9; §3
+  item 2).
+- M3 master plan contradicts 0d in pre-D19 text: fact 6, new decision D-3.
+- M4 two rows each for OI-089 and OI-116: both updated (§3 item 5).
+- m5 gate command incomplete: literal command (§7 Batch 1 item 4); tools
+  match noted (§1).
+- m6 promised non-string tests missing: cases 3 and 7.
+- m7 raise mechanism correct: fact 5; comment at the raise (§4.2).
+- m8 epoch getter "may be added in 0d": not done in 0d (§5), wording under
+  D-3.
+- m9 notebook scan: `docs/pages`, `--src`, the existing P12 pattern (§7).
+- m10 message accurate: kept.
