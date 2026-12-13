@@ -914,6 +914,144 @@ def t_base_unusable(c):
     check(r.returncode == 2 and "no tools copy" in r.stderr and not os.path.exists(g), r.stderr)
 
 
+# --- --wide: an extra shard with more CPUs for files that need them ---------------------
+
+WA, WB = "tests/pytest/test_w1.py", "tests/pytest/test_w2.py"
+
+
+def t_submit_wide(c):
+    r, gate = submit(c, "--wide", WA, "--wide", WB, "--", "--mb", "100", "--split", "tests/pytest/test_s.py=2")
+    check(r.returncode == 0, f"submit with --wide failed: {r.stderr}")
+    check(r.stdout.split("\n")[:4] == ["base 1001", "base-wide 1002", "cand 1003", "cand-wide 1004"], f"stdout {r.stdout!r}")
+    lines = group_lines(c, 1)
+    check(len(lines) == 4, f"two lines per side: {lines}")
+    sj = c.snap_script(gate, "shard_job.sh")
+    for k, (side, tree) in enumerate((("base", "treeA"), ("cand", "treeB"))):
+        a, w = lines[2 * k], lines[2 * k + 1]
+        i = a.index(sj)
+        check(a[i + 1:] == [c.snap(gate), c.trees[tree], gate, side, "3", "--mb", "100", "--split", "tests/pytest/test_s.py=2",
+                            "--exclude", WA, "--exclude", WB], f"normal line args {a[i + 1:]}")
+        check("--array=1-3" in a and "--cpus-per-task=2" in a, f"normal line {a}")
+        for opt in ("--array=4-4", "--cpus-per-task=4", "--mem=12G", "--time=01:30:00", "--export=NONE",
+                    f"--output={gate}/logs/{side}-%a.out", f"gate-{side}-wide"):
+            check(opt in w, f"wide line lacks {opt}: {w}")
+        i = w.index(sj)
+        check(w[i + 1:] == [c.snap(gate), c.trees[tree], gate, side, "3", "--wide", "--mb", "100", "--files", WA, WB],
+              f"wide line args (no --split) {w[i + 1:]}")
+    t = open(os.path.join(gate, "gate.tsv")).read()
+    check(f"wide\t4\t{WA} {WB}\n" in t and "jobwide\tbase\t1002\n" in t and "job\tcand\t1003\n" in t
+          and "jobwide\tcand\t1004\n" in t, f"gate.tsv {t}")
+    r, gate = submit(c, "--wide", WA, "--wide-cpus", "8", "--constraint", "gen5", gate=os.path.join(c.root, "gw2"))
+    w = group_lines(c, 2)[1]
+    check(r.returncode == 0 and "--cpus-per-task=8" in w and "--constraint=gen5" in w, f"--wide-cpus / constraint: {w}")
+    # without --wide: one line per side, no --exclude
+    r, gate = submit(c, gate=os.path.join(c.root, "gw3"))
+    check(len(group_lines(c, 3)) == 2 and all("--exclude" not in l for l in group_lines(c, 3)), "no wide line by default")
+    before = n_sbatch(c)
+    for args, why in ((["--wide", WA, "--", "--files", WA], "--files"),
+                      (["--wide", WA, "--", "--split", f"{WA}=2"], "also given to --split"),
+                      (["--wide", WA, "--wide", WA], "given twice"),
+                      (["--wide", WA, "--wide-cpus", "0"], "positive number"),
+                      (["--wide", WA, "--", "--exclude", WB], "--exclude")):
+        r, g = submit(c, *args, gate=os.path.join(c.root, "gwx"))
+        check(r.returncode == 2 and why in r.stderr and not os.path.exists(g), f"--wide refusal ({why}): {r.stderr}")
+    check(n_sbatch(c) == before, "a refused --wide submitted")
+
+
+def t_shard_wide(c):
+    gate = os.path.join(c.root, "gate")
+    env = dict(SLURM_ARRAY_JOB_ID=90, SLURM_CPUS_PER_TASK=4, HOME=os.path.join(c.root, "home"), SLURM_ARRAY_TASK_ID=4)
+    r = c.run(["bash", c.script("shard_job.sh"), c.tools, c.trees["treeA"], gate, "base", "3", "--wide",
+               "--mb", "100", "--files", WA, WB], **env)
+    check(r.returncode == 0 and "4/3 (wide)" in r.stdout, f"wide shard: {r.stdout} {r.stderr}")
+    argv = c.argv("run_suite.suite-base-shard4.argv")
+    check(argv == ["--tree", c.trees["treeA"], "--out", os.path.join(gate, "suite-base-shard4"), "--mb", "100",
+                   "--files", WA, WB], f"wide run_suite argv (no --shard, no --durations) {argv}")
+    check(open(os.path.join(gate, "done", "base-4")).read().startswith("rc=0 job=90_4 "), "wide marker")
+    env["SLURM_ARRAY_TASK_ID"] = 3
+    r = c.run(["bash", c.script("shard_job.sh"), c.tools, c.trees["treeA"], gate, "base", "3", "--wide"], **env)
+    check(r.returncode == 2 and "must be task 4" in r.stderr, f"wide as task 3: {r.stderr}")
+    env["SLURM_ARRAY_TASK_ID"] = 4
+    r = c.run(["bash", c.script("shard_job.sh"), c.tools, c.trees["treeA"], gate, "base", "3"], **env)
+    check(r.returncode == 2 and "outside 1..3" in r.stderr, f"task 4 without --wide: {r.stderr}")
+
+
+WSUITE = dict(SUITE, **{WA: {"t1": "passed"}, WB: {"t1": "passed", "t2": "passed"}})
+
+
+def wide_gate(c, cand=None, skip=()):
+    r, gate = submit(c, "--wide", WA, "--wide", WB, shards="3")
+    check(r.returncode == 0, r.stderr)
+    os.makedirs(os.path.join(gate, "done"))
+    for side, outs in (("base", WSUITE), ("cand", cand or WSUITE)):
+        normal = {f: t for f, t in outs.items() if f not in (WA, WB)}
+        for i in range(1, 4):
+            if (side, i) in skip:
+                continue
+            files = {f: t for k, (f, t) in enumerate(sorted(normal.items())) if k % 3 == i - 1}
+            make_shard(os.path.join(gate, f"suite-{side}-shard{i}"), files)
+            Ctx.write(os.path.join(gate, "done", f"{side}-{i}"), "rc=0 job=x host=y end=z\n")
+        if (side, 4) not in skip:
+            make_shard(os.path.join(gate, f"suite-{side}-shard4"), {f: outs[f] for f in (WA, WB)})
+            Ctx.write(os.path.join(gate, "done", f"{side}-4"), "rc=0 job=x host=y end=z\n")
+    return gate
+
+
+def t_collect_wide(c):
+    gate = wide_gate(c)
+    r = collect(c, gate)
+    check(r.returncode == 0 and "GATE PASS" in r.stdout, f"{r.returncode} {r.stdout} {r.stderr}")
+    check(len(open(os.path.join(gate, "base", "status.tsv")).read().splitlines()) == 5, "merge holds the wide files")
+    check("wide 1002" in r.stdout, f"resources line names the wide job: {r.stdout}")
+    # a regression in a wide file fails the gate
+    shutil.rmtree(gate)
+    for f in ("sbatch.n", "ids"):
+        os.remove(os.path.join(c.fake, f))
+    cand = json.loads(json.dumps(WSUITE)); cand[WB]["t2"] = "failed"
+    gate = wide_gate(c, cand=cand)
+    r = collect(c, gate)
+    check(r.returncode == 1 and "GATE FAIL" in r.stdout and "test_w2" in r.stdout, f"{r.returncode} {r.stdout}")
+    # a missing wide shard is reported with the wide job's task id; a live wide job blocks
+    shutil.rmtree(gate)
+    for f in ("sbatch.n", "ids"):
+        os.remove(os.path.join(c.fake, f))
+    gate = wide_gate(c, skip={("cand", 4)})
+    r = collect(c, gate)
+    check(r.returncode == 1 and "MISSING: side cand shard 4 (task 1004_4)" in r.stdout, f"{r.stdout}")
+    c.write(os.path.join(c.fake, "squeue.out"), "1004\n")
+    r = collect(c, gate)
+    check(r.returncode == 3 and "cand-wide:1004" in r.stderr, f"live wide job: {r.returncode} {r.stderr}")
+
+
+def t_base_wide_mismatch(c):
+    base = stored_base(c, "--constraint", "gen5")
+    r, g = submit(c, "--constraint", "gen5", "--wide", WA, "--base", base, gate=os.path.join(c.root, "bw"),
+                  sides=("cand=treeB",))
+    check(r.returncode == 2 and "DIFF  wide" in r.stdout and not os.path.exists(g), f"{r.stdout} {r.stderr}")
+    r, g = submit(c, "--constraint", "gen5", "--base", base, gate=os.path.join(c.root, "bw2"), sides=("cand=treeB",))
+    check(r.returncode == 0 and "same  wide" in r.stdout, f"{r.stdout} {r.stderr}")
+
+
+def t_compare_resource_skips(c):
+    # compare.py lists tests skipped on both sides with a resource message (informational)
+    def run_dir(name, msgs):
+        d = os.path.join(c.root, name); os.makedirs(d)
+        cases = "".join(f"<testcase classname='tests.pytest.test_r' name='{n}' time='0.1'><skipped message='{m}'/></testcase>"
+                        for n, m in msgs.items())
+        Ctx.write(os.path.join(d, "tests_pytest_test_r.py.xml"), f"<testsuites><testsuite>{cases}</testsuite></testsuites>")
+        Ctx.write(os.path.join(d, "status.tsv"), "tests/pytest/test_r.py\t0\tok\n")
+        Ctx.write(os.path.join(d, "DONE"), "DONE\n")
+        return d
+    msgs = {"t_omp": "Need &gt;=4 OMP threads; got 2", "t_dev": "pmap needs &gt;=2 devices; got 1",
+            "t_other": "requires network", "t_thread_word": "threadsafe mode off"}
+    b, cc = run_dir("rb", msgs), run_dir("rc", msgs)
+    r = c.run([sys.executable, os.path.join(c.tools, "scripts", "gate", "compare.py"), b, cc])
+    check(r.returncode == 0 and "lack of resources (2)" in r.stdout and "t_omp" in r.stdout and "t_dev" in r.stdout
+          and "t_other" not in r.stdout and "t_thread_word" not in r.stdout, r.stdout)
+    r = c.run([sys.executable, os.path.join(c.tools, "scripts", "gate", "compare.py"), b, run_dir("rd", {})])
+    check("lack of resources" not in r.stdout, f"only tests skipped on BOTH sides: {r.stdout}")
+
+
 CASES = [v for k, v in sorted(globals().items()) if k.startswith("t_")]
 
 

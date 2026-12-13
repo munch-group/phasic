@@ -9,8 +9,9 @@
 #    state (sacct) and the job's walls-job-log, and exits 1 after the list;
 # 3. prints each task's state, elapsed time and peak memory (sacct);
 # 4. merges each side into GATE/SIDE (merge_shards.py --prefix suite-SIDE-
-#    --shards N, N the side's own shard count; a merge folder from an earlier
-#    collect is replaced);
+#    --shards N, N the side's own shard count, plus 1 for a gate with --wide,
+#    whose extra shard N+1 is its own job "jobwide"; a merge folder from an
+#    earlier collect is replaced);
 # 5. with two or more sides, runs compare.py GATE/<first side> GATE/<side>
 #    [compare.py options] for every other side, and exits 0 only if each
 #    comparison does (otherwise with the first non-zero code). Without
@@ -42,26 +43,39 @@ declare -A ID NS
 # a side's own shard count is column 5 of its side line (gates from before it: the shards line)
 # (awk -F'\t', not read: read with IFS=tab merges the empty commit field of a tree outside git)
 while read -r n ns; do NS[$n]=${ns:-$N}; done < <(awk -F'\t' '$1=="side"{print $2, $5}' "$T")
-while IFS=$'\t' read -r k n id; do [ "$k" = job ] && ID[$n]=$id; done < "$T"
+declare -A IDW TOT
+while IFS=$'\t' read -r k n id; do [ "$k" = job ] && ID[$n]=$id; [ "$k" = jobwide ] && IDW[$n]=$id; done < "$T"
 for s in "${SIDES[@]}"; do [ -n "${ID[$s]:-}" ] || { echo "gate_collect.sh: no job id for side $s in gate.tsv" >&2; exit 2; }; done
+# with --wide every side has an extra shard N+1 (its own job, "jobwide")
+WIDE_ON=0; grep -q '^wide	' "$T" && WIDE_ON=1
+for s in "${SIDES[@]}"; do
+  TOT[$s]=$(( NS[$s] + WIDE_ON ))
+  [ $WIDE_ON = 0 ] || [ -n "${IDW[$s]:-}" ] || { echo "gate_collect.sh: no wide job id for side $s in gate.tsv" >&2; exit 2; }
+done
+taskid() {  # side, shard -> the Slurm task id
+  if [ $WIDE_ON = 1 ] && [ "$2" -gt "${NS[$1]}" ]; then echo "${IDW[$1]}_$2"; else echo "${ID[$1]}_$2"; fi
+}
 
 # 1. live jobs
 q="$(squeue -h -o '%F')"; qrc=$?
 if [ $qrc -ne 0 ]; then echo "gate_collect.sh: squeue failed (exit $qrc); cannot tell whether the gate has ended" >&2; exit 3; fi
 live=()
-for s in "${SIDES[@]}"; do printf '%s\n' "$q" | grep -qx "${ID[$s]}" && live+=("$s:${ID[$s]}"); done
+for s in "${SIDES[@]}"; do
+  printf '%s\n' "$q" | grep -qx "${ID[$s]}" && live+=("$s:${ID[$s]}")
+  [ -n "${IDW[$s]:-}" ] && printf '%s\n' "$q" | grep -qx "${IDW[$s]}" && live+=("$s-wide:${IDW[$s]}")
+done
 if [ ${#live[@]} -gt 0 ]; then echo "gate_collect.sh: still pending or running: ${live[*]}" >&2; exit 3; fi
 
 # 2. every shard finished
 bad=0
 for s in "${SIDES[@]}"; do
-  for i in $(seq 1 "${NS[$s]}"); do
+  for i in $(seq 1 "${TOT[$s]}"); do
     m="$GATE/done/$s-$i"; d="$GATE/suite-$s-shard$i/DONE"
     if [ -f "$m" ] && grep -q '^rc=0 ' "$m" && [ -f "$d" ]; then continue; fi
     bad=1
-    echo "== MISSING: side $s shard $i (task ${ID[$s]}_$i): marker $( [ -f "$m" ] && cat "$m" || echo none ), DONE $( [ -f "$d" ] && echo yes || echo no )"
-    sacct -n -P -X -j "${ID[$s]}_$i" -o JobID,State,ExitCode,Elapsed 2>&1 | sed 's/^/   sacct: /'
-    walls-job-log "${ID[$s]}_$i" 2>&1 | tail -20 | sed 's/^/   log: /'
+    echo "== MISSING: side $s shard $i (task $(taskid "$s" "$i")): marker $( [ -f "$m" ] && cat "$m" || echo none ), DONE $( [ -f "$d" ] && echo yes || echo no )"
+    sacct -n -P -X -j "$(taskid "$s" "$i")" -o JobID,State,ExitCode,Elapsed 2>&1 | sed 's/^/   sacct: /'
+    walls-job-log "$(taskid "$s" "$i")" 2>&1 | tail -20 | sed 's/^/   log: /'
   done
 done
 [ $bad = 0 ] || { echo "gate_collect.sh: shards missing; nothing merged" >&2; exit 1; }
@@ -69,7 +83,7 @@ done
 # untracked test files: not run by run_suite.sh, so not in the results
 unt=0
 for s in "${SIDES[@]}"; do
-  for i in $(seq 1 "${NS[$s]}"); do
+  for i in $(seq 1 "${TOT[$s]}"); do
     u="$GATE/suite-$s-shard$i/untracked.txt"
     if [ -s "$u" ]; then unt=1; echo "== UNTRACKED test files in side $s (shard $i), not run:"; sed 's/^/   /' "$u"; fi
   done
@@ -92,8 +106,8 @@ fi
 
 # 3. resources
 for s in "${SIDES[@]}"; do
-  echo "== side $s (array ${ID[$s]}): JobID|State|Elapsed|MaxRSS"
-  sacct -n -P -j "${ID[$s]}" -o JobID,State,Elapsed,MaxRSS 2>&1 | grep -E '\.batch\||^[0-9]+_[0-9]+\|' | sed 's/^/   /'
+  echo "== side $s (array ${ID[$s]}${IDW[$s]:+, wide ${IDW[$s]}}): JobID|State|Elapsed|MaxRSS"
+  sacct -n -P -j "${ID[$s]}${IDW[$s]:+,${IDW[$s]}}" -o JobID,State,Elapsed,MaxRSS 2>&1 | grep -E '\.batch\||^[0-9]+_[0-9]+\|' | sed 's/^/   /'
 done
 
 # 4. merge
@@ -103,7 +117,7 @@ for s in "${SIDES[@]}"; do
     if [ -f "$out/DONE" ] && grep -q '^merged from' "$out/DONE"; then rm -rf "$out"
     else echo "gate_collect.sh: $out exists and is not a merge folder; refusing to replace it" >&2; exit 2; fi
   fi
-  python3 "$G/merge_shards.py" "$GATE" "$out" --prefix "suite-$s-" --shards "${NS[$s]}" || exit 1
+  python3 "$G/merge_shards.py" "$GATE" "$out" --prefix "suite-$s-" --shards "${TOT[$s]}" || exit 1
 done
 
 # 5. compare

@@ -3,7 +3,7 @@
 
 usage: suite_files.py --tree DIR [--shard I/N] [--durations FILE]
                       [--file-timeout S] [--timeouts FILE] [--split F=K ...]
-                      [--files F ...]
+                      [--files F ...] [--exclude F ...]
 
 Prints one line per file to run: "<path>\t<timeout seconds>", or, for a file
 split with --split F=K, one line per part: "<path>\t<timeout>\t<i>/<K>".
@@ -20,6 +20,10 @@ split with --split F=K, one line per part: "<path>\t<timeout>\t<i>/<K>".
   record of F. F must be in the run (refused otherwise) and K >= 2. For
   sharding each part weighs F's duration / K; parts are named
   "F#part<i>of<K>" there. Without --split the output is unchanged.
+- --exclude F (repeatable; cluster plan §6 Batch 3 item 4a) leaves file F
+  out of this run, before sharding: the cluster gate runs such files in a
+  separate, wider shard. F must be in the run (refused otherwise) and must not
+  also be split. Without --exclude the output is unchanged.
 - Per-file timeout (each part of a split file gets the file's): the --timeouts file (lines "<test file> <seconds>")
   overrides --file-timeout.
 """
@@ -66,6 +70,7 @@ def main():
     ap.add_argument("--timeouts")
     ap.add_argument("--split", action="append", default=[])
     ap.add_argument("--files", nargs="*")
+    ap.add_argument("--exclude", action="append", default=[])
     a = ap.parse_args()
 
     files = sorted(a.files) if a.files else git_files(a.tree)
@@ -82,6 +87,14 @@ def main():
         if f not in files:
             sys.exit(f"suite_files: --split {f}: not a file of this run")
         splits[f] = int(k)
+    for f in a.exclude:
+        if a.exclude.count(f) > 1:
+            sys.exit(f"suite_files: --exclude {f} given twice")
+        if f not in files:
+            sys.exit(f"suite_files: --exclude {f}: not a file of this run")
+        if f in splits:
+            sys.exit(f"suite_files: {f} is both split and excluded")
+    files = [f for f in files if f not in a.exclude]
     # units: a whole file, or "F#part<i>of<K>" for each part of a split file
     units = []
     for f in files:

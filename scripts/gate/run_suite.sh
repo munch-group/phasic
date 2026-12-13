@@ -1,7 +1,7 @@
 #!/bin/bash
 # usage: run_suite.sh --out DIR [--tree DIR] [--mb N] [--file-timeout S]
 #                     [--shard I/N] [--durations FILE] [--marker EXPR]
-#                     [--split F=K ...] [--list] [--files F ...]
+#                     [--split F=K ...] [--exclude F ...] [--list] [--files F ...]
 #
 # Phase 0a gate runner (plans-and-findings/core-ssot-p0a-prerequisites-plan.md
 # §2.1, §11.2), the versioned successor of .git/claude-scratch/gate2.sh: one
@@ -21,13 +21,14 @@
 #   is a status row "F#part<i>of<K>" with its own xml, log and
 #   <name>.split.json report; merge_shards.py joins them into one row of F,
 #   and compare.py refuses folders that still hold parts.
+# - --exclude F (repeatable) leaves test file F out of the run (suite_files.py).
 # - Runs under macOS bash 3.2; JSON and sharding are done in suite_files.py.
 # - LC_ALL=C only for the text tools; the pytest runs keep the caller's locale
 #   (as gate2.sh did).
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TREE="$(cd "$HERE/../.." && pwd)"
 OUT=""; MB=8000; FTO=3000; SHARD=""; DUR=""; MARK="not slow"; LIST=0
-FILES=(); SPLITS=()
+FILES=(); SPLITS=(); EXCL=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) OUT="$2"; shift 2;;
@@ -38,6 +39,7 @@ while [ $# -gt 0 ]; do
     --durations) DUR="$2"; shift 2;;
     --marker) MARK="$2"; shift 2;;
     --split) SPLITS+=(--split "$2"); shift 2;;
+    --exclude) EXCL+=(--exclude "$2"); shift 2;;
     --list) LIST=1; shift;;
     --files) shift; while [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; do FILES+=("$1"); shift; done;;
     *) echo "run_suite.sh: unknown option $1" >&2; exit 2;;
@@ -48,6 +50,7 @@ ARGS=(--tree "$TREE" --file-timeout "$FTO" --timeouts "$HERE/file_timeouts.txt")
 [ -n "$SHARD" ] && ARGS+=(--shard "$SHARD")
 [ -n "$DUR" ] && ARGS+=(--durations "$DUR")
 [ ${#SPLITS[@]} -gt 0 ] && ARGS+=("${SPLITS[@]}")
+[ ${#EXCL[@]} -gt 0 ] && ARGS+=("${EXCL[@]}")
 [ ${#FILES[@]} -gt 0 ] && ARGS+=(--files "${FILES[@]}")
 PLAN="$(python3 "$HERE/suite_files.py" "${ARGS[@]}")" || exit 2
 if [ "$LIST" = 1 ]; then printf '%s\n' "$PLAN"; exit 0; fi

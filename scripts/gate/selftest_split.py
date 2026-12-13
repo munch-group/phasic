@@ -255,6 +255,41 @@ def t_end_to_end(c):
     c.gate = gate
 
 
+def t_exclude_wide(c):
+    # --exclude (plan §6 Batch 3 item 4a): normal shards leave a file out, a wide shard (as
+    # shard_job.sh --wide runs it: no --shard, --files) runs only it; merged, the run equals
+    # the unsplit one under the exact rule
+    a, b = "tests/pytest/test_a.py", "tests/pytest/test_b.py"
+    p = sf(c, "--exclude", b)
+    check(p.returncode == 0 and [l.split("\t")[0] for l in p.stdout.splitlines()] == [a], f"--exclude drops the file: {p.stdout}")
+    for i in (1, 2):
+        p = sf(c, "--shard", f"{i}/2", "--exclude", b, "--split", f"{a}=3")
+        check(p.returncode == 0 and b not in p.stdout, f"shard {i}/2 with --exclude has no {b}")
+    for args, why in ((["--exclude", "tests/pytest/test_x.py"], "not in the run"),
+                      (["--exclude", b, "--exclude", b], "given twice"),
+                      (["--exclude", a, "--split", f"{a}=2"], "both split and excluded")):
+        p = sf(c, *args)
+        check(p.returncode != 0 and p.stdout == "", f"suite_files refuses --exclude ({why}): {p.stderr.strip()[:80]}")
+    gate = c.path("gate_wide"); os.makedirs(gate)
+    for i in (1, 2):
+        p = c.suite(os.path.join(gate, f"suite-s-shard{i}"), "--shard", f"{i}/2", "--split", f"{a}=3", "--exclude", b)
+        check(p.returncode == 0, f"excluding shard {i}/2 runs: {p.stderr[-200:]}")
+    p = run(["bash", os.path.join(c.tools, "run_suite.sh"), "--tree", c.tree, "--out", os.path.join(gate, "suite-s-shard3"),
+             "--files", b], env={"PATH": c.bin + os.pathsep + os.environ["PATH"]})
+    check(p.returncode == 0, f"wide shard runs: {p.stderr[-200:]}")
+    rows = sorted(l.split("\t")[0] for i in (1, 2, 3) for l in open(os.path.join(gate, f"suite-s-shard{i}", "status.tsv")))
+    check(rows == sorted([f"{a}#part{j}of3" for j in (1, 2, 3)] + [b]), f"each file or part once over 3 shards: {rows}")
+    merged = c.path("merged_wide")
+    p = run([PY, os.path.join(c.tools, "merge_shards.py"), gate, merged, "--prefix", "suite-s-", "--shards", "3"])
+    check(p.returncode == 0, f"merge of 2 + wide shard: {p.stdout} {p.stderr}")
+    empty = c.path("empty.tsv"); open(empty, "w").close()
+    whole = c.path("whole")
+    if not os.path.isdir(whole):
+        c.suite(whole)
+    p = run([PY, os.path.join(c.tools, "compare.py"), whole, merged, "--expect-change", empty])
+    check(p.returncode == 0 and "GATE PASS" in p.stdout, f"excluded + wide == unsplit (exact rule): {p.stdout[-300:]}")
+
+
 def fresh_copy(c, name):
     d = c.path(name)
     shutil.copytree(c.gate, d)
@@ -318,7 +353,7 @@ def t_merge_refusals(c):
 
 
 CASES = [("suite_files", t_suite_files), ("plugin", t_plugin), ("end_to_end", t_end_to_end),
-         ("merge_refusals", t_merge_refusals)]
+         ("merge_refusals", t_merge_refusals), ("exclude_wide", t_exclude_wide)]
 
 
 def main():

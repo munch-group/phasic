@@ -2,6 +2,7 @@
 # usage: gate_submit.sh --gate DIR --side NAME=TREE[@N] [--side ...] --shards N
 #                       [--cpus C] [--mem M] [--time T] [--tools DIR] [--test-only]
 #                       [--durations FILE] [--constraint FEATURE] [--base SIDE_DIR]
+#                       [--wide FILE ... [--wide-cpus C]]
 #                       [-- run_suite.sh options ...]
 #
 # Submits a cluster gate (cluster plan §4.4, §6 Batch 2): one job array per
@@ -44,6 +45,15 @@
 #   Recorded in gate.tsv as "base\tSIDE_DIR"; gate_collect.sh checks again.
 #   When the base does not match (master moved, lock changed, new tools), run
 #   both sides in one gate (setup B).
+# - --wide FILE (repeatable; plan §6 Batch 3 item 4a): test files that need
+#   more CPUs (tests that skip below 4 OpenMP threads). Every side gets one
+#   extra shard, task N+1 of its own one-task array (--array=N+1-N+1,
+#   --cpus-per-task=C, default 4, same mem, time and constraint), that runs
+#   only these files (shard_job.sh --wide ... --files FILE ...; --split
+#   options are not passed to it); the side's N normal shards get --exclude
+#   FILE. gate.tsv records "wide\tC\tFILE ..." and each side's "jobwide" id;
+#   gate_collect.sh merges N+1 shards. Refused with --files after -- and for a
+#   file also given to --split. Jobs per side: N+1.
 # - Side names done and logs are refused (folders of the gate).
 # - Every array: --export=NONE, --output DIR/logs/NAME-%a.out. The group file
 #   is kept as DIR/group.txt.
@@ -64,8 +74,8 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TOOLS="$(cd "$HERE/../../.." && pwd)"
-GATE=""; N=""; CPUS=2; MEM=12G; TIME=01:30:00; TEST=0; DURS=""; CONS=""; BASE=""
-NAMES=(); TREES=(); SH=(); PASS=()
+GATE=""; N=""; CPUS=2; MEM=12G; TIME=01:30:00; TEST=0; DURS=""; CONS=""; BASE=""; WCPUS=4
+NAMES=(); TREES=(); SH=(); PASS=(); WIDE=()
 die() { echo "gate_submit.sh: $*" >&2; exit 2; }
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -87,6 +97,9 @@ while [ $# -gt 0 ]; do
                  DURS="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2;;
     --base) [ -d "$2" ] || die "--base: no folder $2"
             BASE="$(cd "$2" && pwd)"; shift 2;;
+    --wide) [ -n "${2:-}" ] || die "--wide takes a test file"; WIDE+=("$2"); shift 2;;
+    --wide-cpus) WCPUS="$2"; shift 2
+                 case "$WCPUS" in ''|*[!0-9]*|0) die "--wide-cpus '$WCPUS' must be a positive number";; esac;;
     --) shift; PASS=("$@"); break;;
     *) die "unknown option $1";;
   esac
@@ -97,6 +110,27 @@ done
 for o in ${PASS[@]+"${PASS[@]}"}; do
   case "$o" in --tree|--tree=*|--shard|--shard=*|--out|--out=*|--durations|--durations=*|--list)
     die "run_suite.sh option $o is set by the job itself and cannot be passed after --";; esac
+done
+# --wide: the files must not be split, and a --files subset would leave the wide shard's
+# files undefined
+if [ ${#WIDE[@]} -gt 0 ]; then
+  for o in ${PASS[@]+"${PASS[@]}"}; do
+    case "$o" in --files|--files=*|--exclude|--exclude=*) die "--wide cannot be combined with run_suite.sh option $o";; esac
+  done
+  for k in "${!WIDE[@]}"; do
+    for j in "${!WIDE[@]}"; do [ "$j" -lt "$k" ] && [ "${WIDE[$j]}" = "${WIDE[$k]}" ] && die "--wide ${WIDE[$k]} given twice"; done
+    for i in "${!PASS[@]}"; do
+      [ "${PASS[$i]}" = --split ] && [ "${PASS[$((i + 1))]:-}" != "${PASS[$((i + 1))]#${WIDE[$k]}=}" ] \
+        && die "--wide ${WIDE[$k]} is also given to --split"
+    done
+  done
+fi
+# the wide shard's run_suite.sh options: PASS without --split F=K
+WPASS=(); skip=0
+for o in ${PASS[@]+"${PASS[@]}"}; do
+  if [ $skip = 1 ]; then skip=0; continue; fi
+  [ "$o" = --split ] && { skip=1; continue; }
+  WPASS+=("$o")
 done
 [ -n "$GATE" ] || die "--gate DIR is required"
 [ ${#NAMES[@]} -ge 1 ] || die "at least one --side NAME=TREE is required"
@@ -134,14 +168,23 @@ while IFS= read -r wt; do
   case "$GREAL/" in "$WREAL"/*) die "refusing a gate folder inside the linked worktree $wt";; esac
 done <<< "$(git -C "$TOOLS" worktree list --porcelain | awk '/^worktree /{n++; if (n>1) print substr($0,10)}')"
 
-# the group file: one sbatch line per side, words quoted for walls' shlex split
+# the group file: one sbatch line per side (and with --wide a second line per side, right
+# after it), words quoted for walls' shlex split
+EXCL=(); for f in ${WIDE[@]+"${WIDE[@]}"}; do EXCL+=(--exclude "$f"); done
 group_lines() {  # $1 = folder named in --output, $2 = the tools the jobs run
   for k in "${!NAMES[@]}"; do
     python3 -c 'import shlex,sys; print(" ".join(map(shlex.quote, sys.argv[1:])))' \
       --array="1-${SH[$k]}" --export=NONE -J "gate-${NAMES[$k]}" \
       --cpus-per-task="$CPUS" --mem="$MEM" --time="$TIME" ${CONS:+--constraint="$CONS"} --output="$1/logs/${NAMES[$k]}-%a.out" \
       "$2/scripts/gate/slurm/shard_job.sh" "$2" "${TREES[$k]}" "$1" "${NAMES[$k]}" "${SH[$k]}" \
-      ${PASS[@]+"${PASS[@]}"} || return 1
+      ${PASS[@]+"${PASS[@]}"} ${EXCL[@]+"${EXCL[@]}"} || return 1
+    [ ${#WIDE[@]} -gt 0 ] || continue
+    w=$((SH[$k] + 1))
+    python3 -c 'import shlex,sys; print(" ".join(map(shlex.quote, sys.argv[1:])))' \
+      --array="$w-$w" --export=NONE -J "gate-${NAMES[$k]}-wide" \
+      --cpus-per-task="$WCPUS" --mem="$MEM" --time="$TIME" ${CONS:+--constraint="$CONS"} --output="$1/logs/${NAMES[$k]}-%a.out" \
+      "$2/scripts/gate/slurm/shard_job.sh" "$2" "${TREES[$k]}" "$1" "${NAMES[$k]}" "${SH[$k]}" --wide \
+      ${WPASS[@]+"${WPASS[@]}"} --files "${WIDE[@]}" || return 1
   done
 }
 
@@ -175,6 +218,7 @@ group_lines "$GATE" "$GATE/tools" > "$GATE/group.txt" || undo "cannot write $GAT
   printf 'run_suite\t%s\n' "${PASS[*]:-}"
   [ -n "$DURS" ] && printf 'durations\t%s\t%s\n' "$GATE/durations.json" "$DURS"
   [ -n "$CONS" ] && printf 'constraint\t%s\n' "$CONS"
+  [ ${#WIDE[@]} -gt 0 ] && printf 'wide\t%s\t%s\n' "$WCPUS" "${WIDE[*]}"
   printf 'submitted\t%s\n' "$(date -u +%FT%TZ)"
   [ -n "$BASE" ] && printf 'base\t%s\n' "$BASE"
   for k in "${!NAMES[@]}"; do
@@ -199,14 +243,19 @@ if [ $rc -ne 0 ]; then
   exit $rc
 fi
 IDS=($(printf '%s\n' "$out" | sed 's/;.*//' | grep -E '^[0-9]+$'))
-if [ ${#IDS[@]} -ne ${#NAMES[@]} ]; then
-  echo "gate_submit.sh: sbatch exit 0 but ${#IDS[@]} job id(s) for ${#NAMES[@]} side(s); its output:" >&2
+PER=1; [ ${#WIDE[@]} -gt 0 ] && PER=2
+if [ ${#IDS[@]} -ne $((PER * ${#NAMES[@]})) ]; then
+  echo "gate_submit.sh: sbatch exit 0 but ${#IDS[@]} job id(s) for ${#NAMES[@]} side(s) of $PER line(s); its output:" >&2
   printf '%s\n' "$out" >&2
   # the jobs may exist: keep what sbatch said, so they can be found and cancelled
   printf 'failed\tgroup\tunreadable ids: %s\n' "$(printf '%s' "$out" | tr '\n\t' '  ')" >> "$GATE/gate.tsv"
   exit 1
 fi
 for k in "${!NAMES[@]}"; do
-  printf 'job\t%s\t%s\n' "${NAMES[$k]}" "${IDS[$k]}" >> "$GATE/gate.tsv"
-  printf '%s %s\n' "${NAMES[$k]}" "${IDS[$k]}"
+  printf 'job\t%s\t%s\n' "${NAMES[$k]}" "${IDS[$((PER * k))]}" >> "$GATE/gate.tsv"
+  printf '%s %s\n' "${NAMES[$k]}" "${IDS[$((PER * k))]}"
+  if [ $PER = 2 ]; then
+    printf 'jobwide\t%s\t%s\n' "${NAMES[$k]}" "${IDS[$((PER * k + 1))]}" >> "$GATE/gate.tsv"
+    printf '%s-wide %s\n' "${NAMES[$k]}" "${IDS[$((PER * k + 1))]}"
+  fi
 done
