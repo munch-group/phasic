@@ -402,8 +402,12 @@ Batch 1, 2026-12-14, commit `e4384efa` on `refactor/p0d-load-cpp-builder`.
    ms, the parallel path works (median CPU/wall 1.65 on 2 CPUs, 2.4 on 4),
    and a single call's ratio sometimes drops to about 1.0. The test now sums
    20 warm calls and skips by the affinity mask. Validation (job 12942385):
-   25 of 25 runs pass; a serial-compose control fails at 0.99. The gate is
-   rerun on the fixed head (result below).
+   25 of 25 runs pass; a serial-compose control fails at 0.99. Gate rerun
+   on `945b472e` (`.gate_p0d_b2`, setup A against the stored base of
+   `1c857868`, every setting matched, jobs 12945013-16): **GATE PASS**.
+   3542 passed against the base's 3503, the 39 new tests all pass, the one
+   failure is OI-157 on both sides, no peak-memory or time changes. The
+   gate exception in item 3 is no longer needed.
 
 ## 10. Review dispositions
 
