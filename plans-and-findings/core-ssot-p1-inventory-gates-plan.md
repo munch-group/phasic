@@ -1,17 +1,17 @@
 # Refactor phase 1: inventory, gates, baselines
 
-**Status: v9, 2026-12-14. Round 1 (v1 `788f0736`): CHANGES REQUIRED, 1
+**Status: v10, 2026-12-14. Round 1 (v1 `788f0736`): CHANGES REQUIRED, 1
 blocker, 11 majors. Round 2 (v2 `40168da4`): 1 blocker, 7 majors. Round 3
 (v3 `a8ae8bd8`): 0 blockers, 8 majors. Round 4 (v4 `2a5b134d`): 0
 blockers, 4 majors. Round 5 (v5 `e859c1f0`): 1 blocker, 5 majors. Round
 6 (v6 `812df21b`): 0 blockers, 3 majors. Round 7 (v7 `496809e0`): 0
-blockers, 3 majors. Round 8 (v8 `a3848062`): 0 blockers, 3-4 majors. All
-folded in (§10). v4 also
+blockers, 3 majors. Round 8 (v8 `a3848062`): 0 blockers, 3-4 majors. Round 9
+(v9 `f9c95849`): PASS (0 blockers, 0 new majors); its 8 minors folded in.
+All folded in (§10). v4 also
 simplifies the fixture design: frozen fixtures are bitwise only in ONE
 reference environment (the cluster) and compared at a tolerance
 elsewhere; bit identity on arm64 is an A/B check of two refs inside one
-CI job (master plan §4: "A/B on the same platform"). This is v9, the draft
-for round 9; not signed off. No code changed.**
+CI job (master plan §4: "A/B on the same platform"). This is v10, ready for the user's sign-off; not signed off. No code changed.**
 
 This is a sub-plan of [core-engine-ssot-plan.md](core-engine-ssot-plan.md)
 v2.18, §5 row 1:
@@ -349,7 +349,7 @@ Phase 1 is done when, on master after its merge:
   phasic does not append `--xla_cpu_multi_thread_eigen=true`,
   `jax_config.py:199-211`), then calls
   `_ensure_jax_active()` BEFORE any `import jax`, so phasic's activation
-  path (not the `sys.modules` short cut, `__init__.py:260-287`) runs in a
+  path (not the `sys.modules` short cut, `__init__.py:260-295`) runs in a
   fixed order. Nothing is inherited from the parent process. After
   activation the launcher records the resulting `XLA_FLAGS` and the device
   count per cell, and the test fails if either differs from the record
@@ -357,9 +357,12 @@ Phase 1 is done when, on master after its merge:
   XLA's, by thread name) go into the provenance block, not the compared
   values. Batch 0 checks on the cluster whether XLA's pool can be pinned:
   first by the cap flag if one exists, else by setting the process's CPU
-  affinity to one CPU in the launcher before jax loads
-  (`os.sched_setaffinity`; macOS has no affinity call, so there only the
-  determinism evidence applies), and counts XLA threads with and without.
+  affinity to one CPU in the launcher before jax loads, kept for the
+  whole subprocess (XLA sizes its pool when the backend is created, so it
+  is not restored; OpenMP threads then share that CPU, and Batch 1's
+  per-file timing is measured under the pin) (`os.sched_setaffinity`;
+  macOS has no affinity call, so there only the determinism evidence
+  applies), and counts XLA threads with and without.
   If neither pins it, the 2-CPU and 4-CPU determinism runs are the
   evidence: a value that differs between them is marked
   allocation-dependent and comes to the user at Batch 1's gate (excluded
@@ -382,8 +385,10 @@ Phase 1 is done when, on master after its merge:
 - **Generation only on the reference host:** a generator refuses to write
   a reference file when `is_reference_host()` is false; generation and
   determinism jobs use `--constraint gen5`.
-- **CPU allocation:** with XLA's threads capped by the launcher, values
-  must not depend on the job's allocation. Generation jobs use
+- **CPU allocation:** with XLA's threads pinned by the cap or the
+  affinity (if Batch 0 finds either works), values must not depend on the
+  job's allocation; otherwise the allocation-dependent rule above
+  applies. Generation jobs use
   `--cpus-per-task 4`; the tests run in the suite gate's 2-CPU shards,
   which are valid reference runs; the allocation is recorded in the
   provenance block. `PTDALG_CPUS` is not used.
@@ -455,10 +460,12 @@ Phase 1 is done when, on master after its merge:
   set from the D15 head's listing in Batch 2, each justified against the
   source (the `vfmaq` sites reachable from that function after inlining
   and unrolling), and approved by the user at Batch 2's gate; Batch 0's
-  smoke only drafts the list of functions. Per function, the D15 head's
-  count must be STRICTLY below the pre-D15 count wherever the pre-D15
-  function also holds contractable scalar code (from the same source
-  reading), and at most it elsewhere. The JIT library and the cppimport module come from a small driver
+  smoke only drafts the list of functions. The check that does not rest
+  on the listing: both heads are built with `-g`, and on the D15 head
+  every remaining FMA's source line (`objdump -l`) must lie in
+  `arm_neon.h` or Eigen's packet math (`pmadd`); any FMA attributed to a
+  phasic source line fails the job. The allowlist's "count <= entry" rule
+  then guards later growth. The JIT library and the cppimport module come from a small driver
   (`scripts/fixtures/fma_targets.py`), not from the generators, so the
   check works in Batch 0 before any generator exists. Eigen's `pmadd` is inlined, so its instructions are
   attributed to the enclosing functions; Batch 0's `fma=report` smoke on
@@ -809,8 +816,8 @@ New workflows are separate files, so `native-tests.yml`'s `mode` input and
     for Archer, the extension built with `-fsanitize=thread`, the runtime
     preloaded, `vm.mmap_rnd_bits` lowered if the runner needs it (the
     clang-18 failure on Ubuntu 24.04), XLA held to one thread by the
-    §4.0 launcher's canonical `XLA_FLAGS` (multi-thread Eigen off, the
-    intra-op cap at 1) with `parallel_compile=False` set before
+    §4.0 launcher's canonical `XLA_FLAGS` (multi-thread Eigen off, plus
+    the cap or affinity pin if Batch 0 finds one; otherwise D-10 (d)) with `parallel_compile=False` set before
     activation; the first dispatch records the XLA thread count, so the
     claim "only phasic's OpenMP threads run concurrently" is checked, not
     assumed; runs one batched FFI
@@ -936,7 +943,7 @@ release run that Windows wheels build and publish.
   `errors`, `roundtrip`, `epoch_output` (one of OI-128's Linux xfails,
   `test_gate_discretize_pins.py:123-126`) and `callback_arg` are
   regenerated; `inplace` is regenerated from `INPLACE_CASES` (`build_records()` is changed to compute it; today's
-  `discretize()`, which these records already pin, `:190-191`) and stays
+  `discretize()`, which these records already pin, `:172-174`) and stays
   compared by `test_inplace_matches_record` (`:83-92`) under §4.0;
   only `cases.native_dph_input` (now an intended refusal, compared by
   error type) keeps its frozen darwin values as history, compared on no
@@ -994,10 +1001,9 @@ release run that Windows wheels build and publish.
   Batch 0 step 9's smoke dispatch, then pushed. The stored gate base stays
   valid: `gate_match` compares nine settings (tools hash, sizes,
   `run_suite`, durations, constraint, shards, wide, scale, lock;
-  `gate_match.py:116`), not the commit, and the merge touches none, so scripts/README.md's "new base
+  `scripts/gate/slurm/gate_match.py:117`), not the commit, and the merge touches none, so scripts/README.md's "new base
   when master changes" applies to source changes; Batch 5 amends scripts/README.md to say so. The
-  phase branch `refactor/p1-inventory-gates` is cut from master AFTER this
-  merge is pushed; Batch 0 steps 1-8 run on the phase branch cut from
+  Batch 0 steps 1-8 run on the phase branch cut from
   master as §0 says, and master is merged into the phase branch
   (`--no-ff`, local) right after the D-11 merge, so `--ref <phase
   branch>` finds the workflow;
@@ -1067,11 +1073,12 @@ batch against 100 a day.
    (dispatch-only), the FMA driver and the generator registry (empty), on
    branch `ci/p1-workflows`; D-11 (recommended: its early merge to master
    on the user's word); then the user's smoke dispatch
-   (`fma=report` on master) and artifact hand-off; the FMA allowlist
-   drafted from it.
+   (`fma=report` on master) and artifact hand-off; the list of
+   functions holding FMAs drafted from it.
 10. Budget estimate.
 - **Gate:** findings in §9. To the user: the A/A numbers (D-3), the Plan A
-  known diffs, the notebook list, the FMA allowlist, the laptop run's
+  known diffs, the notebook list, the drafted FMA function list, the
+  laptop run's
   result (D-7). Each probe decides its item or comes to
   the user if it changes the plan.
 
@@ -1102,10 +1109,11 @@ batch against 100 a day.
 3. After, x86: `.text` identical, FMA 0; every generator re-run on the
    cluster, value sections byte-identical to Batch 1's.
 4. After, arm64 and ubuntu: the A/B dispatch (`before_ref` pre-D15 head,
-   `after_ref` D15 head, `change=d15`, `fma=enforce`): the FMA allowlist check passes; the
+   `after_ref` D15 head, `change=d15`, first with `fma=report`): its
+   listing sets the allowlist counts and the source-line check runs; the
    per-value diff on `macos-14` becomes `ab_exceptions/d15.json` (the D15
-   exception record, approved by the user) and the job re-run with it
-   passes; the ubuntu leg's diff must be empty (same environment both
+   exception record, approved by the user); the re-run with it and
+   `fma=enforce` passes; the ubuntu leg's diff must be empty (same environment both
    sides, no FMA on x86); the Rcpp stub check (D-2). Informative: whether
    the linear-mode elimination read-outs are bitwise equal between
    `macos-14` and the cluster after D15 (D15's stated purpose), recorded.
@@ -1113,7 +1121,8 @@ batch against 100 a day.
    the laptop).
 - **Gate:** cluster suite gate (setup A, the same `--new-file` set as
   Batch 1) with no outcome change relative to Batch 1's gate; the A/B
-  results; the
+  results; the user's approval of the FMA allowlist counts and of
+  `d15.json`; the
   benchmark within 5% or the difference listed in the exception for the
   user.
 
@@ -1138,7 +1147,7 @@ batch against 100 a day.
    (fixtures, baselines, how to regenerate, the refusal-matrix CLI as a
    gate step); master plan §4 also gets the golden-ab and sanitizer gate
    steps of every later phase and the D-4 amendment (listed sources);
-   findings.
+   scripts/README.md's stored-base rule amended (D-11); findings.
 2. Final gates on the merge candidate: cluster suite gate (setup A against
    the master base, or B if any x86 diff); the refusal-matrix CLI; a
    `native-tests.yml` run (user); the notebook execute-smoke (§4.14).
@@ -1166,6 +1175,17 @@ batch against 100 a day.
 (empty; Batch 0 starts here)
 
 ## 10. Review dispositions
+
+### Round 9 (Opus, adversarial, read-only, v9 at `f9c95849`): PASS
+
+0 blockers, 0 new majors, 8 minors, folded into v10: the FMA check gains
+a listing-independent source-line rule (`-g`, `objdump -l`); the first
+D15 dispatch runs `fma=report` to set the counts, enforcement on the
+re-run; who approves the FMA list aligned (Batch 0 drafts functions, Batch
+2 approves counts); D-11's branch-order clause removed; the README
+amendment in Batch 5; the XLA-cap leftovers point at the fallback; the
+affinity pin kept for the whole subprocess; three line references
+corrected.
 
 ### Round 8 (Opus, adversarial, read-only, v8 at `a3848062`): CHANGES REQUIRED
 
