@@ -37,8 +37,11 @@ GATE PASS requires ALL of:
  - every NEW test passed.
 Also printed (informational): each directory's source.txt (commit, branch,
 tree diff, installed package; only when the file exists), every other outcome
-change, tests failing on both sides, tests above 540 s, total test time."""
-import sys, os, xml.etree.ElementTree as ET
+change, tests failing on both sides, tests skipped on both sides for lack of
+resources (skip message naming threads, CPUs, cores or devices: such tests
+check nothing on this hardware; cluster plan §6 Batch 3 item 4a), tests above
+540 s, total test time."""
+import re, sys, os, xml.etree.ElementTree as ET
 args = sys.argv[1:]
 def take(flag):
     out = []
@@ -61,10 +64,18 @@ if expect_files:
         print('FAIL: --expect-change and --allow-change are mutually exclusive'); print('GATE FAIL'); sys.exit(2)
     xfail_class = True
 bdir, cdir = args
+SKIPMSG = {}  # directory -> {test id: skip message} (informational report only)
+RESOURCE_SKIP = re.compile(r'\b(thread|threads|CPU|CPUs|cpu|cpus|core|cores|device|devices)\b')
 def load(d):
     tests, bad, status = {}, {}, {}
+    msgs = SKIPMSG.setdefault(d, {})
     for line in open(os.path.join(d, 'status.tsv')):
         f, rc, s = (line.rstrip('\n').split('\t') + ['', ''])[:3]
+        if '#part' in f:
+            # a run_suite.sh --split part (cluster plan D-7): parts are joined
+            # by merge_shards.py; comparing parts would compare partitions
+            print(f'FAIL: {d} holds the unjoined part {f}; merge the shards with merge_shards.py first')
+            print('GATE FAIL'); sys.exit(2)
         status[f] = (rc, s)
         xml = os.path.join(d, f.replace('/', '_') + '.xml')
         if rc not in ('0', '1', '5') or 'KILLED' in s or not os.path.exists(xml):
@@ -79,6 +90,8 @@ def load(d):
             if o == 'skipped' and xfail_class and any(
                     c.tag == 'skipped' and c.get('type') == 'pytest.xfail' for c in tc):
                 o = 'xfailed'
+            if o == 'skipped':
+                msgs[tid] = ' '.join(c.get('message') or '' for c in tc if c.tag == 'skipped')
             tests[tid] = (o, float(tc.get('time') or 0), f)
     return tests, bad, status
 def show_source(label, d):
@@ -179,6 +192,11 @@ if other:
     print(f'other outcome changes ({len(other)}):'); [print(f'    {t}: {b[t][0]} -> {c[t][0]}') for t in other]
 if both_bad:
     print(f'failing on both sides ({len(both_bad)}) -- rerun in isolation any that construct SVGD / call .fit:'); [print('   ', t) for t in both_bad]
+res_skip = sorted(t for t in b if t in c and b[t][0] == 'skipped' and c[t][0] == 'skipped'
+                  and RESOURCE_SKIP.search(SKIPMSG[cdir].get(t, '')))
+if res_skip:
+    print(f'skipped on both sides for lack of resources ({len(res_skip)}) -- not tested by this gate:')
+    [print(f'    {t}: {SKIPMSG[cdir][t][:120]}') for t in res_skip]
 slow = sorted(((c[t][1], b.get(t, (0, 0))[1], t) for t in c if c[t][1] > 540), reverse=True)
 if slow:
     print('tests above 540 s in candidate (project timeout 600):'); [print(f'    {x:.0f}s (baseline {y:.0f}s) {t}') for x, y, t in slow]
