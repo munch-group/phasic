@@ -329,7 +329,54 @@ branch, before the merge.
 
 ## 9. Findings
 
-(filled in by Batch 1)
+Batch 1, 2026-12-14, commit `e4384efa` on `refactor/p0d-load-cpp-builder`.
+
+1. **OI-152 probe (D-4), on master `1c857868`** (job 12888288,
+   `.jobs/p0d/probe152.py`, one process per case, glibc heap checks on).
+   Direct batched calls, theta batch : initial_ipv batch:
+
+   | call | joint-probs handler | sojourn handler |
+   |---|---|---|
+   | 2:2, 2:1 | correct | correct |
+   | 2:0 | segfault | segfault |
+   | 0:2 | empty result | empty result |
+   | 2:3 | refused | heap corruption ("double free or corruption") |
+   | 3:2 | (refused by the 2:3 rule) | NaN third row, no error |
+
+   Worse than the OI-152 row said: the daisy SOJOURN handler had no batch
+   check at all, and its wrapper sized the result from theta's batch.
+   Fixed in both handlers (`ptd_ffi_check_batch_sizes` and
+   `ptd_ffi_check_result_size`, as in phase 0c review 8 M1) and both
+   wrappers (`_explicit_batch`). A batch of 0 next to one above 0 is now
+   refused by the wrapper (it returned an empty result before).
+2. **Tests** (job 12894360): on the 0d build both new files pass (11 +
+   28 cases). On master's build (main checkout, `-k "not model_file"`, 2
+   deselected) 8 cases fail, each with the predicted old outcome, and case 7
+   passes. One deviation: case 8 fails there with "Cannot open file", before
+   it reaches the missing constant; it fails as it should.
+3. **Gate** `.gate_p0d_b1` (setup A against `.gate_a2_base_1c857868/base`,
+   jobs 12894458-61; every setting matched the base): 3541 passed, 2 failed,
+   39 new tests all passing. GATE FAIL on one regression:
+   `test_scc_parallelism_smoke::test_cpu_time_exceeds_wall_time_on_warm_path`
+   (CPU/wall ratio 1.15 against a required 1.3). Reruns in isolation (job
+   12896019, 10 runs per build, 2 CPUs, gen5): it fails on master's build too
+   (2 of 10) and on the 0d build (5 of 10), with ratios about 1.0. 0d does not
+   touch the SCC or OpenMP code. Disposition: a pre-existing flaky test, new
+   OI-162; not caused by 0d. The other failure is OI-157 on both sides. No
+   other outcome changed.
+4. **Resources:** three cppimport files showed +350 to +390 MB peak in the
+   gate; in isolation both builds peak at the same 285 / 285 / 547 MB, so it
+   was not reproducible (node noise or a first compile).
+5. **Notebooks** (`scripts/nbscan.py`, P12 pattern): 9 cells in 5 notebooks,
+   all R benchmark notebooks under `docs/pages/benchmarks/R/` that compile
+   `.cpp` files with Rcpp; no notebook calls `load_cpp_builder` or
+   `pmf_from_cpp`. Nothing to list for the user.
+6. **Records (Batch 2 item 1):** master plan v2.18 (D-3 wording, row 0d);
+   OPEN-ITEMS (OI-089 and OI-116 both rows, OI-090, OI-152 closed, OI-162
+   new); CLAUDE.md "Disabled paths".
+7. CRLF: `graph_builder_ffi.cpp` and `ffi_wrappers.py` are stored with CRLF
+   line endings; the edits keep them (a first attempt converted the whole
+   files and was redone).
 
 ## 10. Review dispositions
 
