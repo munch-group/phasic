@@ -66,7 +66,7 @@ defers the platform question of the bit-exact pins to this phase).
 - The cluster is x86_64: gen5 nodes, AMD EPYC 9654 with AVX-512. The
   user's laptop is macOS arm64. GitHub CI (`native-tests.yml`) runs on
   `ubuntu-latest` only (x86_64, a mixed CPU fleet). The release workflow
-  builds wheels on ubuntu (x86_64; aarch64 via QEMU), `macos-14` arm64 and
+  builds wheels on ubuntu (x86_64; aarch64 via QEMU), `macos-latest` arm64 and
   `windows-latest` (`pypi-release.yml:44-80`) and runs no tests there.
 - This box has no GitHub access. The user pushes, dispatches CI and
   downloads artifacts into the walled folder.
@@ -316,7 +316,7 @@ Phase 1 is done when, on master after its merge:
   environment changed: <fields>; regenerate". Regenerating is a deliberate
   commit naming the cause; the new values must be bitwise equal to the old
   or the difference is listed for the user as a change to approve.
-- **On any other host** (CI's `ubuntu-latest`, `macos-14`, the laptop):
+- **On any other host** (CI's `ubuntu-latest`, `macos-latest`, the laptop):
   values are compared at the tolerance of their tolerance class (D-4),
   |a - b| <= r max(|a|, |b|) + s m, with m the largest magnitude in the
   same recorded array. Each fixture file names the class of each value
@@ -746,7 +746,7 @@ New workflows are separate files, so `native-tests.yml`'s `mode` input and
 - **`.github/workflows/golden-ab.yml` (built in Batch 0).** Dispatch only.
   Inputs: `before_ref`, `after_ref` (optional), `change` (the name of the
   exception file, optional), `fma` (`off`, `report`, `enforce`). A matrix
-  over `macos-14` (required) and `ubuntu-latest` (optional leg). It
+  over `macos-latest` (required) and `ubuntu-latest` (optional leg). It
   reaches GitHub per D-11.
   - **Mechanics:** ONE pixi environment, created from the `after_ref`
     checkout's lock (`before_ref`'s when alone); two checkouts; each ref is
@@ -763,7 +763,7 @@ New workflows are separate files, so `native-tests.yml`'s `mode` input and
     A/B not applicable". A lock-bump commit is exempt from A/B and is gated
     by the tolerance comparison plus a cluster regeneration (§4.0);
     phase branches carry no lock change unless the sub-plan declares one. Every run is under `scripts/gate/runcap.py` with a
-    memory cap sized for the runner (about 7 GB on `macos-14`). Generator
+    memory cap sized for the runner (about 7 GB on `macos-latest`). Generator
     outputs go to the artifact directory, never into `tests/pytest/data`.
   - **What it runs on each ref:** every generator in the ref's registry
     (`tests/pytest/_golden_registry.py`; a ref without the registry runs
@@ -781,7 +781,7 @@ New workflows are separate files, so `native-tests.yml`'s `mode` input and
   - **Time:** Batch 1 measures the run time of all generators on each
     runner; if a leg would exceed 2 h, the legs are split per generator
     group (a matrix dimension).
-  - **Use by later phases:** the `macos-14` leg is a named gate step of
+  - **Use by later phases:** the `macos-latest` leg is a named gate step of
     every phase from 2 on (A/B of the phase's base and tip; master plan §4
     "A/B on the same platform", "CI runs the gates on arm64 and x86");
     written into master plan §4 and CLAUDE.md in Batch 5. Each phase's
@@ -797,7 +797,7 @@ New workflows are separate files, so `native-tests.yml`'s `mode` input and
   reads it with `python -I` from a script kept outside that directory,
   checks `SHA256SUMS` and the recorded commits against the ones it asked
   for, and commits only derived records (diff tables) with the run id.
-- **arm64 gate job (Batch 4).** A `macos-14` job in a new
+- **arm64 gate job (Batch 4).** A `macos-latest` job in a new
   `.github/workflows/arm64-gates.yml` on pushes to master, pull requests
   and dispatch (D-5; phase 3's G6 gate dispatches it before its merge): the `test_gate_*` files (golden comparisons at the tolerance,
   §4.0), `-m equivalence`, `test_jit_source_rule.py` and the cppimport
@@ -914,7 +914,7 @@ release run that Windows wheels build and publish.
   proposal below) (a starting proposal: elimination read-outs r = 1e-13, s = 1e-15; FD
   gradients r = 1e-8, since a one-ulp forward change becomes ~1e-16/eps
   relative after division by 2 eps; libm-heavy and near-MPFR cells set
-  from the measurement). (b) Two reference hosts (cluster and `macos-14`),
+  from the measurement). (b) Two reference hosts (cluster and `macos-latest`),
   each with its own bitwise file, regenerated on every runner-image change.
   (c) Tolerance everywhere, no A/B job. **Recommended: (a).**
 - **D-5. CI policy.** The arm64 gate job on pushes to master and pull
@@ -1091,7 +1091,7 @@ batch against 100 a day.
 3. Mutation checks; heap-perturbation runs; the full refusal matrix as
    jobs.
 4. Three A/B dispatches on the Batch 1 head (user): the spread of
-   `ubuntu-latest` and `macos-14` against the reference files, the run
+   `ubuntu-latest` and `macos-latest` against the reference files, the run
    times per generator, the subprocess cost per fixture file, whether any
    graph-cache key differs on macOS.
 - **Gate:** cluster suite gate (setup A, new files declared) shows only
@@ -1111,12 +1111,12 @@ batch against 100 a day.
 4. After, arm64 and ubuntu: the A/B dispatch (`before_ref` pre-D15 head,
    `after_ref` D15 head, `change=d15`, first with `fma=report`): its
    listing sets the allowlist counts and the source-line check runs; the
-   per-value diff on `macos-14` becomes `ab_exceptions/d15.json` (the D15
+   per-value diff on `macos-latest` becomes `ab_exceptions/d15.json` (the D15
    exception record, approved by the user); the re-run with it and
    `fma=enforce` passes; the ubuntu leg's diff must be empty (same environment both
    sides, no FMA on x86); the Rcpp stub check (D-2). Informative: whether
    the linear-mode elimination read-outs are bitwise equal between
-   `macos-14` and the cluster after D15 (D15's stated purpose), recorded.
+   `macos-latest` and the cluster after D15 (D15's stated purpose), recorded.
 5. Benchmark pairs before/after (x86 on the cluster; arm64 by the user on
    the laptop).
 - **Gate:** cluster suite gate (setup A, the same `--new-file` set as
@@ -1502,7 +1502,12 @@ minors; fixed in `290cfb21` and re-tested on the cluster (job 13007029):
 
 ### Batch 0 step 9: smoke dispatch (run 49358640760, master `3680ece4`, `fma=report`)
 
-Only the `golden-ab-ubuntu-latest` artifact arrived (checksums verify;
+GitHub has retired the `macos-14` image ("The configuration
+'macos-14-arm64-us-default' is not supported"), so the macOS job never
+started; all workflows (and this plan's text) now use `macos-latest`
+(merge `bb76f1a0`, also `pypi-release.yml`'s arm64 wheels), with the
+image recorded in each run's fingerprint. Only the
+`golden-ab-ubuntu-latest` artifact arrived (checksums verify;
 registry present and empty, so no generators ran). No macOS artifact:
 the macOS job evidently failed before writing its output (log pending
 from the user).
@@ -1748,7 +1753,7 @@ cross-environment bitwise design (the source of most findings in rounds
 1 blocker, 7 majors, ~20 minors. All folded into v3:
 
 - **B1** arm64 generation used three batches before the job existed; no
-  artifact hand-off → the generation part of the `macos-14` job moves to
+  artifact hand-off → the generation part of the `macos-latest` job moves to
   Batch 0 (step 9); hand-off via `~/phasic/.p1_artifacts/<run-id>/` with
   `SHA256SUMS` and commit checks (§4.12); arm64 out of Batch 1's gate.
 - **M1** arm64 before/after across separate dispatches mixes toolchain
@@ -1799,7 +1804,7 @@ cross-environment bitwise design (the source of most findings in rounds
   byte-diff after; x86 disassembly comparison (§4.1).
 - **M3** `linux-x86_64` not a stable key (AVX-512 cluster vs CI fleet,
   numpy/XLA/libm variants) → value classes and fingerprints (§4.0).
-- **M4** no arm64 reference environment → `macos-14` dispatch (§4.0, D-4).
+- **M4** no arm64 reference environment → `macos-latest` dispatch (§4.0, D-4).
 - **M5** cache keys, warnings, callback-mode round trip not pinned → §4.8.
 - **M6** Batch 5 had no final gate, CI run or notebook smoke → Batch 5
   step 2, §4.14.
