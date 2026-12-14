@@ -1354,6 +1354,92 @@ values differ, all written with their cause to
   refusal rule; the refusal matrix (§4.3) records them as
   `memory-bound` with the cap, so a cap change is not a refusal change.
 
+### Batch 0 step 5: benchmark tool, A/A, durations, K
+
+Tool `scripts/bench/` (self-test job 13006281 passes: a side slowed by
+0.2 s inside its timed section is flagged, A/A is not). Two tool defects
+found and fixed while measuring: the SVGD per-iteration time was the
+difference of two whole fits 4 iterations apart, whose setup noise gave
+negative times; it is now 40 iterations apart with the raw fit times kept.
+The cyclic families' parameterized forwards exceed the job caps (OI-159,
+OI-160), so they are benchmarked with constant rates (`island_c`,
+`twolocus_c`, rates c . [1, 0.5], `expectation()` on a fresh clone, as
+phase 0b did; the constant build matches the parameterized expectation
+exactly at small size, job 13007077).
+
+**A/A (D-3), gen5, 2-CPU jobs, worktree p1 against itself:**
+
+| model, size | one job, N=5 | split, K=3 x 2 per side (per-job ratios) |
+|---|---|---|
+| coal 43 (63,262 v), forward | 0.9891 (1.1%) | 0.9966 (1.0149, 0.9966, 0.9875) |
+| svgd_joint [6,5] (18,910 v), one SVGD iteration | 1.0380 (3.8%) | 0.9911 (1.044, 0.9529, 0.9911) |
+
+By the 1.7% rule: the forward passes in both forms; for the SVGD
+iteration only the split form passes (its single jobs reach 4.7%), and
+the per-iteration time differs 2x between nodes (0.09 s vs 0.18 s), so
+raw times are never pooled across jobs. One A/A run per form; to the user.
+
+**Durations** (one run, reps 1-3, gen5, 2 CPUs; time = median per
+repetition; RSS = peak):
+
+| model, size | vertices | build | timed quantity | RSS |
+|---|---|---|---|---|
+| coal 43 | 63,262 | 13.8 s | forward 0.31 s | 0.8 GB |
+| coal 50 | 204,227 | 56.8 s | forward 1.17 s | 2.2 GB |
+| island_c 20 | 24,843 | 27.0 s | expectation 1.24 s | 1.0 GB |
+| twolocus_c 10 | 59,522 | 33.3 s | expectation 10.8 s | 2.3 GB |
+| twolocus_c 13 | 151,959 | - | killed at the 38 GB data cap (SIGSEGV, OI-159); retry at 60 GB pending | |
+| jointprob [6,6] | 39,603 | - | construction 1.49 s | 0.4 GB |
+| jointprob [7,7] | 604,364 | - | construction 23.4 s | 0.7 GB |
+| svgd_joint [6,6] | 39,603 | - | 0.32 s / iteration | 1.4 GB |
+| svgd_joint [7,7] | 604,364 | - | 5.0 s / iteration (fits of 2 and 42 iterations: 113 s, 313 s) | 11.4 GB |
+| svgd_epoch [4,3] | 168 | - | 3.3 s / iteration | 1.6 GB |
+| svgd_formula 10 | 43 | - | 11.5 s / iteration (linear mode, same graph: 0.60 s) | 2.2 GB |
+
+Joint-prob sizes for the targets: [6,6] = 39,603 (~45k) and [7,7] =
+604,364 (~600k) (survey job 13007114: [5,6] 5,597; [5,8] 14,755; [6,8]
+133,663; [8,5] 684,226; [8,6] 1,946,732 built in 83 s).
+
+**Finding (for the user):** SVGD in formula mode is ~19x slower per
+iteration than linear mode on the same 43-vertex coalescent, and the epoch
+model with exposure takes 3.3 s per iteration at 168 vertices. These two
+families cannot be benchmarked near the scale targets inside a 2-h job;
+their sizes are set by duration (below), and the plan's "~45k / ~600k"
+applies to joint_prob only. Not profiled.
+
+**K per (model, size)** (pair = A and B interleaved, N=5 per side; split
+pairs 2 runs per side per job):
+
+| model, size | one side-run | pair | K |
+|---|---|---|---|
+| coal 43 / coal 50 | ~20 s / ~75 s | ~4 / ~13 min | 1 / 1 |
+| island_c 20 | ~35 s | ~6 min | 1 |
+| twolocus_c 10 | ~70 s | ~12 min | 1 |
+| jointprob [6,6] / [7,7] construction | ~10 s / ~90 s | ~2 / ~15 min | 1 / 1 |
+| svgd_joint [6,6] | ~95 s (reps 3) | ~16 min | 1 |
+| svgd_joint [7,7] | ~16 min (reps 2) | ~2.7 h | 3 |
+| svgd_epoch [4,3] | ~8 min (reps 3) | ~78 min | 1 |
+| svgd_formula 10 | ~11 min (reps 1) | ~1.9 h | 3 |
+
+### Batch 0 step 10: budget estimate
+
+Submissions are walls' 100 a day; cost at 0.40 DKK per CPU-hour or per
+8 GB-hour (the larger). Estimates from today's measurements, not
+measured end to end:
+
+| batch | main jobs | submissions | cost |
+|---|---|---|---|
+| 0 (rest) | twolocus_c retry, refusal-matrix timing | ~3 | <1 DKK |
+| 1 | generators x 4 determinism runs (arrays), mutation and heap-perturbation runs, full refusal matrix (~145 process groups as a few arrays), suite gate (13 jobs), reruns | ~50 | ~25 DKK |
+| 2 | before/after builds, generator rerun, bench pairs (9 with K=1, 2 with K=3 -> 15 jobs), suite gate | ~35 | ~15 DKK |
+| 3 | codec latency, pmf_from_cpp baselines | ~8 | ~5 DKK |
+| 4 | ASan/UBSan runs on the cluster | ~6 | ~5 DKK |
+| 5 | final suite gate, refusal matrix, smoke | ~20 | ~5 DKK |
+
+About 120 submissions over at least four days and about 55 DKK; the
+largest uncertainty is Batch 1's reruns. GitHub dispatches (user) are not
+counted.
+
 ### Batch 0 step 9: CI workflows (branch `ci/p1-workflows`)
 
 `80c5c53b` adds `golden-ab.yml`, `arm64-gates.yml`, `sanitizers.yml`
