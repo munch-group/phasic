@@ -1172,7 +1172,173 @@ batch against 100 a day.
 
 ## 9. Findings
 
-(empty; Batch 0 starts here)
+### Batch 0 step 1: master plan §3 re-checked at `d25683f8` (src = master `6c998e6e`)
+
+Read-only re-check of every §3 row (one reviewer agent; line numbers mapped
+with `git diff -U0 256c788a..HEAD` and each mapped line checked). Since
+`256c788a`: 14 files under src/api/CMake changed in 19 commits (Plan A,
+phases 0b-0d). Rows whose FACTS changed:
+
+1. **Moment recurrence (phase 4):** the 32-bit `fac()` and the `long`
+   factorial are gone (`6c852cec`, OI-088); both use the double
+   `phasic_factorial` (`phasiccpp.h:54-63`, `phasic_pybind.cpp:268`). Four
+   other factorial copies remain (OI-149).
+2. **serialize / from_serialized (phase 5):** the reader refuses unknown
+   top-level keys (`340e9e0a`); still no version field.
+3. **User C++ models (phases 0d/12):** `load_cpp_builder` raises in both
+   entry points (`e4384efa`); the `pmf_from_cpp` JIT hardened (`b38a9ed2`);
+   4 cppimport tests (not 2) and the G5 fingerprint guard.
+4. **discretize / widening / theta layout:** OI-033 DONE (`64acf6a8`); no
+   phase-0c residual.
+5. **Orphan installed libraries (phase 1):** the orphan claim holds
+   (`CMakeLists.txt:48-52`, `:74-78`); the used `phasic/include/jit` tree
+   (`:420-431`) is separate.
+
+Claims already wrong at `256c788a`: `compute_repository` is not a
+serialize-dict consumer, and the consumer list is incomplete
+(`ffi_wrappers.py:652`, `:674`, `:734`, `:851`, `:1004`,
+`hierarchical_trace_cache.py`); `joint_sojourn_graph` returns a Graph
+(`epoch_context()`, `__init__.py:12441`, returns the EpochContext);
+`auto_t` (`:13311`) and the `_c_trace_get_*` getters
+(`phasic_pybind.cpp:3977-~4130`) lie outside their cited ranges; the
+rewarded discrete variance is at `phasic_pybind.cpp:396` (was cited
+`:393`, off by one already). `clear_caches()` also imports
+`hierarchical_trace_cache` (`model_export.py:123`), not in the
+public-API list.
+
+All other rows: lines moved only. Today's references per row: Live tape
+`phasic.c:1915`; `compute_trace` `__init__.py:11126`, `_ensure_trace`
+`:2363-2387`, commented callers `:2791-2926`; public trace exports `:415`,
+`:417`, `:439`, `cache_trace` `:2047-2062`; callback builders
+`phasic_pybind.cpp:433-662`; variance/covariance `:286-422`,
+`phasiccpp.h:787-888`; discrete correction `__init__.py:806-849`,
+`graph_builder.cpp:836`, FFI `graph_builder_ffi.cpp:641`, `:668`, `:884`,
+`:957`, `phasic.c:11756-11804`; rewarded moments `graph_builder.cpp:1000-1030`;
+discreteness `__init__.py:2810-2815`, `:3061`; matrix export
+`phasic_pybind.cpp:3297`, `:3383`; emitter `__init__.py:1201-1328`; graph
+state clone `:11027-11048`, `_WIDEN_CARRIED_ATTRS` `:11054-11058`, C++
+members `phasiccpp.h:288-294`; serialize `_graph_serialize.py:230-255`,
+`:728-764`; add_epoch `__init__.py:3481`; joint_prob_graph
+`:11439-12078`; epoch family `:12079`, `:12284`, EpochContext `:13153`;
+joint_prob_table `:13136`; cache paths `phasic_pybind.cpp:3685`,
+`phasic.c:3948-3972`; FFI handlers `graph_builder_ffi.cpp:404-2217`,
+`:2466-2597`; load_cpp_builder `__init__.py:13459-13532`,
+`phasic_pybind.cpp:5143-5148`; pmf_from_cpp `__init__.py:4723`; SCC order
+`scc_compose.c:355-379`; builders `phasic.c:7470`, `:7850`, `:8260`,
+`:8767`, `:9277`; profile `__init__.py:10956`. The master plan's §3 is
+updated with these in Batch 5 (§3 header to the phase-1 merge commit).
+
+### Batch 0 step 3: MSVC
+
+VS2022 17.0 and later generate no floating-point contractions under the
+default `/fp:precise` (only `/fp:contract` or `/fp:fast` enable them);
+there is no flag to add. D15 needs no MSVC change. Sources: Microsoft's
+`/fp` reference
+(https://learn.microsoft.com/en-us/cpp/build/reference/fp-specify-floating-point-behavior?view=msvc-170)
+and the C++ team blog
+(https://devblogs.microsoft.com/cppblog/the-fpcontract-flag-and-changes-to-fp-modes-in-vs2022/).
+
+### Batch 0 step 2: inventory
+
+- Committed bitwise records under `tests/`: `fd_domain_steps_golden.json`
+  (with `_fd_golden_cells.py`, `test_fd_domain_steps.py`),
+  `discretize_pins.json` (`test_gate_discretize_pins.py`),
+  `test_gate_r14_determinism.py` (in-process). No others.
+- Compile commands: the four test cppimport modules (`-std=c++17`), the
+  two docs modules (`cpp_callback_construction.cpp:113` sets `-std=c++17`,
+  `cpp_state_spaces.cpp` none), three Rcpp examples, the ASan script
+  (`c++ -O0 -g`). As fact 14.
+- Release and conda workflows: nothing packages `lib/` or the include
+  copies (grep of `.github/workflows/*.yml`), so D-1 (a) affects no
+  workflow.
+- OpenMP: `find_package(OpenMP)` (`CMakeLists.txt:205`), optional; no
+  `llvm-openmp` dependency in `pyproject.toml`; macOS builds without it
+  unless the toolchain provides it (recorded per fingerprint).
+- `warnings.warn` census: 25 sites (`__init__.py` 7, `svgd.py` 6,
+  `svgd_config.py` 5, `state_indexing.py` 2, `cache.py` 2, one each in
+  `model_selection.py`, `mcmc.py`, `_graph_reward_validation.py`).
+- `throw` census (C++ layer and bindings): `phasic_pybind.cpp` 60,
+  `phasiccpp.cpp` 70, `phasiccpp.h` 29, `graph_builder.cpp` 23,
+  `graph_builder_ffi.cpp` 9, `scc_graph.cpp` 6; by type 124
+  `std::runtime_error`, 47 `std::invalid_argument`, 10 `wf_err`, 4
+  `std::out_of_range`, 1 `std::bad_alloc`, 1 `py::error_already_set`. The
+  per-site record (`golden_p3_exceptions.json`) is built in Batch 1.
+
+### Batch 0 steps 4 and 6: probes (cluster, worktree p1 at `d25683f8`)
+
+- **Reference-host classifier:** jobs see `SLURM_CLUSTER_NAME=genomedk`
+  (job 13006266, partition `short`); the session itself does not. The
+  classifier uses it with the CPU model.
+- **XLA threads** (job 13006266, 4-CPU job, a jit matmul after phasic's
+  activation): with the canonical `XLA_FLAGS` 3 `llvm-worker` threads and
+  20 threads in all; adding `--xla_cpu_multi_thread_eigen=false` changes
+  neither count; pinning the process to one CPU with
+  `os.sched_setaffinity` before jax loads gives 1 `llvm-worker` and 6
+  threads in all. No intra-op cap flag was found or guessed. Decision per
+  §4.0: the launcher uses the affinity pin (kept for the whole
+  subprocess); the 2-CPU and 4-CPU determinism runs remain the check.
+- **MPFR signal** (jobs 13006880, 13006926): C log messages reach Python
+  only after `phasic_pybind._c_log_set_callback(...)` and
+  `_c_log_set_level(20)`; nothing in phasic installs them. With them, a
+  forced run logs "Auto-activating MPFR for moment computation" and
+  "MPFR-A: consuming double PRC at 128-bit precision"; every elimination
+  logs "Conditioning summary: ... condition=..." with the condition number.
+  The generator records both. The condition is max/min of the tape's
+  multipliers: a chain with rates 1e-8 and 1e8 gives only 1e8, so the
+  naturally-crossing cell needs a larger spread (Batch 1 picks it and
+  checks the message).
+- **Forcing MPFR:** `PHASIC_FORCE_MPFR=1` in the shell makes
+  `import phasic` raise `PTDConfigError`, and any other value is removed
+  at import (new OI-163). The forced cell therefore uses
+  `phasic.configure(high_precision_mode='always')` (which sets the
+  variable the C side reads), not the shell variable as §4.0 says.
+- **`.text` comparison** (jobs 13006266, 13006582): two builds of one
+  commit in the SAME directory give byte-identical extensions (`.text`
+  SHA-256 and the whole file). Builds in different directories differ
+  in `.text` (same size) because path strings in `.rodata` (+0x220 bytes)
+  shift RIP-relative offsets. Rule for Batch 2: before and after are built
+  in the same worktree directory; the `.text` hash (`objcopy -O binary
+  --only-section=.text`) is the comparison. The x86_64 extension has 0
+  FMA instructions (confirmed).
+- **ASan probe:** not yet run (pending).
+
+### Batch 0 step 7: Plan A grid rerun
+
+`scripts/gate/plan_a_grid.py` on worktree p1 (job 13006282, 25 processes,
+260 s, runcap `--mb 5000`): 127 g1 rows and 14 g2 rows, the same cells as
+the committed jsonl (Plan A Batch 0, `21adec0a`, run on macOS). 71 cell
+values differ, all written with their cause to
+`tests/pytest/data/plan_a_known_diffs.json`:
+- 59: gradient columns at slot values 0 and 5e-8 now succeed where they
+  raised (e.g. `RAISE:neg(other)` -> `ok`). Cause: Plan A Batch 1
+  (`a7fa7839`, domain-aware FD probes) came after the committed grid.
+  Inferred from the commit order and the columns affected; not traced
+  per cell.
+- of those, 4 are daisy-chain sites (`dcjp`, `dc_exp`, `dc_noexp`,
+  `dc_gran`) at slot 3: the gradient at 0 now returns `ok(nan)` instead of
+  raising. **For the user:** a NaN gradient without a raise at a
+  boundary value.
+- 12: `formula_div` at slot value 5e-8 (rate 2e7) now raises
+  `std::bad_alloc` in 6 sites (forward and gradient) where it was `ok`.
+  Cause: the memory cap; the uniformization granularity is ~4e7 and the
+  macOS run had no memory limit. These cells measure memory, not a
+  refusal rule; the refusal matrix (§4.3) records them as
+  `memory-bound` with the cap, so a cap change is not a refusal change.
+
+### Batch 0 step 8: notebook list (for the user)
+
+`scripts/nbscan.py --patterns scripts/nbscan_patterns/core_ssot_p1.py`:
+- D-2 (b): the docs cppimport modules are used in
+  `tutorial/state-space.ipynb` cells 49, 51, 56, 57. After phase 1 they
+  compile with `-ffp-contract=off`; on arm64 their read-outs may differ in
+  the last digits.
+- D15: 133 cells in 28 notebooks call elimination read-outs
+  (expectation, moments, variance, covariance, sojourn, pdf/pmf/cdf, ...);
+  re-executed on the laptop after phase 1 they may print different last
+  digits. Largest: `tutorial/properties.ipynb` (27 cells),
+  `popgen/moran-coalescent-derived.ipynb` (14), `tutorial/discrete.ipynb`
+  and `tutorial/finite-markov-chains.ipynb` (10 each). Full list from the
+  scan. No notebook is edited.
 
 ## 10. Review dispositions
 
