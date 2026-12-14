@@ -1,9 +1,11 @@
 # Refactor phase 0d: `load_cpp_builder` disabled (D19)
 
-**Status: v3, 2026-12-14. Review round 1 (v1 `9c2223d1`): CHANGES
-REQUIRED, 0 blockers, 4 majors, 6 minors. Round 2 (v2 `a9a4eb43`): CHANGES
-REQUIRED, 0 blockers, 1 major, 6 minors. Both folded in (§10); round 3 next.
-Not yet for sign-off. No library code changed.**
+**Status: v3.1, 2026-12-14. Three adversarial review rounds (Opus,
+read-only): round 1 (v1 `9c2223d1`) CHANGES REQUIRED, 0 blockers, 4 majors;
+round 2 (v2 `a9a4eb43`) CHANGES REQUIRED, 0 blockers, 1 major; round 3 (v3
+`9bedaba2`, narrow) PASS, 0 blockers, 0 majors, 6 minors. All folded in
+(§10); v3.1 adds only round 3's minors and decision D-4 (OI-152). Ready for
+the user's sign-off (D-1 .. D-4). No library code changed.**
 
 This is a sub-plan of [core-engine-ssot-plan.md](core-engine-ssot-plan.md)
 v2.17, §5 row 0d:
@@ -97,15 +99,19 @@ item 2, [cluster-dev-environment-plan.md](cluster-dev-environment-plan.md)).
    `load_cpp_builder` (after 0d)", impossible for a route that raises; row 12
    (`:713`) says a pybind getter for the epoch fields "may be added in 0d"
    and that "0d's reader and wrapper avoid `Graph` assignment"; `:767-768`
-   ("R7: `load_cpp_builder` hands over bytes"). OPEN-ITEMS OI-116 (`:114`)
-   says "before the phase-1 baseline freezes it". The D19 note (`:1142`) says
+   ("R7: `load_cpp_builder` hands over bytes"); the scope table's "User C++
+   models" row (`:565`) lists the route under phases "0d, 3, 12". OPEN-ITEMS
+   OI-116 (`:114`) says "before the phase-1 baseline freezes it". OI-152
+   (`:302`, written after D19) asks for a fix of the daisy-chain FFI batch
+   check "when phase 0d or the daisy path is next touched" (D-4). The D19 note (`:1142`) says
    these were updated. `:1008` ("phase 3 keeps the 0d binding's exceptions")
    already matches 0d.
 
 ## 3. Goal and definition of done
 
 1. Calling `phasic.load_cpp_builder` with any argument, or
-   `phasic.phasic_pybind.load_cpp_builder` with any `str` or `bytes`, raises
+   `phasic.phasic_pybind.load_cpp_builder` with any `str`, `bytes` or
+   `bytearray`, raises
    `NotImplementedError` with the message in §4.1 before anything is read,
    written, compiled or loaded. (Any other type to the pybind function is
    refused by pybind's own `TypeError` before the lambda runs; nothing is
@@ -163,9 +169,17 @@ evaluates the model inside its own library.
 Each case below fails on today's code (old outcome in brackets). The model
 text in cases 2 and 6 carries a per-run `uuid4` comment, so its `std::hash`,
 and with it the library name the old code would `dlopen` from `/tmp` without
-compiling (`phasic_pybind.cpp:5161-5165`, `:5225`), cannot be predicted or
-planted, also if a future change stops raising first (round 2 major 1). The test functions for cases 2 and 6, and only those, have
-`model_file` in their names (used by §7 Batch 1 item 3).
+compiling (`phasic_pybind.cpp:5161-5165`, `:5225`), cannot be planted ahead of
+the run, also if a future change stops raising first (round 2 major 1). It
+is not fully safe on the old code: the old code writes
+`/tmp/ptd_wrapper_<same hash>.cpp` before compiling (`:5169-5170`), so
+during a compile the hash is visible and a racing plant before the `dlopen`
+is possible. Hence the old build never runs cases 2 and 6 (§7 item 3). The test functions for cases 2 and 6, and only those, have
+`model_file` in their names; no other test name, parametrize id, class or
+file path contains it (`-k` matches all of these, case-insensitively), so
+`-k "not model_file"` deselects exactly 2 tests. The test reads
+`_LOAD_CPP_BUILDER_DISABLED` inside the test functions, never at module
+level, so the file collects on the old build (which lacks the constant).
 
 1. Python, missing path: `NotImplementedError`, message equal to the constant
    [`FileNotFoundError`].
@@ -180,10 +194,11 @@ planted, also if a future change stops raising first (round 2 major 1). The test
    unpredictable name].
 7. pybind, `42`: `TypeError` from pybind's argument conversion (the stated
    exception in §3 item 1; unchanged by the fix, pinned so a future binding
-   change is noticed). `bytes` is accepted by pybind's string caster and
-   reaches the raise (case 4 run once with a `bytes` path).
+   change is noticed). `bytes` and `bytearray` are accepted by pybind's
+   string caster (pybind11 3.0.3 `cast.h:596-615`) and reach the raise
+   (case 4 run once with each, missing paths).
 8. The two message copies are equal: `str(excinfo.value)` of the pybind
-   error == the Python constant, compared with `==` (not
+   error, called with a missing path, == the Python constant, compared with `==` (not
    `pytest.raises(match=...)`, the message holds regex characters).
 9. Docstrings (skipped when `sys.flags.optimize >= 2`): both entry points'
    docstrings contain "disabled until refactor phase 12" and
@@ -217,6 +232,19 @@ to compile, writes no library, so such a check could not fail; on a shared
   `Graph`-assignment clause, `:767-768`, and OI-116's "before the phase-1
   baseline freezes it".
 
+- **D-4 (new, round 3 m6): OI-152**, a probable out-of-bounds read in the
+  daisy-chain FFI handlers on a direct batched call with mismatched batch
+  sizes 0 and >0 (read from source, not probed; reachable only by a direct
+  call, not through `jax.vmap`). Its row asks for a fix "when phase 0d or the
+  daisy path is next touched". (a) defer it to the next change of the daisy
+  path, since 0d touches only the `load_cpp_builder` lambda; (b) take it into
+  0d as Batch 1 item 7: a capped probe job first; if confirmed, the fix with
+  `ptd_ffi_check_batch_sizes` and `_explicit_batch` as for the five handlers
+  in review 8 M1, plus a test; if not confirmed, record and close.
+  Recommended: (b). It is small, the helpers and the pattern exist, it is a
+  memory-safety defect, and 0d is the phase its row named; it adds one
+  change to the gate and one item to the implementation review.
+
 0d adds no pybind getter for epoch fields (row 12's "may be added in 0d");
 under D19 it belongs to phase 12.
 
@@ -241,8 +269,13 @@ branch, before the merge.
    `1c857868` installed) running
    `/home/kmt/phasic/.claude/worktrees/p0d/tests/pytest/test_load_cpp_builder_disabled.py`
    with `-k "not model_file"` (cases 2 and 6 excluded, so the old build is
-   never asked to compile or load a library); every remaining case except 7
-   must fail there.
+   never asked to compile or load a library; 2 deselected), run as a capped
+   job (2 CPUs, 4G, runcap) with working directory
+   `/home/kmt/phasic/.claude/worktrees/p0d`. Just before it, check that the
+   main environment still holds master's build (installed `__init__.py`
+   equal to master's, no newer `.so`); another session's install-dev could
+   change it. Every remaining case except 7 must fail, each with the old
+   outcome in its brackets (case 8 fails on the missing constant).
 4. Commit the change and the test file (`gate_collect.sh:118-126` refuses
    untracked test files, but only after the whole gate has run).
 5. Cluster gate, setup A, as in `scripts/README.md` (gate-runner worktree):
@@ -263,12 +296,14 @@ branch, before the merge.
 
    Pass: `GATE PASS` (compare.py's default rule: nothing passed before stops
    passing, nothing disappears, the new file passes), AND the printed list
-   of other outcome changes (failed->passed, skipped->passed) is read by
-   hand and is empty or each entry is explained. `--expect-change` is not
+   of other outcome changes (every change from a non-passed outcome, e.g.
+   failed->passed) is read by hand and is empty or each entry is explained. `--expect-change` is not
    used: setup A runs the sides at different times, and a flaky test should
    be explained, not fail the gate silently. The resources report is read
    (no change expected).
-6. Notebook scan: `scripts/nbscan.py --src /home/kmt/phasic` with
+6. (Only under D-4 (b).) OI-152: probe as a capped job; fix and test if
+   confirmed, before the gate of item 5 (the gate then covers both).
+7. Notebook scan: `scripts/nbscan.py --src /home/kmt/phasic` with
    `scripts/nbscan_patterns/core_ssot.py` (its P12 entry covers
    `load_cpp_builder`); expected: no notebook calls it (fact 3).
 
@@ -337,3 +372,27 @@ except M3.
 - m6 commit before submitting: §7 item 4.
 - m7 "the base worktree" ambiguous: interpreter and path named (§7 item 3).
 - Note: case 8 also catches a stale install (§8).
+
+### Round 3 (Opus, adversarial, read-only, narrow, v3 at `9bedaba2`): PASS
+
+0 blockers, 0 majors, 6 minors, all folded in as v3.1 without another round
+(the stopping rule: a round with no blockers and no new majors). Confirmed:
+case 5's corrected old outcome; the bytes case and cases 1, 3, 9 fail on the
+old build and case 7 passes; the pass rule matches compare.py; §7 item 4; the
+old-build run resolves to the installed master build (rootdir, conftest,
+seeding plugin, no shadowing `phasic/` in the main checkout).
+
+- m1 the nonce defeats only planting ahead of the run; the wrapper file leaks
+  the hash during an old compile: wording (§4.3), and the old build never
+  runs cases 2 and 6.
+- m2 a module-level import of the new constant would break collection on the
+  old build, and "must fail" accepted any failure: constant read inside the
+  tests; each failure must match its bracketed old outcome (§7 item 3).
+- m3 `-k` also matches parametrize ids: naming rule and the count of 2
+  deselected (§4.3).
+- m4 the old-build run was not a capped job and the shared environment could
+  change: capped job, working directory, a recheck just before (§7 item 3).
+- m5 `bytearray` also passes pybind's caster; case 8's argument: §3 item 1,
+  cases 7 and 8.
+- m6 two more 0d mentions (master plan `:565`, OPEN-ITEMS OI-152): fact 6;
+  OI-152 as decision D-4.
