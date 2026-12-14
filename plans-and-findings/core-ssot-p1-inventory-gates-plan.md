@@ -1570,6 +1570,25 @@ from the user).
   The two compilers contract in different places (x86 GCC 15 v3 and Apple
   clang), so the D15 exception records will be per platform.
 
+### Batch 0 gate: PASSED, signed off by the user 2026-12-14
+
+Decisions taken as recommended:
+1. D-3: SVGD comparisons use the split form only, N = 9 per side;
+   forward comparisons either form.
+2. Batch 2 step 4: the `ubuntu-latest` leg's D15 diff is a per-platform
+   exception record for approval (like macOS), not required empty; the
+   cluster stays the x86 bit-identity check.
+3. §4.0: the launcher records the effective flags; phasic's activation
+   path cannot run while OI-164 stands; its fix is left to a later phase.
+4. The forced-MPFR cell uses `phasic.configure(high_precision_mode='always')`
+   (OI-163), not `PHASIC_FORCE_MPFR`.
+5. The refusal matrix records the 12 `formula_div` cells as
+   `memory-bound` under the cap.
+6. Benchmark sizes as in the step-5 table (two-locus 59,522; formula and
+   epoch by duration; joint_prob 39,603 and 604,364).
+7. The daisy-chain NaN gradient at a slot of 0 becomes OPEN-ITEMS OI-166,
+   not fixed in phase 1.
+
 ### Batch 0 step 8b: laptop run (D-7)
 
 `test_fd_domain_steps.py` and `test_gate_discretize_pins.py` on master
