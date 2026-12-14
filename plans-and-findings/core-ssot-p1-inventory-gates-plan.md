@@ -1388,7 +1388,7 @@ repetition; RSS = peak):
 | coal 50 | 204,227 | 56.8 s | forward 1.17 s | 2.2 GB |
 | island_c 20 | 24,843 | 27.0 s | expectation 1.24 s | 1.0 GB |
 | twolocus_c 10 | 59,522 | 33.3 s | expectation 10.8 s | 2.3 GB |
-| twolocus_c 13 | 151,959 | - | killed at the 38 GB data cap (SIGSEGV, OI-159); retry at 60 GB pending | |
+| twolocus_c 13 | 151,959 | - | killed at the 38 GB data cap and again at 60 GB (SIGSEGV at peak RSS 42.8 GB, VSZ 60.9 GB, after 31 min; OI-159) | >60 GB |
 | jointprob [6,6] | 39,603 | - | construction 1.49 s | 0.4 GB |
 | jointprob [7,7] | 604,364 | - | construction 23.4 s | 0.7 GB |
 | svgd_joint [6,6] | 39,603 | - | 0.32 s / iteration | 1.4 GB |
@@ -1441,7 +1441,7 @@ pairs 2 runs per side per job):
 |---|---|---|---|
 | coal 43 / coal 50 | ~20 s / ~75 s | ~4 / ~13 min | 1 / 1 |
 | island_c 20 | ~35 s | ~6 min | 1 |
-| twolocus_c 10 | ~70 s | ~12 min | 1 |
+| twolocus_c 10 (largest that fits: 13 exceeds the 64 GB job maximum even with constant rates) | ~70 s | ~12 min | 1 |
 | jointprob [6,6] / [7,7] construction | ~10 s / ~90 s | ~2 / ~15 min | 1 / 1 |
 | svgd_joint [6,6] | ~95 s (reps 3) | ~16 min | 1 |
 | svgd_joint [7,7] | ~16 min (reps 2) | ~2.7 h | 3 |
