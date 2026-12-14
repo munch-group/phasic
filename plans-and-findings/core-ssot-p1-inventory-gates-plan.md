@@ -1152,7 +1152,10 @@ batch against 100 a day.
    the master base, or B if any x86 diff); the refusal-matrix CLI; a
    `native-tests.yml` run (user); the notebook execute-smoke (§4.14).
 3. Adversarial implementation review; its findings folded in.
-4. Merge on the user's word, `--no-ff`; afterwards a new stored base.
+4. Merge on the user's word, `--no-ff`; afterwards a new stored base and
+   the annotated playground tag `ssot-phase-1` on the merge commit (user
+   decision 2026-12-14: every phase merge is tagged `ssot-phase-<n>`, not
+   a `v…` tag, so nothing is built or published; the user pushes it).
 
 ## 8. Risks
 
