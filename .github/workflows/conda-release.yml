@@ -96,7 +96,10 @@ jobs:
         with:
           meta_yaml_dir: conda-build
           user: munch-group
-          # label: auto
+          # release candidates (tags v….rcN) go to the "dev" label, so
+          # `conda install phasic` keeps getting the latest final release;
+          # install an rc with: conda install -c munch-group/label/dev phasic
+          label: ${{ contains(github.ref_name, '.rc') && 'dev' || 'main' }}
           token: ${{ secrets.ANACONDA_TOKEN }}
           overwrite: true
     
