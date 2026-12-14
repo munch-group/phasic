@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Count fused multiply-add instructions per function (refactor phase 1,
+§4.1 of plans-and-findings/core-ssot-p1-inventory-gates-plan.md).
+
+usage: fma_check.py TARGETDIR --out FILE.json [--mode report|enforce]
+                    [--allowlist scripts/fixtures/fma_allowlist.txt]
+                    [--before FILE.json]
+
+TARGETDIR is the output of fma_targets.py. Disassembles every .so/.dylib
+under it with objdump (LLVM's on macOS, binutils' on Linux) and counts FMA
+instructions per enclosing function:
+  arm64:  fmadd fmsub fnmadd fnmsub fmla fmls
+  x86_64: vfmadd* vfmsub* vfnmadd* vfnmsub*
+Writes {"arch", "files": {file: {function: count}}, "total"} to --out.
+
+report (default): print the listing, exit 0.
+enforce: exit 1 if any function's count exceeds its allowlist entry
+  (lines "PATTERN COUNT", PATTERN an fnmatch pattern on the function name;
+  a function matching no pattern is allowed 0), or, with --before, if any
+  function's count is above its count in the before listing.
+"""
+import argparse
+import fnmatch
+import glob
+import json
+import os
+import platform
+import re
+import subprocess
+import sys
+
+ARM = re.compile(r"\b(fmadd|fmsub|fnmadd|fnmsub|fmla|fmls)\b")
+X86 = re.compile(r"\bvfn?m(add|sub)[0-9a-z]*\b")
+FUNC = re.compile(r"^[0-9a-f]+ <(.+)>:\s*$")
+
+
+def count(path):
+    r = subprocess.run(["objdump", "-d", "--no-show-raw-insn", "-C", path],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit(f"objdump failed on {path}: {r.stderr[:300]}")
+    pat = ARM if platform.machine() in ("arm64", "aarch64") else X86
+    per, fn = {}, "?"
+    for line in r.stdout.splitlines():
+        m = FUNC.match(line)
+        if m:
+            fn = m.group(1)
+            continue
+        if "\t" in line and pat.search(line.split("\t", 1)[1] if "\t" in line else line):
+            per[fn] = per.get(fn, 0) + 1
+    return per
+
+
+def load_allow(path):
+    rules = []
+    if path and os.path.exists(path):
+        with open(path) as f:
+            for line in f:
+                line = line.split("#", 1)[0].strip()
+                if line:
+                    pat, n = line.rsplit(None, 1)
+                    rules.append((pat, int(n)))
+    return rules
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("targetdir")
+    p.add_argument("--out", required=True)
+    p.add_argument("--mode", choices=("report", "enforce"), default="report")
+    p.add_argument("--allowlist")
+    p.add_argument("--before")
+    a = p.parse_args()
+    files = sorted(f for f in glob.glob(os.path.join(a.targetdir, "**", "*"), recursive=True)
+                   if f.endswith((".so", ".dylib")))
+    res = {"arch": platform.machine(), "files": {}, "total": 0}
+    for f in files:
+        per = count(f)
+        rel = os.path.relpath(f, a.targetdir)
+        top = rel.split(os.sep, 1)[0]
+        if top in ("jit", "cppimport"):  # file names embed build keys
+            rel = f"{top}/{len([k for k in res['files'] if k.startswith(top)])}"
+        res["files"][rel] = per
+        res["total"] += sum(per.values())
+        print(f"{rel}: {sum(per.values())} FMA in {len(per)} functions")
+        for fn, n in sorted(per.items(), key=lambda kv: -kv[1])[:40]:
+            print(f"    {n:6d}  {fn[:160]}")
+    with open(a.out, "w") as fh:
+        json.dump(res, fh, indent=1, sort_keys=True)
+    if a.mode == "report":
+        return 0
+    bad = 0
+    rules = load_allow(a.allowlist)
+    before = json.load(open(a.before))["files"] if a.before else None
+    for rel, per in res["files"].items():
+        for fn, n in per.items():
+            lim = next((k for pat, k in rules if fnmatch.fnmatchcase(fn, pat)), 0)
+            if n > lim:
+                print(f"ENFORCE FAIL {rel}: {fn[:160]} has {n} > allowed {lim}"); bad += 1
+            if before is not None:
+                b = before.get(rel, {}).get(fn)
+                if b is not None and n > b:
+                    print(f"ENFORCE FAIL {rel}: {fn[:160]} grew {b} -> {n}"); bad += 1
+    print("FMA ENFORCE", "PASS" if not bad else f"FAIL ({bad})")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

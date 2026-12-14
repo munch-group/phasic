@@ -1,0 +1,48 @@
+name: arm64-gates
+
+# Refactor phase 1 (plans-and-findings/core-ssot-p1-inventory-gates-plan.md
+# §4.12, D-5): the gate subset on macos-14 (arm64). Fixture comparisons run
+# at their tolerance classes there (§4.0); arm64 bit identity is the
+# golden-ab job's. Dispatch-only until the phase-1 merge (D-11), when the
+# push-to-master and pull_request triggers are added.
+#
+#   gh workflow run arm64-gates.yml --ref <branch>
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: arm64-gates-${{ github.run_id }}
+
+jobs:
+  gates:
+    name: arm64 gates (macos-14)
+    runs-on: macos-14
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.10
+        with:
+          cache: true
+      - name: Build + install extension
+        run: pixi run install-dev
+      - name: Gate files and equivalence gates
+        run: |
+          pixi run pytest tests/pytest -m equivalence -v
+          pixi run pytest $(ls tests/pytest/test_gate_*.py) -v
+      - name: JIT source rule and cppimport modules
+        run: |
+          pixi run pytest tests/pytest/test_jit_source_rule.py tests/pytest/test_cpp_from_callback.py \
+            tests/pytest/test_cpp_add_epoch_lossless.py tests/pytest/test_cpp_api_assignment.py \
+            tests/pytest/test_g5_api_fingerprint.py -v
+      - name: Native CTest (test_c expected to fail on macOS, OI-141)
+        run: |
+          pixi run cmake -S . -B build-tests -DPHASIC_BUILD_TESTS=ON
+          pixi run cmake --build build-tests --target test_c test_cpp test_cpp_p0c_pins test_cpp_api_cases -j
+          set +e
+          pixi run ctest --test-dir build-tests --output-on-failure > ctest.log 2>&1
+          cat ctest.log
+          # every test but test_c must pass; test_c must still fail (OI-141), so a fix is noticed
+          failed=$(grep -E "^\s*[0-9]+ - .* \(Failed\)" ctest.log | sed -E 's/.* - ([^ ]+) .*/\1/' | sort | tr '\n' ' ')
+          echo "failed: $failed"
+          [ "$failed" = "test_c " ] || { echo "unexpected CTest outcome (expected only test_c to fail, OI-141)"; exit 1; }

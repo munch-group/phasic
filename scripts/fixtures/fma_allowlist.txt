@@ -1,0 +1,7 @@
+# FMA allowlist (refactor phase 1, §4.1 of
+# plans-and-findings/core-ssot-p1-inventory-gates-plan.md).
+# One line per function: an fnmatch pattern on the demangled function name
+# and the number of explicit-intrinsic FMAs it may hold after D15
+# (-ffp-contract=off). A function matching no pattern may hold none.
+# Counts are set from the D15 head's listing in Batch 2, each justified
+# against the source, and approved by the user. Empty until then.
