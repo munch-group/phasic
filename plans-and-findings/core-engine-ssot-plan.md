@@ -392,7 +392,8 @@ phase-type graph:
         The guard symbol's home is chosen so both still compile and load
         (e.g. defined in `phasic.c` against generated C constants, or
         compiled out under a define those drivers set); the phase-3 gate
-        includes both routes compiling and loading on macOS and Linux.
+        includes `pmf_from_cpp` compiling and loading on macOS and Linux and
+        `load_cpp_builder` still raising (phase 12 restores its compile).
       - **G7 Second line.** The extension's wrap (`py::init<const
         phasic::Graph>`, `phasic_pybind.cpp:873`, no body today) becomes a
         checked factory (a version word at offset 0 of `rf_graph`, the

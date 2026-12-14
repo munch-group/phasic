@@ -13458,9 +13458,9 @@ class EpochContext:
 # checks that the two are equal.
 _LOAD_CPP_BUILDER_DISABLED = (
     "load_cpp_builder is disabled until refactor phase 12 (user C++ models, OI-089): "
-    "it loaded a library from a predictable /tmp path and passed graph structs betwee"
-    "n two compiled copies of phasic, which can corrupt memory. For C++ models use Gr"
-    "aph.pmf_from_cpp(cpp_file), which compiles and evaluates the model inside its own library."
+    "it loaded a library from a predictable /tmp path and passed graph structs between "
+    "two compiled copies of phasic, which can corrupt memory. For C++ models use "
+    "Graph.pmf_from_cpp(cpp_file), which compiles and evaluates the model inside its own library."
 )
 
 

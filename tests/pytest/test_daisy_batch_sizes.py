@@ -15,6 +15,7 @@ check), for callers that bypass the wrappers. Matching batches, a batch of 1
 broadcast, and unbatched calls are unchanged. Not reachable through jax.vmap.
 """
 import json
+import re
 from itertools import combinations_with_replacement
 
 import numpy as np
@@ -142,7 +143,11 @@ def test_handler_refuses_mismatched_batches(daisy, kind, tb, ib):
         fn = jax.ffi.ffi_call("ptd_daisy_chain_sojourn", shape)
         call = lambda: fn(th, ip, structure_json=daisy["structure"],
                           sojourn_structure_json=daisy["sojourn"])
-    with pytest.raises(Exception, match="batch sizes must match"):
+    # the new check's text (the old joint-probs message, "theta and initial_ipv
+    # batch sizes must match (or one must be 1)", must not satisfy this)
+    name = "daisy_chain_joint_probs" if kind == "joint_probs" else "daisy_chain_sojourn"
+    with pytest.raises(Exception, match=re.escape(
+            f"{name}: batch sizes must match: theta={tb} initial_ipv={ib}")):
         np.asarray(call())
 
 

@@ -347,8 +347,15 @@ Batch 1, 2026-12-14, commit `e4384efa` on `refactor/p0d-load-cpp-builder`.
    check at all, and its wrapper sized the result from theta's batch.
    Fixed in both handlers (`ptd_ffi_check_batch_sizes` and
    `ptd_ffi_check_result_size`, as in phase 0c review 8 M1) and both
-   wrappers (`_explicit_batch`). A batch of 0 next to one above 0 is now
-   refused by the wrapper (it returned an empty result before).
+   wrappers (`_explicit_batch`). Behaviour change, as in phase 0c for the
+   other handlers: a batch of 0 next to one above 0 is now refused (it
+   returned an empty result before), and so is a batch of 0 next to a
+   size-1 broadcast operand, which the production `custom_vmap` rules pass
+   (`initial_ipv` as `(1, n)`) if they are ever called with an empty batch
+   (vmap axis size 0, or no unique exposure values; `__init__.py:5647`,
+   `:5979`, `:5998`). The implementation review found no realistic path to
+   that (zero particles or observations), but it was not traced upstream;
+   noted for the merge decision.
 2. **Tests** (job 12894360): on the 0d build both new files pass (11 +
    28 cases). On master's build (main checkout, `-k "not model_file"`, 2
    deselected) 8 cases fail, each with the predicted old outcome, and case 7
@@ -360,10 +367,14 @@ Batch 1, 2026-12-14, commit `e4384efa` on `refactor/p0d-load-cpp-builder`.
    `test_scc_parallelism_smoke::test_cpu_time_exceeds_wall_time_on_warm_path`
    (CPU/wall ratio 1.15 against a required 1.3). Reruns in isolation (job
    12896019, 10 runs per build, 2 CPUs, gen5): it fails on master's build too
-   (2 of 10) and on the 0d build (5 of 10), with ratios about 1.0. 0d does not
-   touch the SCC or OpenMP code. Disposition: a pre-existing flaky test, new
-   OI-162; not caused by 0d. The other failure is OI-157 on both sides. No
-   other outcome changed.
+   (2 of 10) and on the 0d build (5 of 10), with ratios about 1.0 (the runs
+   were sequential, base then candidate, not interleaved). 0d touches no code
+   the SCC smoke test runs (its C++ edit is in the daisy-chain handlers).
+   Disposition: a pre-existing flaky test, new OI-162; not caused by 0d. The
+   other failure is OI-157 on both sides. No other outcome changed.
+   **This is an exception to §7 item 5's pass rule (GATE PASS), for Kasper
+   to accept or refuse at the merge.** The alternative is to fix OI-162
+   first and rerun the gate.
 4. **Resources:** three cppimport files showed +350 to +390 MB peak in the
    gate; in isolation both builds peak at the same 285 / 285 / 547 MB, so it
    was not reproducible (node noise or a first compile).
@@ -374,6 +385,15 @@ Batch 1, 2026-12-14, commit `e4384efa` on `refactor/p0d-load-cpp-builder`.
 6. **Records (Batch 2 item 1):** master plan v2.18 (D-3 wording, row 0d);
    OPEN-ITEMS (OI-089 and OI-116 both rows, OI-090, OI-152 closed, OI-162
    new); CLAUDE.md "Disabled paths".
+8. Implementation review (Opus, adversarial, read-only, head `a6ae8ced`):
+   PASS, 0 blockers, 0 majors, 6 minors, all folded in: G6 in the master
+   plan still required `load_cpp_builder` to compile in phase 3 (reworded);
+   the OI-089 / OI-116 updates sat in an extra table cell (moved inside);
+   the handler tests' match text also matched the old joint-probs message
+   (now the full new text); the empty-batch behaviour change (item 1); §9
+   item 3's wording and the explicit gate exception; the message constant
+   split at word boundaries. OI-162 gains the review's likely cause
+   (`os.cpu_count()` counts the whole node).
 7. CRLF: `graph_builder_ffi.cpp` and `ffi_wrappers.py` are stored with CRLF
    line endings; the edits keep them (a first attempt converted the whole
    files and was redone).
