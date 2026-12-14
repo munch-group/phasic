@@ -1400,12 +1400,39 @@ Joint-prob sizes for the targets: [6,6] = 39,603 (~45k) and [7,7] =
 604,364 (~600k) (survey job 13007114: [5,6] 5,597; [5,8] 14,755; [6,8]
 133,663; [8,5] 684,226; [8,6] 1,946,732 built in 83 s).
 
-**Finding (for the user):** SVGD in formula mode is ~19x slower per
-iteration than linear mode on the same 43-vertex coalescent, and the epoch
-model with exposure takes 3.3 s per iteration at 168 vertices. These two
-families cannot be benchmarked near the scale targets inside a 2-h job;
-their sizes are set by duration (below), and the plan's "~45k / ~600k"
-applies to joint_prob only. Not profiled.
+**Profiled (user request; cProfile jobs 13034614-17, factor runs
+13034699/700, gen5, 2 CPUs, 20 particles):**
+
+- *Formula mode is not slow.* Same 43-vertex coalescent, same data:
+  linear 0.610 s per iteration, formula `c0*t0` 0.615 s, formula
+  `(c0*t0)^2` 4.46 s. The benchmark's first formula squared the rates
+  (largest exit rate 2025 instead of 45); both modes take the same route
+  (pybind `GraphBuilder` forward per particle through `pure_callback`,
+  `__init__.py:9340`, plus the FD backward `_one`, `:8917`), with the same
+  ~70 forward calls per profiled fit, 0.05 s each in linear mode and ~1 s
+  each with squared rates. The uniformization PDF's cost follows the
+  largest rate (pybind `pdf` at 200 times: 3.4 ms at rate 45, 13.2 ms at
+  2025); the profiled fit spent 73 of 90 s there. Unexplained: the
+  squared-rate fit's setup (fit of 2 iterations 76 s against 3.5 s). The
+  bench model is now `c0*t0*t0` (nonlinear, the linear rates at the data's
+  theta).
+- *The epoch model's cost is the number of distinct exposure values.*
+  168-vertex continuous joint-prob graph, 50 observations, per iteration:
+  no epochs 0.014 s; `epoch_starts=[0.0]` 0.012 s; 3 epochs 0.095 s;
+  3 epochs with exposure of 1 / 5 / 50 distinct values 0.089 / 0.355 /
+  3.275 s (linear in the count, ~65 ms per value); 1 epoch with 50
+  distinct values 0.035 s. In cProfile 40 of 44 s are inside XLA
+  execution (the daisy-chain FFI). From the source (`__init__.py:5800-6060`):
+  each distinct value is one daisy chain per particle (deduplicated by
+  `np.unique`, documented with the advice to round exposures), and the FD
+  backward re-runs the whole batch twice per free slot (3 free here), so
+  20 x 50 x 7 = 7,000 chains per iteration, ~0.47 ms each on 3 epochs
+  against ~12 us per chain on one epoch (inferred from the counts, not
+  measured per chain). The bench model now uses 5 distinct values.
+  Real data with per-locus tree spans has many distinct values, so the
+  production cost of this path is O(particles x distinct exposures x
+  (1 + 2 x free earlier-epoch slots)); the exact final-epoch gradient
+  (`exact_final_grad`) removes only the final epoch's FD.
 
 **K per (model, size)** (pair = A and B interleaved, N=5 per side; split
 pairs 2 runs per side per job):

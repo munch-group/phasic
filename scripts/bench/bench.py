@@ -194,7 +194,7 @@ def run_one(model, size, reps):
         for _ in range(reps):
             t = time.perf_counter()
             jpg = graph.joint_prob_graph(indexer, reward_limit=limit,
-                                         mutation_rate=M.MUTATION_RATE)
+                                         event_rate_coefficient=M.MUTATION_RATE)
             _sleep_hook()
             times.append(time.perf_counter() - t)
         rec.update(vertices=jpg.vertices_length(), build_s=None, value=None)
@@ -209,13 +209,16 @@ def run_one(model, size, reps):
             data = np.asarray(g.sample(200), dtype=float)
             kw = {}
         elif model == "svgd_formula":
-            # the coalescent in formula mode: rate = (c0 * t0)^2 (as
-            # test_weight_formula_svgd's rate = theta^2 fixture)
+            # the coalescent in formula mode, rate = c0 * t0^2: nonlinear in
+            # theta but equal to the linear rates at the data's theta = 1.
+            # (c0*t0)^2 squared the rates (max 2025 vs 45), and the
+            # uniformization cost follows the largest rate: profiled in
+            # phase 1 Batch 0, formula mode itself costs nothing extra.
             g = M.coalescent_graph(size)
             g.update_weights([1.0])
             M.seed_all(1)
             data = np.asarray(g.sample(200), dtype=float)
-            g.weight_formula = "(c0*t0)*(c0*t0)"
+            g.weight_formula = "c0*t0*t0"
             kw = {"theta_dim": 1, "positive_params": True}
         elif model == "svgd_epoch":
             # continuous joint-prob graph, three epochs, per-observation
@@ -224,22 +227,26 @@ def run_one(model, size, reps):
             size_n, limit = (size if isinstance(size, list) else [size, 4])
             graph, indexer = M.coalescent_indexed(size_n)
             g = graph.joint_prob_graph(indexer, reward_limit=limit,
-                                       mutation_rate=M.MUTATION_RATE, discrete=False)
+                                       event_rate_coefficient=M.MUTATION_RATE, discrete=False)
             dg = graph.joint_prob_graph(indexer, reward_limit=limit,
-                                        mutation_rate=M.MUTATION_RATE)
+                                        event_rate_coefficient=M.MUTATION_RATE)
             data = M.sample_joint_observations(
                 dg, M.JOINT_TRUE, 50, np.random.default_rng(17))
             del dg
             kw = {"fixed": [(1, M.MUTATION_RATE)],
                   "prior": LogGaussPrior(ci=[1 / 50_000, 1 / 2000]),
                   "epoch_starts": [0, 0.05371094, 0.15234375],
-                  "exposure": list(np.random.default_rng(0).uniform(0.5, 2.0, len(data))),
+                  # 5 distinct exposure values: the per-iteration cost is
+                  # linear in the number of distinct values (one daisy
+                  # chain per particle and value, times the FD probes);
+                  # 50 distinct values made one iteration 3.3 s at 168 v
+                  "exposure": list(np.random.default_rng(0).choice([0.6, 0.9, 1.2, 1.5, 1.8], len(data))),
                   "exposure_param_index": 1}
         else:
             size_n, limit = (size if isinstance(size, list) else [size, 4])
             graph, indexer = M.coalescent_indexed(size_n)
             g = graph.joint_prob_graph(indexer, reward_limit=limit,
-                                       mutation_rate=M.MUTATION_RATE)
+                                       event_rate_coefficient=M.MUTATION_RATE)
             data = M.sample_joint_observations(
                 g, M.JOINT_TRUE, 200, np.random.default_rng(17))
             kw = {"fixed": [(1, M.MUTATION_RATE)]}
