@@ -4,8 +4,11 @@
 read-only): round 1 (v1 `9c2223d1`) CHANGES REQUIRED, 0 blockers, 4 majors;
 round 2 (v2 `a9a4eb43`) CHANGES REQUIRED, 0 blockers, 1 major; round 3 (v3
 `9bedaba2`, narrow) PASS, 0 blockers, 0 majors, 6 minors. All folded in
-(§10); v3.1 adds only round 3's minors and decision D-4 (OI-152). Ready for
-the user's sign-off (D-1 .. D-4). No library code changed.**
+(§10); v3.1 adds only round 3's minors and decision D-4 (OI-152). SIGNED
+OFF by the user 2026-12-14 ("ok"), D-1 .. D-4 all as recommended: D-1 (a)
+keep the old pybind body, D-2 (a) leave `docs/api/Graph.qmd` (OI-090), D-3
+(a) amend the master plan's pre-D19 wording in Batch 2, D-4 (b) OI-152 into
+0d (probe, then fix if confirmed).**
 
 This is a sub-plan of [core-engine-ssot-plan.md](core-engine-ssot-plan.md)
 v2.17, §5 row 0d:
