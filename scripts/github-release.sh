@@ -18,10 +18,18 @@ with open('pyproject.toml', 'rb') as f:
   data = tomllib.load(f)
 print(data['project']['version'])
 ") || exit
-p=$(python -c "'--prerelease' if 'rc' in \"$v\" else '--latest' ") || exit
+# release candidates (x.y.z.rcN) are GitHub pre-releases; others become "latest"
+case "$v" in
+  *rc*) p=--prerelease ;;
+  *) p=--latest ;;
+esac
 
 # git tag -a "v${v}" -m "${1:-Release}" && git push origin --tags && echo -e "${GREEN}Released version v${v} ${NC}" && exit
 set -v
 gh repo set-default munch-group/phasic
-gh release create $p "v${v}" --title "v$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")" --notes "" || echo -e "${RED}Failed${NC}" && echo -e "${GREEN}Released version v${v} ${NC}" || echo -e "${RED}Failed${NC}"
+if gh release create "$p" "v${v}" --title "v${v}" --notes ""; then
+  echo -e "${GREEN}Released version v${v} ($p)${NC}"
+else
+  echo -e "${RED}Failed${NC}"; exit 1
+fi
 # fi
