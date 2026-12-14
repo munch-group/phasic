@@ -1549,8 +1549,33 @@ from the user).
   `_covariance`, `_covariance_discrete`, `_variance`, `d_stirling2`,
   `GraphBuilder::compute_weight`, `ptd_evaluate_trace`,
   `ptd_expected_waiting_time`, `ptd_graph_ex_absorbation_time_comp_graph_mpfr`.
-  JIT library as before (121); cppimport module 0. The arm64 list waits for
-  the macOS leg, which again produced no artifact.
+  JIT library as before (121); cppimport module 0. The CI macOS leg got no
+  runner twice ("not acquired by Runner of type hosted", 15 min, arm64
+  capacity); retried later for Batch 2.
+- **arm64 list from the user's laptop** (2026-12-14, master `bb76f1a0`,
+  Apple M1 Pro, macOS 27.2, Apple clang 21.0.0, built with `-g` and the
+  strip no-op; `~/phasic/.p1_artifacts/laptop/`): extension 91 FMAs in 27
+  functions: `ptd_b3_moments_core` 34, `ptd_expected_sojourn_time_subset` 7,
+  `ptd_b3_sojourn_grad_core` 7, `ptd_wf_grad_theta` 6,
+  `ptd_mph_random_sample` 5, 2 each in `_variance_discrete`, three
+  elimination-graph builders, `_ptd_graph_reward_transform`,
+  `ptd_expected_waiting_time`, `..._comp_graph_mpfr`,
+  `ptd_dph_correct_discrete_moment_grad`, `ptd_backward_probabilities`,
+  `GraphBuilder::continuous_to_discrete_moments`, 1 each in `_variance`,
+  `_covariance`, `_covariance_discrete`, `..._parameterized_off`,
+  `ptd_graph_update_weights`, `ptd_moments_grad_theta_dph`,
+  `ptd_dph_stirling2`, the two conditioned path samplers,
+  `ptd_evaluate_trace`, `GraphBuilder::compute_weight`, `d_stirling2`.
+  JIT library 80 in 19 functions (`ptd_b3_moments_core` 39); cppimport 0.
+  The two compilers contract in different places (x86 GCC 15 v3 and Apple
+  clang), so the D15 exception records will be per platform.
+
+### Batch 0 step 8b: laptop run (D-7)
+
+`test_fd_domain_steps.py` and `test_gate_discretize_pins.py` on master
+`bb76f1a0`, the user's M1 Pro (fingerprint above): 298 passed, none failed,
+skipped or xfailed, 63.8 s (`~/phasic/.p1_artifacts/laptop/d7.txt`). The
+`[ERROR]` log lines are the expected refusals those tests assert.
 
 ### Batch 0 step 8: notebook list (for the user)
 
