@@ -1,16 +1,17 @@
 # Refactor phase 1: inventory, gates, baselines
 
-**Status: v8, 2026-12-14. Round 1 (v1 `788f0736`): CHANGES REQUIRED, 1
+**Status: v9, 2026-12-14. Round 1 (v1 `788f0736`): CHANGES REQUIRED, 1
 blocker, 11 majors. Round 2 (v2 `40168da4`): 1 blocker, 7 majors. Round 3
 (v3 `a8ae8bd8`): 0 blockers, 8 majors. Round 4 (v4 `2a5b134d`): 0
 blockers, 4 majors. Round 5 (v5 `e859c1f0`): 1 blocker, 5 majors. Round
 6 (v6 `812df21b`): 0 blockers, 3 majors. Round 7 (v7 `496809e0`): 0
-blockers, 3 majors. All folded in (§10). v4 also
+blockers, 3 majors. Round 8 (v8 `a3848062`): 0 blockers, 3-4 majors. All
+folded in (§10). v4 also
 simplifies the fixture design: frozen fixtures are bitwise only in ONE
 reference environment (the cluster) and compared at a tolerance
 elsewhere; bit identity on arm64 is an A/B check of two refs inside one
-CI job (master plan §4: "A/B on the same platform"). This is v8, the draft
-for round 8; not signed off. No code changed.**
+CI job (master plan §4: "A/B on the same platform"). This is v9, the draft
+for round 9; not signed off. No code changed.**
 
 This is a sub-plan of [core-engine-ssot-plan.md](core-engine-ssot-plan.md)
 v2.18, §5 row 1:
@@ -335,21 +336,35 @@ Phase 1 is done when, on master after its merge:
   to a fresh directory. `OMP_NUM_THREADS` is set explicitly (below); the
   `SLURM_*` variables are left and recorded. The JAX side is fixed by one
   launcher (`tests/pytest/_golden_env.py`), the entry point of every
-  generator and test subprocess: it sets `XLA_FLAGS` to a canonical
+  generator and test subprocess. Before its first `import` of anything
+  from phasic (importing `phasic.jax_config` imports phasic, which sets
+  `OMP_NUM_THREADS` when unset) it sets every environment variable of this
+  section; it sets `XLA_FLAGS` to a canonical
   string (`--xla_force_host_platform_device_count=1
   --xla_cpu_multi_thread_eigen=false` plus XLA's intra-op thread cap,
-  whose flag name in the installed jaxlib Batch 0 finds), sets
+  if the installed jaxlib has one; Batch 0 finds it, and an unknown flag
+  aborts XLA, so none is guessed), sets
   `JAX_COMPILATION_CACHE_DIR` to a fresh directory, calls
   `jax_config.set_default_config` with `parallel_compile=False` (so
   phasic does not append `--xla_cpu_multi_thread_eigen=true`,
-  `jax_config.py:199-211`), then imports phasic and calls
+  `jax_config.py:199-211`), then calls
   `_ensure_jax_active()` BEFORE any `import jax`, so phasic's activation
-  path (not the `sys.modules` short cut, `__init__.py:243-272`) runs in a
+  path (not the `sys.modules` short cut, `__init__.py:260-287`) runs in a
   fixed order. Nothing is inherited from the parent process. After
-  activation the launcher records the resulting `XLA_FLAGS`, the device
-  count and the XLA thread count per cell, and the test fails if any
-  differs from the record. Batch 0 checks on the cluster that the cap
-  takes effect (threads counted with the cap at 1 and without). The TEST runs each fixture comparison in a
+  activation the launcher records the resulting `XLA_FLAGS` and the device
+  count per cell, and the test fails if either differs from the record
+  (both are host-independent by construction). Thread counts (OpenMP and
+  XLA's, by thread name) go into the provenance block, not the compared
+  values. Batch 0 checks on the cluster whether XLA's pool can be pinned:
+  first by the cap flag if one exists, else by setting the process's CPU
+  affinity to one CPU in the launcher before jax loads
+  (`os.sched_setaffinity`; macOS has no affinity call, so there only the
+  determinism evidence applies), and counts XLA threads with and without.
+  If neither pins it, the 2-CPU and 4-CPU determinism runs are the
+  evidence: a value that differs between them is marked
+  allocation-dependent and comes to the user at Batch 1's gate (excluded
+  from the bitwise fixture, compared at its tolerance class, or the cell
+  dropped). The TEST runs each fixture comparison in a
   subprocess started with the same environment rule and a fresh
   `PHASIC_CACHE_DIR`, so the result does not depend on test order or on
   `configure()` calls earlier in the session, nor on the user's
@@ -382,7 +397,8 @@ Phase 1 is done when, on master after its merge:
 - **Determinism:** each generator runs four times: two jobs on different
   nodes with 4 CPUs and `OMP_NUM_THREADS=4` (node independence), one on
   the first node with `OMP_NUM_THREADS=1` (thread independence), and one
-  with a 2-CPU allocation (allocation independence); all value sections
+  with a 2-CPU allocation and `OMP_NUM_THREADS=4` (allocation
+  independence); all value sections
   must be byte-identical, and a difference is attributed by which pair
   differs.
 - **Mutation check:** on the reference host each golden test fails when
@@ -435,15 +451,18 @@ Phase 1 is done when, on master after its merge:
   `pmf_from_cpp` JIT library and in one test cppimport module; on the D15
   head the job FAILS if any function's FMA count exceeds its entry in an
   allowlist (`scripts/fixtures/fma_allowlist.txt`: function pattern and
-  expected count of explicit-intrinsic FMAs); per function, the D15
-  head's count must also be at most the pre-D15 head's count in the same
-  job. The JIT library and the cppimport module come from a small driver
+  expected count of explicit-intrinsic FMAs). The expected counts are
+  set from the D15 head's listing in Batch 2, each justified against the
+  source (the `vfmaq` sites reachable from that function after inlining
+  and unrolling), and approved by the user at Batch 2's gate; Batch 0's
+  smoke only drafts the list of functions. Per function, the D15 head's
+  count must be STRICTLY below the pre-D15 count wherever the pre-D15
+  function also holds contractable scalar code (from the same source
+  reading), and at most it elsewhere. The JIT library and the cppimport module come from a small driver
   (`scripts/fixtures/fma_targets.py`), not from the generators, so the
   check works in Batch 0 before any generator exists. Eigen's `pmadd` is inlined, so its instructions are
-  attributed to the enclosing functions; the allowlist is therefore drafted
-  from Batch 0's `fma=report` smoke dispatch on master, by reading which
-  enclosing functions hold `vfmaq`-derived instructions in source, and
-  approved by the user at Batch 0's gate. The `pmf_from_cpp` library is
+  attributed to the enclosing functions; Batch 0's `fma=report` smoke on
+  master lists which enclosing functions hold such instructions. The `pmf_from_cpp` library is
   disassembled by the generating process before it exits (it lives in a
   per-process 0700 directory);
   (2) every generator; the per-value ulp diff between the two heads is
@@ -562,7 +581,8 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
 - **Recorded:** `expected_waiting_time`, `moments(k)` k = 1..4,
   `variance`, `expected_sojourn_time`, the parameterized replay after
   `update_weights` at two thetas, the FFI forward at the same thetas, the
-  tape length, the MPFR flag and the thread count (§4.0).
+  tape length and the MPFR flag; the thread counts in the provenance block
+  (§4.0).
 - **Files:** `tests/pytest/_golden_elimination.py`,
   `tests/pytest/data/golden_elimination.json`,
   `tests/pytest/test_gate_golden_elimination.py`; rules of §4.0.
@@ -729,7 +749,8 @@ New workflows are separate files, so `native-tests.yml`'s `mode` input and
     environment's interpreter, not `pixi run install-dev`, which installs
     the manifest's own root), then the installed Python sources are
     checked against the checkout (SHA-256 of each installed
-    `phasic/*.py` equal to the checkout's `src/phasic/*.py`; the compiled
+    `.py` file under the installed `phasic/` tree, subpackages included,
+    equal to the checkout's `src/phasic/` counterpart; the compiled
     module is not in the checkout, so `_phasic_build_id` is not used), then run, then the next. Refs whose
     `pixi.lock` differ are refused with the explanation "lock change:
     A/B not applicable". A lock-bump commit is exempt from A/B and is gated
@@ -910,19 +931,30 @@ release run that Windows wheels build and publish.
   provenances (`f5afcaf2`, an uncommitted phase-0b tree, `800bd220`'s Bug-4
   refresh), the old trees predate R14 and the generator, and their locks
   differ from today's.
-  For `discretize_pins.json`, per section: `cases` (except
-  `native_dph_input`) and `roundtrip` and `errors` are regenerated; the
-  `inplace` section (from the deleted `Graph._discretize_inplace`) and
-  `cases.native_dph_input` (now an intended refusal) are kept frozen with
-  their darwin provenance, compared on no host, and carried as history
-  (`_discretize_pins.py:380-392` already copies them). The conversion
-  retires `EXPECTED_CHANGES` and `ROUNDTRIP_EXPECTED_CHANGES`
-  (`_discretize_pins.py:261-273`) and the assertion
-  `not any(want["is_aux"])` (`test_gate_discretize_pins.py:120`): the
-  regenerated record holds today's intended values, so every field is
-  compared. The meaning claim covers only the fields the darwin pass
+  For `discretize_pins.json`, per section (`build_records()`,
+  `_discretize_pins.py:378-397`): `cases` (except `native_dph_input`),
+  `errors`, `roundtrip`, `epoch_output` (one of OI-128's Linux xfails,
+  `test_gate_discretize_pins.py:123-126`) and `callback_arg` are
+  regenerated; `inplace` is regenerated from `INPLACE_CASES` (`build_records()` is changed to compute it; today's
+  `discretize()`, which these records already pin, `:190-191`) and stays
+  compared by `test_inplace_matches_record` (`:83-92`) under §4.0;
+  only `cases.native_dph_input` (now an intended refusal, compared by
+  error type) keeps its frozen darwin values as history, compared on no
+  host. The conversion retires `EXPECTED_CHANGES`
+  (`_discretize_pins.py:261-273`) and `ROUNDTRIP_EXPECTED_CHANGES`
+  (`:214-217`) and the assertion `not any(want["is_aux"])`
+  (`test_gate_discretize_pins.py:120`); the regenerated record holds
+  today's intended values, so every field is compared. Their users
+  change with them: `test_intended_changes_have_their_new_values`
+  (`:135-148`) is replaced by an explicit test that
+  `param_skip_existing`'s edges equal `param_fixed`'s;
+  `test_gate_discretize_cpp.py:74`'s `EXPECTED_CHANGES` read is removed,
+  so the C++ shim is now also compared on `param_skip_existing`'s edges
+  (a new failure there is a finding for the user, not a fixture edit). The meaning claim covers only the fields the darwin pass
   compares today; the formerly skipped fields' values are today's by
-  definition (they were the intended changes). The cluster values are
+  definition (they were the intended changes). The laptop run uses
+  production XLA flags, not the launcher's; the cross-host tolerance
+  comparison below covers that difference. The cluster values are
   also compared with the darwin records at their class's tolerance, and any value outside it is
   listed for the user. If the laptop run fails, the change of meaning
   (to "phase-1 code") comes to the user as a D-7 sub-decision before
@@ -963,10 +995,12 @@ release run that Windows wheels build and publish.
   valid: `gate_match` compares nine settings (tools hash, sizes,
   `run_suite`, durations, constraint, shards, wide, scale, lock;
   `gate_match.py:116`), not the commit, and the merge touches none, so scripts/README.md's "new base
-  when master changes" applies to source changes, recorded in §9. The
+  when master changes" applies to source changes; Batch 5 amends scripts/README.md to say so. The
   phase branch `refactor/p1-inventory-gates` is cut from master AFTER this
-  merge (Batch 0's earlier steps run on a branch rebased onto it, or
-  master is merged in), so `--ref <phase branch>` finds the workflow;
+  merge is pushed; Batch 0 steps 1-8 run on the phase branch cut from
+  master as §0 says, and master is merged into the phase branch
+  (`--no-ff`, local) right after the D-11 merge, so `--ref <phase
+  branch>` finds the workflow;
   later edits to the workflows (e.g. Batch 1's leg split) are made on the
   phase branch, used by its dispatches, and reach master with the phase
   merge.
@@ -1020,7 +1054,10 @@ batch against 100 a day.
    commit.
 5. `scripts/bench/` committed with its self-test; the A/A runs in both
    forms; the durations of the largest pairs and K per (model, size).
-6. ASan feasibility probe on the cluster (§4.12).
+6. ASan feasibility probe on the cluster (§4.12). The launcher
+   (`_golden_env.py`) with its checks: `SLURM_CLUSTER_NAME` in jobs (§4.0),
+   the XLA cap flag or the affinity fallback and the thread counts with
+   and without (§4.0), the import order.
 7. Plan A grid rerun on master, diffed against the committed jsonl; the
    known-diffs allowlist; refusal-matrix enumeration and run time.
 8. Notebook scan (§4.14).
@@ -1042,8 +1079,8 @@ batch against 100 a day.
 
 1. The generators and tests of §4.3-§4.8, registered in
    `_golden_registry.py`; D-7's port and conversion.
-2. Reference fixtures generated on the cluster (twice, §4.0 determinism)
-   and committed.
+2. Reference fixtures generated on the cluster (the four §4.0 determinism
+   runs) and committed.
 3. Mutation checks; heap-perturbation runs; the full refusal matrix as
    jobs.
 4. Three A/B dispatches on the Batch 1 head (user): the spread of
@@ -1051,7 +1088,9 @@ batch against 100 a day.
    times per generator, the subprocess cost per fixture file, whether any
    graph-cache key differs on macOS.
 - **Gate:** cluster suite gate (setup A, new files declared) shows only
-  new passing tests and D-7's converted xfails passing; the refusal matrix
+  new passing tests, D-7's converted xfails passing, and the removed or
+  renamed test ids listed in advance in §9 (the conversion to one
+  subprocess per fixture file and the retired `EXPECTED_CHANGES` test); the refusal matrix
   CLI passes. To the user: the measured spreads with the D-4 bounds, and
   the D-9 waiver list, the tolerance classes (D-4).
 
@@ -1127,6 +1166,32 @@ batch against 100 a day.
 (empty; Batch 0 starts here)
 
 ## 10. Review dispositions
+
+### Round 8 (Opus, adversarial, read-only, v8 at `a3848062`): CHANGES REQUIRED
+
+0 blockers, 3 majors (a fourth possibly a refinement of round 4's M4), 7
+minors. Folded into v9:
+
+- **M1** `inplace` "compared on no host" dropped a passing gate →
+  regenerated from `INPLACE_CASES` and still compared; only
+  `cases.native_dph_input` is history (D-7).
+- **M2** recorded thread counts made the gate fail by construction →
+  thread counts in the provenance block; only `XLA_FLAGS` and the device
+  count are compared (§4.0, §4.5).
+- **M3** the XLA cap flag may not exist → no guessed flag; affinity
+  fallback; else the determinism runs mark allocation-dependent values,
+  which come to the user (§4.0).
+- **M4** FMA allowlist drafted from pre-D15 counts could not fail →
+  counts set from the D15 head with source justification, approved at
+  Batch 2; strict decrease where contractable scalar code exists (§4.1).
+- Minors: `epoch_output` and `callback_arg` sections listed; the users of
+  `EXPECTED_CHANGES` handled; line references corrected; branch order
+  fixed (phase branch from master, master merged in after D-11); four
+  determinism runs in Batch 1, `OMP_NUM_THREADS` of the 2-CPU run; the
+  launcher and its checks in Batch 0; removed test ids listed for Batch
+  1's gate; variables set before any phasic import; the laptop run's
+  production flags noted; scripts/README.md amended; the installed-source
+  check covers subpackages.
 
 ### Round 7 (Opus, adversarial, read-only, v7 at `496809e0`): CHANGES REQUIRED
 
