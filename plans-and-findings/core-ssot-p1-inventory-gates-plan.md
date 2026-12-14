@@ -1,13 +1,14 @@
 # Refactor phase 1: inventory, gates, baselines
 
-**Status: v4, 2026-12-14. Round 1 (v1 `788f0736`): CHANGES REQUIRED, 1
+**Status: v5, 2026-12-14. Round 1 (v1 `788f0736`): CHANGES REQUIRED, 1
 blocker, 11 majors. Round 2 (v2 `40168da4`): 1 blocker, 7 majors. Round 3
-(v3 `a8ae8bd8`): 0 blockers, 8 majors. All folded in (§10). v4 also
+(v3 `a8ae8bd8`): 0 blockers, 8 majors. Round 4 (v4 `2a5b134d`): 0
+blockers, 4 majors. All folded in (§10). v4 also
 simplifies the fixture design: frozen fixtures are bitwise only in ONE
 reference environment (the cluster) and compared at a tolerance
 elsewhere; bit identity on arm64 is an A/B check of two refs inside one
-CI job (master plan §4: "A/B on the same platform"). Draft for round 4; not
-signed off. No code changed.**
+CI job (master plan §4: "A/B on the same platform"). This is v5, the draft
+for round 5; not signed off. No code changed.**
 
 This is a sub-plan of [core-engine-ssot-plan.md](core-engine-ssot-plan.md)
 v2.18, §5 row 1:
@@ -172,6 +173,10 @@ defers the platform question of the bit-exact pins to this phase).
      compiler and flags; the JIT's compilers).
    - The CPU (numpy's SIMD kernels, glibc libm's ifunc variants, XLA's
      target ISA), the libm, numpy and jaxlib versions.
+   - phasic also sets `JAX_PLATFORMS` and applies `jax_config` defaults at
+     import (`__init__.py:296-308`); on Apple Silicon its thread detection
+     counts performance cores only, which sets `OMP_NUM_THREADS` and the
+     XLA device count on macOS (`:117-140`).
    - Log mode computes every weight as `exp(sum log)` (`phasic.c:
      5854-5874`), formula mode calls `pow`/`exp`/`log` (`:5310-5313`,
      `:5511-5531`). The FFI forward is computed in C++ (GraphBuilder).
@@ -260,26 +265,35 @@ Phase 1 is done when, on master after its merge:
 
 ### 4.0 Fixture rules (all frozen value fixtures: §4.5, §4.6, D-7)
 
-- **One reference environment.** `REFERENCE` = a cluster gen5 node with a
-  named set of fingerprint fields: CPU model, OS and glibc version, the
-  extension's compiler and version, the JIT's compilers and versions, the
-  build configuration (fact 8), Python, numpy and jaxlib versions. The
-  fixture file records these fields (plus a provenance block: host, time,
-  commit, not compared).
-- **In the reference environment** (all reference fields equal): every
-  value is compared bitwise (`float.hex`). If any reference field differs
-  (a pixi.lock bump, an OS image change), the test FAILS with "reference
-  environment changed: <fields>; regenerate" instead of falling back to a
-  tolerance. Regenerating is a deliberate commit that names the cause; the
-  regenerated values must be bitwise equal to the old ones or the
-  difference is listed for the user as a change to approve.
-- **Outside the reference environment** (CI's `ubuntu-latest`, `macos-14`,
-  the laptop, any other machine): every value is compared at the tolerance
-  of D-4, |a - b| <= r max(|a|, |b|) + s m, with m the largest magnitude in
-  the same recorded array (the absolute part covers structurally zero
-  entries, OI-128's ~1e-17 noise). The test output names the environment
-  difference. Nothing is skipped silently, and there is no second
-  platform's fixture file: one file per fixture.
+- **One reference host, decided by a classifier.** The reference host is
+  a cluster gen5 node, recognised by `SLURM_CLUSTER_NAME` equal to the
+  recorded cluster name AND the CPU model equal to the recorded one. The
+  classifier (`_golden_env.is_reference_host()`) is separate from the
+  compared fields and is unit-tested on the three cases: reference host
+  with matching fields, reference host with a changed field, other host.
+- **Reference fields** (compared, recorded in each file): OS and glibc
+  version, the extension's compiler identity and version, the JIT's
+  compilers and versions, the build options that are environment, not
+  code (`HAVE_MPFR` found or not, OpenMP found or not, the XLA FFI headers
+  found or not), Python, numpy and jaxlib versions. Compile FLAGS defined
+  in the repository (D15's `-ffp-contract=off`, later phases' flags) are
+  code, versioned with the commit, and are NOT reference fields. A
+  provenance block (host, time, commit, flags) is recorded and not
+  compared.
+- **On the reference host:** with all reference fields equal, every value
+  is compared bitwise (`float.hex`). If any reference field differs (a
+  pixi.lock bump, an OS image change) the test FAILS with "reference
+  environment changed: <fields>; regenerate". Regenerating is a deliberate
+  commit naming the cause; the new values must be bitwise equal to the old
+  or the difference is listed for the user as a change to approve.
+- **On any other host** (CI's `ubuntu-latest`, `macos-14`, the laptop):
+  values are compared at the tolerance of their tolerance class (D-4),
+  |a - b| <= r max(|a|, |b|) + s m, with m the largest magnitude in the
+  same recorded array. Each fixture file names the class of each value
+  group (e.g. elimination read-out, FD gradient, libm-heavy cell, near the
+  MPFR switch), and each class has its listed source and the spread
+  measured in Batch 1. The output names the environment difference.
+  Nothing is skipped silently; there is one file per fixture.
 - **Bit identity across code changes on a platform other than the
   reference** is not a fixture comparison but an A/B check: both refs built
   and run in the same job (§4.12, master plan §4 "A/B on the same
@@ -302,18 +316,26 @@ Phase 1 is done when, on master after its merge:
   independent: the generator's determinism run uses 1 and 4 threads, and a
   value differing between them is a finding, not a fixture.
 - **MPFR:** each cell records whether the MPFR path ran (Batch 0 finds the
-  signal); one cell is forced above condition 1e12.
+  signal). Two cells: one whose condition number crosses 1e12 naturally
+  (`phasic.c:10324-10335`), one forced with `PHASIC_FORCE_MPFR=1`.
+- **Granularity of the test's subprocesses:** one subprocess per fixture
+  FILE (one phasic and JAX import each), not per value; Batch 1 measures
+  each file's time and peak memory against the 600 s per-test timeout and
+  splits a file into groups if needed.
 - **No reference-platform fixture is needed for other platforms** (Linux
   aarch64, Windows): they compare at the tolerance like any other
   non-reference environment.
 - **Determinism:** each generator runs twice, in separate jobs on
   different nodes, with `OMP_NUM_THREADS` 1 and 4; the value sections must
   be byte-identical.
-- **Mutation check:** in the reference environment, each golden test fails
-  when one value is changed by one ulp; outside it, when one value is
-  changed by twice the tolerance.
-- **Heap perturbation:** every golden test runs under
-  `tests/pytest/_heap_perturb.py`, as the R14 gate does.
+- **Mutation check:** on the reference host each golden test fails when
+  one value is changed by one ulp; on another host, when one value is
+  changed by twice its class's tolerance.
+- **Heap perturbation:** every golden test also re-runs (unperturbed and
+  perturbed) under `tests/pytest/_heap_perturb.py`, as the R14 gate does;
+  the perturbed rounds must be bitwise identical to the unperturbed one in
+  the same process on EVERY host (`_heap_perturb.patterns` digests),
+  independent of the fixture comparison mode.
 - **Known defects:** a value known to be wrong (an OI row) carries its OI
   number in the fixture.
 - **Location:** generators are modules under `tests/pytest/` (leading
@@ -351,9 +373,15 @@ Phase 1 is done when, on master after its merge:
   runs on each: (1) the FMA check: `fmadd|fmsub|fnmadd|fnmsub|fmla|fmls`
   instructions attributed to functions, in the extension, in one
   `pmf_from_cpp` JIT library and in one test cppimport module; on the D15
-  head the job FAILS if any remains outside an allowlist of functions
-  permitted to keep explicit intrinsics (Eigen `pmadd` instantiations,
-  committed as symbol patterns in `scripts/fixtures/fma_allowlist.txt`);
+  head the job FAILS if any remains outside an allowlist
+  (`scripts/fixtures/fma_allowlist.txt`) of functions permitted to keep
+  explicit intrinsics. Eigen's `pmadd` is inlined, so its instructions are
+  attributed to the enclosing functions; the allowlist is therefore drafted
+  from Batch 0's `fma=on` smoke dispatch on master, by reading which
+  enclosing functions hold `vfmaq`-derived instructions in source, and
+  approved by the user at Batch 0's gate. The `pmf_from_cpp` library is
+  disassembled by the generating process before it exits (it lives in a
+  per-process 0700 directory);
   (2) every generator; the per-value ulp diff between the two heads is
   the D15 exception record.
 - **Benchmark:** §4.9 before and after, on x86_64 (expected unchanged) and
@@ -431,7 +459,8 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
 - **Cost:** Batch 0 enumerates the cells and measures the run time; the
   estimate and its submissions are recorded against the budget (§7).
 - **Platforms:** one record for all platforms; an outcome that differs by
-  platform is a finding.
+  platform is a finding. On arm64 only the cheap in-process subset runs
+  (in `arm64-gates.yml`), so only those cells can show such a finding.
 
 ### 4.4 Routing-gate baseline
 
@@ -538,8 +567,11 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
 - Graph-cache keys: literal hex digests for a corpus (plain callbacks,
   closures, callbacks with kwargs, indexer layouts, parameterized and
   constant) in `data/graph_cache_keys.json`, keyed by Python minor version
-  (the keys hash `co_code`, fact 16) and by `<os>-<arch>` if Batch 0 finds
-  a platform dependence.
+  (the keys hash `co_code`, fact 16). Hashes are compared exactly on every
+  host (no tolerance). If Batch 1's A/B dispatch shows a macOS key differs,
+  the file gains a per-platform entry imported from the artifact (the one
+  exception to "one file, one set of values", because a hash has no
+  tolerance), listed for the user.
 - The callback-mode graph-cache round trip raising (Batch 0 checks for an
   existing test; one is added if missing).
 - Warnings: the `DeprecationWarning`s and `UserWarning`s the public API
@@ -616,18 +648,37 @@ New workflows are separate files, so `native-tests.yml`'s `mode` input and
 
 - **`.github/workflows/golden-ab.yml` (built in Batch 0).** Dispatch only.
   Inputs: `before_ref`, `after_ref` (optional), `fma` (on/off). A matrix
-  over `macos-14` and `ubuntu-latest`. Each leg creates ONE pixi
-  environment and builds both refs into it one after the other (install,
-  run, then install the next; disk is the constraint on the macOS runner),
-  records each fingerprint, fails if the two fingerprints differ in
-  anything but commit and flags, and runs on each ref: every fixture
-  generator present in that ref (discovered by a registry list
-  `tests/pytest/_golden_registry.py`; a ref without the registry runs
-  none and says so), the reference-comparison tests (giving the measured
-  spread against the cluster fixtures), and, if `fma=on`, the FMA check of
-  §4.1. Output: one artifact per leg with the generator outputs, the
-  per-value A/B diff, the spread report, the fingerprints, both commit ids
-  and `SHA256SUMS`.
+  over `macos-14` (required) and `ubuntu-latest` (optional leg).
+  - **Mechanics:** ONE pixi environment, created from the `after_ref`
+    checkout's lock (`before_ref`'s when alone); two checkouts; each ref is
+    installed into that environment with `pip install
+    --no-build-isolation --no-deps <checkout>` run through the
+    environment's interpreter (not `pixi run install-dev`, which installs
+    the manifest's own root), then run, then the next. Refs whose
+    `pixi.lock` differ are refused (a lock bump goes in its own commit,
+    A/B'd separately). Every run is under `scripts/gate/runcap.py` with a
+    memory cap sized for the runner (about 7 GB on `macos-14`). Generator
+    outputs go to the artifact directory, never into `tests/pytest/data`.
+  - **What it runs on each ref:** every generator in the ref's registry
+    (`tests/pytest/_golden_registry.py`; a ref without the registry runs
+    none and says so), with the heap-perturbation re-run; the fixture
+    comparison tests (the measured spread against the cluster files);
+    and, if `fma=on`, the FMA check of §4.1.
+  - **Pass rule:** with both refs given, the job FAILS unless the per-value
+    A/B diff is empty, or every changed value is listed in the committed,
+    user-approved exception file of the change
+    (`tests/pytest/data/ab_exceptions/<change>.json`: value, ulp, listed
+    source). The FMA check fails as in §4.1.
+  - **Time:** Batch 1 measures the run time of all generators on each
+    runner; if a leg would exceed 2 h, the legs are split per generator
+    group (a matrix dimension).
+  - **Use by later phases:** the `macos-14` leg is a named gate step of
+    every phase from 2 on (A/B of the phase's base and tip; master plan §4
+    "A/B on the same platform", "CI runs the gates on arm64 and x86");
+    written into master plan §4 and CLAUDE.md in Batch 5.
+  - **Output:** one artifact per leg with the generator outputs, the
+    per-value A/B diff, the spread report, the fingerprints, both commit
+    ids and `SHA256SUMS`.
 - **Hand-off into the box.** The user pushes the branch, runs `gh workflow
   run golden-ab.yml --ref <branch> -f before_ref=<sha> -f after_ref=<sha>
   -f fma=on`, then `gh run download <run-id> -D
@@ -711,7 +762,10 @@ release run that Windows wheels build and publish.
     `#pragma GCC optimize("fp-contract=off")` (GCC) before its
     `#include` of `phasic.c`, checked on the A/B dispatch by compiling a
     stub translation unit holding the same pragmas and `#include` (no R on
-    the runner) and running the FMA check on it; (b) amend the master
+    the runner) and running the FMA check on it; this verifies the clang
+    pragma only: the GCC pragma has no FMA to remove on x86 and clang
+    ignores it, so it stays unverified unless an aarch64 GCC build is
+    available (recorded as a limitation); (b) amend the master
     plan's D15 scope to leave it out (compiled by R, outside phasic's
     build). **Recommended: (a)**, with (b) if the pragmas do not take
     effect.
@@ -726,15 +780,23 @@ release run that Windows wheels build and publish.
   only for D15's before/after, on the laptop by the user, same
   interleaving. (b) Everything on the laptop. **Recommended: (a)**, and the
   master plan §4 wording amended accordingly.
-- **D-4. Fixture comparison.** (a) As §4.0: one reference environment
-  (the cluster), bitwise there and "regenerate" on a reference-field
-  change; elsewhere a tolerance with r = 1e-13 and s = 1e-15; arm64 bit
-  identity by A/B in one job. (b) Two reference environments (cluster and
-  `macos-14`), each with its own bitwise file. (c) Tolerance everywhere.
-  **Recommended: (a).** r and s are proposals: Batch 1's A/B dispatch
-  measures the spread of `ubuntu-latest` and `macos-14` against the
-  cluster files, and the bounds are confirmed with the user at Batch 1's
-  gate.
+- **D-4. Fixture comparison and the arm64 gate.**
+  (a) As §4.0 and §4.12: one reference host (the cluster), bitwise there
+  and "regenerate" on a reference-field change; on other hosts per-class
+  tolerances; bit identity on arm64 (and optionally on ubuntu) by the
+  golden-ab A/B job, which fails on any unlisted change and is a gate step
+  of every phase from 2 on. This needs an amendment of master plan §4:
+  "environment difference (CPU and ISA, libm, numpy kernels, XLA target)"
+  becomes a listed source for the cross-host tolerance classes, and the
+  per-merge arm64 gate is the A/B job plus the tolerance comparison,
+  replacing a bitwise arm64 fixture. The classes, their sources and
+  bounds come to the user at Batch 1's gate with the measured spreads (a
+  starting proposal: elimination read-outs r = 1e-13, s = 1e-15; FD
+  gradients r = 1e-8, since a one-ulp forward change becomes ~1e-16/eps
+  relative after division by 2 eps; libm-heavy and near-MPFR cells set
+  from the measurement). (b) Two reference hosts (cluster and `macos-14`),
+  each with its own bitwise file, regenerated on every runner-image change.
+  (c) Tolerance everywhere, no A/B job. **Recommended: (a).**
 - **D-5. CI policy.** The arm64 gate job on pushes to master and pull
   requests, gates only (macOS minutes cost about 10x). The sanitizer
   workflow on pushes to master and on dispatch, failing on any report not
@@ -750,7 +812,9 @@ release run that Windows wheels build and publish.
   `test_gate_discretize_pins.py` and `test_gate_discretize_cpp.py` to the
   §4.0 rules (done in Batch 1, before D15, so the arm64 A/B dispatch runs
   them on both heads). OI-128 closes: its Linux xfails become bitwise
-  gates, and on macOS the tests compare at the tolerance. The darwin
+  gates on the cluster (on `ubuntu-latest` and macOS they compare at
+  their class's tolerance, and their arm64 bit identity is kept by the A/B
+  job). The darwin
   records' history is kept in git. (b) Keep the darwin records as they
   are and only re-capture them after D15; OI-128 stays open.
   **Recommended: (a).**
@@ -775,13 +839,14 @@ session when each is due)
 - **Cluster (the assistant):** every x86_64 build, fixture generation,
   gate, benchmark and probe, as jobs.
 - **Laptop (the user):** Batch 2 only: the D15 benchmark pairs
-  (`scripts/bench/bench.py --pair <before-tree> <after-tree> ...`) and the
-  suite on the D15 head. The arm64 FMA check and the arm64 values come
-  from the A/B dispatch, not the laptop.
+  (`scripts/bench/bench.py --pair <before-tree> <after-tree> ...`). The
+  arm64 FMA check and the arm64 values come from the A/B dispatch, not the
+  laptop.
 - **GitHub (the user pushes, dispatches, downloads artifacts into
   `~/phasic/.p1_artifacts/<run-id>/`):** Batch 0: `golden-ab.yml` with
-  `before_ref` = the Batch 0 head (a smoke of the job and the hand-off; no
-  generators yet, so it reports "none"). Batch 1: `golden-ab.yml` with
+  `before_ref` = master and `fma=on` (a smoke of the job and the hand-off;
+  no generators yet, so it reports "none"; the FMA listing drafts the
+  allowlist). Batch 1: `golden-ab.yml` with
   `before_ref` = the Batch 1 head (the spread measurement). Batch 2:
   `golden-ab.yml` with `before_ref` = the pre-D15 head, `after_ref` = the
   D15 head, `fma=on`. Batch 4: dispatches of `arm64-gates.yml` and
@@ -816,10 +881,11 @@ batch against 100 a day.
    known-diffs allowlist; refusal-matrix enumeration and run time.
 8. Notebook scan (§4.14).
 9. `golden-ab.yml` with the generator registry (empty); the user's smoke
-   dispatch and artifact hand-off.
+   dispatch (`fma=on` on master) and artifact hand-off; the FMA allowlist
+   drafted from it.
 10. Budget estimate.
 - **Gate:** findings in §9. To the user: the A/A numbers (D-3), the Plan A
-  known diffs, the notebook list. Each probe decides its item or comes to
+  known diffs, the notebook list, the FMA allowlist. Each probe decides its item or comes to
   the user if it changes the plan.
 
 ### Batch 1: frozen gates and fixtures, on today's code
@@ -831,25 +897,29 @@ batch against 100 a day.
 3. Mutation checks; heap-perturbation runs; the full refusal matrix as
    jobs.
 4. The A/B dispatch on the Batch 1 head (user): the spread of
-   `ubuntu-latest` and `macos-14` against the reference files.
+   `ubuntu-latest` and `macos-14` against the reference files, the run
+   times per generator, the subprocess cost per fixture file, whether any
+   graph-cache key differs on macOS.
 - **Gate:** cluster suite gate (setup A, new files declared) shows only
   new passing tests and D-7's converted xfails passing; the refusal matrix
   CLI passes. To the user: the measured spreads with the D-4 bounds, and
-  the D-9 waiver list.
+  the D-9 waiver list, the tolerance classes (D-4).
 
 ### Batch 2: D15 and the orphan libraries
 
-1. Before: x86 `.text` hash and FMA count; the user's laptop suite on the
-   pre-D15 head is not needed (the A/B job covers arm64 values).
+1. Before: x86 `.text` hash and FMA count.
 2. D15 (CMake, `_jit_commands`, the test cppimport modules, the ASan
    script, D-2); D-1 with its install-tree test.
 3. After, x86: `.text` identical, FMA 0; every generator re-run on the
    cluster, value sections byte-identical to Batch 1's.
 4. After, arm64 and ubuntu: the A/B dispatch (`before_ref` pre-D15 head,
    `after_ref` D15 head, `fma=on`): the FMA allowlist check passes; the
-   per-value diff (the D15 exception record); the ubuntu leg's diff must be
-   empty for the `C`-only read-outs it checks (no libm in the path) or is
-   explained; the Rcpp stub check (D-2).
+   per-value diff on `macos-14` becomes `ab_exceptions/d15.json` (the D15
+   exception record, approved by the user) and the job re-run with it
+   passes; the ubuntu leg's diff must be empty (same environment both
+   sides, no FMA on x86); the Rcpp stub check (D-2). Informative: whether
+   the linear-mode elimination read-outs are bitwise equal between
+   `macos-14` and the cluster after D15 (D15's stated purpose), recorded.
 5. Benchmark pairs before/after (x86 on the cluster; arm64 by the user on
    the laptop).
 - **Gate:** cluster suite gate with no outcome change; the A/B results; the
@@ -903,6 +973,35 @@ batch against 100 a day.
 (empty; Batch 0 starts here)
 
 ## 10. Review dispositions
+
+### Round 4 (Opus, adversarial, read-only, v4 at `2a5b134d`): CHANGES REQUIRED
+
+0 blockers, 4 majors, 12 minors. Folded into v5:
+
+- **M1** reference vs other host undefined → a classifier
+  (`SLURM_CLUSTER_NAME` + CPU model), separate from the compared fields,
+  unit-tested (§4.0).
+- **M2** D15's flags were reference fields → repo-defined flags are code,
+  not reference fields (§4.0).
+- **M3** arm64 bit identity not carried past phase 1 → golden-ab fails on
+  any change not in a user-approved exception file, runs the
+  heap-perturbation re-run, refuses refs with different locks, and is a
+  gate step of every phase from 2 on (master §4 and CLAUDE.md, Batch 5);
+  D-4 names the master-plan amendment.
+- **M4** one tolerance for all values → tolerance classes per value group
+  with listed sources and measured spreads (FD gradients at ~1e-8), and
+  "environment difference" as a listed source by amendment (D-4).
+- Minors: Batch 2 ubuntu leg must be empty; golden-ab mechanics (one env,
+  two checkouts, pip install, lock refusal, runcap, outputs to the
+  artifact, time budget); FMA allowlist drafted from Batch 0's smoke and
+  approved, inlined `pmadd` attribution, the JIT library disassembled
+  before exit; heap perturbation bitwise in-process on every host; cache
+  keys exact everywhere, a per-platform entry only if measured; D-7
+  wording; two MPFR cells; laptop suite dropped; fact 8 (`JAX_PLATFORMS`,
+  Apple performance cores); the GCC pragma unverified (limitation); D15's
+  cross-platform purpose recorded informatively; subprocess per fixture
+  file, measured; refusal-matrix platform findings only from the arm64
+  subset.
 
 ### Round 3 (Opus, adversarial, read-only, v3 at `a8ae8bd8`): CHANGES REQUIRED
 
