@@ -11,7 +11,7 @@ All folded in (§10). v4 also
 simplifies the fixture design: frozen fixtures are bitwise only in ONE
 reference environment (the cluster) and compared at a tolerance
 elsewhere; bit identity on arm64 is an A/B check of two refs inside one
-CI job (master plan §4: "A/B on the same platform"). This is v10, ready for the user's sign-off; not signed off. No code changed.**
+CI job (master plan §4: "A/B on the same platform"). This is v10. SIGNED OFF by the user 2026-12-14, with D-1 to D-11 as recommended. No code changed.**
 
 This is a sub-plan of [core-engine-ssot-plan.md](core-engine-ssot-plan.md)
 v2.18, §5 row 1:
