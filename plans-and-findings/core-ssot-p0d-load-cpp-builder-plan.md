@@ -164,7 +164,8 @@ Each case below fails on today's code (old outcome in brackets). The model
 text in cases 2 and 6 carries a per-run `uuid4` comment, so its `std::hash`,
 and with it the library name the old code would `dlopen` from `/tmp` without
 compiling (`phasic_pybind.cpp:5161-5165`, `:5225`), cannot be predicted or
-planted, also if a future change stops raising first (round 2 major 1).
+planted, also if a future change stops raising first (round 2 major 1). The test functions for cases 2 and 6, and only those, have
+`model_file` in their names (used by §7 Batch 1 item 3).
 
 1. Python, missing path: `NotImplementedError`, message equal to the constant
    [`FileNotFoundError`].
