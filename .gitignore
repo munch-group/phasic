@@ -89,3 +89,6 @@ sc-phasic-*.out
 /.coverage
 /.coverage.*
 /.coverage_html/
+
+# golden-ab artifacts downloaded by the user (refactor phase 1, §4.12)
+.p1_artifacts/

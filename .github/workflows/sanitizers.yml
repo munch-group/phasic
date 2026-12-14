@@ -1,0 +1,26 @@
+name: sanitizers
+
+# Refactor phase 1 (plans-and-findings/core-ssot-p1-inventory-gates-plan.md
+# §4.12): ASan/UBSan and TSan builds of the extension. This file is the
+# dispatch-only skeleton merged early (D-11) so branches can dispatch it;
+# the jobs are filled in by phase 1's Batch 4 on the phase branch, and the
+# push-to-master trigger is added at the phase merge. Until then the job
+# fails on purpose, so a dispatch of the skeleton is never mistaken for a
+# sanitizer pass.
+#
+#   gh workflow run sanitizers.yml --ref <branch>
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: sanitizers-${{ github.run_id }}
+
+jobs:
+  skeleton:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Not implemented on this ref
+        run: |
+          echo "sanitizers.yml on this ref is the skeleton; the jobs come with phase 1 Batch 4"
+          exit 1
