@@ -1536,8 +1536,21 @@ from the user).
   `ptd_expected_sojourn_time` 5, 2 each in `_ptd_graph_reward_transform`,
   `ptd_dph_stirling2` and the four `..._comp_graph[_dyn|_parameterized[_off]]`
   builders, 1 each in `ptd_evaluate_trace`, `ptd_expected_waiting_time`
-  and the model's `build_model`. The extension's own list waits for the
-  rerun with symbols; the arm64 list for the macOS leg.
+  and the model's `build_model`.
+- **Rerun (run 49378681053, master `bb76f1a0`):** the extension now keeps
+  its symbols and debug info. x86_64 (`ubuntu-latest`) extension, 145 FMAs
+  in 28 functions: `ptd_b3_moments_core` 26 (+1 cold),
+  `ptd_moments_grad_theta_dph` 26 (+1), `GraphBuilder::continuous_to_discrete_moments`
+  17, `ptd_moments_grad_theta_log` 13 (+1), `ptd_moments_grad_theta_formula`
+  12 (+1), `ptd_b3_sojourn_grad_core` 8, `ptd_expected_sojourn_time_subset` 6,
+  `ptd_wf_grad_theta` 6, `ptd_expected_sojourn_time` (OpenMP body) 5,
+  2 each in `_ptd_graph_reward_transform`, `_variance_discrete`,
+  `ptd_dph_stirling2` and the four elimination-graph builders, 1 each in
+  `_covariance`, `_covariance_discrete`, `_variance`, `d_stirling2`,
+  `GraphBuilder::compute_weight`, `ptd_evaluate_trace`,
+  `ptd_expected_waiting_time`, `ptd_graph_ex_absorbation_time_comp_graph_mpfr`.
+  JIT library as before (121); cppimport module 0. The arm64 list waits for
+  the macOS leg, which again produced no artifact.
 
 ### Batch 0 step 8: notebook list (for the user)
 
