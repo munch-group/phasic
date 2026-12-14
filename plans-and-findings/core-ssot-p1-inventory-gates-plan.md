@@ -1,9 +1,13 @@
 # Refactor phase 1: inventory, gates, baselines
 
-**Status: v3, 2026-12-14. Round 1 (v1 `788f0736`): CHANGES REQUIRED, 1
-blocker, 11 majors. Round 2 (v2 `40168da4`): CHANGES REQUIRED, 1 blocker, 7
-majors. Both folded in (§10). Draft for round 3; not signed off. No code
-changed.**
+**Status: v4, 2026-12-14. Round 1 (v1 `788f0736`): CHANGES REQUIRED, 1
+blocker, 11 majors. Round 2 (v2 `40168da4`): 1 blocker, 7 majors. Round 3
+(v3 `a8ae8bd8`): 0 blockers, 8 majors. All folded in (§10). v4 also
+simplifies the fixture design: frozen fixtures are bitwise only in ONE
+reference environment (the cluster) and compared at a tolerance
+elsewhere; bit identity on arm64 is an A/B check of two refs inside one
+CI job (master plan §4: "A/B on the same platform"). Draft for round 4; not
+signed off. No code changed.**
 
 This is a sub-plan of [core-engine-ssot-plan.md](core-engine-ssot-plan.md)
 v2.18, §5 row 1:
@@ -34,10 +38,10 @@ defers the platform question of the bit-exact pins to this phase).
 > Implement refactor phase 1 from
 > `plans-and-findings/core-ssot-p1-inventory-gates-plan.md` (read it whole,
 > then the master plan's §1, §2 D15-D20, §3, §4, and §5 rows 1-4, 6 and 12,
-> which define what the phase-1 fixtures must hold). The session
-> runs in a walls box on a SLURM compute node: every build, test, probe,
-> fixture generation, gate and benchmark is a job through the box's sbatch,
-> with `--mem` and runcap (`scripts/README.md`, cluster gate). Work batch by
+> which define what the phase-1 fixtures must hold). The session runs in a
+> walls box on a SLURM compute node: every build, test, probe, fixture
+> generation, gate and benchmark is a job through the box's sbatch, with
+> `--mem` and runcap (`scripts/README.md`, cluster gate). Work batch by
 > batch (§7) with the gate between batches, on branch
 > `refactor/p1-inventory-gates` from master in worktree
 > `.claude/worktrees/p1`. Gate with master's `scripts/gate` (§7 "Gating").
@@ -55,123 +59,122 @@ defers the platform question of the bit-exact pins to this phase).
   changed only `scripts/` and docs, and the base's tools hash equals
   master's `scripts/gate`, so the base is valid for phase 1 as long as the
   gating tools are master's.
-- The cluster is x86_64: gen5 nodes, AMD EPYC 9654 with AVX-512
-  (`/proc/cpuinfo`, round 1). The user's laptop is macOS arm64. GitHub CI
-  (`native-tests.yml`) runs on `ubuntu-latest` only (x86_64, a mixed CPU
-  fleet): CTest + coverage, the equivalence gates, the suite in 5 shards,
-  sweeps, probes. The release workflow builds wheels on ubuntu (x86_64;
-  aarch64 via QEMU), `macos-14` arm64 and `windows-latest`
-  (`pypi-release.yml:44-80`) and runs no tests there.
-- This box has no GitHub access. CI runs are dispatched and read by the
-  user.
+- The cluster is x86_64: gen5 nodes, AMD EPYC 9654 with AVX-512. The
+  user's laptop is macOS arm64. GitHub CI (`native-tests.yml`) runs on
+  `ubuntu-latest` only (x86_64, a mixed CPU fleet). The release workflow
+  builds wheels on ubuntu (x86_64; aarch64 via QEMU), `macos-14` arm64 and
+  `windows-latest` (`pypi-release.yml:44-80`) and runs no tests there.
+- This box has no GitHub access. The user pushes, dispatches CI and
+  downloads artifacts into the walled folder.
 
 ## 2. Facts this plan rests on (read from source at `6c998e6e` unless marked)
 
 1. **Compile flags.** Release flags `-O3` (C, C++) on non-MSVC, `/O2` on
    MSVC (`CMakeLists.txt:11-17`); no `-ffp-contract`, `-march`,
    `-ffast-math`, `FP_CONTRACT` pragma, `fma()` or `std::fma` anywhere in
-   `src`, `api`, CMake or tests (grep, round 1). The extension is built by
-   the system gcc 13.3 on the cluster; GCC's default for GNU dialects is
+   `src`, `api`, CMake or tests (grep). The extension is built by the
+   system gcc 13.3 on the cluster; GCC's default for GNU dialects is
    `-ffp-contract=fast`, clang's is `on`. The JIT flags come from
    `_jit_commands` (`src/phasic/__init__.py:744-753`): C `['-O3', '-fPIC']`,
    C++ `['-O3', '-fPIC', '-std=c++14']`; `_jit_key` (`:756`) hashes them
    (`:775`), so a flag change re-keys every JIT library (no persistent JIT
-   cache since 0c). The disabled `load_cpp_builder` body still holds
-   `g++ -O3 -fPIC -shared -std=c++14` (`phasic_pybind.cpp:5200`;
-   unreachable since 0d; phase 12 rewrites it).
+   cache since 0c). The JIT uses the `cc`/`g++` on PATH, which can differ
+   from the extension's compiler. The disabled `load_cpp_builder` body
+   still holds `g++ -O3 -fPIC -shared -std=c++14`
+   (`phasic_pybind.cpp:5200`; unreachable since 0d; phase 12 rewrites it).
 2. **Fused multiply-adds.** x86_64 cluster build: 0 FMA instructions in
    `phasic_pybind*.so`, `liblibphasic.so`, `liblibphasiccpp.so` (measured
    2026-12-14, `objdump -d`, pattern `vfn?m(add|sub)NNN`). Review 6
    measured 63 on the arm64 extension (master plan D15). Eigen's NEON
    `pmadd` uses explicit `vfmaq` intrinsics, which `-ffp-contract=off`
-   does not remove, so "0 after" is not the arm64 criterion (§4.1). The
-   Linux aarch64 wheels are built with GCC (`-ffp-contract=fast`) and were
+   does not remove. The Linux aarch64 wheels are built with GCC and were
    never counted.
 3. **Orphan installed libraries.** `install(TARGETS libphasic ...)`,
    `install(TARGETS libphasiccpp ...)` and two header copies
    (`CMakeLists.txt:48-54`, `:74-80`) put `lib/liblibphasic.so*`,
    `lib/liblibphasiccpp.so*`, `include/phasic.h` and `include/phasiccpp.h`
-   at the TOP of site-packages (measured). Nothing loads them at run time
-   (grep: no hit outside `CMakeLists.txt`). The TARGETS are needed at build
-   time by the native tests (`CMakeLists.txt:502`, `:511`, `:519`, `:524`).
-   `phasic.c` is compiled three times per `install-dev` (both libraries
-   and the extension). The package tree `phasic/include/{c,cpp,jit}` is
-   separate and stays (D20, 0c).
+   at the TOP of site-packages (measured). Nothing loads them at run time.
+   The TARGETS are needed at build time by the native tests
+   (`CMakeLists.txt:502`, `:511`, `:519`, `:524`). `phasic.c` is compiled
+   three times per `install-dev`. The package tree
+   `phasic/include/{c,cpp,jit}` is separate and stays (D20, 0c).
 4. **Existing bitwise records and their platforms.**
    - `tests/pytest/data/fd_domain_steps_golden.json`: `"platform":
-     "darwin-arm64"`; `test_fd_domain_steps.py:64` skips it elsewhere.
-   - `tests/pytest/data/discretize_pins.json`: recorded on macOS, compared
-     by `float.hex()` (`test_gate_discretize_pins.py:53`); strict xfail on
-     Linux (OI-128, `:20-35`; 21 Linux xfails per round 1).
-   - `test_gate_discretize_cpp.py` imports `REC, _json, _same,
-     case_params` from the pins test (`:19`) and inherits its Linux strict
-     xfails through `case_params`; the generator is `_discretize_pins.py`.
+     "darwin-arm64"`, generator `experiments/fd_domain_steps/batch1/
+     capture_golden.py` with cells in `tests/pytest/_fd_golden_cells.py`;
+     `test_fd_domain_steps.py:64` skips it elsewhere. It holds FD
+     gradients under eager, jit and vmap; under jit XLA rewrites
+     `x/(2 eps)` (`test_fd_domain_steps.py:70`, `_fd_golden_cells.py:
+     244-251`), so XLA is an arithmetic owner of these values.
+   - `tests/pytest/data/discretize_pins.json` (generator
+     `_discretize_pins.py`): recorded on macOS, compared by `float.hex()`
+     (`test_gate_discretize_pins.py:53`); strict xfail on Linux (OI-128,
+     `:20-35`). `test_gate_discretize_cpp.py` imports `REC, _json, _same,
+     case_params` from it (`:19`) and inherits the xfails.
    - `test_gate_r14_determinism.py`: one bit pattern within a process
      under heap perturbation (platform-independent by construction).
-   Review 6 placed arm64's 63 fusions in the elimination builders, waiting
-   time, reward transform, moments gradient and sojourn kernels, so D15
-   changes the arm64 records' bits.
+   D15 changes the arm64 records' bits (review 6 placed the fusions in the
+   elimination builders, waiting time, reward transform, moments gradient
+   and sojourn kernels).
 5. **Plan A's refusal grid** (`experiments/fd_domain_steps/batch0/`):
    - g1 (`g1_refusal_grid.py`, 127 rows): sites `pfg`, `pam_ffi`,
      `pam_pybind`, `pam_pybind_rw1d`, `multivar_rw2d`, `cdf_zero`, `rvp`,
-     `moments_from_graph`, `pmf_from_cpp`, plus `(build graph)` rows;
-     modes linear, log, formula lin / div / sqrt, callback lin / sqrt;
-     kinds continuous, native DPH, was_dph; columns P (forward at slot
-     value v in {1, 5e-8, 0, 1-5e-8}), G (gradient at v), N (forward at
-     probe p in {-1e-12, -1e-9, -5e-8, -1e-7}).
+     `moments_from_graph`, `pmf_from_cpp`, plus `(build graph)` rows; modes
+     linear, log, formula lin / div / sqrt, callback lin / sqrt; kinds
+     continuous, native DPH, was_dph; columns P (forward at slot value v in
+     {1, 5e-8, 0, 1-5e-8}), G (gradient at v), N (forward at probe p in
+     {-1e-12, -1e-9, -5e-8, -1e-7}).
    - g2 (`g2_refusal_joint.py`, 14 rows): sites `jix_fd`, `jix_hostfwd`,
      `dcjp`, `dc_exp`, `dc_noexp`, `dc_gran`, `dc_efg`.
-   - Cell values are not binary: `ok`, `ok(nan)`, `ok(inf)`, and
-     `RAISE:<class>` with classes such as `neg-weight`, `nonpos-weight`,
-     `rowsum>1`, `log-nonpos`, `nan`, `ValueError`, `XlaRuntimeError`.
-   - Plan A probes a theta SLOT (slot 1, plus slot 2 for was_dph,
-     `g1_refusal_grid.py:185`) from a base theta; it records `pmf_from_cpp`
-     under mode `"cpp"` (`:172`); rewards are part of the site name
-     (`pam_pybind_rw1d`, `multivar_rw2d`; `cdf_zero` always with rewards,
-     `:93-113`); per row it records the predicted flag `pred_refuse`.
-   - Its jsonl files were committed at `ff049679`. 0c compared base vs tip,
-     not against the committed files, and 0d's OI-152 fix changed the
-     batch checks behind the `dc_*` sites.
-   - `common.py` sets `warnings.filterwarnings("ignore")` and
-     `set_log_level("ERROR")` at import (`:7`, `:14`).
-   - `scripts/gate/plan_a_grid.py` reruns g1/g2/g3 against one worktree
-     (0c). The refusal query is `_fd_steps.model_refuses(info,
-     has_rewards)` (`src/phasic/_fd_steps.py:134`).
+   - Cell values: `ok`, `ok(nan)`, `ok(inf)`, `RAISE:<class>`.
+   - Plan A probes a theta SLOT (slot 1, plus slot 2 for was_dph, `:185`)
+     from a base theta; `pmf_from_cpp` is mode `"cpp"` (`:172`); rewards are
+     part of the site name (`:93-113`); `pred_refuse` comes from the
+     hand-written `predicted()` (`:149-153`).
+   - Committed at `ff049679`; 0d's OI-152 fix changed the checks behind
+     the `dc_*` sites since.
+   - `common.py` silences warnings and logs at import (`:7`, `:14`).
+   - `scripts/gate/plan_a_grid.py` reruns g1/g2/g3 against one worktree.
+     The refusal query is `_fd_steps.model_refuses(info, has_rewards)`
+     (`src/phasic/_fd_steps.py:134`).
 6. **Routing reads.** `_classify_graph_kind` (`svgd_config.py:468-473`)
-   reads `_joint_stop_prob_graph` and `_joint_prob_base_graph_indexer` with
-   getattr defaults. `from_svgd_call` (`svgd_config.py:652`) needs
-   `observed_data` and derives `graph_was_dph` (`:759`) and
-   `effective_weight_mode` (`:761-765`: the svgd kwargs `weight_formula`,
-   then `callback`, then `getattr(graph, '_weight_mode', 'linear')`).
-   `probability_matching` branches on `graph._joint_prob_base_graph_indexer`
-   (`probability_matching.py:320`). `method_of_moments` picks
-   `pmf_and_moments_from_graph_multivariate` or `pmf_and_moments_from_graph`
-   by `rewards.ndim` and passes `use_ffi` and `discrete`
-   (`method_of_moments.py:396-420`). `svgd.py:1861` reads
-   `_joint_prob_base_graph_indexer` too.
-7. **The D17 oracle's reach.** `trace_elimination.py` refuses cyclic
-   graphs and formula mode (master plan R12'), so phase 1 pins the cyclic
-   and formula elimination cells itself.
-8. **What can change a read-out besides the code** (environment variables
-   read in `src/`, grep, round 2): `PHASIC_DYN_ORDERING`
-   (elimination order); `PHASIC_HIERAR_ELIMINATION` and
-   `PHASIC_MAX_PARALLEL_SCCS` (route, composer fan-out); `PHASIC_FORCE_MPFR`,
-   `PHASIC_CONDITION_THRESHOLD`, `PHASIC_MPFR_BITS` (the MPFR switch above
-   condition 1e12, `phasic.c:10324-10335`); `PHASIC_REWARD_COMPUTE_CACHE`,
-   `PHASIC_CACHE_DIR` (disk tape reuse); `OMP_NUM_THREADS` (the composer's
-   thread count, `scc_compose.c:539`); `PHASIC_SOJOURN_FORWARD`
-   (`phasic.c:10486`), `PHASIC_USE_MPFR_LEGACY` (`:10361`),
-   `PHASIC_SOURCE_DIR` (JIT sources), `PHASIC_PCG_DISABLE_MMAP`,
-   `PHASIC_DISABLE_CACHE`, `PHASIC_DISABLE_GRAPH_CACHE`,
-   `PHASIC_COMPILATION_CACHE_DIR`, `PHASIC_MODEL_MEMORY_CACHE_SIZE`,
-   `PHASIC_MIN_SCC_SIZE_TO_CACHE`; the build configuration (`HAVE_MPFR`,
-   OpenMP on or off, the XLA FFI compiled or the Python-callback fallback,
-   `PHASIC_B3_VALIDATORS`); the CPU (numpy's SIMD kernels, glibc libm's ifunc
-   variants) and the libm itself. Log mode computes every weight as
-   `exp(sum log)` (`phasic.c:5854-5874`) and formula mode calls
-   `pow`/`exp`/`log` (`:5310-5313`, `:5511-5531`), so libm enters every
-   read-out after `update_weights` in those modes. The FFI forward is
-   computed in C++ (GraphBuilder), not by XLA.
+   reads `_joint_stop_prob_graph` and `_joint_prob_base_graph_indexer`
+   with getattr defaults; it has no epoch kind, so epoch graphs classify as
+   `'standard'`. `from_svgd_call` (`:652`) needs `observed_data` and
+   derives `graph_was_dph` (`:759`) and `effective_weight_mode`
+   (`:761-765`). `probability_matching` branches on
+   `graph._joint_prob_base_graph_indexer` (`probability_matching.py:320`).
+   `method_of_moments` picks its builder by `rewards.ndim` and passes
+   `use_ffi` and `discrete` (`method_of_moments.py:396-420`). `svgd.py:1861`
+   reads `_joint_prob_base_graph_indexer` too.
+7. **The D17 oracle's reach.** `trace_elimination.py` refuses cyclic graphs
+   and formula mode (master plan R12').
+8. **What can change a value besides the code.**
+   - Environment variables read in `src/` that change a value or a route:
+     `PHASIC_DYN_ORDERING`, `PHASIC_HIERAR_ELIMINATION`,
+     `PHASIC_MAX_PARALLEL_SCCS`, `PHASIC_FORCE_MPFR`,
+     `PHASIC_CONDITION_THRESHOLD`, `PHASIC_MPFR_BITS` (MPFR switch above
+     condition 1e12, `phasic.c:10324-10335`), `PHASIC_USE_MPFR_LEGACY`
+     (`:10361`), `PHASIC_SOJOURN_FORWARD` (`:10486`),
+     `PHASIC_REWARD_COMPUTE_CACHE`, `PHASIC_CACHE_DIR`,
+     `PHASIC_MIN_SCC_SIZE_TO_CACHE`, `PHASIC_PCG_DISABLE_MMAP`,
+     `PHASIC_DISABLE_CACHE`, `PHASIC_DISABLE_GRAPH_CACHE`,
+     `PHASIC_COMPILATION_CACHE_DIR`, `PHASIC_MODEL_MEMORY_CACHE_SIZE`,
+     `PHASIC_SOURCE_DIR`; `XLA_FLAGS` (phasic adds the host device count at
+     import, `__init__.py:300-306`), `PTDALG_CPUS`, `SLURM_CPUS_PER_TASK`
+     and `SLURM_CPUS_ON_NODE` (thread detection, `:107-115`),
+     `JAX_COMPILATION_CACHE_DIR`, and `OMP_NUM_THREADS` (which phasic SETS
+     at import when unset, `:149-150`; the composer's fan-out,
+     `scc_compose.c:539`). `configure()` writes some of these into
+     `os.environ` (`config.py:457ff`).
+   - The build configuration (`HAVE_MPFR`, OpenMP on or off, the XLA FFI
+     compiled or the Python-callback fallback, `PHASIC_B3_VALIDATORS`,
+     compiler and flags; the JIT's compilers).
+   - The CPU (numpy's SIMD kernels, glibc libm's ifunc variants, XLA's
+     target ISA), the libm, numpy and jaxlib versions.
+   - Log mode computes every weight as `exp(sum log)` (`phasic.c:
+     5854-5874`), formula mode calls `pow`/`exp`/`log` (`:5310-5313`,
+     `:5511-5531`). The FFI forward is computed in C++ (GraphBuilder).
 9. **Benchmarks.** The 0b protocol (`core-ssot-p0b-findings.md` §0.6): one
    process per (side, model, size) under runcap; build once, 5 timed
    repetitions on fresh clones, median; interleaved reruns (3 x 9) when a
@@ -180,45 +183,50 @@ defers the platform question of the bit-exact pins to this phase).
     ASan + UBSan build of the C++ API, without OpenMP and MPFR. No
     sanitizer build of the extension, no CI sanitizer job. The cluster
     image (Ubuntu noble, clang-18) has libtsan but no libomp or Archer, and
-    conda is not reachable from the box (PyPI only), so a TSan run with
-    OpenMP cannot be done on the cluster (round 1). GitHub's Ubuntu runners
-    can install `libomp-dev`, which ships Archer.
+    conda is not reachable from the box, so TSan with OpenMP cannot run on
+    the cluster. GitHub's Ubuntu runners can install `libomp-dev`, which
+    ships Archer. The OpenMP loops of the extension are in
+    `graph_builder_ffi.cpp` (`:503`, `:630`, `:815`, `:1121`, `:1356`,
+    `:1675`, `:1717`, `:2032`, `:2332`, `:2666`), `scc_compose.c:539` and
+    `phasic.c:12314`. Sanitizer shadow memory counts against runcap's
+    `RLIMIT_DATA`.
 11. **pmf_from_cpp tests today.** `test_jit_source_rule.py` (0c), plus uses
     in `test_gate_ffi_vs_pybind.py`, `test_fd_domain_steps.py`,
     `_fd_golden_cells.py`. No value comparison with an equivalent Python
     model across sizes; no cost baseline.
-12. **API pins missing today.** `Graph` pickling raising `TypeError` (no
-    test asserts it); `Graph(g)` wrap semantics (only one consequence is
-    tested: a formula graph is refused through a wrap,
+12. **API pins missing today.** `Graph` pickling raising `TypeError`;
+    `Graph(g)` wrap semantics (only one consequence is tested,
     `test_theta_layout.py:93-98`); literal graph-cache key values
     (`test_graph_cache_key.py` tests hit/miss within one run only); the
-    callback-mode graph-cache round trip that raises (master plan §1,
-    `__init__.py:4045` at `256c788a`; Batch 0 checks whether a test
-    exists).
+    callback-mode graph-cache round trip that raises (master plan §1;
+    Batch 0 checks for a test).
 13. **macOS native tests.** CTest `test_c` fails on macOS today (OI-141).
-14. **cppimport modules and their flags.** Test modules:
+14. **cppimport modules and compile commands.** Test modules
     `tests/pytest/_cpp_add_epoch_fixture.cpp:200`,
     `_cpp_api_cases_fixture.cpp:36`, `_cpp_from_callback_fixture.cpp`, and
     the inline template in `test_g5_api_fingerprint.py:76-90` (`:88`), each
     `cfg["extra_compile_args"] += ["-std=c++17"]`. Docs modules:
     `docs/pages/tutorial/cpp_callback_construction.cpp:113` sets
-    `-std=c++17`; `cpp_state_spaces.cpp` sets none (`:85-124`). Other
-    compile commands: the standalone docs example
-    `coalescent_from_callback.cpp` (documented command `:20-36`), the Rcpp
-    example `docs/pages/popgen/coalescent_with_freqbins.cpp`, which
-    `#include`s `phasic.c` (`:12`) and is compiled with R's flags (master
-    D15's approved scope names it), `scripts/asan/build_cpp_api_asan.sh`.
-16. **Gate mechanics.** `run_suite.sh:30` runs `-m "not slow"`, so a
-    `slow` test never runs in a gate; the per-test timeout is 600 s.
-    `native-tests.yml` triggers on pushes to master and `stage*`, on pull
-    requests and on dispatch with a `mode` input (`:19-38`). Graph-cache
-    keys hash `co_code` and the Python minor version
-    (`callback_hash.py:506`, `:808`). `scripts/nbscan.py` matches code cells
-    by regex; it does not report stored outputs.
-17. **Job budget.** walls allows 20 live jobs and 100 submissions a day;
-    one cluster gate is 4 submissions (job arrays) and up to 15 live jobs.
+    `-std=c++17`, `cpp_state_spaces.cpp` none (`:85-124`). Also: the
+    standalone docs example `coalescent_from_callback.cpp` (documented
+    command `:20-36`); the Rcpp example
+    `docs/pages/popgen/coalescent_with_freqbins.cpp`, which includes Rcpp
+    and `#include`s `phasic.c` (`:12`), compiled with R's flags (D15's
+    approved scope names it); `scripts/asan/build_cpp_api_asan.sh`.
 15. **The per-transition Python wrapper** is at `__init__.py:~1525`
     (prints at `:1546`, `:1552`).
+16. **Gate and CI mechanics.** `run_suite.sh:30` runs `-m "not slow"`; the
+    per-test timeout is 600 s. The suite gate does not set
+    `OMP_NUM_THREADS`; phasic derives it from `SLURM_CPUS_PER_TASK`.
+    `native-tests.yml` triggers on pushes to master and `stage*`, pull
+    requests and dispatch with a `mode` input (`:19-38`); its setup job
+    runs `scripts/gate/ci_matrix.py --mode`, which exits 2 on an unknown
+    mode (`selftest_tools.py:378-379`), and `aggregate` needs setup to
+    succeed. Graph-cache keys hash `co_code` and the Python minor version
+    (`callback_hash.py:506`, `:808`). `scripts/nbscan.py` matches code
+    cells by regex and does not report stored outputs.
+17. **Job budget.** walls allows 20 live jobs and 100 submissions a day;
+    one cluster gate is 4 submissions (job arrays) and up to 15 live jobs.
 
 ## 3. Goal and definition of done
 
@@ -227,89 +235,90 @@ Phase 1 is done when, on master after its merge:
 1. **§3 re-checked:** a findings table lists every master-plan §3 row with
    today's line references and any row whose facts changed since
    `256c788a`; §3's header moves to the new commit.
-2. **D15 applied** (§4.1) with its exception record: the x86_64 fixture
-   and disassembly diffs empty; the arm64 fixture diffs and benchmark
+2. **D15 applied** (§4.1) with its exception record: on x86_64 the
+   disassembly and every generator's values unchanged; on arm64 the A/B
+   job's per-value diff, the FMA allowlist check and the benchmark
    recorded.
-3. **The existing arm64 records re-captured** after D15 and Linux records
-   added (D-7), so OI-128's xfails become real gates.
+3. **The existing bitwise records** converted to the reference-environment
+   rules (D-7), so OI-128's xfails become gates.
 4. **Orphans decided** (D-1) and done.
-5. **Frozen gates exist and pass** in their reference environments:
-   refusal matrix (§4.3), routing gate (§4.4), golden elimination fixtures
-   (§4.5), golden fixtures for phases 2-4 (§4.6), corpus axes (§4.7), API
-   pins (§4.8).
+5. **Frozen gates exist and pass:** refusal matrix (§4.3), routing gate
+   (§4.4), golden elimination fixtures (§4.5), golden fixtures for phases
+   2-4 including the exception census (§4.6), corpus axes (§4.7), API pins
+   (§4.8).
 6. **Baselines recorded** after D15: benchmark per family (§4.9), codec
    latency (§4.10), `pmf_from_cpp` (§4.11).
-7. **CI:** an arm64 job; the x86 jobs; one ASan/UBSan and one TSan job
-   (§4.12), with the policy of D-5.
+7. **CI:** the A/B workflow on arm64 and x86 (§4.12); the sanitizer
+   workflow with ASan/UBSan and TSan; the arm64 gate job; policy D-5.
 8. **Platforms recorded** (§4.13).
-9. Records: master plan §5 row 1 and §3 header; OPEN-ITEMS (OI-065,
-   OI-128, new rows); CLAUDE.md (fixtures, baselines, how to regenerate);
-   findings file; the notebook list.
+9. Records: master plan §5 row 1, §3 header, §4 benchmark wording (D-3);
+   OPEN-ITEMS (OI-065, OI-128, new rows); CLAUDE.md (fixtures, baselines,
+   how to regenerate, the refusal-matrix CLI step); findings; the notebook
+   list.
 
 ## 4. The work
 
-### 4.0 Fixture rules (all bitwise fixtures of §4.5, §4.6 and D-7)
+### 4.0 Fixture rules (all frozen value fixtures: §4.5, §4.6, D-7)
 
-- **Environment, fixed by the generator and checked by the test:** the
-  generator unsets the variables of fact 8 that can change a value or a
-  route, except the ones a cell sets on purpose (`PHASIC_HIERAR_ELIMINATION=1`
-  for the cells that name the SCC route; `PHASIC_FORCE_MPFR=1` for the
-  MPFR cell), and points `PHASIC_CACHE_DIR` to a fresh directory. The
-  test-harness variables (`PHASIC_TEST_SEEDING`, `PHASIC_TEST_SEED_OFFSET`,
-  `PHASIC_SCALE_TESTS`, `PHASIC_GOLDEN_ALLOW_MISSING`) are left alone. The
-  list is a constant in the generator module, and the test fails if any
-  listed variable is set when it runs.
-- **Threads:** the generator runs each cell in a subprocess with
-  `OMP_NUM_THREADS` fixed (it is read when phasic and OpenMP load, so a
-  suite test cannot change it); the determinism check uses 1 and 4. The
-  suite test compares under whatever the gate sets (2), so every recorded
-  value must be thread-count independent; a cell whose value differs
-  between 1 and 4 threads is a finding, not a fixture.
+- **One reference environment.** `REFERENCE` = a cluster gen5 node with a
+  named set of fingerprint fields: CPU model, OS and glibc version, the
+  extension's compiler and version, the JIT's compilers and versions, the
+  build configuration (fact 8), Python, numpy and jaxlib versions. The
+  fixture file records these fields (plus a provenance block: host, time,
+  commit, not compared).
+- **In the reference environment** (all reference fields equal): every
+  value is compared bitwise (`float.hex`). If any reference field differs
+  (a pixi.lock bump, an OS image change), the test FAILS with "reference
+  environment changed: <fields>; regenerate" instead of falling back to a
+  tolerance. Regenerating is a deliberate commit that names the cause; the
+  regenerated values must be bitwise equal to the old ones or the
+  difference is listed for the user as a change to approve.
+- **Outside the reference environment** (CI's `ubuntu-latest`, `macos-14`,
+  the laptop, any other machine): every value is compared at the tolerance
+  of D-4, |a - b| <= r max(|a|, |b|) + s m, with m the largest magnitude in
+  the same recorded array (the absolute part covers structurally zero
+  entries, OI-128's ~1e-17 noise). The test output names the environment
+  difference. Nothing is skipped silently, and there is no second
+  platform's fixture file: one file per fixture.
+- **Bit identity across code changes on a platform other than the
+  reference** is not a fixture comparison but an A/B check: both refs built
+  and run in the same job (§4.12, master plan §4 "A/B on the same
+  platform").
+- **Environment, fixed by the generator and checked by the test:** a
+  constant in the generator module lists the variables of fact 8 that
+  change a value or a route. The generator unsets them except those a cell
+  sets on purpose (`PHASIC_HIERAR_ELIMINATION=1` for the SCC-route cells,
+  `PHASIC_FORCE_MPFR=1` for the MPFR cell), and points `PHASIC_CACHE_DIR`
+  to a fresh directory. `OMP_NUM_THREADS`, `XLA_FLAGS` and the `SLURM_*`
+  variables are not unset (phasic sets the first two at import); they are
+  recorded per cell instead. The TEST runs each fixture comparison in a
+  subprocess started with the same environment rule and a fresh
+  `PHASIC_CACHE_DIR`, so the result does not depend on test order or on
+  `configure()` calls earlier in the session, nor on the user's
+  `~/.phasic_cache`. Test-harness variables (`PHASIC_TEST_SEEDING`,
+  `PHASIC_TEST_SEED_OFFSET`, `PHASIC_SCALE_TESTS`) are left alone.
+- **Threads:** the generator and the test's subprocess set
+  `OMP_NUM_THREADS` explicitly. Each value must be thread-count
+  independent: the generator's determinism run uses 1 and 4 threads, and a
+  value differing between them is a finding, not a fixture.
 - **MPFR:** each cell records whether the MPFR path ran (Batch 0 finds the
   signal); one cell is forced above condition 1e12.
-- **Value class, per (read-out, weight mode, route):**
-  - `C`: phasic's C/C++ only, no libm calls on the path (linear-mode
-    elimination and tape replay, the GraphBuilder FFI forward in linear
-    mode);
-  - `C+libm`: phasic's C/C++ with libm on the path (log and formula modes
-    after `update_weights`, the uniformized pdf, anything calling
-    exp/log/pow);
-  - `numpy`: computed or reduced in numpy (e.g. the D17 oracle's
-    `evaluate_trace` in log mode).
-  Batch 0 builds the class table by reading each path; the table goes to
-  the user at Batch 0's gate.
-- **Fingerprint:** each file records the build configuration (compiler and
-  version, `HAVE_MPFR`, OpenMP, XLA FFI compiled, `PHASIC_B3_VALIDATORS`,
-  compile flags), the OS and libc versions, Python, numpy and jaxlib
-  versions, and the CPU model with its relevant flags.
-- **Reference environments and keys:** files are keyed by `<os>-<arch>`.
-  `linux-x86_64` = a cluster gen5 node, where every gate runs.
-  `darwin-arm64` = the GitHub `macos-14` runner, generated by a dispatch
-  (§4.12, D-4); the user's laptop is not a reference.
-- **Comparison:** in the reference environment, every value is compared
-  bitwise. Elsewhere: `C` values are compared bitwise only if the build
-  configuration and compiler version match the fingerprint; otherwise,
-  and for `C+libm` and `numpy`, at the tolerance of D-4, which has a
-  relative and an absolute part (the absolute part for structurally zero
-  entries, OI-128's ~1e-17 noise). The test output names the mismatching
-  fingerprint fields; nothing is skipped silently.
-- **No fixture for this platform** (Linux aarch64, Windows): the test fails
-  unless `PHASIC_GOLDEN_ALLOW_MISSING=1` is set, which only the CI jobs for
-  those platforms would set; the skip names the platform.
+- **No reference-platform fixture is needed for other platforms** (Linux
+  aarch64, Windows): they compare at the tolerance like any other
+  non-reference environment.
 - **Determinism:** each generator runs twice, in separate jobs on
-  different nodes, with `OMP_NUM_THREADS` 1 and 4. The value sections must
-  be byte-identical; the fingerprint and provenance block (host, time,
-  commit) is excluded from the comparison.
-- **Mutation check:** each golden test fails when one value of its fixture
-  is changed by one ulp.
+  different nodes, with `OMP_NUM_THREADS` 1 and 4; the value sections must
+  be byte-identical.
+- **Mutation check:** in the reference environment, each golden test fails
+  when one value is changed by one ulp; outside it, when one value is
+  changed by twice the tolerance.
 - **Heap perturbation:** every golden test runs under
   `tests/pytest/_heap_perturb.py`, as the R14 gate does.
 - **Known defects:** a value known to be wrong (an OI row) carries its OI
   number in the fixture.
 - **Location:** generators are modules under `tests/pytest/` (leading
   underscore, not collected) with a `main()`; thin CLIs in
-  `scripts/fixtures/`. Nothing new goes under `scripts/gate/` (the gate
-  tools hash).
+  `scripts/fixtures/`. Nothing new goes under `scripts/gate/`.
 
 ### 4.1 D15: `-ffp-contract=off`
 
@@ -317,37 +326,36 @@ Phase 1 is done when, on master after its merge:
   `add_compile_options($<$<COMPILE_LANG_AND_ID:C,GNU,Clang,AppleClang>:-ffp-contract=off>
   $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-ffp-contract=off>)`.
   It reaches `libphasic`, `libphasiccpp`, the `pybind11_add_module`
-  target (`:311`) and the test executables; the coverage target's `-O0`
-  does not conflict (round 1). The `test-cpp` / `coverage-cpp` tasks
-  configure without a build type (`-O0`); noted, not changed.
+  target (`:311`) and the test executables. The `test-cpp` /
+  `coverage-cpp` tasks configure without a build type (`-O0`); noted.
 - **MSVC:** Batch 0 reads the documentation for the toolset the wheels
   use: `/fp:precise` (the default) does not contract on VS2022, and x64
   without `/arch:AVX2` has no FMA; `/fp:contract-` is added only if the
-  flag exists and the default contracts. The Windows wheel is not tested
-  (§4.13).
+  flag exists and the default contracts. Windows is untested (§4.13).
 - **JIT:** `_jit_commands` adds `-ffp-contract=off` to both lists.
 - **cppimport modules:** the four test modules (fact 14) get the flag in
   their `extra_compile_args`; the two docs modules per D-2.
-- **The Rcpp example** (in D15's approved scope, fact 14): per D-2.
-- **Also:** the ASan script gets the flag (a gate tool). Not changed,
-  recorded: the standalone docs example's documented command
-  (`coalescent_from_callback.cpp:20-36`, listed for the user under D-2),
-  the dead `load_cpp_builder` command (phase 12).
-- **Verification, x86_64:** the `.text` disassembly of
-  `phasic_pybind*.so` before and after is identical apart from addresses
-  and build ids (compared after `objdump -d --no-addresses` or by
-  section hash, Batch 0 picks the method on two identical builds first);
-  the FMA count stays 0; every golden generator (built in Batch 1, before
-  the flip) produces byte-identical output before and after.
-- **Verification, arm64:** ONE `macos-14` dispatch (§4.12, `mode=golden`
-  with `before_ref` and `after_ref`) builds both trees in the same job and
-  runs, on each: the count of `fmadd|fmsub|fnmadd|fnmsub|fmla|fmls`
-  instructions attributed to functions (after the flip only explicit
-  intrinsics remain, listed by function), and every golden generator. The
-  job fails if the two trees' fingerprints differ in anything but the
-  commit and flags. The per-value ulp diff between the two IS the D15
-  exception record. The pre-D15 arm64 outputs are measurements, never
-  committed fixtures; Batch 2 commits the post-D15 `darwin-arm64` files.
+- **The Rcpp example:** per D-2.
+- **Also:** the ASan script gets the flag. Recorded, not changed: the
+  standalone docs example's documented command (listed for the user,
+  D-2), the dead `load_cpp_builder` command (phase 12).
+- **Verification, x86_64 (cluster):** the `.text` sections of
+  `phasic_pybind*.so` before and after are identical (Batch 0 picks the
+  comparison, section hash or `objdump -d --no-addresses`, and shows it
+  reports "identical" on two builds of the same commit); the FMA count
+  stays 0; every generator's value sections are byte-identical before and
+  after (the generators exist from Batch 1).
+- **Verification, arm64 (one A/B dispatch, §4.12):** the job builds the
+  pre-D15 head and the D15 head in one job against one environment,
+  checks that their fingerprints differ only in commit and flags, and
+  runs on each: (1) the FMA check: `fmadd|fmsub|fnmadd|fnmsub|fmla|fmls`
+  instructions attributed to functions, in the extension, in one
+  `pmf_from_cpp` JIT library and in one test cppimport module; on the D15
+  head the job FAILS if any remains outside an allowlist of functions
+  permitted to keep explicit intrinsics (Eigen `pmadd` instantiations,
+  committed as symbol patterns in `scripts/fixtures/fma_allowlist.txt`);
+  (2) every generator; the per-value ulp diff between the two heads is
+  the D15 exception record.
 - **Benchmark:** §4.9 before and after, on x86_64 (expected unchanged) and
   arm64 (D-3).
 
@@ -373,8 +381,10 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
   so the frozen gate does not depend on `experiments/`.
 - **Plan A re-checked first (Batch 0):** `plan_a_grid.py` reruns g1/g2 on
   master and the result is diffed against the committed jsonl. Every
-  difference is explained (e.g. 0d's OI-152 checks behind `dc_*`) before
-  the agreement test uses the committed files as its reference.
+  difference is explained (e.g. 0d's OI-152 checks behind `dc_*`) and
+  written to a committed allowlist `tests/pytest/data/plan_a_known_diffs.json`
+  (cell, old, new, cause), which the agreement test applies; the list goes
+  to the user at Batch 0's gate.
 - **Sites:** Plan A's g1 sites (`pfg`, `pam_ffi`, `pam_pybind`,
   `pam_pybind_rw1d`, `multivar_rw2d`, `cdf_zero`, `rvp`,
   `moments_from_graph`, `pmf_from_cpp`), its g2 sites (`jix_fd`,
@@ -393,7 +403,11 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
 - **Recorded per cell:** the outcome, one of `raise:<ExceptionType>:<message>`,
   `ok-finite`, `ok-nan`, `ok-inf`; and the predicted flag
   `_fd_steps.model_refuses(info, has_rewards)` where the site has a
-  `BuildInfo` (phase 5's C++ `refuses()` is checked against it). Message
+  `BuildInfo` (phase 5's C++ `refuses()` is checked against it). Plan A's
+  `pred_refuse` is g1's hand-written `predicted()` (`g1_refusal_grid.py:
+  149-153`, True by constant for cpp), not `model_refuses`; the agreement
+  test compares outcomes with outcomes and reports `pred_refuse` versus
+  `model_refuses` differences as findings, not failures. Message
   normalisation replaces probe values, platform-dependent numbers,
   temporary paths and hexadecimal addresses by fixed tokens; the rules are
   listed in the module and unit-tested.
@@ -403,15 +417,17 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
   `cdf_zero` → with rewards); Plan A's mode `"cpp"` → site `pmf_from_cpp`
   in linear mode; Plan A's `N<p>` columns → probe p; Plan A's `P0` → probe
   0; "refuses" = any `raise:`, "accepts" = `ok-*`. The agreement test
-  compares every mapped cell of g1 and g2, plus `pred_refuse`.
+  compares the outcomes of every mapped cell of g1 and g2.
+- **Fixture:** `tests/pytest/data/refusal_matrix.json`.
 - **Gate:** `tests/pytest/test_gate_refusal_matrix.py` runs in-process a
   subset of the cells that is cheap (no JIT site) on every suite run. The
   FULL matrix is the CLI `scripts/fixtures/refusal_matrix.py --compare`,
   run as cluster jobs (cells grouped one process per (site group, kind,
   mode), as Plan A did, so a JIT route compiles once per process). It is a
-  named step of the gate of every phase that moves a refusal (master §4:
-  0c, 3, 4, 7, 8a, 8b, 10-13) and is written into CLAUDE.md's "how to
-  regenerate". No `slow` marker (fact 16: gates never run it).
+  named step of EVERY phase gate from phase 2 on (not only the phases that
+  mean to move a refusal, so an unintended move is caught), and is written
+  into CLAUDE.md's "how to regenerate". No `slow` marker (gates never run
+  it).
 - **Cost:** Batch 0 enumerates the cells and measures the run time; the
   estimate and its submissions are recorded against the budget (§7).
 - **Platforms:** one record for all platforms; an outcome that differs by
@@ -449,9 +465,9 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
 - **Recorded:** `expected_waiting_time`, `moments(k)` k = 1..4,
   `variance`, `expected_sojourn_time`, the parameterized replay after
   `update_weights` at two thetas, the FFI forward at the same thetas, the
-  tape length, the MPFR flag; each value with its class (§4.0).
+  tape length, the MPFR flag and the thread count (§4.0).
 - **Files:** `tests/pytest/_golden_elimination.py`,
-  `tests/pytest/data/golden_elimination_<os>-<arch>.json`,
+  `tests/pytest/data/golden_elimination.json`,
   `tests/pytest/test_gate_golden_elimination.py`; rules of §4.0.
 
 ### 4.6 Golden fixtures for phases 2-4
@@ -460,7 +476,7 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
   removes, with their current behaviour where cheap
   (`get_all_cache_stats()` keys, `print_trace_cache_info()` output
   shape); the D17 oracle's results on its acyclic corpus (linear and log,
-  continuous and discrete) as tagged values (log mode is `numpy`), so
+  continuous and discrete), so
   phase 2 shows the oracle computes the same after its move.
 - **Phase 3 (construction):** for the four pybind builders and
   `phasic::Graph::from_callback` / `extend` (through the test cppimport
@@ -468,8 +484,15 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
   callbacks including parameterized IPV edges, zero-probability IPV
   entries and numpy-state callbacks; a callback that raises (type and
   message); the three IPV validations' errors; the per-transition
-  wrapper's behaviour (`__init__.py:~1525`: its `assert` validation and
-  the prints at `:1546`, `:1552`).
+  wrapper's behaviour (`__init__.py:~1525`: its `assert` validation, int
+  coercion, and the prints at `:1546`, `:1552`).
+- **Phase 3 (exception mapping):** a census of the `throw` sites in the C++
+  layer and the bindings reachable from Python (Batch 0, by reading
+  `phasic_pybind.cpp`, `phasiccpp.cpp` and the C error paths that raise
+  through `ptd_err`), and for each one a triggering call with its Python
+  exception type and normalised message pinned
+  (`data/golden_p3_exceptions.json`, platform-independent). Phase 3's
+  exception-mapping layer and `register_*()` split are checked against it.
 - **Phase 4 (moments, variance, covariance, discreteness):** on a corpus
   spanning continuous, native DPH and was_dph, rewards none / 1-D / 2-D,
   per ROUTE: pybind (`_moments`, `_variance`, `_covariance`, discrete
@@ -479,7 +502,7 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
   (`pmf_from_cpp` route); `moments(k)` up to k = 25 (the k >= 13 and
   k >= 21 gates), `expectation` on a discretized graph (OI-078), matrix
   export, and the discrete refusals' types and messages.
-- **Files:** `_golden_p{2,3,4}.py`, `data/golden_p{2,3,4}_<os>-<arch>.json`,
+- **Files:** `_golden_p{2,3,4}.py`, `data/golden_p{2,3,4}.json`,
   `test_gate_golden_p{2,3,4}.py`; rules of §4.0 (incl. heap perturbation).
 
 ### 4.7 Corpus axes (OI-065)
@@ -492,11 +515,14 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
 - Every fixture entry carries the corpus-axis tags of the cell it covers.
   `tests/pytest/test_gate_corpus_axes.py` asserts every cell is either
   waived or found among the tags of the fixtures it names (so a fixture
-  that claims a cell without containing it fails).
+  that claims a cell without containing it fails). Limitation: the tags
+  are written by the generators, so this is a consistency check between
+  the table and the fixtures, not a proof that a tag is accurate; the
+  generators set each tag from the same variables that build the cell.
 - OI-065's July gaps (ctypes-JIT paths, multivariate PMF, discrete and
   cyclic cross-path, CDF/sojourn/Laplace, SCC numeric equivalence, sizes
   above 7 vertices, gradient equivalence) are each mapped to a cell, a
-  fixture or a waiver. **The waiver list goes to the user at Batch 2's
+  fixture or a waiver. **The waiver list goes to the user at Batch 1's
   gate (D-9)**; OI-065 closes or narrows only on that answer.
 - Branch coverage (master plan §4) is per phase on the Python being
   replaced; phase 1 commits the command (coverage restricted to named
@@ -534,25 +560,30 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
 - **Pairs run interleaved in one job:** for a before/after comparison the
   job holds both installed trees (two worktrees) and alternates A, B, A,
   B ... for N = 5 each (9 for a rerun), so both sides share node, CPU and
-  load. A job runs one (model, size). Where a pair cannot fit 2 h (likely
-  at ~600k: the joint_prob gradient alone took over 15 minutes,
-  `b3-scale-reality-findings.md:31`), it is split over K jobs, each
+  load. A job runs one (model, size). Where a pair cannot fit 2 h (the
+  ~600k joint_prob construction and SVGD iteration are the likely cases;
+  Batch 0 measures), it is split over K jobs, each
   interleaved with at least 2 runs per side; each job gives a ratio of
   medians B/A, and the pair's result is the median of the K ratios (never
   pooled raw times across jobs). Batch 0 measures the durations and fixes
   K per (model, size).
 - **Later phases:** the phase-1 side of any later comparison is rebuilt
   from phase 1's merge commit in a worktree (the tool takes two trees);
-  no installed tree is kept. The Batch 3 baseline is Batch 2's after-side
-  records, not a rerun.
+  no installed tree is kept. The D15 before/after pairs (Batch 2) cover
+  the families of the next item; their after-side records ARE the Batch 3
+  baseline for those families, and Batch 3 measures only what Batch 2 did
+  not (codec latency, `pmf_from_cpp`).
 - **Families (master plan §4):** coalescent ~60k and ~200k; two_island
   ~20k; two-locus as large as the cap allows; joint_prob_graph
   construction and SVGD iteration at ~45k and ~600k or as large as the cap
   allows (discrete); an epoch (daisy) model with exposure; a formula-mode
   model; construction at 60k and 600k states.
-- **Where:** D-3. An A/A run first (Batch 0) gives the noise floor; if the
-  A/A spread of medians exceeds 2%, every comparison uses the 3 x 9
-  interleaved form.
+- **Where:** D-3. An A/A run first (Batch 0), in both forms (one job,
+  N = 5; and the split form, K jobs x 2 runs per side), gives the noise
+  floor of each. The rule: a form whose A/A ratio deviates from 1 by more
+  than a third of the 5% threshold (1.7%) is not used for gating; the
+  numbers and the resulting choice go to the user at Batch 0's gate
+  (D-3).
 
 ### 4.10 Codec latency baseline
 
@@ -580,288 +611,342 @@ gate is relative to it.
 
 ### 4.12 CI
 
-- **arm64, generation part (built in Batch 0):** a `macos-14` job in
-  `native-tests.yml`, run only on dispatch with the existing `mode` input
-  set to `golden` and two new inputs `before_ref` and `after_ref` (the
-  second optional). It builds each ref in its own checkout, records the
-  fingerprints, runs the FMA count and every golden generator on each, and
-  uploads one artifact holding the outputs, the fingerprints, both commit
-  ids and a `SHA256SUMS` file. OpenMP: Batch 0 checks whether the pixi
-  environment provides it on macOS (no `llvm-openmp` dependency is
-  declared today, round 2); the fingerprint records it either way.
-- **Hand-off of artifacts into the box:** the user pushes the branch,
-  runs `gh workflow run native-tests.yml --ref <branch> -f mode=golden -f
-  before_ref=<sha> -f after_ref=<sha>`, then `gh run download <run-id> -D
-  ~/phasic/.p1_artifacts/<run-id>/` on the host (the walled folder is
-  readable from the box). The session checks `SHA256SUMS` and that the
-  recorded commits are the ones it asked for, then commits the fixtures
-  with the run id in the commit message.
-- **arm64, gate part (Batch 4):** the same job on pushes to master and on
-  pull requests (D-5) runs the `test_gate_*` files, `-m equivalence`,
-  `test_jit_source_rule.py` and the cppimport tests (phase 3's G6 gate
-  needs `pmf_from_cpp` to compile on macOS), and CTest with `test_c`
-  expected to fail (OI-141) until it is fixed.
-- **x86_64:** the existing jobs run the new tests as part of the suite;
-  their fixture comparisons follow §4.0 (non-matching fingerprint).
-- **ASan/UBSan:** a Linux job building the extension with
-  `-fsanitize=address,undefined -fno-omit-frame-pointer` (CMake option,
-  default OFF), the ASan runtime preloaded, a named subset of pytest files
-  (builders, elimination, FFI handlers, serialize, thread-local teardown),
-  `detect_leaks=0`. Batch 0 probes feasibility on the cluster (an
-  ASan-preloaded interpreter importing phasic and jax, running one FFI
-  call).
-- **TSan:** on GitHub only (fact 10): a Linux job with clang and
-  `libomp-dev` (Archer). The threaded code that matters is in the
-  extension: the batched OpenMP loops of `graph_builder_ffi.cpp` (`:503`,
-  `:630`, `:815`, `:1121`, `:1356`, `:1675`, `:2032`, `:2332`, `:2666`) with
-  their thread_local caches, plus `scc_compose.c` and `phasic.c:12314`. So
-  the job builds the EXTENSION with `-fsanitize=thread` (CMake option,
-  default OFF), preloads the TSan runtime, and runs one batched FFI test
-  file and the SCC parallelism smoke test with `OMP_NUM_THREADS=4`.
-  It cannot be probed on the cluster; its first dispatch is the probe. If
-  Archer does not work there, the fallback is a user decision (D-10).
-- **Policy:** D-5.
+New workflows are separate files, so `native-tests.yml`'s `mode` input and
+`scripts/gate/ci_matrix.py` (fact 16) stay unchanged.
+
+- **`.github/workflows/golden-ab.yml` (built in Batch 0).** Dispatch only.
+  Inputs: `before_ref`, `after_ref` (optional), `fma` (on/off). A matrix
+  over `macos-14` and `ubuntu-latest`. Each leg creates ONE pixi
+  environment and builds both refs into it one after the other (install,
+  run, then install the next; disk is the constraint on the macOS runner),
+  records each fingerprint, fails if the two fingerprints differ in
+  anything but commit and flags, and runs on each ref: every fixture
+  generator present in that ref (discovered by a registry list
+  `tests/pytest/_golden_registry.py`; a ref without the registry runs
+  none and says so), the reference-comparison tests (giving the measured
+  spread against the cluster fixtures), and, if `fma=on`, the FMA check of
+  §4.1. Output: one artifact per leg with the generator outputs, the
+  per-value A/B diff, the spread report, the fingerprints, both commit ids
+  and `SHA256SUMS`.
+- **Hand-off into the box.** The user pushes the branch, runs `gh workflow
+  run golden-ab.yml --ref <branch> -f before_ref=<sha> -f after_ref=<sha>
+  -f fma=on`, then `gh run download <run-id> -D
+  ~/phasic/.p1_artifacts/<run-id>/` on the host. `.p1_artifacts/` is added
+  to `.gitignore`. The session treats the artifact as untrusted data: it
+  reads it with `python -I` from a script kept outside that directory,
+  checks `SHA256SUMS` and the recorded commits against the ones it asked
+  for, and commits only derived records (diff tables) with the run id.
+- **arm64 gate job (Batch 4).** A `macos-14` job in a new
+  `.github/workflows/arm64-gates.yml` on pushes to master and pull requests
+  (D-5): the `test_gate_*` files (golden comparisons at the tolerance,
+  §4.0), `-m equivalence`, `test_jit_source_rule.py` and the cppimport
+  tests (phase 3's G6 gate needs `pmf_from_cpp` to compile on macOS), and
+  CTest with `test_c` expected to fail (OI-141) until fixed. OpenMP on
+  macOS: Batch 0 checks whether the pixi environment provides it (no
+  `llvm-openmp` dependency is declared today); the fingerprint records it.
+- **`.github/workflows/sanitizers.yml` (Batch 4).** Pushes to master and
+  dispatch.
+  - **ASan/UBSan:** the extension built with `-fsanitize=address,undefined
+    -fno-omit-frame-pointer` (CMake option `PHASIC_SANITIZE`, default
+    OFF), the runtime preloaded, a named subset of pytest files (builders,
+    elimination, FFI handlers, serialize, thread-local teardown),
+    `detect_leaks=0`.
+  - **TSan:** clang and `libomp-dev` (Archer), `OMP_TOOL_LIBRARIES` set
+    for Archer, the extension built with `-fsanitize=thread`, the runtime
+    preloaded, `vm.mmap_rnd_bits` lowered if the runner needs it (the
+    clang-18 failure on Ubuntu 24.04), XLA single-threaded
+    (`XLA_FLAGS=--xla_cpu_multi_thread_eigen=false`, one intra-op thread)
+    so only phasic's OpenMP threads run concurrently; runs one batched FFI
+    test file and the SCC parallelism smoke test with
+    `OMP_NUM_THREADS=4`.
+  - **Pass rule (both):** the job fails on any report not in a committed
+    known-findings file (`scripts/sanitizers/known_findings.txt`, one
+    entry per finding with its OI row). No `continue-on-error`. A new
+    phase's new report therefore fails its merge.
+  - Not probe-able on the cluster except ASan (Batch 0 probes an
+    ASan-preloaded interpreter importing phasic and jax and running one
+    FFI call, under runcap with `--no-rlimit` and the RSS watchdog plus
+    Slurm `--mem`, because shadow memory counts against `RLIMIT_DATA`;
+    fact 10). TSan's first dispatch is its probe; D-10 covers the outcome.
 
 ### 4.13 Supported platforms
 
 Recorded in README and the master plan: Linux x86_64 and macOS arm64
 supported and tested in the pixi build (the released manylinux_2_28 wheels,
 `pypi-release.yml:63-75`, and the conda packages, `conda-release.yml:75`,
-use other toolchains and are not tested); Linux aarch64 wheels built (QEMU, GCC, not tested;
-their FMA count recorded from a CI artifact if the user provides one);
-Windows wheels built, core API only: the JIT routes (`pmf_from_cpp`,
-`moments_from_graph`) assume `/tmp`, `g++`/`cc` and POSIX `mmap` and are
-unsupported there (D-6). The user confirms from the last release run that
-Windows wheels build and publish.
+use other toolchains and are not tested); Linux aarch64 wheels built (QEMU,
+GCC, not tested); Windows wheels built, core API only: the JIT routes
+(`pmf_from_cpp`, `moments_from_graph`) assume `/tmp`, `g++`/`cc` and POSIX
+`mmap` and are unsupported there (D-6). The user confirms from the last
+release run that Windows wheels build and publish.
 
 ### 4.14 Notebooks
 
-- **The list.** `scripts/nbscan.py` matches code cells by regex (fact
-  16): it can list the cells that call phasic's numeric API, not their
-  stored outputs. So the list handed to the user is: (1) the cells using
-  the two docs cppimport modules (`state-space.ipynb` cells 47-51, 56-57)
-  if D-2 (b); (2) the statement that D15 changes the last digits of
-  elimination read-outs on arm64, so any notebook re-executed on the
-  laptop may show different last digits in printed values, with the scan's
-  list of cells that print phasic read-outs. Shipped in §9 at Batch 0.
+- **The list.** `scripts/nbscan.py` can list the cells that call phasic's
+  numeric API, not their stored outputs (fact 16). The list handed to the
+  user: (1) the cells using the two docs cppimport modules
+  (`state-space.ipynb` cells 47-51, 56-57) if D-2 (b); (2) the statement
+  that D15 changes the last digits of elimination read-outs on arm64, so a
+  notebook re-executed on the laptop may print different last digits,
+  with the scan's list of cells that print phasic read-outs. Shipped in §9
+  at Batch 0.
 - **Smoke.** Batch 5 runs the memory-capped execute-smoke
-  (`scripts/nbsmoke.py`) on the cluster of `state-space.ipynb` and of the
+  (`scripts/nbsmoke.py`) on the cluster of `state-space.ipynb` and the
   notebooks the scan lists, on read-only copies. It shows that cells run;
-  it cannot show arm64 digit changes, which the D15 record covers.
+  arm64 digit changes are covered by the D15 record.
 
 ## 5. Decisions for the user
 
-- **D-1. Orphan installed libraries.** (a) Stop installing them, behind
-  an option. (b) Keep installing and document them for C++ users. (c) In
+- **D-1. Orphan installed libraries.** (a) Stop installing them, behind an
+  option. (b) Keep installing and document them for C++ users. (c) In
   addition to (a): build them only for the native tests
   (`EXCLUDE_FROM_ALL`), saving two `phasic.c` compiles per install.
   **Recommended: (a) + (c).**
 - **D-2. Docs-side C++.**
-  - Cppimport modules: (a) leave them unchanged (digits can differ from
-    the extension's on arm64); (b) add `-ffp-contract=off` to their `cfg`
+  - Cppimport modules: (a) unchanged (digits can differ from the
+    extension's on arm64); (b) add `-ffp-contract=off` to their `cfg`
     (they share graphs with the extension, D20). **Recommended: (b).**
-  - The Rcpp example (in D15's approved scope): (a) add the flag in the
-    example itself, as `#pragma STDC FP_CONTRACT OFF` (clang) plus
+  - The Rcpp example (in D15's approved scope): (a) add
+    `#pragma STDC FP_CONTRACT OFF` (clang) and
     `#pragma GCC optimize("fp-contract=off")` (GCC) before its
-    `#include` of `phasic.c`, checked in Batch 2 by compiling the same
-    translation unit with both compilers and counting FMAs on the arm64
-    dispatch; (b) amend the master plan's D15 scope to leave it out (it
-    is compiled by R, outside phasic's build). **Recommended: (a)**, with
-    (b) as the fallback if the pragmas do not take effect.
-  - The standalone example's documented command: listed for the user
-    (documentation text).
-- **D-3. Benchmark protocol and place (a change to master plan §4's
-  "fixed machine, no other heavy process").** (a) x86_64 baselines on
-  cluster gen5 nodes in non-exclusive jobs (whole nodes are excluded by
-  the cost rule), each comparison interleaved in one job on one node, node
-  and CPU recorded, A/A-calibrated; arm64 only for D15's before/after, on
-  the laptop by the user (same interleaving, commands in §6). (b)
-  Everything on the laptop. **Recommended: (a)**, and the master plan §4
-  wording amended accordingly. Pairs too long for one job use per-job
-  ratios combined by their median (§4.9).
-- **D-4. Fixture platforms and tolerance.** (a) As §4.0: per-`<os>-<arch>`
-  files with a fingerprint; `darwin-arm64` generated by a `macos-14`
-  dispatch; outside the reference environment, `C` values bitwise when
-  the build configuration and compiler match, otherwise and for `C+libm`
-  and `numpy` values at |a - b| <= 1e-13 max(|a|, |b|) + 1e-15 m, where m
-  is the largest magnitude in the same recorded array (the absolute part
-  covers structurally zero entries). (b) The same, with arm64 generated on
-  the laptop. (c) One x86_64 file only, arm64 at a tolerance.
-  **Recommended: (a).** The bounds are proposals: Batch 1 measures the
-  real spread (cluster vs `ubuntu-latest`, and the laptop vs the
-  `macos-14` runner, both pre-D15, as measurements), and the bounds and
-  the response to any `C` mismatch between matching builds are confirmed
-  with the user at Batch 1's gate.
-- **D-5. CI policy.** The arm64 gate job runs on pushes to master and on
-  pull requests (the existing triggers; merges here are pushes to master),
-  gates only, not the suite (macOS minutes cost about 10x). ASan/UBSan and
-  TSan run on pushes to master and on dispatch. A sanitizer job that finds pre-existing
-  defects is marked `continue-on-error` with the findings as OI rows,
-  until fixed. **Recommended** as stated; alternative: all three on every
-  PR, and no `continue-on-error`.
+    `#include` of `phasic.c`, checked on the A/B dispatch by compiling a
+    stub translation unit holding the same pragmas and `#include` (no R on
+    the runner) and running the FMA check on it; (b) amend the master
+    plan's D15 scope to leave it out (compiled by R, outside phasic's
+    build). **Recommended: (a)**, with (b) if the pragmas do not take
+    effect.
+  - The standalone example's documented command: listed for the user.
+- **D-3. Benchmark protocol and place** (a change to master plan §4's
+  "fixed machine, no other heavy process"). (a) x86_64 on cluster gen5
+  nodes in non-exclusive jobs (whole nodes are excluded by the cost rule),
+  each comparison interleaved in one job, or split over K jobs with per-job
+  ratios combined by their median (§4.9); node and CPU recorded; a form
+  is used for gating only if its A/A deviation is under 1.7% (a third of
+  the 5% rule; the A/A numbers come to the user at Batch 0's gate); arm64
+  only for D15's before/after, on the laptop by the user, same
+  interleaving. (b) Everything on the laptop. **Recommended: (a)**, and the
+  master plan §4 wording amended accordingly.
+- **D-4. Fixture comparison.** (a) As §4.0: one reference environment
+  (the cluster), bitwise there and "regenerate" on a reference-field
+  change; elsewhere a tolerance with r = 1e-13 and s = 1e-15; arm64 bit
+  identity by A/B in one job. (b) Two reference environments (cluster and
+  `macos-14`), each with its own bitwise file. (c) Tolerance everywhere.
+  **Recommended: (a).** r and s are proposals: Batch 1's A/B dispatch
+  measures the spread of `ubuntu-latest` and `macos-14` against the
+  cluster files, and the bounds are confirmed with the user at Batch 1's
+  gate.
+- **D-5. CI policy.** The arm64 gate job on pushes to master and pull
+  requests, gates only (macOS minutes cost about 10x). The sanitizer
+  workflow on pushes to master and on dispatch, failing on any report not
+  in the known-findings file. **Recommended** as stated; alternative: the
+  sanitizers on every pull request too.
 - **D-6. Windows.** (a) Record as core-only and keep building wheels.
   (b) Stop building Windows wheels. **Recommended: (a).**
-- **D-7. The existing arm64 records and OI-128.** After D15:
-  (a) re-capture `fd_domain_steps_golden.json` and `discretize_pins.json`
-  (generator `_discretize_pins.py`) in the `darwin-arm64` reference
-  environment, add `linux-x86_64` records for both, and convert
-  `test_fd_domain_steps.py`, `test_gate_discretize_pins.py` and
-  `test_gate_discretize_cpp.py` (which shares `case_params`, fact 4) to the
-  §4.0 rules, closing OI-128 (its Linux xfails become gates, and
-  `test_fd_domain_steps`'s darwin-only golden tests stop skipping on
-  Linux); the arm64 ulp diff joins the D15 record.
-  (b) Re-capture the arm64 records only; OI-128 stays open.
+- **D-7. The existing bitwise records and OI-128.** (a) Port the fd golden
+  generator (`experiments/fd_domain_steps/batch1/capture_golden.py`) into
+  `tests/pytest/` beside `_fd_golden_cells.py`; regenerate
+  `fd_domain_steps_golden.json` and `discretize_pins.json` in the
+  reference environment; convert `test_fd_domain_steps.py`,
+  `test_gate_discretize_pins.py` and `test_gate_discretize_cpp.py` to the
+  §4.0 rules (done in Batch 1, before D15, so the arm64 A/B dispatch runs
+  them on both heads). OI-128 closes: its Linux xfails become bitwise
+  gates, and on macOS the tests compare at the tolerance. The darwin
+  records' history is kept in git. (b) Keep the darwin records as they
+  are and only re-capture them after D15; OI-128 stays open.
   **Recommended: (a).**
 - **D-8. `pmf_from_cpp` tolerances** (§4.11): the list, per read-out, with
   the measured difference and its source, comes to the user at Batch 3's
   gate.
 - **D-9. Corpus-axis waivers and OI-065** (§4.7): the waiver list comes to
   the user at Batch 1's gate.
-- **D-10. TSan fallback** (§4.12): if the TSan job cannot run OpenMP under
-  Archer on GitHub's runner: (a) drop the TSan job and record why (a
-  single-threaded TSan run can find nothing); (b) keep a TSan job without
-  OpenMP for the non-OpenMP threads (XLA worker threads calling the FFI
-  handlers). Decided when the first dispatch shows the outcome.
+- **D-10. TSan outcome** (§4.12): if TSan gives no usable signal on the
+  runner (Archer not loading, the shared runtime refusing to preload into
+  CPython, or reports dominated by uninstrumented jaxlib and CPython
+  frames that suppressions cannot separate): (a) drop the TSan job and
+  record why; (b) keep a C++ driver under TSan that links the GraphBuilder
+  batch path and `scc_compose.c` without Python (new scope, about 150
+  lines); (c) keep the job with OpenMP off (it then checks only XLA-thread
+  calls into the FFI handlers). Decided when the first dispatch shows the
+  outcome.
 
-## 6. What runs where (commands for the user are written into §9 by the
-implementing session when each is due)
+## 6. What runs where (commands written into §9 by the implementing
+session when each is due)
 
 - **Cluster (the assistant):** every x86_64 build, fixture generation,
   gate, benchmark and probe, as jobs.
-- **Laptop (the user):**
-  1. Batch 1, before D15: FMA count on the extension
-     (`objdump -d <so> | grep -cE '[[:space:]](fmadd|fmsub|fnmadd|fnmsub|fmla|fmls)[[:space:]]'`
-     plus a per-function listing); the fixture generators, for the D-4
-     spread measurement only.
-  2. Batch 2, after D15: the suite; the D15 benchmark pairs
-     (`scripts/bench/bench.py --pair <before-tree> <after-tree> ...`, exact
-     lines in §9).
-- **GitHub (the user pushes, dispatches and downloads artifacts into
-  `~/phasic/.p1_artifacts/<run-id>/`, §4.12):** the `macos-14` golden
-  dispatches (Batch 1: `before_ref` = master, as a measurement; Batch 2:
-  `before_ref` = the pre-D15 head, `after_ref` = the D15 head); the new
-  jobs; the Linux CI run on the merge candidate.
+- **Laptop (the user):** Batch 2 only: the D15 benchmark pairs
+  (`scripts/bench/bench.py --pair <before-tree> <after-tree> ...`) and the
+  suite on the D15 head. The arm64 FMA check and the arm64 values come
+  from the A/B dispatch, not the laptop.
+- **GitHub (the user pushes, dispatches, downloads artifacts into
+  `~/phasic/.p1_artifacts/<run-id>/`):** Batch 0: `golden-ab.yml` with
+  `before_ref` = the Batch 0 head (a smoke of the job and the hand-off; no
+  generators yet, so it reports "none"). Batch 1: `golden-ab.yml` with
+  `before_ref` = the Batch 1 head (the spread measurement). Batch 2:
+  `golden-ab.yml` with `before_ref` = the pre-D15 head, `after_ref` = the
+  D15 head, `fma=on`. Batch 4: dispatches of `arm64-gates.yml` and
+  `sanitizers.yml`. Batch 5: a `native-tests.yml` run on the merge
+  candidate.
 
 ## 7. Batches
 
 **Gating:** every cluster gate uses master's `scripts/gate` (the tools of
-the stored base, `~/phasic/.gate_a2_base_cd3ffe72/base`) and setup A,
-declaring new test files with `--new-file`. Because phase 1's x86_64 code
-change (D15) is expected to change no bits, the master base serves every
-batch; if a batch's x86 diff is not empty, the gate becomes setup B
-against master.
+the stored base) and setup A, declaring new test files with `--new-file`.
+Because D15 is expected to change no x86_64 bits, the master base serves
+every batch; if a batch's x86 diff is not empty, the gate becomes setup B
+against master. **Budget:** Batch 0 step 10 estimates the submissions per
+batch against 100 a day.
 
 ### Batch 0: inventory, tools, de-risk (no change to `src/`)
 
 1. Re-check §3 of the master plan on master; findings table.
-2. Re-read §2's references; list every committed bitwise record
-   (grep for `hex()`, `fromhex` and `"platform"` under `tests/`), every
-   cppimport module and compile command with its flags, the release and
-   conda workflows' use of `lib/`, the macOS OpenMP dependency, the
-   `warnings.warn` census, the callback-mode cache round-trip test.
+2. Re-read §2's references; list every committed bitwise record (grep for
+   `hex()`, `fromhex` and `"platform"` under `tests/`), every cppimport
+   module and compile command with its flags, the release and conda
+   workflows' use of `lib/`, the macOS OpenMP dependency, the
+   `warnings.warn` census, the callback-mode cache round-trip test, the
+   `throw` census for §4.6 phase 3.
 3. MSVC `/fp` facts (documentation).
-4. Value classes (§4.0) for each planned read-out, by reading the paths;
-   the MPFR signal.
-5. `scripts/bench/` committed with its self-test; the A/A run on the
-   cluster (one family); the durations of the largest pairs and K per
-   (model, size) (§4.9).
-6. ASan feasibility probe on the cluster; disassembly comparison method
-   checked on two identical builds.
-7. Plan A grid rerun on master and diffed against the committed jsonl;
-   refusal-matrix enumeration: buildable cells, full-matrix run time.
+4. The MPFR signal; the `.text` comparison method on two builds of one
+   commit.
+5. `scripts/bench/` committed with its self-test; the A/A runs in both
+   forms; the durations of the largest pairs and K per (model, size).
+6. ASan feasibility probe on the cluster (§4.12).
+7. Plan A grid rerun on master, diffed against the committed jsonl; the
+   known-diffs allowlist; refusal-matrix enumeration and run time.
 8. Notebook scan (§4.14).
-9. The `macos-14` generation job (§4.12, generation part) added to
-   `native-tests.yml`; the user pushes the branch and dispatches it once
-   on master (`mode=golden`, `before_ref` only) as a smoke of the job and
-   of the artifact hand-off.
-10. Budget: an estimate of submissions per batch (gates are 4 each; the
-    refusal matrix and generators run as job arrays) against 100 a day.
-- **Gate:** findings written in §9, incl. the value-class table (to the
-  user) and the notebook list; each probe decides its item, or comes to the
-  user if it changes the plan.
+9. `golden-ab.yml` with the generator registry (empty); the user's smoke
+   dispatch and artifact hand-off.
+10. Budget estimate.
+- **Gate:** findings in §9. To the user: the A/A numbers (D-3), the Plan A
+  known diffs, the notebook list. Each probe decides its item or comes to
+  the user if it changes the plan.
 
 ### Batch 1: frozen gates and fixtures, on today's code
 
-1. The generators and tests of §4.3-§4.8 (refusal matrix, routing gate,
-   golden elimination, golden p2-p4, corpus axes, API pins).
-2. `linux-x86_64` fixtures generated on the cluster (twice, §4.0
-   determinism) and committed. arm64: a `macos-14` dispatch on the batch
-   head and the laptop run (user), both as MEASUREMENTS of the spread; no
-   arm64 fixture is committed in Batch 1 (pre-D15 arm64 values are not
-   gates, §4.1).
+1. The generators and tests of §4.3-§4.8, registered in
+   `_golden_registry.py`; D-7's port and conversion.
+2. Reference fixtures generated on the cluster (twice, §4.0 determinism)
+   and committed.
 3. Mutation checks; heap-perturbation runs; the full refusal matrix as
    jobs.
+4. The A/B dispatch on the Batch 1 head (user): the spread of
+   `ubuntu-latest` and `macos-14` against the reference files.
 - **Gate:** cluster suite gate (setup A, new files declared) shows only
-  new passing tests; the golden tests pass on `linux-x86_64`; the arm64
-  side is not part of this gate. To the user: the measured spreads with the
-  D-4 bounds, and the D-9 waiver list.
+  new passing tests and D-7's converted xfails passing; the refusal matrix
+  CLI passes. To the user: the measured spreads with the D-4 bounds, and
+  the D-9 waiver list.
 
 ### Batch 2: D15 and the orphan libraries
 
-1. Before: x86 disassembly and FMA count; the user's arm64 suite run on
-   the pre-D15 head (§6; the arm64 FMA counts come from the step-3
-   dispatch, which builds both refs).
-2. D15 (CMake, `_jit_commands`, test cppimport modules, the ASan script,
-   D-2); D-1.
-3. After: x86 disassembly identical, FMA 0; every generator re-run on the
-   cluster, value sections byte-identical to Batch 1's; ONE `macos-14`
-   dispatch with `before_ref` = the pre-D15 head and `after_ref` = the D15
-   head (§4.1): FMA counts, the per-value ulp diff (the D15 exception
-   record), and the post-D15 `darwin-arm64` fixtures, committed; the
-   Rcpp-example check of D-2; the user's arm64 suite.
-4. D-7: the existing arm64 records re-captured, Linux records added, both
-   tests on the §4.0 rules.
-5. Benchmark pairs before/after (x86 on the cluster; arm64 by the user).
-- **Gate:** cluster suite gate with no outcome change except D-7's
-  converted xfails (listed); the arm64 suite changes are only those the
-  D15 record explains; the benchmark within 5% or the difference listed in
-  the exception for the user.
+1. Before: x86 `.text` hash and FMA count; the user's laptop suite on the
+   pre-D15 head is not needed (the A/B job covers arm64 values).
+2. D15 (CMake, `_jit_commands`, the test cppimport modules, the ASan
+   script, D-2); D-1 with its install-tree test.
+3. After, x86: `.text` identical, FMA 0; every generator re-run on the
+   cluster, value sections byte-identical to Batch 1's.
+4. After, arm64 and ubuntu: the A/B dispatch (`before_ref` pre-D15 head,
+   `after_ref` D15 head, `fma=on`): the FMA allowlist check passes; the
+   per-value diff (the D15 exception record); the ubuntu leg's diff must be
+   empty for the `C`-only read-outs it checks (no libm in the path) or is
+   explained; the Rcpp stub check (D-2).
+5. Benchmark pairs before/after (x86 on the cluster; arm64 by the user on
+   the laptop).
+- **Gate:** cluster suite gate with no outcome change; the A/B results; the
+  benchmark within 5% or the difference listed in the exception for the
+  user.
 
 ### Batch 3: baselines
 
-1. The family baseline (§4.9) on the post-D15 code.
+1. The families not covered by Batch 2's after-side records (§4.9).
 2. Codec latency (§4.10); `pmf_from_cpp` tests and baseline (§4.11).
-- **Gate:** raw records and tables committed; D-8 list to the user.
+- **Gate:** raw records and tables committed; the D-8 list to the user.
 
 ### Batch 4: CI and platforms
 
-1. The arm64, ASan/UBSan and TSan jobs (§4.12); the TSan driver.
+1. `arm64-gates.yml` and `sanitizers.yml` (§4.12), the known-findings file
+   from their first dispatches.
 2. Platforms record (§4.13).
-- **Gate:** the user dispatches; every job green, or per D-5.
+- **Gate:** the user dispatches; every job green against its rules; D-10
+  if TSan gives no signal.
 
 ### Batch 5: records, final gates, review, merge
 
 1. Records: master plan §5 row 1, §3 header and the §4 benchmark wording
    (D-3); OPEN-ITEMS (OI-065 per D-9, OI-128 per D-7, new rows); CLAUDE.md
-   (fixtures, baselines, how to regenerate); findings.
+   (fixtures, baselines, how to regenerate, the refusal-matrix CLI as a
+   gate step); findings.
 2. Final gates on the merge candidate: cluster suite gate (setup A against
-   the master base, or B if any x86 diff); a Linux CI run (user); the
-   notebook execute-smoke (§4.14).
+   the master base, or B if any x86 diff); the refusal-matrix CLI; a
+   `native-tests.yml` run (user); the notebook execute-smoke (§4.14).
 3. Adversarial implementation review; its findings folded in.
 4. Merge on the user's word, `--no-ff`; afterwards a new stored base.
 
 ## 8. Risks
 
-- **Fixtures pin wrong behaviour.** By design; known defects are marked
-  with their OI number (§4.0).
-- **Environment drift breaks bitwise fixtures** (a new runner CPU, a numpy
-  update). The fingerprint makes the cause visible; `C` values stay
-  bitwise; the rest falls back to the D-4 tolerance, never silently.
+- **Fixtures pin wrong behaviour.** By design; known defects carry their
+  OI number (§4.0).
+- **The reference environment drifts** (OS image, compiler, pixi.lock).
+  The test fails with "regenerate", never silently; regeneration must
+  reproduce the old values or list the difference.
 - **Scope.** Phase 1 is wide; every batch is useful alone, and the master
   plan's stop-point rule ("fixes and gates only") holds after any batch.
-- **Sanitizer jobs that never go green** (JAX under ASan). Batch 0 probes
-  first; D-5's policy covers pre-existing findings.
-- **Benchmark noise on shared nodes.** Interleaved pairs in one job and
-  the A/A floor (§4.9).
-- **The laptop and CI dependence.** Batches 1, 2 and 4 wait on the user
-  for arm64 and GitHub steps; the cluster work of a batch runs first so
-  that each hand-off is one list.
+- **Sanitizer jobs without signal.** ASan is probed in Batch 0; TSan's
+  outcome is D-10.
+- **Benchmark noise on shared nodes.** Interleaving and the A/A rule
+  (§4.9, D-3).
+- **Dependence on the user for GitHub and the laptop.** Each batch's
+  cluster work runs first, so each hand-off is one list.
 
 ## 9. Findings
 
 (empty; Batch 0 starts here)
 
 ## 10. Review dispositions
+
+### Round 3 (Opus, adversarial, read-only, v3 at `a8ae8bd8`): CHANGES REQUIRED
+
+0 blockers, 8 majors, ~17 minors. Folded into v4, which also replaces the
+cross-environment bitwise design (the source of most findings in rounds
+1-3) by one reference environment plus same-job A/B checks:
+
+- **M1** `mode=golden` would fail `ci_matrix.py` → separate workflow files
+  (`golden-ab.yml`, `arm64-gates.yml`, `sanitizers.yml`); `native-tests.yml`
+  and `scripts/gate` unchanged (§4.12).
+- **M2** XLA as an arithmetic owner; missing variables → value classes
+  dropped (tolerance outside the reference covers every owner); fact 8
+  lists `XLA_FLAGS`, `PTDALG_CPUS`, `SLURM_*`, `JAX_COMPILATION_CACHE_DIR`;
+  fact 4 records the XLA-computed fd golden values.
+- **M3** no rule for "reference environment" → a named set of fingerprint
+  fields; a reference-field change fails with "regenerate" (§4.0).
+- **M4** FMA check without a pass criterion; JIT and cppimport not counted
+  → committed allowlist, the job fails outside it, and the check covers
+  one JIT library and one cppimport module (§4.1).
+- **M5** sanitizer jobs that cannot fail; TSan with uninstrumented XLA
+  threads; TSan setup details → known-findings file, fail on anything
+  new, no `continue-on-error`; XLA single-threaded; Archer and
+  mmap settings; D-10 widened to "no usable signal".
+- **M6** D-7 conversion after the dispatch that needs it; the fd
+  generator unnamed and in `experiments/` → D-7 ported and converted in
+  Batch 1; the generator named (fact 4, D-7).
+- **M7** no mechanism for the ubuntu spread → `golden-ab.yml` has an
+  `ubuntu-latest` leg (§4.12).
+- **M8** the phase-3 exception surface unpinned; int coercion → the
+  `throw` census and `golden_p3_exceptions.json`; int coercion (§4.6).
+- Minors: §4.7 waiver timing (Batch 1); Batch 0/1 dispatch refs and the
+  generator registry for refs without generators; the
+  `b3-scale-reality-findings.md:31` citation removed; Batch 3 reuses Batch
+  2's after-side; the split form's noise floor and the A/A rule (D-3);
+  `OMP_NUM_THREADS` is set by phasic, not by the gate (fact 16, §4.0);
+  the test's comparisons in a subprocess with a fresh cache dir (§4.0);
+  mutation check per comparison mode; the refusal fixture named, the CLI
+  at every phase gate, the known-diffs allowlist, `pred_refuse` vs
+  `model_refuses` (§4.3); the Rcpp stub check (D-2); one pixi env per leg
+  (§4.12); JIT compilers in the fingerprint; `.p1_artifacts/` in
+  `.gitignore` and artifacts treated as untrusted; `--no-rlimit` for the
+  ASan probe (§4.12, fact 10); fact numbering; `graph_builder_ffi.cpp:1717`;
+  epoch graphs classify as `'standard'` (fact 6); the corpus-axis tags'
+  limitation (§4.7).
 
 ### Round 2 (Opus, adversarial, read-only, v2 at `40168da4`): CHANGES REQUIRED
 
