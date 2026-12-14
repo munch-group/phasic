@@ -4,6 +4,10 @@ plans-and-findings/core-ssot-p1-inventory-gates-plan.md).
 scripts/fixtures/ab_run.py reads GENERATORS from this file with ast (it does
 not import it) and runs each entry as
     PY -E -s tests/pytest/<module>.py <args...> --out OUT/<name>.json
-Entries: (name, module, [args]). Phase 1 Batch 1 fills it; empty until then.
+Entries: (name, module, [args]). The reference fixture of an entry is
+tests/pytest/data/<name>.json; scripts/fixtures/golden.py NAME regenerates it.
 """
-GENERATORS = []
+GENERATORS = [
+    ("golden_elimination", "_golden_elimination", []),
+    ("routing_gate", "_golden_routing", []),
+]
