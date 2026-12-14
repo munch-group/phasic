@@ -1519,9 +1519,12 @@ def compute_daisy_chain_joint_probs_ffi(
         )
     n_t = len(parsed["_daisy_chain"]["t_vertex_indices"])
 
-    if theta.ndim == 2 or initial_ipv.ndim == 2:
-        batch_size = theta.shape[0] if theta.ndim == 2 else initial_ipv.shape[0]
-        result_shape = jax.ShapeDtypeStruct((batch_size, n_t), jnp.float64)
+    # Phase 0d, OI-152: the batch is the largest leading size, and every
+    # batched operand must have it or 1 (it used to take theta's size, so
+    # theta 2 rows with initial_ipv 3 declared 2 result rows for 3 written).
+    _b = _explicit_batch((theta, 1), (initial_ipv, 1), name="compute_daisy_chain_joint_probs_ffi")
+    if _b is not None:
+        result_shape = jax.ShapeDtypeStruct((_b, n_t), jnp.float64)
     else:
         result_shape = jax.ShapeDtypeStruct((n_t,), jnp.float64)
 
@@ -1575,9 +1578,12 @@ def compute_daisy_chain_sojourn_ffi(
         raise ValueError("structure_json must contain a top-level '_daisy_chain' object.")
     n_t = len(parsed["_daisy_chain"]["sojourn_t_indices"])
 
-    if theta.ndim == 2 or initial_ipv.ndim == 2:
-        batch_size = theta.shape[0] if theta.ndim == 2 else initial_ipv.shape[0]
-        result_shape = jax.ShapeDtypeStruct((batch_size, n_t), jnp.float64)
+    # Phase 0d, OI-152: the batch is the largest leading size, and every
+    # batched operand must have it or 1 (it used to take theta's size, so
+    # theta 2 rows with initial_ipv 3 declared 2 result rows for 3 written).
+    _b = _explicit_batch((theta, 1), (initial_ipv, 1), name="compute_daisy_chain_sojourn_ffi")
+    if _b is not None:
+        result_shape = jax.ShapeDtypeStruct((_b, n_t), jnp.float64)
     else:
         result_shape = jax.ShapeDtypeStruct((n_t,), jnp.float64)
 

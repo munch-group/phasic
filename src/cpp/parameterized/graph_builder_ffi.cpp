@@ -1991,12 +1991,21 @@ ffi::Error DaisyChainJointProbsFfiImpl(
         const double* ipv_data = initial_ipv.typed_data();
         double* result_data = result->typed_data();
 
+        // Phase 0d, OI-152 (as review 8 M1 for the other handlers): the old
+        // check compared only sizes above 1, so a batch of 0 next to one above
+        // 0 read an empty buffer (segfault, probe 2026-12-14).
+        {
+            ffi::Error e = ptd_ffi_check_batch_sizes(
+                "daisy_chain_joint_probs",
+                {{"theta", theta_batch_size}, {"initial_ipv", ipv_batch_size}});
+            if (e.failure()) return e;
+        }
         const size_t batch_size = std::max(theta_batch_size, ipv_batch_size);
-        if (theta_batch_size > 1 && ipv_batch_size > 1
-            && theta_batch_size != ipv_batch_size) {
-            return ffi::Error::InvalidArgument(
-                "theta and initial_ipv batch sizes must match (or one must be 1)"
-            );
+        {
+            ffi::Error e = ptd_ffi_check_result_size(
+                "daisy_chain_joint_probs", "result", result->element_count(),
+                batch_size, n_t);
+            if (e.failure()) return e;
         }
 
 #ifdef PHASIC_HAVE_OPENMP
@@ -2297,7 +2306,23 @@ ffi::Error DaisyChainSojournFfiImpl(
         const double* theta_data = theta.typed_data();
         const double* ipv_data = initial_ipv.typed_data();
         double* result_data = result->typed_data();
+        // Phase 0d, OI-152: this handler compared no batch sizes, so theta 2
+        // rows with initial_ipv 3 wrote 3 rows into a 2-row result (heap
+        // corruption), theta 3 with ipv 2 read past ipv (a NaN row, no error)
+        // and a batch of 0 read an empty buffer (segfault); probe 2026-12-14.
+        {
+            ffi::Error e = ptd_ffi_check_batch_sizes(
+                "daisy_chain_sojourn",
+                {{"theta", theta_bs}, {"initial_ipv", ipv_bs}});
+            if (e.failure()) return e;
+        }
         const size_t batch_size = std::max(theta_bs, ipv_bs);
+        {
+            ffi::Error e = ptd_ffi_check_result_size(
+                "daisy_chain_sojourn", "result", result->element_count(),
+                batch_size, n_t);
+            if (e.failure()) return e;
+        }
 
         // Negative-rate detection, shared across the OpenMP batch loop. We
         // cannot return from inside the loop, so record and report after it.

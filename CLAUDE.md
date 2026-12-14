@@ -374,6 +374,20 @@ Version lives in `pyproject.toml`. `pixi run bump [patch|minor|major]` bumps and
 
 ## Disabled paths / follow-ups
 
+### `load_cpp_builder` — disabled until refactor phase 12 (phase 0d, D19)
+
+`phasic.load_cpp_builder` and `phasic.phasic_pybind.load_cpp_builder` raise
+`NotImplementedError` (one message: `_LOAD_CPP_BUILDER_DISABLED` in
+`src/phasic/__init__.py`, `kLoadCppBuilderDisabled` in
+`src/cpp/phasic_pybind.cpp`) before anything is read, written, compiled or
+loaded. The route loaded `/tmp/ptd_builder_<hash>.so`, keyed on the source
+text only, without compiling when the file existed, and shared graph structs
+between two compiled copies of phasic (OI-089, OI-116). The old bodies are
+kept below the raise; phase 12 rebuilds the route with a bytes hand-off. For
+C++ models use `Graph.pmf_from_cpp`. Tests:
+`tests/pytest/test_load_cpp_builder_disabled.py`; sub-plan
+`plans-and-findings/core-ssot-p0d-load-cpp-builder-plan.md`.
+
 ### `Graph.pmf_from_graph_parameterized` — disabled, needs revival
 
 The **builder-based** (`θ → Graph` *function*) likelihood API `Graph.pmf_from_graph_parameterized` (and its only helper `_create_jax_parameterized_wrapper`, both in `src/phasic/__init__.py`) is **disabled** — it raises `NotImplementedError`; the original implementation is preserved directly below the raise (now unreachable) for revival. It is **unused**: SVGD, the model-selection LRT (`model_selection.py`), and everything else route through the **graph-based** parameterized API (`pmf_from_graph` / `pmf_and_moments_from_graph`, which take a pre-built parameterized `Graph` whose edges carry coefficient vectors). It was also **broken** three ways:

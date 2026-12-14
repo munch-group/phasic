@@ -4731,8 +4731,8 @@ extern "C" {
             // Build and return Graph instance
         }
 
-        For efficient repeated evaluations with the same parameters without JAX overhead,
-        use load_cpp_builder() instead to get a builder function that creates Graph objects.
+        load_cpp_builder(), which returned Graph objects built by a C++ model, is
+        disabled until refactor phase 12 (OI-089); use this function for C++ models.
 
         Parameters
         ----------
@@ -4793,11 +4793,9 @@ extern "C" {
         >>> jumps = jnp.array([1, 2, 3, 4, 5])
         >>> dph_pmf = model(theta, jumps)
 
-        For direct C++ access without JAX (faster for repeated evaluations):
-        >>> builder = load_cpp_builder("my_model.cpp")
-        >>> graph = builder(np.array([1.0, 2.0]))  # Build graph once
-        >>> pdf1 = graph.pdf(1.0)  # Use many times
-        >>> pdf2 = graph.pdf(2.0)  # No rebuild needed
+        load_cpp_builder("my_model.cpp"), which returned a Graph for direct use
+        without JAX, is disabled until refactor phase 12 and raises
+        NotImplementedError.
         """
         cpp_path = pathlib.Path(cpp_file).absolute()
         if not cpp_path.exists():
@@ -13454,8 +13452,30 @@ class EpochContext:
 
 # Module-level utility functions
 
+# Refactor phase 0d (decision D19): load_cpp_builder is disabled until phase 12
+# (OI-089, OI-116). The same text is kLoadCppBuilderDisabled in
+# src/cpp/phasic_pybind.cpp; tests/pytest/test_load_cpp_builder_disabled.py
+# checks that the two are equal.
+_LOAD_CPP_BUILDER_DISABLED = (
+    "load_cpp_builder is disabled until refactor phase 12 (user C++ models, OI-089): "
+    "it loaded a library from a predictable /tmp path and passed graph structs between "
+    "two compiled copies of phasic, which can corrupt memory. For C++ models use "
+    "Graph.pmf_from_cpp(cpp_file), which compiles and evaluates the model inside its own library."
+)
+
+
 def load_cpp_builder(cpp_file: str | pathlib.Path) -> Callable:
     """
+    Disabled until refactor phase 12: always raises NotImplementedError.
+
+    load_cpp_builder is disabled until refactor phase 12 (user C++ models,
+    OI-089): it loaded a library from a predictable /tmp path and passed graph
+    structs between two compiled copies of phasic, which can corrupt memory.
+    For C++ models use Graph.pmf_from_cpp(cpp_file), which compiles and
+    evaluates the model inside its own library.
+
+    Former behaviour (phase 12 restores it in a safe form)
+    -------------------------------------------------------
     Load a C++ model builder for direct Graph object creation without JAX wrapping.
 
     This function compiles a user-provided C++ file and returns a builder function
@@ -13507,6 +13527,9 @@ def load_cpp_builder(cpp_file: str | pathlib.Path) -> Callable:
     - The C++ file must implement: Graph* build_model(const double* theta, int dim)
     - For distributed/GPU computing with JAX, use pmf_from_cpp() instead
     """
+    # Disabled until refactor phase 12 (master plan row 12; OI-089, OI-116).
+    # The old body below is kept, unreachable, for phase 12 (sub-plan p0d, D-1).
+    raise NotImplementedError(_LOAD_CPP_BUILDER_DISABLED)
     from . import phasic_pybind
     cpp_path = pathlib.Path(cpp_file).resolve()
     if not cpp_path.exists():
