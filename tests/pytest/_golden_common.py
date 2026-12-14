@@ -154,6 +154,8 @@ NORMALISE_RULES = (
     (r"0x[0-9a-fA-F]{6,}", "<addr>", "heap and code addresses"),
     (r"(?:/private)?/var/folders/[^\s'\":]+", "<tmp>", "macOS temporary paths"),
     (r"/tmp/[^\s'\":]+", "<tmp>", "temporary paths"),
+    (r'File "[^"]*", line \d+', "File <path>", "traceback frames (install path, line number)"),
+    (r"(?:/[\w.+@-]+){2,}/?", "<path>", "other absolute paths (install location)"),
     (r"(?<![\w.])[-+]?(?:\d+\.\d+|\.\d+)(?:[eE][-+]?\d+)?(?!\w|\.\d)", "<num>",
      "non-integer numbers (probe values, rates, platform-dependent digits)"),
     (r"(?<![\w.])[-+]?\d+[eE][-+]?\d+(?!\w|\.\d)", "<num>", "integers in exponent form"),
@@ -169,6 +171,28 @@ def normalise_message(msg: str) -> str:
     for pat, rep, _ in NORMALISE_RULES:
         s = re.sub(pat, rep, s)
     return " ".join(s.split())[:400]
+
+
+_INNER_EXC = re.compile(r"^[A-Za-z_][\w.]*(?:Error|Exception|Exit|Interrupt)(?::|$)")
+
+
+def refusal_text(e: BaseException) -> str:
+    """One host-independent string for a refusal: 'memory-bound' for an
+    allocation failure (it measures the memory cap, not a refusal rule:
+    Batch 0 finding, the formula_div cells); otherwise
+    'raise:<Type>:<message>', where a message carrying a Python traceback
+    (a JAX callback error) is reduced to its innermost exception line, and
+    the message is normalised (NORMALISE_RULES)."""
+    msg = str(e)
+    if isinstance(e, MemoryError) or "bad_alloc" in msg:
+        return "memory-bound"
+    lines = [ln.strip() for ln in msg.splitlines() if ln.strip()]
+    if "Traceback (most recent call last)" in msg:
+        inner = [ln for ln in lines if _INNER_EXC.match(ln)]
+        body = inner[-1] if inner else lines[-1]
+    else:
+        body = " ".join(lines)
+    return f"raise:{type(e).__name__}:{normalise_message(body)}"
 
 
 def outcome(fn: Callable[[], Any]) -> dict:
@@ -396,11 +420,15 @@ def run_generator(module_file, argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--out")
     p.add_argument("--omp", type=int, default=4)
-    p.add_argument("--perturb", type=int, default=2)
+    p.add_argument("--perturb", type=int, default=None,
+                   help="heap-perturbed reruns per cell (default: the module's "
+                        "DEFAULT_PERTURB, else 2)")
     p.add_argument("--groups", nargs="*")
     p.add_argument("--child")
     p.add_argument("--child-out")
     a = p.parse_args(argv)
+    if a.perturb is None:
+        a.perturb = getattr(_load(module_file), "DEFAULT_PERTURB", 2)
     if a.child:
         run_child(_load(module_file), a.child, a.omp, a.perturb, a.child_out)
         return 0
@@ -530,15 +558,24 @@ def compare_docs(expected, actual, mode):
     return fails, spread
 
 
-def check_fixture(module_file, fixture_path, omp=2, perturb=1):
+def check_fixture(module_file, fixture_path, omp=2, perturb=1, groups=None,
+                  platform_independent=False):
     """Rerun the generator and compare with the committed fixture.
-    Returns a report dict; raises AssertionError on any failure."""
+    Returns a report dict; raises AssertionError on any failure.
+    platform_independent: one record for all platforms (outcomes, routes):
+    compared exactly everywhere, reference fields not consulted."""
     import _golden_env
     with open(fixture_path) as f:
         expected = json.load(f)
-    actual = generate(module_file, omp=omp, perturb=perturb)
-    mode, diff = decide_mode(expected["reference"], actual["reference"],
-                             _golden_env.is_reference_host())
+    actual = generate(module_file, omp=omp, perturb=perturb, groups=groups)
+    if groups is not None:
+        expected = {**expected, "values": {g: expected["values"][g] for g in groups},
+                    "launch": {g: expected["launch"][g] for g in groups}}
+    if platform_independent:
+        mode, diff = "bitwise", []
+    else:
+        mode, diff = decide_mode(expected["reference"], actual["reference"],
+                                 _golden_env.is_reference_host())
     report = {"fixture": os.path.basename(fixture_path), "mode": mode,
               "reference_fields_differing": diff}
     if mode == "regenerate":

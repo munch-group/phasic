@@ -165,3 +165,20 @@ def test_per_quantity_class():
     act["values"]["g"]["c1"]["pmf"][0] = (1.0 + 1e-12).hex()
     fails, spread = gc.compare_docs(exp, act, "tolerance")
     assert fails and "no bound yet" in fails[0] and "libm" in spread
+
+
+def test_refusal_text():
+    assert gc.refusal_text(ValueError("bad -1e-9")) == "raise:ValueError:bad <num>"
+    assert gc.refusal_text(MemoryError()) == "memory-bound"
+    assert gc.refusal_text(ValueError("INTERNAL: std::bad_alloc")) == "memory-bound"
+    tb = ("INTERNAL: Generated function failed: CpuCallback error: Traceback (most recent call last):\n"
+          '  File "/home/u/env/lib/python3.13/site-packages/phasic/__init__.py", line 4321, in f\n'
+          "    raise ValueError(x)\n"
+          "ValueError: log weight mode requires positive products at index 1, got -1e-12\n")
+    class XlaRuntimeError(Exception):
+        pass
+    assert gc.refusal_text(XlaRuntimeError(tb)) == (
+        "raise:XlaRuntimeError:ValueError: log weight mode requires positive products "
+        "at index 1, got <num>")
+    assert gc.normalise_message('File "/a/b/c.py", line 12, in g') == "File <path>, in g"
+    assert gc.normalise_message("loaded /opt/x/lib/y.so ok") == "loaded <path> ok"
