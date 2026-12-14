@@ -45,7 +45,7 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-          - os: macos-14
+          - os: macos-latest
             macos_arch: arm64
             macos_deployment_target: "14.0"
           - os: windows-latest

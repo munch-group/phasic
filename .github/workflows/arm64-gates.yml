@@ -1,7 +1,7 @@
 name: arm64-gates
 
 # Refactor phase 1 (plans-and-findings/core-ssot-p1-inventory-gates-plan.md
-# §4.12, D-5): the gate subset on macos-14 (arm64). Fixture comparisons run
+# §4.12, D-5): the gate subset on macos-latest (arm64). Fixture comparisons run
 # at their tolerance classes there (§4.0); arm64 bit identity is the
 # golden-ab job's. Dispatch-only until the phase-1 merge (D-11), when the
 # push-to-master and pull_request triggers are added.
@@ -16,8 +16,8 @@ concurrency:
 
 jobs:
   gates:
-    name: arm64 gates (macos-14)
-    runs-on: macos-14
+    name: arm64 gates (macos-latest)
+    runs-on: macos-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
