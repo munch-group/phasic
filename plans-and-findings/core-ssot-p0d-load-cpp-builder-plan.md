@@ -397,6 +397,13 @@ Batch 1, 2026-12-14, commit `e4384efa` on `refactor/p0d-load-cpp-builder`.
 7. CRLF: `graph_builder_ffi.cpp` and `ffi_wrappers.py` are stored with CRLF
    line endings; the edits keep them (a first attempt converted the whole
    files and was redone).
+9. OI-162 fixed before the merge (Kasper's choice over the gate exception,
+   2026-12-14). Probe (jobs 12942325/27): one warm compose call takes 20-40
+   ms, the parallel path works (median CPU/wall 1.65 on 2 CPUs, 2.4 on 4),
+   and a single call's ratio sometimes drops to about 1.0. The test now sums
+   20 warm calls and skips by the affinity mask. Validation (job 12942385):
+   25 of 25 runs pass; a serial-compose control fails at 0.99. The gate is
+   rerun on the fixed head (result below).
 
 ## 10. Review dispositions
 

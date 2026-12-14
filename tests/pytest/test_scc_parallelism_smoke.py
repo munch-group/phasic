@@ -46,6 +46,20 @@ def _cpu_time() -> float:
     return u.ru_utime + u.ru_stime
 
 
+# Warm compose calls summed in the cpu/wall measurement (OI-162).
+_WARM_REPEATS = 20
+
+
+def _available_cpus() -> int:
+    """CPUs this process may run on: the affinity mask where the
+    platform has one (it reflects a Slurm or cgroup allocation),
+    else os.cpu_count()."""
+    try:
+        return len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        return os.cpu_count() or 1
+
+
 @pytest.fixture
 def parallel_friendly_graph(tmp_path, monkeypatch):
     """A two-locus ARG with many parallel-eliminable SCCs.
@@ -156,12 +170,20 @@ def test_cpu_time_exceeds_wall_time_on_warm_path(
     consumed should noticeably exceed wall time on any
     multi-core machine.
 
-    Skipped on single-core systems and when an explicit cap
-    forces serial execution.
+    One warm call takes only ~20-40 ms, and a single call's
+    cpu/wall ratio occasionally drops to ~1.0 (a descheduled
+    worker), so the ratio is taken over the sum of
+    _WARM_REPEATS calls (OI-162). A serial build stays at ~1.0
+    however many calls are summed.
+
+    Skipped when fewer than two CPUs are available to this
+    process (the affinity mask, i.e. the Slurm allocation, not
+    the machine) and when an explicit cap forces serial
+    execution.
     """
-    n_cpus = os.cpu_count() or 1
+    n_cpus = _available_cpus()
     if n_cpus < 2:
-        pytest.skip("single-core machine; nothing to parallelise")
+        pytest.skip(f"{n_cpus} CPU available; nothing to parallelise")
     if os.environ.get("OMP_NUM_THREADS") == "1":
         pytest.skip("OMP_NUM_THREADS=1; parallelism disabled by env")
     if os.environ.get("PHASIC_MAX_PARALLEL_SCCS") == "1":
@@ -174,19 +196,22 @@ def test_cpu_time_exceeds_wall_time_on_warm_path(
     # Warm the cache.
     _ = g.expected_waiting_time()
 
-    # Measure a fresh compose run against the warm cache.
-    g.update_weights([3.0, 7.0])
-    cache.reset_scc_compose_stats()
-    cpu0 = _cpu_time()
-    wall0 = time.perf_counter()
-    _ = g.expected_waiting_time()
-    wall = time.perf_counter() - wall0
-    cpu = _cpu_time() - cpu0
+    # Measure fresh compose runs against the warm cache. The
+    # theta alternates so every call composes again.
+    cpu = wall = 0.0
+    for k in range(_WARM_REPEATS):
+        g.update_weights([3.0, 7.0] if k % 2 == 0 else THETA)
+        cache.reset_scc_compose_stats()
+        cpu0 = _cpu_time()
+        wall0 = time.perf_counter()
+        _ = g.expected_waiting_time()
+        wall += time.perf_counter() - wall0
+        cpu += _cpu_time() - cpu0
 
-    # Sanity check: we actually took the hierarchical path.
-    stats = cache.scc_compose_stats()
-    assert stats["compose_calls"] == 1
-    assert stats["cache_hits"] > 0  # warm path should hit
+        # Sanity check: we actually took the hierarchical path.
+        stats = cache.scc_compose_stats()
+        assert stats["compose_calls"] == 1
+        assert stats["cache_hits"] > 0  # warm path should hit
 
     # The bar is intentionally low — we only want to catch the
     # silent-no-op regression. Even a modest 1.3x ratio is well
@@ -202,7 +227,8 @@ def test_cpu_time_exceeds_wall_time_on_warm_path(
         f"  - '#pragma omp parallel for' silently dropped at "
         f"preprocessing\n"
         f"  - PHASIC_MAX_PARALLEL_SCCS cap kicking in\n"
-        f"wall={wall:.3f}s cpu={cpu:.3f}s scc_hits={stats['cache_hits']}"
+        f"wall={wall:.3f}s cpu={cpu:.3f}s over {_WARM_REPEATS} calls, "
+        f"scc_hits={stats['cache_hits']}"
     )
 
 
