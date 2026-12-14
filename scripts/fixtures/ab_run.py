@@ -8,7 +8,9 @@ DIR is a checkout of the ref; PY the interpreter of the environment the
 ref was just installed into. The ref's generator registry is
 DIR/tests/pytest/_golden_registry.py, a module defining
 GENERATORS = [(name, module, args), ...]: each entry is run as
-  PY -I DIR/tests/pytest/<module>.py <args...> --out OUT/<name>.json
+  PY -E -s DIR/tests/pytest/<module>.py <args...> --out OUT/<name>.json
+  (-E -s rather than -I: the script directory stays on sys.path, so a
+  generator can import the launcher _golden_env and its helpers)
 under scripts/gate/runcap.py (from THIS tools checkout), with cwd DIR.
 A ref without the registry runs nothing and says so in OUT/status.json.
 A generator that fails is recorded (rc, tail of output) and makes the
@@ -57,7 +59,7 @@ def main():
         for name, module, args in read_registry(reg):
             dst = os.path.join(out, f"{name}.json")
             cmd = [sys.executable, RUNCAP, "--mb", str(a.mb), "--timeout", str(a.timeout),
-                   "--", a.python, "-I", os.path.join(co, "tests", "pytest", f"{module}.py"),
+                   "--", a.python, "-E", "-s", os.path.join(co, "tests", "pytest", f"{module}.py"),
                    *args, "--out", dst]
             r = subprocess.run(cmd, cwd=co, capture_output=True, text=True)
             status["generators"][name] = {"rc": r.returncode,

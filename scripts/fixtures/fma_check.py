@@ -18,6 +18,12 @@ enforce: exit 1 if any function's count exceeds its allowlist entry
   (lines "PATTERN COUNT", PATTERN an fnmatch pattern on the function name;
   a function matching no pattern is allowed 0), or, with --before, if any
   function's count is above its count in the before listing.
+--srcline (with enforce): disassemble with source lines (objdump -l; the
+  targets must be built with -g) and fail on any FMA whose source file is
+  not arm_neon.h or under Eigen/, including an FMA with no source line
+  (an unchecked FMA cannot pass). Plan §4.1: on the D15 head.
+Files under jit/ and cppimport/ are keyed by directory (one library each;
+more than one is an error), since their names embed build keys.
 """
 import argparse
 import fnmatch
@@ -34,20 +40,35 @@ X86 = re.compile(r"\bvfn?m(add|sub)[0-9a-z]*\b")
 FUNC = re.compile(r"^[0-9a-f]+ <(.+)>:\s*$")
 
 
-def count(path):
-    r = subprocess.run(["objdump", "-d", "--no-show-raw-insn", "-C", path],
-                       capture_output=True, text=True)
+SRC = re.compile(r"^(/\S+|[A-Za-z]:\\\S+|\S+\.(?:c|cc|cpp|cxx|h|hpp|hh|inl)):\d+")
+ALLOWED_SRC = ("arm_neon.h",)
+
+
+def src_ok(src):
+    return src is not None and (os.path.basename(src) in ALLOWED_SRC or "/Eigen/" in src or "/unsupported/Eigen/" in src)
+
+
+def count(path, srcline=False, bad_src=None):
+    cmd = ["objdump", "-d", "--no-show-raw-insn", "-C"] + (["-l"] if srcline else []) + [path]
+    r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         raise SystemExit(f"objdump failed on {path}: {r.stderr[:300]}")
     pat = ARM if platform.machine() in ("arm64", "aarch64") else X86
-    per, fn = {}, "?"
+    per, fn, src = {}, "?", None
     for line in r.stdout.splitlines():
         m = FUNC.match(line)
         if m:
-            fn = m.group(1)
+            fn, src = m.group(1), None
             continue
-        if "\t" in line and pat.search(line.split("\t", 1)[1] if "\t" in line else line):
+        if srcline:
+            sm = SRC.match(line)
+            if sm:
+                src = sm.group(1)
+                continue
+        if "\t" in line and pat.search(line.split("\t", 1)[1]):
             per[fn] = per.get(fn, 0) + 1
+            if bad_src is not None and not src_ok(src):
+                bad_src.append((fn, src))
     return per
 
 
@@ -70,16 +91,22 @@ def main():
     p.add_argument("--mode", choices=("report", "enforce"), default="report")
     p.add_argument("--allowlist")
     p.add_argument("--before")
+    p.add_argument("--srcline", action="store_true")
     a = p.parse_args()
+    if a.srcline and a.mode != "enforce":
+        raise SystemExit("--srcline needs --mode enforce")
     files = sorted(f for f in glob.glob(os.path.join(a.targetdir, "**", "*"), recursive=True)
                    if f.endswith((".so", ".dylib")))
     res = {"arch": platform.machine(), "files": {}, "total": 0}
+    bad_src = []
     for f in files:
-        per = count(f)
+        per = count(f, a.srcline, bad_src if a.srcline else None)
         rel = os.path.relpath(f, a.targetdir)
         top = rel.split(os.sep, 1)[0]
         if top in ("jit", "cppimport"):  # file names embed build keys
-            rel = f"{top}/{len([k for k in res['files'] if k.startswith(top)])}"
+            if top in res["files"]:
+                raise SystemExit(f"more than one library under {top}/: the key would be ambiguous")
+            rel = top
         res["files"][rel] = per
         res["total"] += sum(per.values())
         print(f"{rel}: {sum(per.values())} FMA in {len(per)} functions")
@@ -90,6 +117,8 @@ def main():
     if a.mode == "report":
         return 0
     bad = 0
+    for fn, src in bad_src:
+        print(f"ENFORCE FAIL source line: {fn[:120]} FMA at {src or 'no source line'}"); bad += 1
     rules = load_allow(a.allowlist)
     before = json.load(open(a.before))["files"] if a.before else None
     for rel, per in res["files"].items():

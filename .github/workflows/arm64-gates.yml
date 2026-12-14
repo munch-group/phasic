@@ -27,6 +27,8 @@ jobs:
       - name: Build + install extension
         run: pixi run install-dev
       - name: Gate files and equivalence gates
+        # discretize pins were recorded on the user's Mac: a red result here may be
+        # compiler drift, not a regression, until the tolerance comparison lands (plan §4.0)
         run: |
           pixi run pytest tests/pytest -m equivalence -v
           pixi run pytest $(ls tests/pytest/test_gate_*.py) -v
@@ -39,10 +41,10 @@ jobs:
         run: |
           pixi run cmake -S . -B build-tests -DPHASIC_BUILD_TESTS=ON
           pixi run cmake --build build-tests --target test_c test_cpp test_cpp_p0c_pins test_cpp_api_cases -j
-          set +e
-          pixi run ctest --test-dir build-tests --output-on-failure > ctest.log 2>&1
-          cat ctest.log
-          # every test but test_c must pass; test_c must still fail (OI-141), so a fix is noticed
-          failed=$(grep -E "^\s*[0-9]+ - .* \(Failed\)" ctest.log | sed -E 's/.* - ([^ ]+) .*/\1/' | sort | tr '\n' ' ')
-          echo "failed: $failed"
-          [ "$failed" = "test_c " ] || { echo "unexpected CTest outcome (expected only test_c to fail, OI-141)"; exit 1; }
+          # by exit code: every test but test_c must pass (a crash, timeout or
+          # not-run test fails it); test_c must still fail (OI-141), so a fix is noticed
+          pixi run ctest --test-dir build-tests --output-on-failure -E '^test_c$'
+          if pixi run ctest --test-dir build-tests -R '^test_c$' > ctest_c.log 2>&1; then
+            cat ctest_c.log; echo "test_c passed: OI-141 may be fixed; update this workflow"; exit 1
+          fi
+          grep -q "(Failed)" ctest_c.log || { cat ctest_c.log; echo "test_c did not fail by assertion (OI-141 expects Failed)"; exit 1; }

@@ -20,10 +20,10 @@ on:
   workflow_dispatch:
     inputs:
       before_ref:
-        description: "before ref (sha or branch)"
+        description: "before ref: a branch name or a FULL commit sha (checkout does not resolve short shas)"
         required: true
       after_ref:
-        description: "after ref (empty = one-ref, report-only run)"
+        description: "after ref: branch or FULL sha; empty = one-ref, report-only run (fma=enforce is refused then)"
         required: false
         default: ""
       change:
@@ -114,12 +114,19 @@ jobs:
           XLA_FFI_INCLUDE_DIR=$("$PY" -c 'from jax import ffi; print(ffi.include_dir())')
           export XLA_FFI_INCLUDE_DIR
           rc=0
+          if [ "$FMA" = "enforce" ] && [ -z "$AFTER" ]; then
+            echo "fma=enforce needs after_ref (it checks the after ref against the before ref)"; exit 1
+          fi
+          # unstripped, with debug info, so FMAs are attributed to their real
+          # functions and source lines (-g does not change code generation)
+          export CFLAGS="-g" CXXFLAGS="-g"
+          RC="$GITHUB_WORKSPACE/tools/scripts/gate/runcap.py"
           sides="a"; [ -n "$AFTER" ] && sides="a b"
           for s in $sides; do
             co="$GITHUB_WORKSPACE/$s"
             echo "::group::install $s ($(git -C "$co" rev-parse HEAD))"
             git -C "$co" rev-parse HEAD > "$OUT/commit_$s.txt"
-            $RUN python -m pip install --no-build-isolation --no-deps --force-reinstall "$co" > "$OUT/install_$s.log" 2>&1 || { tail -40 "$OUT/install_$s.log"; exit 1; }
+            $RUN python "$RC" --mb 12000 --timeout 3600 -- python -m pip install --no-build-isolation --no-deps --force-reinstall --config-settings=install.strip=false "$co" > "$OUT/install_$s.log" 2>&1 || { tail -40 "$OUT/install_$s.log"; exit 1; }
             (cd /tmp && "$PY" -I "$T/fixtures/ab_check_install.py" "$co") || exit 1
             (cd /tmp && "$PY" -I "$T/fixtures/ab_fingerprint.py") > "$OUT/fingerprint_$s.json"
             echo "::endgroup::"
@@ -128,11 +135,10 @@ jobs:
             echo "::endgroup::"
             if [ "$FMA" != "off" ]; then
               echo "::group::fma $s"
-              (cd /tmp && $RUN python -I "$T/fixtures/fma_targets.py" "$co" "$OUT/fma_targets_$s") || rc=1
+              (cd /tmp && $RUN python "$RC" --mb 6000 --timeout 1800 -- python -I "$T/fixtures/fma_targets.py" "$co" "$OUT/fma_targets_$s") || rc=1
               mode=report; [ "$FMA" = "enforce" ] && [ "$s" = "b" ] && mode=enforce
-              extra=""; [ "$mode" = "enforce" ] && extra="--allowlist $T/fixtures/fma_allowlist.txt --before $OUT/fma_a.json"
+              extra=""; [ "$mode" = "enforce" ] && extra="--allowlist $T/fixtures/fma_allowlist.txt --before $OUT/fma_a.json --srcline"
               "$PY" -I "$T/fixtures/fma_check.py" "$OUT/fma_targets_$s" --out "$OUT/fma_$s.json" --mode $mode $extra || rc=1
-              rm -rf "$OUT/fma_targets_$s"
               echo "::endgroup::"
             fi
           done

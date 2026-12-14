@@ -10,12 +10,19 @@ leaves are float hex strings, numbers, strings or lists of them) is
 flattened to path -> value and compared EXACTLY. Every other member is
 provenance and is not compared.
 
+Lists are flattened per element (path[i]), so every scalar has its own
+path and its own ulp.
+
 Fails (exit 1) on: a generator present in one ref only, a generator that
 failed in either ref, a value that differs, or a value present in one ref
 only -- unless that exact (generator, path) is listed in the exceptions file:
   {"change": NAME, "entries": [{"generator": G, "path": P,
-    "kind": "changed"|"added"|"removed", "ulp": N (changed only),
+    "kind": "changed"|"added"|"removed", "ulp": N (required for changed),
     "source": "...", "approved": "..."}]}
+A whole generator added or removed is listed with path "" and kind
+"added" or "removed". A "changed" entry must carry the exact ulp distance;
+values that are not float hex strings have no ulp and a change to them
+cannot be listed. Two entries for one (generator, path) are an error.
 An exception that matches nothing is reported (stale) and also fails.
 Always writes the full per-value diff to --report.
 """
@@ -33,7 +40,7 @@ def flat(obj, pre=""):
         for k in sorted(obj):
             out.update(flat(obj[k], f"{pre}/{k}"))
         return out
-    if isinstance(obj, list) and not all(isinstance(x, (str, int, float)) or x is None for x in obj):
+    if isinstance(obj, list):
         out = {}
         for i, x in enumerate(obj):
             out.update(flat(x, f"{pre}[{i}]"))
@@ -42,6 +49,8 @@ def flat(obj, pre=""):
 
 
 def ulp(a, b):
+    if not all(isinstance(v, str) and v.lstrip("+-").lower().startswith(("0x", "inf", "nan")) for v in (a, b)):
+        return None
     try:
         x, y = float.fromhex(a), float.fromhex(b)
     except (TypeError, ValueError):
@@ -76,11 +85,22 @@ def main():
     exc = {}
     if a.exceptions:
         for e in json.load(open(a.exceptions))["entries"]:
-            exc[(e["generator"], e["path"])] = e
+            key = (e["generator"], e["path"])
+            if key in exc:
+                raise SystemExit(f"duplicate exception entry for {key}")
+            if e.get("kind") == "changed" and not isinstance(e.get("ulp"), int):
+                raise SystemExit(f"exception {key}: kind 'changed' needs an integer ulp")
+            exc[key] = e
     used, fails, diff = set(), [], []
     for g in sorted(set(A) | set(B)):
         if g not in A or g not in B:
-            fails.append(f"generator {g} only in {'after' if g in B else 'before'} ref")
+            kind = "added" if g in B else "removed"
+            diff.append({"generator": g, "path": "", "kind": kind})
+            e = exc.get((g, ""))
+            if e and e.get("kind") == kind:
+                used.add((g, ""))
+            else:
+                fails.append(f"generator {g} only in {'after' if g in B else 'before'} ref")
             continue
         if A[g]["rc"] or B[g]["rc"] or A[g]["values"] is None or B[g]["values"] is None:
             fails.append(f"generator {g} failed (rc before={A[g]['rc']} after={B[g]['rc']})")
@@ -100,7 +120,7 @@ def main():
             diff.append({"generator": g, "path": path, "kind": kind, "before": va.get(path),
                          "after": vb.get(path), "ulp": u})
             e = exc.get((g, path))
-            if e and e.get("kind") == kind and (kind != "changed" or e.get("ulp") == u):
+            if e and e.get("kind") == kind and (kind != "changed" or (u is not None and e.get("ulp") == u)):
                 used.add((g, path))
             else:
                 fails.append(f"{kind}: {g} {path} ulp={u}")
