@@ -46,6 +46,13 @@ extern "C" {
 #endif
 
 namespace py = pybind11;
+
+// Refactor phase 0d (decision D19): load_cpp_builder is disabled until phase 12
+// (OI-089, OI-116). The same text is _LOAD_CPP_BUILDER_DISABLED in
+// src/phasic/__init__.py; tests/pytest/test_load_cpp_builder_disabled.py checks
+// that the two are equal.
+static const char* const kLoadCppBuilderDisabled =
+    "load_cpp_builder is disabled until refactor phase 12 (user C++ models, OI-089): it loaded a library from a predictable /tmp path and passed graph structs between two compiled copies of phasic, which can corrupt memory. For C++ models use Graph.pmf_from_cpp(cpp_file), which compiles and evaluates the model inside its own library.";
 using std::deque;
 using std::vector;
 using std::tuple;
@@ -5134,6 +5141,12 @@ Use Graph.distribution_context(granularity) instead.
   // which can be reused without rebuilding
 
   m.def("load_cpp_builder", [](const std::string& cpp_file) -> py::object {
+      // Disabled until refactor phase 12 (master plan row 12; OI-089, OI-116):
+      // raise before anything is read, written, compiled or loaded. The old
+      // body below is kept, unreachable, for phase 12 (sub-plan p0d, D-1).
+      PyErr_SetString(PyExc_NotImplementedError, kLoadCppBuilderDisabled);
+      throw py::error_already_set();
+
       // Compile the C++ file to a shared library
       std::string pkg_dir = std::string(__FILE__);
       size_t pos = pkg_dir.rfind("/src/cpp/");
@@ -5270,6 +5283,16 @@ Use Graph.distribution_context(granularity) instead.
       }, py::return_value_policy::copy);
 
   }, py::arg("cpp_file"), R"delim(
+      Disabled until refactor phase 12: always raises NotImplementedError.
+
+      load_cpp_builder is disabled until refactor phase 12 (user C++ models,
+      OI-089): it loaded a library from a predictable /tmp path and passed
+      graph structs between two compiled copies of phasic, which can corrupt
+      memory. For C++ models use Graph.pmf_from_cpp(cpp_file), which compiles
+      and evaluates the model inside its own library.
+
+      Former behaviour (phase 12 restores it in a safe form)
+      ------------------------------------------------------
       Load a C++ model builder from a file and return a Python function that builds Graph objects.
 
       The C++ file should include "user_model.h" and implement:
