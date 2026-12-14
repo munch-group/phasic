@@ -176,7 +176,7 @@ defers the platform question of the bit-exact pins to this phase).
    - phasic also sets `JAX_PLATFORMS` and applies `jax_config` defaults at
      import (`__init__.py:296-308`); on Apple Silicon its thread detection
      counts performance cores only, which sets `OMP_NUM_THREADS` and the
-     XLA device count on macOS (`:117-140`).
+     XLA device count on macOS (`:131-139`).
    - Log mode computes every weight as `exp(sum log)` (`phasic.c:
      5854-5874`), formula mode calls `pow`/`exp`/`log` (`:5310-5313`,
      `:5511-5531`). The FFI forward is computed in C++ (GraphBuilder).
@@ -266,8 +266,10 @@ Phase 1 is done when, on master after its merge:
 ### 4.0 Fixture rules (all frozen value fixtures: §4.5, §4.6, D-7)
 
 - **One reference host, decided by a classifier.** The reference host is
-  a cluster gen5 node, recognised by `SLURM_CLUSTER_NAME` equal to the
-  recorded cluster name AND the CPU model equal to the recorded one. The
+  a cluster gen5 node, recognised by the cluster's name AND the CPU model
+  equal to the recorded ones. The name comes from `SLURM_CLUSTER_NAME` in
+  the job environment (unset in the session itself; Batch 0 checks that
+  jobs get it, and otherwise uses the node hostname pattern). The
   classifier (`_golden_env.is_reference_host()`) is separate from the
   compared fields and is unit-tested on the three cases: reference host
   with matching fields, reference host with a changed field, other host.
