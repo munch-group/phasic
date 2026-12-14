@@ -10,4 +10,8 @@ tests/pytest/data/<name>.json; scripts/fixtures/golden.py NAME regenerates it.
 GENERATORS = [
     ("golden_elimination", "_golden_elimination", []),
     ("routing_gate", "_golden_routing", []),
+    ("golden_p2", "_golden_p2", []),
+    ("golden_p3", "_golden_p3", []),
+    ("golden_p3_exceptions", "_golden_p3_exceptions", []),
+    ("golden_p4", "_golden_p4", []),
 ]
