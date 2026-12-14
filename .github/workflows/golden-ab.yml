@@ -118,7 +118,13 @@ jobs:
             echo "fma=enforce needs after_ref (it checks the after ref against the before ref)"; exit 1
           fi
           # unstripped, with debug info, so FMAs are attributed to their real
-          # functions and source lines (-g does not change code generation)
+          # functions and source lines. pybind11_add_module strips the module
+          # itself in release builds (CMAKE_STRIP), which install.strip does
+          # not reach, so CMAKE_STRIP is a no-op here. Measured (cluster job
+          # 13054800): .text identical to the plain build, 2376 local symbols.
+          # Note: ubuntu-latest's GCC 15 emits AVX2/BMI2/FMA with no -march
+          # flag (run 49358640760: 145 FMAs in the extension); the cluster's
+          # GCC 13 emits none.
           export CFLAGS="-g" CXXFLAGS="-g"
           RC="$GITHUB_WORKSPACE/tools/scripts/gate/runcap.py"
           sides="a"; [ -n "$AFTER" ] && sides="a b"
@@ -126,7 +132,7 @@ jobs:
             co="$GITHUB_WORKSPACE/$s"
             echo "::group::install $s ($(git -C "$co" rev-parse HEAD))"
             git -C "$co" rev-parse HEAD > "$OUT/commit_$s.txt"
-            $RUN python "$RC" --mb 12000 --timeout 3600 -- python -m pip install --no-build-isolation --no-deps --force-reinstall --config-settings=install.strip=false "$co" > "$OUT/install_$s.log" 2>&1 || { tail -40 "$OUT/install_$s.log"; exit 1; }
+            $RUN python "$RC" --mb 12000 --timeout 3600 -- python -m pip install --no-build-isolation --no-deps --force-reinstall --config-settings=install.strip=false --config-settings=cmake.define.CMAKE_STRIP="$(command -v true)" "$co" > "$OUT/install_$s.log" 2>&1 || { tail -40 "$OUT/install_$s.log"; exit 1; }
             (cd /tmp && "$PY" -I "$T/fixtures/ab_check_install.py" "$co") || exit 1
             (cd /tmp && "$PY" -I "$T/fixtures/ab_fingerprint.py") > "$OUT/fingerprint_$s.json"
             echo "::endgroup::"
