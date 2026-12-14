@@ -1,14 +1,15 @@
 # Refactor phase 1: inventory, gates, baselines
 
-**Status: v5, 2026-12-14. Round 1 (v1 `788f0736`): CHANGES REQUIRED, 1
+**Status: v6, 2026-12-14. Round 1 (v1 `788f0736`): CHANGES REQUIRED, 1
 blocker, 11 majors. Round 2 (v2 `40168da4`): 1 blocker, 7 majors. Round 3
 (v3 `a8ae8bd8`): 0 blockers, 8 majors. Round 4 (v4 `2a5b134d`): 0
-blockers, 4 majors. All folded in (§10). v4 also
+blockers, 4 majors. Round 5 (v5 `e859c1f0`): 1 blocker, 5 majors. All
+folded in (§10). v4 also
 simplifies the fixture design: frozen fixtures are bitwise only in ONE
 reference environment (the cluster) and compared at a tolerance
 elsewhere; bit identity on arm64 is an A/B check of two refs inside one
-CI job (master plan §4: "A/B on the same platform"). This is v5, the draft
-for round 5; not signed off. No code changed.**
+CI job (master plan §4: "A/B on the same platform"). This is v6, the draft
+for round 6; not signed off. No code changed.**
 
 This is a sub-plan of [core-engine-ssot-plan.md](core-engine-ssot-plan.md)
 v2.18, §5 row 1:
@@ -143,8 +144,10 @@ defers the platform question of the bit-exact pins to this phase).
    with getattr defaults; it has no epoch kind, so epoch graphs classify as
    `'standard'`. `from_svgd_call` (`:652`) needs `observed_data` and
    derives `graph_was_dph` (`:759`) and `effective_weight_mode`
-   (`:761-765`). `probability_matching` branches on
-   `graph._joint_prob_base_graph_indexer` (`probability_matching.py:320`).
+   (`:761-765`). `probability_matching` raises on an unidentified scale for joint
+   graphs (`probability_matching.py:320`) and computes through
+   `compute_sojourn_times_ffi` (`:~385-400`), not a `Graph` classmethod;
+   it takes no rewards.
    `method_of_moments` picks its builder by `rewards.ndim` and passes
    `use_ffi` and `discrete` (`method_of_moments.py:396-420`). `svgd.py:1861`
    reads `_joint_prob_base_graph_indexer` too.
@@ -214,10 +217,11 @@ defers the platform question of the bit-exact pins to this phase).
     `docs/pages/tutorial/cpp_callback_construction.cpp:113` sets
     `-std=c++17`, `cpp_state_spaces.cpp` none (`:85-124`). Also: the
     standalone docs example `coalescent_from_callback.cpp` (documented
-    command `:20-36`); the Rcpp example
-    `docs/pages/popgen/coalescent_with_freqbins.cpp`, which includes Rcpp
-    and `#include`s `phasic.c` (`:12`), compiled with R's flags (D15's
-    approved scope names it); `scripts/asan/build_cpp_api_asan.sh`.
+    command `:20-36`); three Rcpp examples
+    that include Rcpp and `#include` `phasic.c`, compiled with R's flags:
+    `docs/pages/popgen/coalescent_with_freqbins.cpp:12`,
+    `coalescent_with_selection.cpp:8`, `laplace_transform.cpp:18` (D15's
+    approved scope names "the Rcpp example"); `scripts/asan/build_cpp_api_asan.sh`.
 15. **The per-transition Python wrapper** is at `__init__.py:~1525`
     (prints at `:1546`, `:1552`).
 16. **Gate and CI mechanics.** `run_suite.sh:30` runs `-m "not slow"`; the
@@ -227,8 +231,18 @@ defers the platform question of the bit-exact pins to this phase).
     requests and dispatch with a `mode` input (`:19-38`); its setup job
     runs `scripts/gate/ci_matrix.py --mode`, which exits 2 on an unknown
     mode (`selftest_tools.py:378-379`), and `aggregate` needs setup to
-    succeed. Graph-cache keys hash `co_code` and the Python minor version
-    (`callback_hash.py:506`, `:808`). `scripts/nbscan.py` matches code
+    succeed. Graph-cache keys hash `co_code`, the Python minor version, the content
+    hash of the installed package (`_phasic_build_id`, `callback_hash.py:
+    804`, `:1012ff`) and the numpy version (`:808-809`), so their literal
+    values change with every source commit. GitHub dispatches a workflow
+    on a branch only if a workflow file with `workflow_dispatch` already
+    exists on the default branch (`core-ssot-p0a-prerequisites-plan.md:
+    63-66`). `install-dev` is `pip install --no-deps --force-reinstall`
+    with `XLA_FFI_INCLUDE_DIR` set (`pyproject.toml:184-186`), and it
+    rewrites `pyproject.toml` and `pixi.lock` (restored after each build).
+    The cluster's default partition also has EPYC 9655 nodes
+    (`cluster-dev-environment-plan.md:189-191`); gen5 is selected with
+    `--constraint gen5`. `scripts/nbscan.py` matches code
     cells by regex and does not report stored outputs.
 17. **Job budget.** walls allows 20 live jobs and 100 submissions a day;
     one cluster gate is 4 submissions (job arrays) and up to 15 live jobs.
@@ -256,7 +270,8 @@ Phase 1 is done when, on master after its merge:
 7. **CI:** the A/B workflow on arm64 and x86 (§4.12); the sanitizer
    workflow with ASan/UBSan and TSan; the arm64 gate job; policy D-5.
 8. **Platforms recorded** (§4.13).
-9. Records: master plan §5 row 1, §3 header, §4 benchmark wording (D-3);
+9. Records: master plan §5 row 1, §3 header, §4 (benchmark wording D-3;
+   the golden-ab and sanitizer gate steps; the D-4 listed sources);
    OPEN-ITEMS (OI-065, OI-128, new rows); CLAUDE.md (fixtures, baselines,
    how to regenerate, the refusal-matrix CLI step); findings; the notebook
    list.
@@ -277,7 +292,9 @@ Phase 1 is done when, on master after its merge:
   version, the extension's compiler identity and version, the JIT's
   compilers and versions, the build options that are environment, not
   code (`HAVE_MPFR` found or not, OpenMP found or not, the XLA FFI headers
-  found or not), Python, numpy and jaxlib versions. Compile FLAGS defined
+  found or not), Python, numpy and jaxlib versions, and a hash of the
+  environment's package list (`pixi list` of the default environment, so
+  jax, Eigen, MPFR/GMP and pybind11 are covered). Compile FLAGS defined
   in the repository (D15's `-ffp-contract=off`, later phases' flags) are
   code, versioned with the commit, and are NOT reference fields. A
   provenance block (host, time, commit, flags) is recorded and not
@@ -316,10 +333,17 @@ Phase 1 is done when, on master after its merge:
 - **Threads:** the generator and the test's subprocess set
   `OMP_NUM_THREADS` explicitly. Each value must be thread-count
   independent: the generator's determinism run uses 1 and 4 threads, and a
-  value differing between them is a finding, not a fixture.
+  value differing between them is a finding, not a fixture; the list of
+  such values goes to the user at Batch 1's gate.
 - **MPFR:** each cell records whether the MPFR path ran (Batch 0 finds the
   signal). Two cells: one whose condition number crosses 1e12 naturally
   (`phasic.c:10324-10335`), one forced with `PHASIC_FORCE_MPFR=1`.
+- **Generation only on the reference host:** a generator refuses to write
+  a reference file when `is_reference_host()` is false; generation and
+  determinism jobs use `--constraint gen5`.
+- **XLA device count fixed:** the generator and the test's subprocesses set
+  `PTDALG_CPUS=1` (so phasic's `XLA_FLAGS` device count is 1,
+  `__init__.py:300-306`), independent of the job's CPU count.
 - **Granularity of the test's subprocesses:** one subprocess per fixture
   FILE (one phasic and JAX import each), not per value; Batch 1 measures
   each file's time and peak memory against the 600 s per-test timeout and
@@ -331,8 +355,11 @@ Phase 1 is done when, on master after its merge:
   different nodes, with `OMP_NUM_THREADS` 1 and 4; the value sections must
   be byte-identical.
 - **Mutation check:** on the reference host each golden test fails when
-  one value is changed by one ulp; on another host, when one value is
-  changed by twice its class's tolerance.
+  one value is changed by one ulp (a cluster job); the tolerance mode
+  fails when one value is changed by twice its class's tolerance (run in
+  the golden-ab job). The refusal matrix, routing gate, corpus axes and
+  API pins have their own mutation checks: one recorded outcome, route,
+  tag or pin changed in a copy of the fixture must fail the test.
 - **Heap perturbation:** every golden test also re-runs (unperturbed and
   perturbed) under `tests/pytest/_heap_perturb.py`, as the R14 gate does;
   the perturbed rounds must be bitwise identical to the unperturbed one in
@@ -359,7 +386,7 @@ Phase 1 is done when, on master after its merge:
 - **JIT:** `_jit_commands` adds `-ffp-contract=off` to both lists.
 - **cppimport modules:** the four test modules (fact 14) get the flag in
   their `extra_compile_args`; the two docs modules per D-2.
-- **The Rcpp example:** per D-2.
+- **The three Rcpp examples:** per D-2.
 - **Also:** the ASan script gets the flag. Recorded, not changed: the
   standalone docs example's documented command (listed for the user,
   D-2), the dead `load_cpp_builder` command (phase 12).
@@ -375,11 +402,15 @@ Phase 1 is done when, on master after its merge:
   runs on each: (1) the FMA check: `fmadd|fmsub|fnmadd|fnmsub|fmla|fmls`
   instructions attributed to functions, in the extension, in one
   `pmf_from_cpp` JIT library and in one test cppimport module; on the D15
-  head the job FAILS if any remains outside an allowlist
-  (`scripts/fixtures/fma_allowlist.txt`) of functions permitted to keep
-  explicit intrinsics. Eigen's `pmadd` is inlined, so its instructions are
+  head the job FAILS if any function's FMA count exceeds its entry in an
+  allowlist (`scripts/fixtures/fma_allowlist.txt`: function pattern and
+  expected count of explicit-intrinsic FMAs); per function, the D15
+  head's count must also be at most the pre-D15 head's count in the same
+  job. The JIT library and the cppimport module come from a small driver
+  (`scripts/fixtures/fma_targets.py`), not from the generators, so the
+  check works in Batch 0 before any generator exists. Eigen's `pmadd` is inlined, so its instructions are
   attributed to the enclosing functions; the allowlist is therefore drafted
-  from Batch 0's `fma=on` smoke dispatch on master, by reading which
+  from Batch 0's `fma=report` smoke dispatch on master, by reading which
   enclosing functions hold `vfmaq`-derived instructions in source, and
   approved by the user at Batch 0's gate. The `pmf_from_cpp` library is
   disassembled by the generating process before it exits (it lives in a
@@ -408,7 +439,9 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
 - **Build functions** move from `experiments/fd_domain_steps/batch0/` into
   `tests/pytest/_refusal_builders.py` (copied with their provenance noted,
   without `common.py`'s module-level warning and log silencing, fact 5),
-  so the frozen gate does not depend on `experiments/`.
+  so the frozen gate does not depend on `experiments/`; Plan A's
+  `m_cpp.cpp` and the committed g1/g2 jsonl it compares against are
+  copied into `tests/pytest/data/plan_a/` with their source commit.
 - **Plan A re-checked first (Batch 0):** `plan_a_grid.py` reruns g1/g2 on
   master and the result is diffed against the committed jsonl. Every
   difference is explained (e.g. 0d's OI-152 checks behind `dc_*`) and
@@ -476,10 +509,12 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
     shape for the kind, and with each of: no extra kwargs,
     `weight_formula=` given, `callback=` given; the fields `graph_kind`,
     `is_discrete`, `graph_was_dph`, `effective_weight_mode`;
-  - `probability_matching` and `method_of_moments` with fixed data and
-    rewards {none, 1-D, 2-D}: which `Graph` classmethod each calls and with
-    which routing kwargs (`use_ffi`, `discrete`, rewards shape), captured
-    by a spy that raises after recording, so no fit runs;
+  - `method_of_moments` with fixed data and rewards {none, 1-D, 2-D}:
+    which `Graph` classmethod it calls and with which routing kwargs
+    (`use_ffi`, `discrete`, rewards shape); `probability_matching` with
+    fixed data: whether it raises (and its message) or reaches
+    `compute_sojourn_times_ffi`, and with which arguments; both captured by
+    a spy that raises after recording, so no fit runs;
   - the `svgd.py:1861` branch outcome (by the same spy technique on the
     joint path).
 - **Fixture and test:** `tests/pytest/data/routing_gate.json`,
@@ -506,7 +541,8 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
 - **Phase 2 (trace deletion):** a record of the public names phase 2
   removes, with their current behaviour where cheap
   (`get_all_cache_stats()` keys, `print_trace_cache_info()` output
-  shape); the D17 oracle's results on its acyclic corpus (linear and log,
+  shape, `is_cache_disabled()`'s result under its current conditions,
+  since phase 2 redefines them); the D17 oracle's results on its acyclic corpus (linear and log,
   continuous and discrete), so
   phase 2 shows the oracle computes the same after its move.
 - **Phase 3 (construction):** for the four pybind builders and
@@ -568,12 +604,13 @@ them (it sets `PHASIC_BUILD_TESTS=ON`).
   on the source, after the wrap and after an assignment on either.
 - Graph-cache keys: literal hex digests for a corpus (plain callbacks,
   closures, callbacks with kwargs, indexer layouts, parameterized and
-  constant) in `data/graph_cache_keys.json`, keyed by Python minor version
-  (the keys hash `co_code`, fact 16). Hashes are compared exactly on every
-  host (no tolerance). If Batch 1's A/B dispatch shows a macOS key differs,
-  the file gains a per-platform entry imported from the artifact (the one
-  exception to "one file, one set of values", because a hash has no
-  tolerance), listed for the user.
+  constant) in `data/graph_cache_keys.json`, computed with
+  `_phasic_build_id` and the numpy version monkeypatched to fixed strings,
+  so the pin covers the walker's part of the key (what phase 6 must keep);
+  keyed by Python minor version. Exact on every host. A separate test
+  pins that the real key changes when the build id changes. If Batch 1's
+  dispatch shows a macOS walker key differs, the file gains a per-platform
+  entry from the artifact, listed for the user.
 - The callback-mode graph-cache round trip raising (Batch 0 checks for an
   existing test; one is added if missing).
 - Warnings: the `DeprecationWarning`s and `UserWarning`s the public API
@@ -649,56 +686,66 @@ New workflows are separate files, so `native-tests.yml`'s `mode` input and
 `scripts/gate/ci_matrix.py` (fact 16) stay unchanged.
 
 - **`.github/workflows/golden-ab.yml` (built in Batch 0).** Dispatch only.
-  Inputs: `before_ref`, `after_ref` (optional), `fma` (on/off). A matrix
-  over `macos-14` (required) and `ubuntu-latest` (optional leg).
+  Inputs: `before_ref`, `after_ref` (optional), `change` (the name of the
+  exception file, optional), `fma` (`off`, `report`, `enforce`). A matrix
+  over `macos-14` (required) and `ubuntu-latest` (optional leg). It
+  reaches GitHub per D-11.
   - **Mechanics:** ONE pixi environment, created from the `after_ref`
     checkout's lock (`before_ref`'s when alone); two checkouts; each ref is
-    installed into that environment with `pip install
-    --no-build-isolation --no-deps <checkout>` run through the
-    environment's interpreter (not `pixi run install-dev`, which installs
-    the manifest's own root), then run, then the next. Refs whose
-    `pixi.lock` differ are refused (a lock bump goes in its own commit,
-    A/B'd separately). Every run is under `scripts/gate/runcap.py` with a
+    installed into that environment as `install-dev` does
+    (`pip install --no-build-isolation --no-deps --force-reinstall
+    <checkout>` with `XLA_FFI_INCLUDE_DIR` set, run through the
+    environment's interpreter, not `pixi run install-dev`, which installs
+    the manifest's own root), then the installed package's build id is
+    checked against the checkout, then run, then the next. Refs whose
+    `pixi.lock` differ are refused with the explanation "lock change:
+    A/B not applicable". A lock-bump commit is exempt from A/B and is gated
+    by the tolerance comparison plus a cluster regeneration (§4.0);
+    phase branches carry no lock change unless the sub-plan declares one. Every run is under `scripts/gate/runcap.py` with a
     memory cap sized for the runner (about 7 GB on `macos-14`). Generator
     outputs go to the artifact directory, never into `tests/pytest/data`.
   - **What it runs on each ref:** every generator in the ref's registry
     (`tests/pytest/_golden_registry.py`; a ref without the registry runs
     none and says so), with the heap-perturbation re-run; the fixture
     comparison tests (the measured spread against the cluster files);
-    and, if `fma=on`, the FMA check of §4.1.
-  - **Pass rule:** with both refs given, the job FAILS unless the per-value
-    A/B diff is empty, or every changed value is listed in the committed,
-    user-approved exception file of the change
-    (`tests/pytest/data/ab_exceptions/<change>.json`: value, ulp, listed
-    source). The FMA check fails as in §4.1.
+    and the FMA check of §4.1 per the `fma` input.
+  - **Pass rule:** one-ref runs are report-only. With both refs, the
+    exception file is `tests/pytest/data/ab_exceptions/<change>.json` read
+    from `after_ref` (none if `change` is empty). The job FAILS if any
+    value differs, or any value or generator exists in one ref only, unless
+    each is listed in that file (entry kinds: changed with ulp, added,
+    removed; each with its listed source and the user's approval note); it
+    FAILS if a generator raises on either ref. `fma=enforce` applies §4.1's
+    allowlist rule to `after_ref`; `report` only lists.
   - **Time:** Batch 1 measures the run time of all generators on each
     runner; if a leg would exceed 2 h, the legs are split per generator
     group (a matrix dimension).
   - **Use by later phases:** the `macos-14` leg is a named gate step of
     every phase from 2 on (A/B of the phase's base and tip; master plan §4
     "A/B on the same platform", "CI runs the gates on arm64 and x86");
-    written into master plan §4 and CLAUDE.md in Batch 5.
+    written into master plan §4 and CLAUDE.md in Batch 5. Each phase's
+    sub-plan names its `change` file.
   - **Output:** one artifact per leg with the generator outputs, the
     per-value A/B diff, the spread report, the fingerprints, both commit
     ids and `SHA256SUMS`.
 - **Hand-off into the box.** The user pushes the branch, runs `gh workflow
   run golden-ab.yml --ref <branch> -f before_ref=<sha> -f after_ref=<sha>
-  -f fma=on`, then `gh run download <run-id> -D
+  -f change=<name> -f fma=enforce`, then `gh run download <run-id> -D
   ~/phasic/.p1_artifacts/<run-id>/` on the host. `.p1_artifacts/` is added
   to `.gitignore`. The session treats the artifact as untrusted data: it
   reads it with `python -I` from a script kept outside that directory,
   checks `SHA256SUMS` and the recorded commits against the ones it asked
   for, and commits only derived records (diff tables) with the run id.
 - **arm64 gate job (Batch 4).** A `macos-14` job in a new
-  `.github/workflows/arm64-gates.yml` on pushes to master and pull requests
-  (D-5): the `test_gate_*` files (golden comparisons at the tolerance,
+  `.github/workflows/arm64-gates.yml` on pushes to master, pull requests
+  and dispatch (D-5; phase 3's G6 gate dispatches it before its merge): the `test_gate_*` files (golden comparisons at the tolerance,
   §4.0), `-m equivalence`, `test_jit_source_rule.py` and the cppimport
   tests (phase 3's G6 gate needs `pmf_from_cpp` to compile on macOS), and
   CTest with `test_c` expected to fail (OI-141) until fixed. OpenMP on
   macOS: Batch 0 checks whether the pixi environment provides it (no
   `llvm-openmp` dependency is declared today); the fingerprint records it.
 - **`.github/workflows/sanitizers.yml` (Batch 4).** Pushes to master and
-  dispatch.
+  dispatch (D-11).
   - **ASan/UBSan:** the extension built with `-fsanitize=address,undefined
     -fno-omit-frame-pointer` (CMake option `PHASIC_SANITIZE`, default
     OFF), the runtime preloaded, a named subset of pytest files (builders,
@@ -714,8 +761,11 @@ New workflows are separate files, so `native-tests.yml`'s `mode` input and
     `OMP_NUM_THREADS=4`.
   - **Pass rule (both):** the job fails on any report not in a committed
     known-findings file (`scripts/sanitizers/known_findings.txt`, one
-    entry per finding with its OI row). No `continue-on-error`. A new
-    phase's new report therefore fails its merge.
+    entry per finding with its OI row). No `continue-on-error`. Its
+    dispatch on the phase branch is a named gate step of phases 3-14 (the
+    master plan's native checklist), written into master §4 and CLAUDE.md
+    in Batch 5, so a new report fails before the merge; the push-to-master
+    run is a second line.
   - Not probe-able on the cluster except ASan (Batch 0 probes an
     ASan-preloaded interpreter importing phasic and jax and running one
     FFI call, under runcap with `--no-rlimit` and the RSS watchdog plus
@@ -759,17 +809,18 @@ release run that Windows wheels build and publish.
   - Cppimport modules: (a) unchanged (digits can differ from the
     extension's on arm64); (b) add `-ffp-contract=off` to their `cfg`
     (they share graphs with the extension, D20). **Recommended: (b).**
-  - The Rcpp example (in D15's approved scope): (a) add
+  - The three Rcpp examples (fact 14; D15's approved scope names "the Rcpp
+    example"): (a) add
     `#pragma STDC FP_CONTRACT OFF` (clang) and
-    `#pragma GCC optimize("fp-contract=off")` (GCC) before its
-    `#include` of `phasic.c`, checked on the A/B dispatch by compiling a
+    `#pragma GCC optimize("fp-contract=off")` (GCC) before each
+    `#include` of `phasic.c`, in all three, checked on the A/B dispatch by compiling a
     stub translation unit holding the same pragmas and `#include` (no R on
     the runner) and running the FMA check on it; this verifies the clang
     pragma only: the GCC pragma has no FMA to remove on x86 and clang
     ignores it, so it stays unverified unless an aarch64 GCC build is
     available (recorded as a limitation); (b) amend the master
-    plan's D15 scope to leave it out (compiled by R, outside phasic's
-    build). **Recommended: (a)**, with (b) if the pragmas do not take
+    plan's D15 scope to leave all three out (compiled by R, outside
+    phasic's build). **Recommended: (a)**, with (b) if the pragmas do not take
     effect.
   - The standalone example's documented command: listed for the user.
 - **D-3. Benchmark protocol and place** (a change to master plan §4's
@@ -792,7 +843,10 @@ release run that Windows wheels build and publish.
   becomes a listed source for the cross-host tolerance classes, and the
   per-merge arm64 gate is the A/B job plus the tolerance comparison,
   replacing a bitwise arm64 fixture. The classes, their sources and
-  bounds come to the user at Batch 1's gate with the measured spreads (a
+  bounds come to the user at Batch 1's gate with the measured spreads
+  (three dispatches, so more than one runner CPU of the `ubuntu-latest`
+  fleet is seen; each bound is the largest measured spread times 10, but
+  not below the class's floor) (a
   starting proposal: elimination read-outs r = 1e-13, s = 1e-15; FD
   gradients r = 1e-8, since a one-ulp forward change becomes ~1e-16/eps
   relative after division by 2 eps; libm-heavy and near-MPFR cells set
@@ -809,8 +863,15 @@ release run that Windows wheels build and publish.
 - **D-7. The existing bitwise records and OI-128.** (a) Port the fd golden
   generator (`experiments/fd_domain_steps/batch1/capture_golden.py`) into
   `tests/pytest/` beside `_fd_golden_cells.py`; regenerate
-  `fd_domain_steps_golden.json` and `discretize_pins.json` in the
-  reference environment; convert `test_fd_domain_steps.py`,
+  `fd_domain_steps_golden.json` and `discretize_pins.json` on the
+  reference host FROM EACH RECORD'S SOURCE COMMIT, in a worktree (the fd
+  record holds "master code before any Plan A change", `source_commit`
+  fields; the pins hold "what Python `discretize` did on the starting
+  commit"), so the records keep their meaning; then show that today's
+  code reproduces them (outside the fd record's declared slots). If an old
+  tree cannot be built today, that record's change of meaning (to "phase-1
+  code") comes to the user as a D-7 sub-decision before it is regenerated
+  from today's code; convert `test_fd_domain_steps.py`,
   `test_gate_discretize_pins.py` and `test_gate_discretize_cpp.py` to the
   §4.0 rules (done in Batch 1, before D15, so the arm64 A/B dispatch runs
   them on both heads). OI-128 closes: its Linux xfails become bitwise
@@ -835,6 +896,15 @@ release run that Windows wheels build and publish.
   calls into the FFI handlers). Decided when the first dispatch shows the
   outcome.
 
+- **D-11. How the new workflows reach GitHub** (a dispatch works only for
+  a workflow already on master, fact 16). (a) A small early merge to
+  master of the three workflow files and their helper scripts (no
+  `src/` change) at the end of Batch 0, on the user's word, then pushed.
+  (b) A temporary `push:` trigger on `refactor/p1-*` in each new
+  workflow, removed before the phase merge (every push then runs them).
+  (c) A `pull_request` trigger and a draft pull request for the branch.
+  **Recommended: (a)**; later phases then dispatch them on their branches.
+
 ## 6. What runs where (commands written into §9 by the implementing
 session when each is due)
 
@@ -845,13 +915,13 @@ session when each is due)
   arm64 FMA check and the arm64 values come from the A/B dispatch, not the
   laptop.
 - **GitHub (the user pushes, dispatches, downloads artifacts into
-  `~/phasic/.p1_artifacts/<run-id>/`):** Batch 0: `golden-ab.yml` with
-  `before_ref` = master and `fma=on` (a smoke of the job and the hand-off;
+  `~/phasic/.p1_artifacts/<run-id>/`):** Batch 0: `golden-ab.yml` (after the
+  D-11 step) with `before_ref` = master and `fma=report` (a smoke of the job and the hand-off;
   no generators yet, so it reports "none"; the FMA listing drafts the
   allowlist). Batch 1: `golden-ab.yml` with
   `before_ref` = the Batch 1 head (the spread measurement). Batch 2:
   `golden-ab.yml` with `before_ref` = the pre-D15 head, `after_ref` = the
-  D15 head, `fma=on`. Batch 4: dispatches of `arm64-gates.yml` and
+  D15 head, `change=d15`, `fma=enforce`. Batch 4: dispatches of `arm64-gates.yml` and
   `sanitizers.yml`. Batch 5: a `native-tests.yml` run on the merge
   candidate.
 
@@ -882,8 +952,10 @@ batch against 100 a day.
 7. Plan A grid rerun on master, diffed against the committed jsonl; the
    known-diffs allowlist; refusal-matrix enumeration and run time.
 8. Notebook scan (§4.14).
-9. `golden-ab.yml` with the generator registry (empty); the user's smoke
-   dispatch (`fma=on` on master) and artifact hand-off; the FMA allowlist
+9. `golden-ab.yml`, `arm64-gates.yml` and `sanitizers.yml` skeletons, the
+   FMA driver and the generator registry (empty); D-11 (recommended: their
+   early merge to master on the user's word); the user's smoke dispatch
+   (`fma=report` on master) and artifact hand-off; the FMA allowlist
    drafted from it.
 10. Budget estimate.
 - **Gate:** findings in §9. To the user: the A/A numbers (D-3), the Plan A
@@ -898,7 +970,7 @@ batch against 100 a day.
    and committed.
 3. Mutation checks; heap-perturbation runs; the full refusal matrix as
    jobs.
-4. The A/B dispatch on the Batch 1 head (user): the spread of
+4. Three A/B dispatches on the Batch 1 head (user): the spread of
    `ubuntu-latest` and `macos-14` against the reference files, the run
    times per generator, the subprocess cost per fixture file, whether any
    graph-cache key differs on macOS.
@@ -915,7 +987,7 @@ batch against 100 a day.
 3. After, x86: `.text` identical, FMA 0; every generator re-run on the
    cluster, value sections byte-identical to Batch 1's.
 4. After, arm64 and ubuntu: the A/B dispatch (`before_ref` pre-D15 head,
-   `after_ref` D15 head, `fma=on`): the FMA allowlist check passes; the
+   `after_ref` D15 head, `change=d15`, `fma=enforce`): the FMA allowlist check passes; the
    per-value diff on `macos-14` becomes `ab_exceptions/d15.json` (the D15
    exception record, approved by the user) and the job re-run with it
    passes; the ubuntu leg's diff must be empty (same environment both
@@ -947,7 +1019,9 @@ batch against 100 a day.
 1. Records: master plan §5 row 1, §3 header and the §4 benchmark wording
    (D-3); OPEN-ITEMS (OI-065 per D-9, OI-128 per D-7, new rows); CLAUDE.md
    (fixtures, baselines, how to regenerate, the refusal-matrix CLI as a
-   gate step); findings.
+   gate step); master plan §4 also gets the golden-ab and sanitizer gate
+   steps of every later phase and the D-4 amendment (listed sources);
+   findings.
 2. Final gates on the merge candidate: cluster suite gate (setup A against
    the master base, or B if any x86 diff); the refusal-matrix CLI; a
    `native-tests.yml` run (user); the notebook execute-smoke (§4.14).
@@ -975,6 +1049,39 @@ batch against 100 a day.
 (empty; Batch 0 starts here)
 
 ## 10. Review dispositions
+
+### Round 5 (Opus, adversarial, read-only, v5 at `e859c1f0`): CHANGES REQUIRED
+
+1 blocker, 5 majors, 12 minors. Folded into v6:
+
+- **B1** a new dispatch-only workflow cannot be dispatched from a branch
+  → D-11 (recommended: early merge of the workflow files to master).
+- **M1** cache keys include the build id and numpy version → pinned with
+  both monkeypatched; a separate test that the real key follows the build
+  id (§4.8, fact 16).
+- **M2** the lock rule made lock bumps un-A/B-able → lock-bump commits
+  exempt, gated by tolerance plus regeneration; phase branches carry no
+  undeclared lock change; the refusal message says why (§4.12).
+- **M3** golden-ab's pass rule undefined for added/removed values,
+  errors, exception-file choice, one-ref runs, FMA mode → `change` input,
+  file read from `after_ref`, entry kinds, errors fail, one-ref runs
+  report-only, `fma` off/report/enforce (§4.12).
+- **M4** D-7's regeneration changed what the records mean → regenerate
+  from each record's source commit, then show today's code reproduces
+  them; a D-7 sub-decision if an old tree cannot build.
+- **M5** two more Rcpp examples → fact 14 and D-2 cover all three.
+- Minors: sanitizer dispatch as a pre-merge gate step; `arm64-gates.yml`
+  dispatch trigger; master §4 records in §3 and Batch 5;
+  `probability_matching` facts and spy; environment package-list hash as a
+  reference field; XLA device count fixed (`PTDALG_CPUS=1`); generators
+  refuse off-reference writes, `--constraint gen5`; per-function FMA
+  counts and the same-job pre-D15 comparison; an FMA driver independent of
+  the generators; golden-ab installs as `install-dev` does and checks the
+  build id; tolerances from three dispatches with a margin; mutation
+  checks for the non-golden fixtures; Plan A files copied into
+  `tests/pytest/data/plan_a/`; `is_cache_disabled` pinned; where the
+  tolerance-mode mutation check runs; thread-dependent values reported to
+  the user.
 
 ### Round 4 (Opus, adversarial, read-only, v4 at `2a5b134d`): CHANGES REQUIRED
 
