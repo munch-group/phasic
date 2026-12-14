@@ -24,8 +24,13 @@ models, the bytes of the saved parameterized tape.
 
 Models (``--model``): see MODELS below. ``coal``, ``island``, ``twolocus``
 time ``update_weights`` + ``expectation()`` on a fresh clone (elimination
-plus read-out); ``jointprob`` times ``joint_prob_graph`` construction;
-``svgd_coal`` and ``svgd_joint`` time one SVGD iteration through the FFI,
+plus read-out); ``island_c`` and ``twolocus_c`` are the same cyclic models built with
+constant rates (c . [1, 0.5]) and time ``expectation()`` on a fresh clone,
+as phase 0b did (their parameterized tapes exceed job caps, OI-160);
+``jointprob`` times ``joint_prob_graph`` construction;
+``svgd_coal``, ``svgd_joint``, ``svgd_epoch`` (continuous joint-prob graph,
+three epochs, exposure) and ``svgd_formula`` (the coalescent with
+``weight_formula``) time one SVGD iteration through the FFI,
 measured as (t(k2) - t(k1)) / (k2 - k1) iterations so compilation and
 setup cancel.
 
@@ -109,6 +114,47 @@ def _elim(build, theta_of):
     return g, build_s, one
 
 
+def _constant(builder, theta, modules=()):
+    """Build the model with every coefficient-vector edge turned into the
+    constant rate c . theta, by wrapping the callback the builder passes to
+    phasic.Graph (as refactor phase 0b benchmarked the cyclic families on
+    constant graphs: their parameterized tapes exceed the job caps, OI-160)."""
+    import functools
+    import numpy as np
+    import phasic
+    real = phasic.Graph
+
+    def wrap(cb):
+        @functools.wraps(cb)
+        def w(*a, **k):
+            out = []
+            for item in cb(*a, **k):
+                st, c = item[0], item[1]
+                if len(item) == 3 and len(item[2]) > 0 and np.ndim(item[1]) == 0:
+                    # decorated callback (with_ipv): [state, unused, coefficients];
+                    # the IPV rows (empty state) carry [] and pass unchanged
+                    out.append([st, float(np.dot(np.asarray(item[2], dtype=float), theta[:len(item[2])])), []])
+                    continue
+                if isinstance(c, (list, tuple, np.ndarray)):
+                    c = float(np.dot(np.asarray(c, dtype=float), theta[:len(c)]))
+                out.append([st, c] + list(item[2:]))
+            return out
+        return w
+
+    def factory(cb, *a, **k):
+        return real(wrap(cb) if callable(cb) else cb, *a, **k)
+    saved = [(m, getattr(m, "Graph", None)) for m in modules]
+    phasic.Graph = factory
+    for m, _ in saved:
+        m.Graph = factory
+    try:
+        return builder()
+    finally:
+        phasic.Graph = real
+        for m, old in saved:
+            m.Graph = old
+
+
 def run_one(model, size, reps):
     M = _models()
     import numpy as np
@@ -125,6 +171,22 @@ def run_one(model, size, reps):
         rec.update(vertices=g.vertices_length(), build_s=build_s,
                    value=float(value).hex(),
                    param_tape_bytes=_param_tape_bytes(last))
+    elif model in ("island_c", "twolocus_c"):
+        build = {"island_c": M.two_island_graph, "twolocus_c": M.two_locus_arg}[model]
+        th = np.array([1.0, 0.5])
+        t0 = time.perf_counter()
+        g = _constant(lambda: build(size), th, modules=(M,))
+        build_s = time.perf_counter() - t0
+        if g.parameterized():  # param_length() is 1, not 0, on a constant graph
+            raise SystemExit(f"{model}: constant build still has parameterized edges")
+        times, value = [], None
+        for _ in range(reps):
+            c = g.clone()
+            t = time.perf_counter()
+            value = c.expectation()
+            _sleep_hook()
+            times.append(time.perf_counter() - t)
+        rec.update(vertices=g.vertices_length(), build_s=build_s, value=float(value).hex())
     elif model == "jointprob":
         size_n, limit = (size if isinstance(size, list) else [size, 4])
         graph, indexer = M.coalescent_indexed(size_n)
@@ -136,13 +198,43 @@ def run_one(model, size, reps):
             _sleep_hook()
             times.append(time.perf_counter() - t)
         rec.update(vertices=jpg.vertices_length(), build_s=None, value=None)
-    elif model in ("svgd_coal", "svgd_joint"):
-        k1, k2 = 2, 6
+    elif model in ("svgd_coal", "svgd_joint", "svgd_epoch", "svgd_formula"):
+        # per-iteration time = (fit(k2) - fit(k1)) / (k2 - k1): each svgd() call
+        # has a fixed setup cost, so the gap must be wide enough that the
+        # iterations dominate its noise (a 4-iteration gap gave negative times)
+        k1, k2 = 2, 42
         if model == "svgd_coal":
             g = M.coalescent_graph(size)
             M.seed_all(1)
             data = np.asarray(g.sample(200), dtype=float)
             kw = {}
+        elif model == "svgd_formula":
+            # the coalescent in formula mode: rate = (c0 * t0)^2 (as
+            # test_weight_formula_svgd's rate = theta^2 fixture)
+            g = M.coalescent_graph(size)
+            g.update_weights([1.0])
+            M.seed_all(1)
+            data = np.asarray(g.sample(200), dtype=float)
+            g.weight_formula = "(c0*t0)*(c0*t0)"
+            kw = {"theta_dim": 1, "positive_params": True}
+        elif model == "svgd_epoch":
+            # continuous joint-prob graph, three epochs, per-observation
+            # exposure on the mutation slot (test_exposure_daisy_chain's shape)
+            from phasic import LogGaussPrior
+            size_n, limit = (size if isinstance(size, list) else [size, 4])
+            graph, indexer = M.coalescent_indexed(size_n)
+            g = graph.joint_prob_graph(indexer, reward_limit=limit,
+                                       mutation_rate=M.MUTATION_RATE, discrete=False)
+            dg = graph.joint_prob_graph(indexer, reward_limit=limit,
+                                        mutation_rate=M.MUTATION_RATE)
+            data = M.sample_joint_observations(
+                dg, M.JOINT_TRUE, 50, np.random.default_rng(17))
+            del dg
+            kw = {"fixed": [(1, M.MUTATION_RATE)],
+                  "prior": LogGaussPrior(ci=[1 / 50_000, 1 / 2000]),
+                  "epoch_starts": [0, 0.05371094, 0.15234375],
+                  "exposure": list(np.random.default_rng(0).uniform(0.5, 2.0, len(data))),
+                  "exposure_param_index": 1}
         else:
             size_n, limit = (size if isinstance(size, list) else [size, 4])
             graph, indexer = M.coalescent_indexed(size_n)
@@ -156,16 +248,18 @@ def run_one(model, size, reps):
             M.seed_all(3)
             t = time.perf_counter()
             g.svgd(data, n_iterations=k, n_particles=20,
-                   learning_rate=0.01, **kw)
+                   learning_rate=0.01, progress=False, **kw)
             return time.perf_counter() - t
-        times = []
+        times, raw = [], []
         fit(k1)  # warm-up: compilation and caches, not timed
         for _ in range(reps):
             a = fit(k1)
             b = fit(k2)
             _sleep_hook()
             times.append((b - a) / (k2 - k1))
-        rec.update(vertices=g.vertices_length(), build_s=None, value=None)
+            raw.append([a, b])
+        rec.update(vertices=g.vertices_length(), build_s=None, value=None,
+                   fit_s=raw, k=[k1, k2])
     else:
         raise SystemExit(f"unknown model {model!r}")
     rec.update(times_s=times, median_s=statistics.median(times),

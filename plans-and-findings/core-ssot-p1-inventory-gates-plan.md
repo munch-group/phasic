@@ -1292,6 +1292,26 @@ and the C++ team blog
   at import (new OI-163). The forced cell therefore uses
   `phasic.configure(high_precision_mode='always')` (which sets the
   variable the C side reads), not the shell variable as §4.0 says.
+- **Launcher** `tests/pytest/_golden_env.py` (job 13007402, 4-CPU job,
+  started with `PHASIC_DYN_ORDERING=1`, `XLA_FLAGS` device count 8 and
+  `OMP_NUM_THREADS=7` inherited): the classifier gives the three cases
+  right (reference + match True; reference + changed CPU False; other
+  host False; the job itself True); importing phasic before `launch()` is
+  refused; inherited route variables are cleared; two runs record the same
+  `XLA_FLAGS` (the canonical string), device count 1 and bitwise-equal
+  values; pinned: 1 `llvm-worker` and 5 other threads, unpinned 2 and 17;
+  `force_mpfr=True` logs the MPFR messages. **Deviation (OI-164):**
+  `import phasic` already imports jax (`__init__.py:353` ->
+  `method_of_moments` -> `svgd.py:18`), so `_ensure_jax_active()` always
+  takes the `sys.modules` short cut and `jax_config`'s `apply()` never runs
+  (spy, job 13007425). §4.0's "phasic's activation path runs" cannot hold
+  without a `src/` change; the launcher records the effective flags,
+  which are the canonical string. Fact 8's description of what phasic
+  adds to `XLA_FLAGS` on activation does not hold in ordinary use.
+- **Callback-mode graph-cache round trip** (step 2): no test pins it (the
+  only test with the "no weight_callback set" message,
+  `test_callback_svgd_kwarg.py`, is about the svgd kwarg). Batch 1 adds
+  it (§4.8).
 - **`.text` comparison** (jobs 13006266, 13006582): two builds of one
   commit in the SAME directory give byte-identical extensions (`.text`
   SHA-256 and the whole file). Builds in different directories differ
@@ -1300,7 +1320,16 @@ and the C++ team blog
   in the same worktree directory; the `.text` hash (`objcopy -O binary
   --only-section=.text`) is the comparison. The x86_64 extension has 0
   FMA instructions (confirmed).
-- **ASan probe:** not yet run (pending).
+- **ASan probe** (job 13006970, throwaway worktree `p1-asan` at
+  `d25683f8`): `install-dev` with `CFLAGS/CXXFLAGS=-fsanitize=address,
+  undefined -fno-omit-frame-pointer -g -O1` builds in 85 s (peak 4.5 GB);
+  the extension links libasan. An interpreter with the system gcc-13
+  libasan and libubsan preloaded (`detect_leaks=0`) imports phasic and
+  jax, runs a jit FFI `pmf_from_graph` call, its gradient and
+  `expectation()` with the same values as the normal build and no
+  sanitizer report, in 8 s. Peak virtual size 20 TB (ASan's shadow
+  memory), so the run needs `runcap --no-rlimit` with the RSS watchdog
+  only, as §4.7 assumed. Feasible for Batch 4 on the cluster.
 
 ### Batch 0 step 7: Plan A grid rerun
 
@@ -1324,6 +1353,36 @@ values differ, all written with their cause to
   macOS run had no memory limit. These cells measure memory, not a
   refusal rule; the refusal matrix (§4.3) records them as
   `memory-bound` with the cap, so a cap change is not a refusal change.
+
+### Batch 0 step 9: CI workflows (branch `ci/p1-workflows`)
+
+`80c5c53b` adds `golden-ab.yml`, `arm64-gates.yml`, `sanitizers.yml`
+(skeleton) and the helpers in `scripts/fixtures/`, all dispatch-only.
+One adversarial review (Opus, read-only) found 1 blocker, 5 majors and 11
+minors; fixed in `290cfb21` and re-tested on the cluster (job 13007029):
+- blocker: scikit-build-core strips the installed extension, so FMAs were
+  attributed to the nearest exported symbol. Now installed with
+  `install.strip=false` and `-g`.
+- the §4.1 source-line rule was missing: `fma_check.py --srcline`
+  (enforce only) fails on an FMA whose source line is not `arm_neon.h` or
+  under `Eigen/`, or that has no source line (tested on synthetic objects:
+  a phasic-source FMA fails even when allowlisted; an Eigen-header FMA
+  passes; the same object without debug info fails).
+- `ab_compare.py`: per-element flattening of lists (per-value ulp), a
+  whole generator can be listed as added/removed, a "changed" entry needs
+  an exact integer ulp, duplicate entries are an error.
+- arm64 CTest judged by exit codes (a crash in another test failed to
+  fail the job).
+- not done in Batch 0, for Batch 1's edit of the workflow on the phase
+  branch: the heap-perturbation re-run and the spread comparison of
+  §4.12 (they need the generators).
+- minors fixed: ref inputs must be branches or full shas; enforce on a
+  one-ref run refused; runcap around install and FMA targets; generators
+  run with `-E -s` so they can import the launcher; fingerprint compares
+  environment fields plus a hash of the installed distribution list and
+  only reports `build_options` (ref-dependent). Not fixed: `mpfr` in the
+  fingerprint comes from `get_available_options()`, which does not probe
+  the build (`config.py:97-105`); Batch 1 reads it from the extension.
 
 ### Batch 0 step 8: notebook list (for the user)
 
