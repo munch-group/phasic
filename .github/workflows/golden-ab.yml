@@ -1,0 +1,162 @@
+name: golden-ab
+
+# Refactor phase 1 (plans-and-findings/core-ssot-p1-inventory-gates-plan.md
+# §4.12): bit identity of two refs ON THE SAME RUNNER. One pixi environment,
+# two checkouts, each ref installed into that environment in turn; the ref's
+# fixture generators run on each; the per-value A/B diff fails the job unless
+# every change is listed in the after-ref's exception file
+# tests/pytest/data/ab_exceptions/<change>.json. With fma != off the FMA
+# check (§4.1) runs on each ref. One-ref runs are report-only.
+#
+#   gh workflow run golden-ab.yml --ref <branch> -f before_ref=<sha> \
+#       [-f after_ref=<sha>] [-f change=<name>] [-f fma=off|report|enforce] \
+#       [-f ubuntu=true|false]
+#
+# The helper scripts come from THIS run's checkout (the dispatching ref,
+# under tools/), never from the refs under test. Dispatch-only until the
+# phase-1 merge (D-11).
+
+on:
+  workflow_dispatch:
+    inputs:
+      before_ref:
+        description: "before ref: a branch name or a FULL commit sha (checkout does not resolve short shas)"
+        required: true
+      after_ref:
+        description: "after ref: branch or FULL sha; empty = one-ref, report-only run (fma=enforce is refused then)"
+        required: false
+        default: ""
+      change:
+        description: "exception file name under tests/pytest/data/ab_exceptions/ (read from after_ref)"
+        required: false
+        default: ""
+      fma:
+        description: "off | report | enforce"
+        required: false
+        default: "off"
+      ubuntu:
+        description: "also run the ubuntu-latest leg (true/false)"
+        required: false
+        default: "true"
+
+concurrency:
+  group: golden-ab-${{ github.run_id }}
+
+jobs:
+  ab:
+    name: A/B ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 300
+    env:
+      BEFORE: ${{ inputs.before_ref }}
+      AFTER: ${{ inputs.after_ref }}
+      CHANGE: ${{ inputs.change }}
+      FMA: ${{ inputs.fma }}
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - name: Skip the ubuntu leg when not requested
+        id: leg
+        shell: bash
+        run: |
+          if [ "${{ matrix.os }}" = "ubuntu-latest" ] && [ "${{ inputs.ubuntu }}" != "true" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "ubuntu leg not requested"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.leg.outputs.run == 'true'
+        with: { path: tools }
+      - uses: actions/checkout@v4
+        if: steps.leg.outputs.run == 'true'
+        with: { path: a, ref: "${{ inputs.before_ref }}", fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        if: steps.leg.outputs.run == 'true' && inputs.after_ref != ''
+        with: { path: b, ref: "${{ inputs.after_ref }}", fetch-depth: 0 }
+
+      - name: Refuse refs with different locks
+        if: steps.leg.outputs.run == 'true' && inputs.after_ref != ''
+        shell: bash
+        run: |
+          if ! cmp -s a/pixi.lock b/pixi.lock; then
+            echo "lock change: A/B not applicable (gate a lock bump by the tolerance comparison and a cluster regeneration)"
+            exit 1
+          fi
+
+      - name: Environment root
+        if: steps.leg.outputs.run == 'true'
+        id: root
+        shell: bash
+        run: |
+          if [ -n "$AFTER" ]; then echo "dir=b" >> "$GITHUB_OUTPUT"; else echo "dir=a" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: prefix-dev/setup-pixi@v0.8.10
+        if: steps.leg.outputs.run == 'true'
+        with:
+          manifest-path: ${{ steps.root.outputs.dir }}/pyproject.toml
+          cache: true
+
+      - name: Run both refs
+        if: steps.leg.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -u
+          ROOT=${{ steps.root.outputs.dir }}
+          PY="$GITHUB_WORKSPACE/$ROOT/.pixi/envs/default/bin/python"
+          T="$GITHUB_WORKSPACE/tools/scripts"
+          # pixi run activates the environment (compilers, cmake) for builds
+          RUN="pixi run --manifest-path $GITHUB_WORKSPACE/$ROOT/pyproject.toml"
+          mkdir -p "$OUT"
+          XLA_FFI_INCLUDE_DIR=$("$PY" -c 'from jax import ffi; print(ffi.include_dir())')
+          export XLA_FFI_INCLUDE_DIR
+          rc=0
+          if [ "$FMA" = "enforce" ] && [ -z "$AFTER" ]; then
+            echo "fma=enforce needs after_ref (it checks the after ref against the before ref)"; exit 1
+          fi
+          # unstripped, with debug info, so FMAs are attributed to their real
+          # functions and source lines (-g does not change code generation)
+          export CFLAGS="-g" CXXFLAGS="-g"
+          RC="$GITHUB_WORKSPACE/tools/scripts/gate/runcap.py"
+          sides="a"; [ -n "$AFTER" ] && sides="a b"
+          for s in $sides; do
+            co="$GITHUB_WORKSPACE/$s"
+            echo "::group::install $s ($(git -C "$co" rev-parse HEAD))"
+            git -C "$co" rev-parse HEAD > "$OUT/commit_$s.txt"
+            $RUN python "$RC" --mb 12000 --timeout 3600 -- python -m pip install --no-build-isolation --no-deps --force-reinstall --config-settings=install.strip=false "$co" > "$OUT/install_$s.log" 2>&1 || { tail -40 "$OUT/install_$s.log"; exit 1; }
+            (cd /tmp && "$PY" -I "$T/fixtures/ab_check_install.py" "$co") || exit 1
+            (cd /tmp && "$PY" -I "$T/fixtures/ab_fingerprint.py") > "$OUT/fingerprint_$s.json"
+            echo "::endgroup::"
+            echo "::group::generators $s"
+            (cd /tmp && "$PY" -I "$T/fixtures/ab_run.py" --checkout "$co" --python "$PY" --out "$OUT/$s" --mb 6000) || rc=1
+            echo "::endgroup::"
+            if [ "$FMA" != "off" ]; then
+              echo "::group::fma $s"
+              (cd /tmp && $RUN python "$RC" --mb 6000 --timeout 1800 -- python -I "$T/fixtures/fma_targets.py" "$co" "$OUT/fma_targets_$s") || rc=1
+              mode=report; [ "$FMA" = "enforce" ] && [ "$s" = "b" ] && mode=enforce
+              extra=""; [ "$mode" = "enforce" ] && extra="--allowlist $T/fixtures/fma_allowlist.txt --before $OUT/fma_a.json --srcline"
+              "$PY" -I "$T/fixtures/fma_check.py" "$OUT/fma_targets_$s" --out "$OUT/fma_$s.json" --mode $mode $extra || rc=1
+              echo "::endgroup::"
+            fi
+          done
+          if [ -n "$AFTER" ]; then
+            "$PY" -I "$T/fixtures/ab_fingerprint.py" --compare "$OUT/fingerprint_a.json" "$OUT/fingerprint_b.json" || rc=1
+            exc=""
+            if [ -n "$CHANGE" ]; then
+              exc="--exceptions $GITHUB_WORKSPACE/b/tests/pytest/data/ab_exceptions/$CHANGE.json"
+            fi
+            "$PY" -I "$T/fixtures/ab_compare.py" "$OUT/a" "$OUT/b" --report "$OUT/ab_report.json" $exc || rc=1
+          else
+            echo "one-ref run: report only"
+          fi
+          (cd "$OUT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 shasum -a 256 > SHA256SUMS)
+          exit $rc
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.leg.outputs.run == 'true'
+        with:
+          name: golden-ab-${{ matrix.os }}
+          path: out
