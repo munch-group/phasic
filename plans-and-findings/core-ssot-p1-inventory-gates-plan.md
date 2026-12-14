@@ -1,15 +1,15 @@
 # Refactor phase 1: inventory, gates, baselines
 
-**Status: v6, 2026-12-14. Round 1 (v1 `788f0736`): CHANGES REQUIRED, 1
+**Status: v7, 2026-12-14. Round 1 (v1 `788f0736`): CHANGES REQUIRED, 1
 blocker, 11 majors. Round 2 (v2 `40168da4`): 1 blocker, 7 majors. Round 3
 (v3 `a8ae8bd8`): 0 blockers, 8 majors. Round 4 (v4 `2a5b134d`): 0
-blockers, 4 majors. Round 5 (v5 `e859c1f0`): 1 blocker, 5 majors. All
-folded in (§10). v4 also
+blockers, 4 majors. Round 5 (v5 `e859c1f0`): 1 blocker, 5 majors. Round
+6 (v6 `812df21b`): 0 blockers, 3 majors. All folded in (§10). v4 also
 simplifies the fixture design: frozen fixtures are bitwise only in ONE
 reference environment (the cluster) and compared at a tolerance
 elsewhere; bit identity on arm64 is an A/B check of two refs inside one
-CI job (master plan §4: "A/B on the same platform"). This is v6, the draft
-for round 6; not signed off. No code changed.**
+CI job (master plan §4: "A/B on the same platform"). This is v7, the draft
+for round 7; not signed off. No code changed.**
 
 This is a sub-plan of [core-engine-ssot-plan.md](core-engine-ssot-plan.md)
 v2.18, §5 row 1:
@@ -164,10 +164,17 @@ defers the platform question of the bit-exact pins to this phase).
      `PHASIC_MIN_SCC_SIZE_TO_CACHE`, `PHASIC_PCG_DISABLE_MMAP`,
      `PHASIC_DISABLE_CACHE`, `PHASIC_DISABLE_GRAPH_CACHE`,
      `PHASIC_COMPILATION_CACHE_DIR`, `PHASIC_MODEL_MEMORY_CACHE_SIZE`,
-     `PHASIC_SOURCE_DIR`; `XLA_FLAGS` (phasic adds the host device count at
-     import, `__init__.py:300-306`), `PTDALG_CPUS`, `SLURM_CPUS_PER_TASK`
+     `PHASIC_SOURCE_DIR`; `XLA_FLAGS` (on JAX activation, `_ensure_jax_active`, not at import
+     (`__init__.py:188-197`): phasic appends its `jax_config` flags
+     `--xla_backend_optimization_level=2 --xla_cpu_multi_thread_eigen=true`
+     to a non-empty `XLA_FLAGS` (`jax_config.py:196-211`) and adds the host
+     device count only if none is present (`__init__.py:300-306`); the
+     device count is a route: `svgd.py:6054` picks pmap over vmap when
+     more than one device exists), `PTDALG_CPUS`, `SLURM_CPUS_PER_TASK`
      and `SLURM_CPUS_ON_NODE` (thread detection, `:107-115`),
-     `JAX_COMPILATION_CACHE_DIR`, and `OMP_NUM_THREADS` (which phasic SETS
+     `JAX_COMPILATION_CACHE_DIR` (set on activation to a persistent
+     `~/.jax_cache` unless already set, `jax_config.py:174-175`), and
+     `OMP_NUM_THREADS` (which phasic SETS
      at import when unset, `:149-150`; the composer's fan-out,
      `scc_compose.c:539`). `configure()` writes some of these into
      `os.environ` (`config.py:457ff`).
@@ -176,8 +183,8 @@ defers the platform question of the bit-exact pins to this phase).
      compiler and flags; the JIT's compilers).
    - The CPU (numpy's SIMD kernels, glibc libm's ifunc variants, XLA's
      target ISA), the libm, numpy and jaxlib versions.
-   - phasic also sets `JAX_PLATFORMS` and applies `jax_config` defaults at
-     import (`__init__.py:296-308`); on Apple Silicon its thread detection
+   - phasic also sets `JAX_PLATFORMS` and applies `jax_config` defaults on
+     JAX activation (`__init__.py:296-308`); on Apple Silicon its thread detection
      counts performance cores only, which sets `OMP_NUM_THREADS` and the
      XLA device count on macOS (`:131-139`).
    - Log mode computes every weight as `exp(sum log)` (`phasic.c:
@@ -322,9 +329,15 @@ Phase 1 is done when, on master after its merge:
   change a value or a route. The generator unsets them except those a cell
   sets on purpose (`PHASIC_HIERAR_ELIMINATION=1` for the SCC-route cells,
   `PHASIC_FORCE_MPFR=1` for the MPFR cell), and points `PHASIC_CACHE_DIR`
-  to a fresh directory. `OMP_NUM_THREADS`, `XLA_FLAGS` and the `SLURM_*`
-  variables are not unset (phasic sets the first two at import); they are
-  recorded per cell instead. The TEST runs each fixture comparison in a
+  to a fresh directory. `OMP_NUM_THREADS` is set explicitly (below); the
+  `SLURM_*` variables are left and recorded. `XLA_FLAGS` is SET to a fixed
+  canonical string holding `--xla_force_host_platform_device_count=1`, and
+  `JAX_COMPILATION_CACHE_DIR` to a fresh directory, in the generator and in
+  each test subprocess (never inherited from the parent process, where an
+  earlier test may have activated JAX with another device count); after
+  JAX activation the generator records the resulting `XLA_FLAGS` (with
+  phasic's appended flags) and the device count per cell, and the test
+  fails if either differs from the record. The TEST runs each fixture comparison in a
   subprocess started with the same environment rule and a fresh
   `PHASIC_CACHE_DIR`, so the result does not depend on test order or on
   `configure()` calls earlier in the session, nor on the user's
@@ -341,9 +354,10 @@ Phase 1 is done when, on master after its merge:
 - **Generation only on the reference host:** a generator refuses to write
   a reference file when `is_reference_host()` is false; generation and
   determinism jobs use `--constraint gen5`.
-- **XLA device count fixed:** the generator and the test's subprocesses set
-  `PTDALG_CPUS=1` (so phasic's `XLA_FLAGS` device count is 1,
-  `__init__.py:300-306`), independent of the job's CPU count.
+- **CPU allocation fixed:** generation, determinism and cluster test jobs
+  run with `--cpus-per-task 4` (XLA's thread pool follows the allocation),
+  recorded in the provenance block. `PTDALG_CPUS` is not used (the device
+  count comes from the canonical `XLA_FLAGS`).
 - **Granularity of the test's subprocesses:** one subprocess per fixture
   FILE (one phasic and JAX import each), not per value; Batch 1 measures
   each file's time and peak memory against the 600 s per-test timeout and
@@ -351,9 +365,11 @@ Phase 1 is done when, on master after its merge:
 - **No reference-platform fixture is needed for other platforms** (Linux
   aarch64, Windows): they compare at the tolerance like any other
   non-reference environment.
-- **Determinism:** each generator runs twice, in separate jobs on
-  different nodes, with `OMP_NUM_THREADS` 1 and 4; the value sections must
-  be byte-identical.
+- **Determinism:** each generator runs three times: two jobs on different
+  nodes with `OMP_NUM_THREADS=4` (node independence), and a third on the
+  first node with `OMP_NUM_THREADS=1` (thread independence); all value
+  sections must be byte-identical, and a difference is attributed by
+  which pair differs.
 - **Mutation check:** on the reference host each golden test fails when
   one value is changed by one ulp (a cluster job); the tolerance mode
   fails when one value is changed by twice its class's tolerance (run in
@@ -696,8 +712,10 @@ New workflows are separate files, so `native-tests.yml`'s `mode` input and
     (`pip install --no-build-isolation --no-deps --force-reinstall
     <checkout>` with `XLA_FFI_INCLUDE_DIR` set, run through the
     environment's interpreter, not `pixi run install-dev`, which installs
-    the manifest's own root), then the installed package's build id is
-    checked against the checkout, then run, then the next. Refs whose
+    the manifest's own root), then the installed Python sources are
+    checked against the checkout (SHA-256 of each installed
+    `phasic/*.py` equal to the checkout's `src/phasic/*.py`; the compiled
+    module is not in the checkout, so `_phasic_build_id` is not used), then run, then the next. Refs whose
     `pixi.lock` differ are refused with the explanation "lock change:
     A/B not applicable". A lock-bump commit is exempt from A/B and is gated
     by the tolerance comparison plus a cluster regeneration (§4.0);
@@ -755,8 +773,13 @@ New workflows are separate files, so `native-tests.yml`'s `mode` input and
     for Archer, the extension built with `-fsanitize=thread`, the runtime
     preloaded, `vm.mmap_rnd_bits` lowered if the runner needs it (the
     clang-18 failure on Ubuntu 24.04), XLA single-threaded
-    (`XLA_FLAGS=--xla_cpu_multi_thread_eigen=false`, one intra-op thread)
-    so only phasic's OpenMP threads run concurrently; runs one batched FFI
+    by setting phasic's default `CompilationConfig` with
+    `parallel_compile=False` (`jax_config.set_default_config`,
+    `jax_config.py:397`) before JAX activates, because phasic appends
+    `--xla_cpu_multi_thread_eigen=true` to any `XLA_FLAGS` given
+    (`jax_config.py:199-211`); the first dispatch records the XLA thread
+    count, so the claim "only phasic's OpenMP threads run concurrently" is
+    checked, not assumed; runs one batched FFI
     test file and the SCC parallelism smoke test with
     `OMP_NUM_THREADS=4`.
   - **Pass rule (both):** the job fails on any report not in a committed
@@ -846,8 +869,8 @@ release run that Windows wheels build and publish.
   bounds come to the user at Batch 1's gate with the measured spreads
   (three dispatches, so more than one runner CPU of the `ubuntu-latest`
   fleet is seen; each bound is the largest measured spread times 10, but
-  not below the class's floor) (a
-  starting proposal: elimination read-outs r = 1e-13, s = 1e-15; FD
+  not below the class's floor, where a class's floor is its starting
+  proposal below) (a starting proposal: elimination read-outs r = 1e-13, s = 1e-15; FD
   gradients r = 1e-8, since a one-ulp forward change becomes ~1e-16/eps
   relative after division by 2 eps; libm-heavy and near-MPFR cells set
   from the measurement). (b) Two reference hosts (cluster and `macos-14`),
@@ -864,14 +887,20 @@ release run that Windows wheels build and publish.
   generator (`experiments/fd_domain_steps/batch1/capture_golden.py`) into
   `tests/pytest/` beside `_fd_golden_cells.py`; regenerate
   `fd_domain_steps_golden.json` and `discretize_pins.json` on the
-  reference host FROM EACH RECORD'S SOURCE COMMIT, in a worktree (the fd
-  record holds "master code before any Plan A change", `source_commit`
-  fields; the pins hold "what Python `discretize` did on the starting
-  commit"), so the records keep their meaning; then show that today's
-  code reproduces them (outside the fd record's declared slots). If an old
-  tree cannot be built today, that record's change of meaning (to "phase-1
-  code") comes to the user as a D-7 sub-decision before it is regenerated
-  from today's code; convert `test_fd_domain_steps.py`,
+  reference host from TODAY's code. Their meaning ("the values of the
+  code before Plan A" for the fd record, "what Python `discretize` did"
+  for the pins) is carried by the existing darwin gates: on the laptop,
+  `test_fd_domain_steps.py` and `test_gate_discretize_pins.py` pass
+  bitwise on master today, so today's code reproduces those records
+  exactly on darwin (the user runs both at Batch 0, commands in §9).
+  Regenerating at the old source commits is not used: the records mix
+  provenances (`f5afcaf2`, an uncommitted phase-0b tree, `800bd220`'s Bug-4
+  refresh), the old trees predate R14 and the generator, and their locks
+  differ from today's. The cluster values are also compared with the
+  darwin records at their class's tolerance, and any value outside it is
+  listed for the user. If the laptop run fails, the change of meaning
+  (to "phase-1 code") comes to the user as a D-7 sub-decision before
+  anything is regenerated; convert `test_fd_domain_steps.py`,
   `test_gate_discretize_pins.py` and `test_gate_discretize_cpp.py` to the
   §4.0 rules (done in Batch 1, before D15, so the arm64 A/B dispatch runs
   them on both heads). OI-128 closes: its Linux xfails become bitwise
@@ -898,8 +927,14 @@ release run that Windows wheels build and publish.
 
 - **D-11. How the new workflows reach GitHub** (a dispatch works only for
   a workflow already on master, fact 16). (a) A small early merge to
-  master of the three workflow files and their helper scripts (no
-  `src/` change) at the end of Batch 0, on the user's word, then pushed.
+  master, from a separate branch `ci/p1-workflows` holding only the three
+  workflow files (dispatch-only triggers; the push and pull-request
+  triggers are added at the phase merge) and their helper scripts (no
+  `src/`, `scripts/gate` or lock change), on the user's word, BEFORE
+  Batch 0 step 9's smoke dispatch, then pushed. The stored gate base stays
+  valid: `gate_match` compares the tools hash (`scripts/gate`) and the
+  lock, which the merge does not touch, so scripts/README.md's "new base
+  when master changes" applies to source changes, recorded in §9.
   (b) A temporary `push:` trigger on `refactor/p1-*` in each new
   workflow, removed before the phase merge (every push then runs them).
   (c) A `pull_request` trigger and a draft pull request for the branch.
@@ -910,7 +945,9 @@ session when each is due)
 
 - **Cluster (the assistant):** every x86_64 build, fixture generation,
   gate, benchmark and probe, as jobs.
-- **Laptop (the user):** Batch 2 only: the D15 benchmark pairs
+- **Laptop (the user):** Batch 0: `test_fd_domain_steps.py` and
+  `test_gate_discretize_pins.py` on master (D-7). Batch 2: the D15
+  benchmark pairs
   (`scripts/bench/bench.py --pair <before-tree> <after-tree> ...`). The
   arm64 FMA check and the arm64 values come from the A/B dispatch, not the
   laptop.
@@ -952,9 +989,10 @@ batch against 100 a day.
 7. Plan A grid rerun on master, diffed against the committed jsonl; the
    known-diffs allowlist; refusal-matrix enumeration and run time.
 8. Notebook scan (§4.14).
-9. `golden-ab.yml`, `arm64-gates.yml` and `sanitizers.yml` skeletons, the
-   FMA driver and the generator registry (empty); D-11 (recommended: their
-   early merge to master on the user's word); the user's smoke dispatch
+9. `golden-ab.yml`, `arm64-gates.yml` and `sanitizers.yml` skeletons
+   (dispatch-only), the FMA driver and the generator registry (empty), on
+   branch `ci/p1-workflows`; D-11 (recommended: its early merge to master
+   on the user's word); then the user's smoke dispatch
    (`fma=report` on master) and artifact hand-off; the FMA allowlist
    drafted from it.
 10. Budget estimate.
@@ -1049,6 +1087,32 @@ batch against 100 a day.
 (empty; Batch 0 starts here)
 
 ## 10. Review dispositions
+
+### Round 6 (Opus, adversarial, read-only, v6 at `812df21b`): CHANGES REQUIRED
+
+0 blockers, 3 majors, 5 minors. Folded into v7:
+
+- **M1** `PTDALG_CPUS=1` is a no-op once `XLA_FLAGS` holds a device
+  count (inherited from an earlier test); the device count is a route;
+  the JAX compilation cache is persistent → canonical `XLA_FLAGS` set (not
+  inherited) with device count 1, fresh `JAX_COMPILATION_CACHE_DIR`,
+  resulting flags and device count recorded and checked; fact 8
+  corrected to "on JAX activation" (§4.0, fact 8).
+- **M2** the TSan `XLA_FLAGS` setting is overridden by phasic's appended
+  flag → `set_default_config(parallel_compile=False)` before activation,
+  thread count recorded on the first dispatch (§4.12).
+- **M3** regenerating "from the source commit" has no single commit, old
+  trees predate R14 and the generator, locks differ → regenerate from
+  today's code; the meaning is carried by the darwin gates passing
+  bitwise on master today (laptop run at Batch 0); cluster values
+  compared with the darwin records at tolerance; a sub-decision if the
+  laptop run fails (D-7).
+- Minors: D-11 merge before the smoke, from a separate branch, triggers
+  dispatch-only until the phase merge; the stored base stays valid
+  (tools hash and lock untouched); the build-id check replaced by
+  source-file hashes; the D-4 floor defined; `PTDALG_CPUS` not used;
+  determinism runs separate node and thread effects; CPU allocation
+  fixed at 4 and recorded.
 
 ### Round 5 (Opus, adversarial, read-only, v5 at `e859c1f0`): CHANGES REQUIRED
 
