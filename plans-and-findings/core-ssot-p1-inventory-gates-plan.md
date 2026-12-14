@@ -1500,6 +1500,40 @@ minors; fixed in `290cfb21` and re-tested on the cluster (job 13007029):
   fingerprint comes from `get_available_options()`, which does not probe
   the build (`config.py:97-105`); Batch 1 reads it from the extension.
 
+### Batch 0 step 9: smoke dispatch (run 49358640760, master `3680ece4`, `fma=report`)
+
+Only the `golden-ab-ubuntu-latest` artifact arrived (checksums verify;
+registry present and empty, so no generators ran). No macOS artifact:
+the macOS job evidently failed before writing its output (log pending
+from the user).
+- **x86_64 on `ubuntu-latest` has FMAs.** The runner image is a newer
+  Ubuntu (glibc 2.43, system GCC 15.2.0); its build of the extension holds
+  145 FMA instructions and 18,983 VEX instructions (1,842 on ymm
+  registers, BMI2 present), and the `pmf_from_cpp` JIT library 121 FMAs,
+  all with no `-march` flag in CMake or `_jit_commands`. The cluster's GCC
+  13.3 build has none. Inferred: the runner's GCC targets x86-64-v3 by
+  default (not checked against Ubuntu's documentation). Consequence for
+  Batch 2 step 4: "the ubuntu leg's diff must be empty (no FMA on x86)"
+  does not hold on this image; D15 will change ubuntu-leg values too.
+  To the user (plan change).
+- **The listing was attributed to the wrong functions:** the extension was
+  still stripped. `pybind11_add_module` (`CMakeLists.txt:311`) strips the
+  module itself through `CMAKE_STRIP` in release builds, which
+  `install.strip=false` does not reach. Fixed on `ci/p1-workflows`
+  (`5944ef3a`, `CMAKE_STRIP` set to `true`); verified on the cluster (job
+  13054800): same commit, same directory, `.text` byte-identical to the
+  plain build, 2,376 local symbols and debug info kept.
+- **Draft FMA list (x86_64, ubuntu-latest, JIT library, which has full
+  symbols):** `ptd_b3_moments_core` 26 (+1 cold), `ptd_moments_grad_theta_dph`
+  26 (+1), `ptd_moments_grad_theta_log` 13 (+1),
+  `ptd_moments_grad_theta_formula` 12 (+1), `ptd_b3_sojourn_grad_core` 8,
+  `ptd_expected_sojourn_time_subset` 6, `ptd_wf_grad_theta` 6,
+  `ptd_expected_sojourn_time` 5, 2 each in `_ptd_graph_reward_transform`,
+  `ptd_dph_stirling2` and the four `..._comp_graph[_dyn|_parameterized[_off]]`
+  builders, 1 each in `ptd_evaluate_trace`, `ptd_expected_waiting_time`
+  and the model's `build_model`. The extension's own list waits for the
+  rerun with symbols; the arm64 list for the macOS leg.
+
 ### Batch 0 step 8: notebook list (for the user)
 
 `scripts/nbscan.py --patterns scripts/nbscan_patterns/core_ssot_p1.py`:
