@@ -1,0 +1,2792 @@
+{
+ "classes": {
+  "elim": {
+   "r": 1e-13,
+   "s": 1e-15,
+   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs (D-4 floor)"
+  },
+  "exact": {
+   "r": 0.0,
+   "s": 0.0,
+   "source": "integers, counts, outcomes: equal on every host"
+  },
+  "fd": {
+   "r": 1e-08,
+   "s": 1e-15,
+   "source": "finite-difference gradient: a one-ulp forward change becomes ~1e-16/eps relative after division by 2 eps"
+  },
+  "libm": {
+   "r": null,
+   "s": null,
+   "source": "cells dominated by libm (exp/log/pow); set from the measured spread"
+  },
+  "mpfr": {
+   "r": null,
+   "s": null,
+   "source": "cells at or near the MPFR switch; set from the measured spread"
+  }
+ },
+ "generator": "golden_p2",
+ "launch": {
+  "names": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  },
+  "oracle": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  }
+ },
+ "meta": {
+  "names": {
+   "public_names": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   }
+  },
+  "oracle": {
+   "chain_linear_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "chain",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "density": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "chain_linear_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "chain",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "density": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "chain_log_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "chain",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "density": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "chain_log_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "chain",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "density": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_10_linear_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "coalescent_10",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "density": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_10_linear_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "coalescent_10",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "density": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_10_log_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "coalescent_10",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "density": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_10_log_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "coalescent_10",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "density": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_4_linear_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "coalescent_4",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "density": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_4_linear_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "coalescent_4",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "density": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_4_log_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "coalescent_4",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "density": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_4_log_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "coalescent_4",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "density": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   }
+  }
+ },
+ "provenance": {
+  "children_peak_rss_mb": 303.4,
+  "commit": "3a6bfc71a789a2acabed17b7fad63d60f6b6479c",
+  "dirty": true,
+  "groups": {
+   "names": {
+    "cell_seconds": {
+     "public_names": 0.028
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1053",
+    "perturb_rounds": 2,
+    "pinned_cpu": 32,
+    "reference_host": true,
+    "seconds": 3.02,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:16:29Z"
+   },
+   "oracle": {
+    "cell_seconds": {
+     "chain_linear_cont": 0.005,
+     "chain_linear_dph": 0.005,
+     "chain_log_cont": 0.005,
+     "chain_log_dph": 0.005,
+     "coalescent_10_linear_cont": 0.034,
+     "coalescent_10_linear_dph": 0.027,
+     "coalescent_10_log_cont": 0.04,
+     "coalescent_10_log_dph": 0.034,
+     "coalescent_4_linear_cont": 0.008,
+     "coalescent_4_linear_dph": 0.006,
+     "coalescent_4_log_cont": 0.007,
+     "coalescent_4_log_dph": 0.006
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1053",
+    "perturb_rounds": 2,
+    "pinned_cpu": 32,
+    "reference_host": true,
+    "seconds": 2.87,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:16:32Z"
+   }
+  },
+  "time_utc": "2026-12-15T00:16:33Z"
+ },
+ "reference": {
+  "extension_compiler": [
+   "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  ],
+  "jaxlib": "0.7.2",
+  "jit_cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "jit_cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "libc": "glibc 2.39",
+  "machine": "x86_64",
+  "mpfr": true,
+  "numpy": "2.4.3",
+  "openmp": [
+   "libgomp"
+  ],
+  "os": "Linux Ubuntu 24.04.5 LTS",
+  "packages_count": 426,
+  "packages_sha256": "16af3091a48061bf8bb0e7a80b8860d28057eb0bb0d9683a18fae2ff8f706b50",
+  "python": "3.13.13",
+  "xla_ffi": true
+ },
+ "schema": 1,
+ "values": {
+  "names": {
+   "public_names": {
+    "get_all_cache_stats_shape": {
+     "graph": {
+      "cache_dir": "str",
+      "num_graphs": "int",
+      "total_size_mb": "float"
+     },
+     "jax": {
+      "exists": "bool",
+      "files": "list",
+      "num_files": "int",
+      "path": "str",
+      "total_size_mb": "float"
+     },
+     "trace": {
+      "cache_dir": "str",
+      "total_bytes": "int",
+      "total_files": "int"
+     }
+    },
+    "graph_cache_trace_kw": {
+     "ok": "Graph"
+    },
+    "graph_cache_trace_kw_warnings": [
+     "DeprecationWarning: Graph(cache_trace=...) / Graph(hierarchical=...) is deprecated and no longer takes effect. The Python EliminationTrace path that this kwarg gated has been retired from the public moments()/expectation()/variance() entry points; those now route directly to the C++ implementation. The argument is ignored; the kwarg will be removed in a future release."
+    ],
+    "is_cache_disabled": true,
+    "names": {
+     "phasic.EliminationTrace": "class",
+     "phasic.Graph.cache_trace": "property",
+     "phasic.Graph.compute_trace": "callable",
+     "phasic.Graph.hierarchical": "property",
+     "phasic.Graph.trace_valid": "property",
+     "phasic.cache.clear_all_caches": "callable",
+     "phasic.cache.clear_trace_cache": "callable",
+     "phasic.cache.is_cache_disabled": "callable",
+     "phasic.cache.trace_cache_info": "callable",
+     "phasic.clear_caches": "callable",
+     "phasic.get_all_cache_stats": "callable",
+     "phasic.get_trace_cache_stats": "callable",
+     "phasic.hierarchical_trace_cache": "module",
+     "phasic.print_all_cache_info": "callable",
+     "phasic.print_trace_cache_info": "callable",
+     "phasic.trace_cache": "module",
+     "phasic.trace_elimination": "module",
+     "phasic.trace_serialization": "module",
+     "phasic.trace_serialization.is_cache_disabled": "callable"
+    },
+    "print_trace_cache_info": [
+     "Cache directory: <dir>",
+     "Status: No cached traces"
+    ],
+    "properties_on_fresh_graph": {
+     "cache_trace": {
+      "ok": false
+     },
+     "hierarchical": {
+      "ok": false
+     },
+     "trace_valid": {
+      "ok": false
+     }
+    }
+   }
+  },
+  "oracle": {
+   "chain_linear_cont": {
+    "evaluate_trace": {
+     "ok": {
+      "edge_probs": [
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       []
+      ],
+      "starting_vertex_idx": 0,
+      "vertex_rates": [
+       "0x1.0000000000000p+0",
+       "0x1.5555555555555p-1",
+       "0x1.5555555555555p-1",
+       "0x0.0p+0"
+      ],
+      "vertex_targets": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ],
+       []
+      ]
+     }
+    },
+    "instantiate": {
+     "ok": {
+      "density": [
+       "0x1.103306ea8e060p-1",
+       "0x1.01440dcd7131bp-1",
+       "0x1.caf3191aa6deap-3"
+      ],
+      "expectation": "0x1.5555555555555p+0",
+      "moments": [
+       "0x1.5555555555555p+0",
+       "0x1.5555555555555p+1",
+       "0x1.c71c71c71c71cp+2"
+      ],
+      "variance": "0x1.c71c71c71c71cp-1"
+     }
+    },
+    "vertices": 4
+   },
+   "chain_linear_dph": {
+    "evaluate_trace": {
+     "ok": {
+      "edge_probs": [
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       []
+      ],
+      "starting_vertex_idx": 0,
+      "vertex_rates": [
+       "0x1.0000000000000p+0",
+       "0x1.9000000000000p+6",
+       "0x1.9000000000000p+6",
+       "0x0.0p+0"
+      ],
+      "vertex_targets": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ],
+       []
+      ]
+     }
+    },
+    "instantiate": {
+     "ok": {
+      "density": [
+       "0x0.0p+0",
+       "0x1.a36e2eb1c432dp-14",
+       "0x1.96f90fd2af2fap-12"
+      ],
+      "expectation": "0x1.9000000000000p+7",
+      "moments": [
+       "0x1.9000000000000p+7",
+       "0x1.d330000000000p+15",
+       "0x1.6b77a80000000p+24"
+      ],
+      "variance": "0x1.3560000000000p+14"
+     }
+    },
+    "vertices": 4
+   },
+   "chain_log_cont": {
+    "evaluate_trace": {
+     "ok": {
+      "edge_probs": [
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       []
+      ],
+      "starting_vertex_idx": 0,
+      "vertex_rates": [
+       "0x1.0000000000000p+0",
+       "0x1.5555555555555p-1",
+       "0x1.5555555555555p-1",
+       "0x0.0p+0"
+      ],
+      "vertex_targets": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ],
+       []
+      ]
+     }
+    },
+    "instantiate": {
+     "ok": {
+      "density": [
+       "0x1.103306ea8e060p-1",
+       "0x1.01440dcd7131bp-1",
+       "0x1.caf3191aa6deap-3"
+      ],
+      "expectation": "0x1.5555555555555p+0",
+      "moments": [
+       "0x1.5555555555555p+0",
+       "0x1.5555555555555p+1",
+       "0x1.c71c71c71c71cp+2"
+      ],
+      "variance": "0x1.c71c71c71c71cp-1"
+     }
+    },
+    "vertices": 4
+   },
+   "chain_log_dph": {
+    "evaluate_trace": {
+     "ok": {
+      "edge_probs": [
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.fffffffffffffp-1"
+       ],
+       [
+        "0x1.fffffffffffffp-1"
+       ],
+       []
+      ],
+      "starting_vertex_idx": 0,
+      "vertex_rates": [
+       "0x1.0000000000000p+0",
+       "0x1.8fffffffffffdp+6",
+       "0x1.8fffffffffffdp+6",
+       "0x0.0p+0"
+      ],
+      "vertex_targets": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ],
+       []
+      ]
+     }
+    },
+    "instantiate": {
+     "ok": {
+      "density": [
+       "0x0.0p+0",
+       "0x1.a36e2eb1c4332p-14",
+       "0x1.96f90fd2af2ffp-12"
+      ],
+      "expectation": "0x1.8fffffffffffdp+7",
+      "moments": [
+       "0x1.8fffffffffffdp+7",
+       "0x1.d32fffffffff8p+15",
+       "0x1.6b77a7ffffff7p+24"
+      ],
+      "variance": "0x1.355fffffffffap+14"
+     }
+    },
+    "vertices": 4
+   },
+   "coalescent_10_linear_cont": {
+    "evaluate_trace": {
+     "ok": {
+      "edge_probs": [
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.8e38e38e38e38p-1",
+        "0x1.c71c71c71c71cp-3"
+       ],
+       [
+        "0x1.1249249249249p-1",
+        "0x1.b6db6db6db6dbp-2",
+        "0x1.2492492492492p-5"
+       ],
+       [
+        "0x1.8000000000000p-1",
+        "0x1.0000000000000p-2"
+       ],
+       [
+        "0x1.2492492492492p-2",
+        "0x1.2492492492492p-1",
+        "0x1.2492492492492p-3"
+       ],
+       [
+        "0x1.e79e79e79e79ep-2",
+        "0x1.e79e79e79e79ep-3",
+        "0x1.e79e79e79e79ep-3",
+        "0x1.8618618618618p-5"
+       ],
+       [
+        "0x1.6db6db6db6db6p-1",
+        "0x1.2492492492492p-2"
+       ],
+       [
+        "0x1.1111111111111p-4",
+        "0x1.1111111111111p-1",
+        "0x1.999999999999ap-2"
+       ],
+       [
+        "0x1.999999999999ap-3",
+        "0x1.999999999999ap-2",
+        "0x1.999999999999ap-3",
+        "0x1.1111111111111p-4",
+        "0x1.1111111111111p-3"
+       ],
+       [
+        "0x1.999999999999ap-2",
+        "0x1.1111111111111p-2",
+        "0x1.1111111111111p-2",
+        "0x1.1111111111111p-4"
+       ],
+       [
+        "0x1.999999999999ap-2",
+        "0x1.1111111111111p-1",
+        "0x1.1111111111111p-4"
+       ],
+       [
+        "0x1.5555555555556p-1",
+        "0x1.5555555555556p-2"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.3333333333333p-2",
+        "0x1.999999999999ap-4",
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2"
+       ],
+       [
+        "0x1.999999999999ap-4",
+        "0x1.999999999999ap-2",
+        "0x1.999999999999ap-3",
+        "0x1.999999999999ap-4",
+        "0x1.999999999999ap-3"
+       ],
+       [
+        "0x1.999999999999ap-4",
+        "0x1.999999999999ap-3",
+        "0x1.999999999999ap-2",
+        "0x1.999999999999ap-3",
+        "0x1.999999999999ap-4"
+       ],
+       [
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2",
+        "0x1.999999999999ap-4"
+       ],
+       [
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2",
+        "0x1.999999999999ap-4"
+       ],
+       [
+        "0x1.3333333333333p-1",
+        "0x1.999999999999ap-2"
+       ],
+       [
+        "0x1.0000000000000p-1",
+        "0x1.0000000000000p-1"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-1",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-1",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.0000000000000p-1",
+        "0x1.0000000000000p-1"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.0000000000000p-1",
+        "0x1.0000000000000p-1"
+       ],
+       [
+        "0x1.5555555555555p-1",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-1"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-1"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-1"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       []
+      ],
+      "starting_vertex_idx": 0,
+      "vertex_rates": [
+       "0x1.0000000000000p+0",
+       "0x1.e573ac901e574p-7",
+       "0x1.2f684bda12f68p-6",
+       "0x1.8618618618618p-6",
+       "0x1.8618618618618p-6",
+       "0x1.0410410410410p-5",
+       "0x1.0410410410410p-5",
+       "0x1.0410410410410p-5",
+       "0x1.6c16c16c16c17p-5",
+       "0x1.6c16c16c16c17p-5",
+       "0x1.6c16c16c16c17p-5",
+       "0x1.6c16c16c16c17p-5",
+       "0x1.6c16c16c16c17p-5",
+       "0x1.1111111111111p-4",
+       "0x1.1111111111111p-4",
+       "0x1.1111111111111p-4",
+       "0x1.1111111111111p-4",
+       "0x1.1111111111111p-4",
+       "0x1.1111111111111p-4",
+       "0x1.1111111111111p-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.5555555555555p-1",
+       "0x1.5555555555555p-1",
+       "0x1.5555555555555p-1",
+       "0x1.5555555555555p-1",
+       "0x1.5555555555555p-1",
+       "0x0.0p+0"
+      ],
+      "vertex_targets": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5,
+        6,
+        7
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        8,
+        9,
+        10
+       ],
+       [
+        9,
+        11,
+        10,
+        12
+       ],
+       [
+        10,
+        12
+       ],
+       [
+        13,
+        14,
+        15
+       ],
+       [
+        14,
+        16,
+        15,
+        17,
+        18
+       ],
+       [
+        15,
+        17,
+        18,
+        19
+       ],
+       [
+        16,
+        17,
+        19
+       ],
+       [
+        18,
+        19
+       ],
+       [
+        20
+       ],
+       [
+        21,
+        20,
+        22,
+        23
+       ],
+       [
+        20,
+        22,
+        23,
+        24,
+        25
+       ],
+       [
+        21,
+        26,
+        22,
+        27,
+        25
+       ],
+       [
+        22,
+        24,
+        27,
+        28
+       ],
+       [
+        23,
+        27,
+        25,
+        28
+       ],
+       [
+        25,
+        28
+       ],
+       [
+        29,
+        30
+       ],
+       [
+        31,
+        32,
+        30
+       ],
+       [
+        31,
+        29,
+        32,
+        33,
+        34,
+        35
+       ],
+       [
+        32,
+        30,
+        33,
+        35
+       ],
+       [
+        29,
+        33,
+        36
+       ],
+       [
+        30,
+        34,
+        35,
+        36
+       ],
+       [
+        31,
+        34
+       ],
+       [
+        32,
+        33,
+        34,
+        36
+       ],
+       [
+        35,
+        36
+       ],
+       [
+        37,
+        38
+       ],
+       [
+        37,
+        38
+       ],
+       [
+        37,
+        39
+       ],
+       [
+        40,
+        39,
+        38
+       ],
+       [
+        40,
+        37,
+        41
+       ],
+       [
+        37,
+        39,
+        41
+       ],
+       [
+        39,
+        38,
+        41
+       ],
+       [
+        38,
+        41
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       []
+      ]
+     }
+    },
+    "instantiate": {
+     "ok": {
+      "density": [
+       "0x1.48dff535794fcp-1",
+       "0x1.607c123f1cee7p-1",
+       "0x1.741561691ba08p-3"
+      ],
+      "expectation": "0x1.3333333333333p+0",
+      "moments": [
+       "0x1.3333333333333p+0",
+       "0x1.f4692a94779d5p+0",
+       "0x1.0cbf845caf9fcp+2"
+      ],
+      "variance": "0x1.078aa71474596p-1"
+     }
+    },
+    "vertices": 43
+   },
+   "coalescent_10_linear_dph": {
+    "evaluate_trace": {
+     "ok": {
+      "edge_probs": [
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.8e38e38e38e38p-1",
+        "0x1.c71c71c71c71bp-3"
+       ],
+       [
+        "0x1.1249249249249p-1",
+        "0x1.b6db6db6db6dbp-2",
+        "0x1.2492492492492p-5"
+       ],
+       [
+        "0x1.7ffffffffffffp-1",
+        "0x1.0000000000000p-2"
+       ],
+       [
+        "0x1.2492492492492p-2",
+        "0x1.2492492492492p-1",
+        "0x1.2492492492492p-3"
+       ],
+       [
+        "0x1.e79e79e79e79fp-2",
+        "0x1.e79e79e79e79fp-3",
+        "0x1.e79e79e79e79fp-3",
+        "0x1.8618618618618p-5"
+       ],
+       [
+        "0x1.6db6db6db6db7p-1",
+        "0x1.2492492492492p-2"
+       ],
+       [
+        "0x1.1111111111111p-4",
+        "0x1.1111111111111p-1",
+        "0x1.999999999999ap-2"
+       ],
+       [
+        "0x1.999999999999ap-3",
+        "0x1.999999999999ap-2",
+        "0x1.999999999999ap-3",
+        "0x1.1111111111111p-4",
+        "0x1.1111111111111p-3"
+       ],
+       [
+        "0x1.9999999999999p-2",
+        "0x1.1111111111111p-2",
+        "0x1.1111111111111p-2",
+        "0x1.1111111111111p-4"
+       ],
+       [
+        "0x1.9999999999999p-2",
+        "0x1.1111111111111p-1",
+        "0x1.1111111111111p-4"
+       ],
+       [
+        "0x1.5555555555555p-1",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.3333333333333p-2",
+        "0x1.999999999999ap-4",
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2"
+       ],
+       [
+        "0x1.999999999999ap-4",
+        "0x1.999999999999ap-2",
+        "0x1.999999999999ap-3",
+        "0x1.999999999999ap-4",
+        "0x1.999999999999ap-3"
+       ],
+       [
+        "0x1.999999999999ap-4",
+        "0x1.999999999999ap-3",
+        "0x1.999999999999ap-2",
+        "0x1.999999999999ap-3",
+        "0x1.999999999999ap-4"
+       ],
+       [
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2",
+        "0x1.999999999999ap-4"
+       ],
+       [
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2",
+        "0x1.999999999999ap-4"
+       ],
+       [
+        "0x1.3333333333333p-1",
+        "0x1.999999999999ap-2"
+       ],
+       [
+        "0x1.0000000000000p-1",
+        "0x1.0000000000000p-1"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-1",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-3",
+        "0x1.5555555555556p-3",
+        "0x1.5555555555556p-2"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-1",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.0000000000000p-1",
+        "0x1.0000000000000p-1"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.0000000000000p-1",
+        "0x1.0000000000000p-1"
+       ],
+       [
+        "0x1.5555555555556p-1",
+        "0x1.5555555555556p-2"
+       ],
+       [
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-1"
+       ],
+       [
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-1"
+       ],
+       [
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-2"
+       ],
+       [
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-2"
+       ],
+       [
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-2"
+       ],
+       [
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-2"
+       ],
+       [
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-1"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       []
+      ],
+      "starting_vertex_idx": 0,
+      "vertex_rates": [
+       "0x1.0000000000000p+0",
+       "0x1.1c71c71c71c72p+1",
+       "0x1.638e38e38e38dp+1",
+       "0x1.c924924924924p+1",
+       "0x1.c924924924924p+1",
+       "0x1.30c30c30c30c3p+2",
+       "0x1.30c30c30c30c3p+2",
+       "0x1.30c30c30c30c3p+2",
+       "0x1.aaaaaaaaaaaabp+2",
+       "0x1.aaaaaaaaaaaabp+2",
+       "0x1.aaaaaaaaaaaaap+2",
+       "0x1.aaaaaaaaaaaaap+2",
+       "0x1.aaaaaaaaaaaaap+2",
+       "0x1.4000000000000p+3",
+       "0x1.4000000000000p+3",
+       "0x1.4000000000000p+3",
+       "0x1.4000000000000p+3",
+       "0x1.4000000000000p+3",
+       "0x1.4000000000000p+3",
+       "0x1.4000000000000p+3",
+       "0x1.0aaaaaaaaaaabp+4",
+       "0x1.0aaaaaaaaaaaap+4",
+       "0x1.0aaaaaaaaaaaap+4",
+       "0x1.0aaaaaaaaaaabp+4",
+       "0x1.0aaaaaaaaaaaap+4",
+       "0x1.0aaaaaaaaaaaap+4",
+       "0x1.0aaaaaaaaaaabp+4",
+       "0x1.0aaaaaaaaaaaap+4",
+       "0x1.0aaaaaaaaaaabp+4",
+       "0x1.0aaaaaaaaaaabp+5",
+       "0x1.0aaaaaaaaaaabp+5",
+       "0x1.0aaaaaaaaaaabp+5",
+       "0x1.0aaaaaaaaaaabp+5",
+       "0x1.0aaaaaaaaaaabp+5",
+       "0x1.0aaaaaaaaaaabp+5",
+       "0x1.0aaaaaaaaaaabp+5",
+       "0x1.0aaaaaaaaaaabp+5",
+       "0x1.9000000000000p+6",
+       "0x1.9000000000000p+6",
+       "0x1.9000000000000p+6",
+       "0x1.9000000000000p+6",
+       "0x1.9000000000000p+6",
+       "0x0.0p+0"
+      ],
+      "vertex_targets": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5,
+        6,
+        7
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        8,
+        9,
+        10
+       ],
+       [
+        9,
+        11,
+        10,
+        12
+       ],
+       [
+        10,
+        12
+       ],
+       [
+        13,
+        14,
+        15
+       ],
+       [
+        14,
+        16,
+        15,
+        17,
+        18
+       ],
+       [
+        15,
+        17,
+        18,
+        19
+       ],
+       [
+        16,
+        17,
+        19
+       ],
+       [
+        18,
+        19
+       ],
+       [
+        20
+       ],
+       [
+        21,
+        20,
+        22,
+        23
+       ],
+       [
+        20,
+        22,
+        23,
+        24,
+        25
+       ],
+       [
+        21,
+        26,
+        22,
+        27,
+        25
+       ],
+       [
+        22,
+        24,
+        27,
+        28
+       ],
+       [
+        23,
+        27,
+        25,
+        28
+       ],
+       [
+        25,
+        28
+       ],
+       [
+        29,
+        30
+       ],
+       [
+        31,
+        32,
+        30
+       ],
+       [
+        31,
+        29,
+        32,
+        33,
+        34,
+        35
+       ],
+       [
+        32,
+        30,
+        33,
+        35
+       ],
+       [
+        29,
+        33,
+        36
+       ],
+       [
+        30,
+        34,
+        35,
+        36
+       ],
+       [
+        31,
+        34
+       ],
+       [
+        32,
+        33,
+        34,
+        36
+       ],
+       [
+        35,
+        36
+       ],
+       [
+        37,
+        38
+       ],
+       [
+        37,
+        38
+       ],
+       [
+        37,
+        39
+       ],
+       [
+        40,
+        39,
+        38
+       ],
+       [
+        40,
+        37,
+        41
+       ],
+       [
+        37,
+        39,
+        41
+       ],
+       [
+        39,
+        38,
+        41
+       ],
+       [
+        38,
+        41
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       []
+      ]
+     }
+    },
+    "instantiate": {
+     "ok": {
+      "density": [
+       "0x0.0p+0",
+       "0x0.0p+0",
+       "0x0.0p+0"
+      ],
+      "expectation": "0x1.67ffffffffffep+7",
+      "moments": [
+       "0x1.67ffffffffffep+7",
+       "0x1.5632d644c1c1dp+15",
+       "0x1.ac7b6713ee32bp+23"
+      ],
+      "variance": "0x1.644b591307080p+13"
+     }
+    },
+    "vertices": 43
+   },
+   "coalescent_10_log_cont": {
+    "evaluate_trace": {
+     "ok": {
+      "edge_probs": [
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.8e38e38e38e3ap-1",
+        "0x1.c71c71c71c71cp-3"
+       ],
+       [
+        "0x1.124924924924ap-1",
+        "0x1.b6db6db6db6dcp-2",
+        "0x1.2492492492494p-5"
+       ],
+       [
+        "0x1.8000000000000p-1",
+        "0x1.0000000000001p-2"
+       ],
+       [
+        "0x1.2492492492493p-2",
+        "0x1.2492492492491p-1",
+        "0x1.2492492492492p-3"
+       ],
+       [
+        "0x1.e79e79e79e79ep-2",
+        "0x1.e79e79e79e79dp-3",
+        "0x1.e79e79e79e79dp-3",
+        "0x1.8618618618618p-5"
+       ],
+       [
+        "0x1.6db6db6db6db5p-1",
+        "0x1.2492492492493p-2"
+       ],
+       [
+        "0x1.1111111111111p-4",
+        "0x1.1111111111111p-1",
+        "0x1.999999999999bp-2"
+       ],
+       [
+        "0x1.999999999999ap-3",
+        "0x1.999999999999bp-2",
+        "0x1.999999999999ap-3",
+        "0x1.1111111111111p-4",
+        "0x1.1111111111112p-3"
+       ],
+       [
+        "0x1.999999999999bp-2",
+        "0x1.1111111111111p-2",
+        "0x1.1111111111111p-2",
+        "0x1.1111111111111p-4"
+       ],
+       [
+        "0x1.999999999999bp-2",
+        "0x1.1111111111111p-1",
+        "0x1.1111111111111p-4"
+       ],
+       [
+        "0x1.5555555555556p-1",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.3333333333333p-2",
+        "0x1.999999999999ap-4",
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2"
+       ],
+       [
+        "0x1.999999999999ap-4",
+        "0x1.999999999999ap-2",
+        "0x1.999999999999bp-3",
+        "0x1.999999999999ap-4",
+        "0x1.999999999999bp-3"
+       ],
+       [
+        "0x1.999999999999ap-4",
+        "0x1.999999999999bp-3",
+        "0x1.999999999999ap-2",
+        "0x1.999999999999bp-3",
+        "0x1.999999999999ap-4"
+       ],
+       [
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2",
+        "0x1.999999999999ap-4"
+       ],
+       [
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2",
+        "0x1.3333333333333p-2",
+        "0x1.999999999999ap-4"
+       ],
+       [
+        "0x1.3333333333333p-1",
+        "0x1.9999999999998p-2"
+       ],
+       [
+        "0x1.0000000000000p-1",
+        "0x1.0000000000000p-1"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-1",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.5555555555556p-2",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555556p-2"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-1",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-2",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.0000000000000p-1",
+        "0x1.0000000000000p-1"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-2",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.0000000000000p-1",
+        "0x1.0000000000000p-1"
+       ],
+       [
+        "0x1.5555555555556p-1",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555556p-1"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555556p-1"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555556p-1"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       []
+      ],
+      "starting_vertex_idx": 0,
+      "vertex_rates": [
+       "0x1.0000000000000p+0",
+       "0x1.e573ac901e574p-7",
+       "0x1.2f684bda12f68p-6",
+       "0x1.861861861861ap-6",
+       "0x1.861861861861ap-6",
+       "0x1.0410410410410p-5",
+       "0x1.0410410410410p-5",
+       "0x1.0410410410410p-5",
+       "0x1.6c16c16c16c17p-5",
+       "0x1.6c16c16c16c17p-5",
+       "0x1.6c16c16c16c17p-5",
+       "0x1.6c16c16c16c17p-5",
+       "0x1.6c16c16c16c17p-5",
+       "0x1.1111111111111p-4",
+       "0x1.1111111111111p-4",
+       "0x1.1111111111111p-4",
+       "0x1.1111111111111p-4",
+       "0x1.1111111111111p-4",
+       "0x1.1111111111111p-4",
+       "0x1.1111111111110p-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.5555555555555p-1",
+       "0x1.5555555555555p-1",
+       "0x1.5555555555555p-1",
+       "0x1.5555555555555p-1",
+       "0x1.5555555555555p-1",
+       "0x0.0p+0"
+      ],
+      "vertex_targets": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5,
+        6,
+        7
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        8,
+        9,
+        10
+       ],
+       [
+        9,
+        11,
+        10,
+        12
+       ],
+       [
+        10,
+        12
+       ],
+       [
+        13,
+        14,
+        15
+       ],
+       [
+        14,
+        16,
+        15,
+        17,
+        18
+       ],
+       [
+        15,
+        17,
+        18,
+        19
+       ],
+       [
+        16,
+        17,
+        19
+       ],
+       [
+        18,
+        19
+       ],
+       [
+        20
+       ],
+       [
+        21,
+        20,
+        22,
+        23
+       ],
+       [
+        20,
+        22,
+        23,
+        24,
+        25
+       ],
+       [
+        21,
+        26,
+        22,
+        27,
+        25
+       ],
+       [
+        22,
+        24,
+        27,
+        28
+       ],
+       [
+        23,
+        27,
+        25,
+        28
+       ],
+       [
+        25,
+        28
+       ],
+       [
+        29,
+        30
+       ],
+       [
+        31,
+        32,
+        30
+       ],
+       [
+        31,
+        29,
+        32,
+        33,
+        34,
+        35
+       ],
+       [
+        32,
+        30,
+        33,
+        35
+       ],
+       [
+        29,
+        33,
+        36
+       ],
+       [
+        30,
+        34,
+        35,
+        36
+       ],
+       [
+        31,
+        34
+       ],
+       [
+        32,
+        33,
+        34,
+        36
+       ],
+       [
+        35,
+        36
+       ],
+       [
+        37,
+        38
+       ],
+       [
+        37,
+        38
+       ],
+       [
+        37,
+        39
+       ],
+       [
+        40,
+        39,
+        38
+       ],
+       [
+        40,
+        37,
+        41
+       ],
+       [
+        37,
+        39,
+        41
+       ],
+       [
+        39,
+        38,
+        41
+       ],
+       [
+        38,
+        41
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       []
+      ]
+     }
+    },
+    "instantiate": {
+     "ok": {
+      "density": [
+       "0x1.48dff535794fcp-1",
+       "0x1.607c123f1cee7p-1",
+       "0x1.741561691ba08p-3"
+      ],
+      "expectation": "0x1.3333333333333p+0",
+      "moments": [
+       "0x1.3333333333333p+0",
+       "0x1.f4692a94779d5p+0",
+       "0x1.0cbf845caf9fcp+2"
+      ],
+      "variance": "0x1.078aa71474596p-1"
+     }
+    },
+    "vertices": 43
+   },
+   "coalescent_10_log_dph": {
+    "evaluate_trace": {
+     "ok": {
+      "edge_probs": [
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.8e38e38e38e39p-1",
+        "0x1.c71c71c71c71bp-3"
+       ],
+       [
+        "0x1.1249249249249p-1",
+        "0x1.b6db6db6db6dbp-2",
+        "0x1.2492492492494p-5"
+       ],
+       [
+        "0x1.7ffffffffffffp-1",
+        "0x1.0000000000000p-2"
+       ],
+       [
+        "0x1.2492492492492p-2",
+        "0x1.2492492492493p-1",
+        "0x1.2492492492491p-3"
+       ],
+       [
+        "0x1.e79e79e79e79ep-2",
+        "0x1.e79e79e79e79ep-3",
+        "0x1.e79e79e79e79ep-3",
+        "0x1.861861861861ap-5"
+       ],
+       [
+        "0x1.6db6db6db6db7p-1",
+        "0x1.2492492492492p-2"
+       ],
+       [
+        "0x1.1111111111113p-4",
+        "0x1.1111111111111p-1",
+        "0x1.999999999999ap-2"
+       ],
+       [
+        "0x1.9999999999999p-3",
+        "0x1.999999999999ap-2",
+        "0x1.9999999999999p-3",
+        "0x1.1111111111113p-4",
+        "0x1.1111111111111p-3"
+       ],
+       [
+        "0x1.9999999999999p-2",
+        "0x1.1111111111112p-2",
+        "0x1.1111111111112p-2",
+        "0x1.1111111111112p-4"
+       ],
+       [
+        "0x1.999999999999ap-2",
+        "0x1.1111111111111p-1",
+        "0x1.1111111111113p-4"
+       ],
+       [
+        "0x1.5555555555556p-1",
+        "0x1.5555555555556p-2"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.3333333333332p-2",
+        "0x1.999999999999cp-4",
+        "0x1.3333333333332p-2",
+        "0x1.3333333333332p-2"
+       ],
+       [
+        "0x1.999999999999bp-4",
+        "0x1.999999999999ap-2",
+        "0x1.9999999999998p-3",
+        "0x1.999999999999bp-4",
+        "0x1.9999999999998p-3"
+       ],
+       [
+        "0x1.999999999999bp-4",
+        "0x1.9999999999998p-3",
+        "0x1.999999999999ap-2",
+        "0x1.9999999999998p-3",
+        "0x1.999999999999bp-4"
+       ],
+       [
+        "0x1.3333333333332p-2",
+        "0x1.3333333333332p-2",
+        "0x1.3333333333332p-2",
+        "0x1.999999999999cp-4"
+       ],
+       [
+        "0x1.3333333333332p-2",
+        "0x1.3333333333332p-2",
+        "0x1.3333333333332p-2",
+        "0x1.999999999999cp-4"
+       ],
+       [
+        "0x1.3333333333333p-1",
+        "0x1.999999999999bp-2"
+       ],
+       [
+        "0x1.fffffffffffffp-2",
+        "0x1.fffffffffffffp-2"
+       ],
+       [
+        "0x1.5555555555557p-3",
+        "0x1.5555555555556p-1",
+        "0x1.5555555555557p-3"
+       ],
+       [
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3",
+        "0x1.5555555555555p-3"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555557p-3",
+        "0x1.5555555555557p-3",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555557p-3",
+        "0x1.5555555555556p-1",
+        "0x1.5555555555557p-3"
+       ],
+       [
+        "0x1.5555555555557p-3",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555557p-3"
+       ],
+       [
+        "0x1.fffffffffffffp-2",
+        "0x1.fffffffffffffp-2"
+       ],
+       [
+        "0x1.5555555555557p-3",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555557p-3"
+       ],
+       [
+        "0x1.fffffffffffffp-2",
+        "0x1.fffffffffffffp-2"
+       ],
+       [
+        "0x1.5555555555555p-1",
+        "0x1.5555555555557p-2"
+       ],
+       [
+        "0x1.5555555555557p-2",
+        "0x1.5555555555555p-1"
+       ],
+       [
+        "0x1.5555555555557p-2",
+        "0x1.5555555555555p-1"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-2"
+       ],
+       [
+        "0x1.5555555555557p-2",
+        "0x1.5555555555555p-1"
+       ],
+       [
+        "0x1.fffffffffffffp-1"
+       ],
+       [
+        "0x1.fffffffffffffp-1"
+       ],
+       [
+        "0x1.fffffffffffffp-1"
+       ],
+       [
+        "0x1.fffffffffffffp-1"
+       ],
+       [
+        "0x1.fffffffffffffp-1"
+       ],
+       []
+      ],
+      "starting_vertex_idx": 0,
+      "vertex_rates": [
+       "0x1.0000000000000p+0",
+       "0x1.1c71c71c71c72p+1",
+       "0x1.638e38e38e38ep+1",
+       "0x1.c924924924924p+1",
+       "0x1.c924924924924p+1",
+       "0x1.30c30c30c30c3p+2",
+       "0x1.30c30c30c30c2p+2",
+       "0x1.30c30c30c30c3p+2",
+       "0x1.aaaaaaaaaaaabp+2",
+       "0x1.aaaaaaaaaaaabp+2",
+       "0x1.aaaaaaaaaaaaap+2",
+       "0x1.aaaaaaaaaaaabp+2",
+       "0x1.aaaaaaaaaaaaap+2",
+       "0x1.3ffffffffffffp+3",
+       "0x1.4000000000000p+3",
+       "0x1.3ffffffffffffp+3",
+       "0x1.3ffffffffffffp+3",
+       "0x1.4000000000000p+3",
+       "0x1.4000000000000p+3",
+       "0x1.4000000000000p+3",
+       "0x1.0aaaaaaaaaaabp+4",
+       "0x1.0aaaaaaaaaaaap+4",
+       "0x1.0aaaaaaaaaaa9p+4",
+       "0x1.0aaaaaaaaaaaap+4",
+       "0x1.0aaaaaaaaaaaap+4",
+       "0x1.0aaaaaaaaaaaap+4",
+       "0x1.0aaaaaaaaaaabp+4",
+       "0x1.0aaaaaaaaaaaap+4",
+       "0x1.0aaaaaaaaaaabp+4",
+       "0x1.0aaaaaaaaaaaap+5",
+       "0x1.0aaaaaaaaaaaap+5",
+       "0x1.0aaaaaaaaaaaap+5",
+       "0x1.0aaaaaaaaaaa9p+5",
+       "0x1.0aaaaaaaaaaa9p+5",
+       "0x1.0aaaaaaaaaaa9p+5",
+       "0x1.0aaaaaaaaaaa9p+5",
+       "0x1.0aaaaaaaaaaaap+5",
+       "0x1.8fffffffffffdp+6",
+       "0x1.8fffffffffffdp+6",
+       "0x1.8fffffffffffdp+6",
+       "0x1.8fffffffffffdp+6",
+       "0x1.8fffffffffffdp+6",
+       "0x0.0p+0"
+      ],
+      "vertex_targets": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5,
+        6,
+        7
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        8,
+        9,
+        10
+       ],
+       [
+        9,
+        11,
+        10,
+        12
+       ],
+       [
+        10,
+        12
+       ],
+       [
+        13,
+        14,
+        15
+       ],
+       [
+        14,
+        16,
+        15,
+        17,
+        18
+       ],
+       [
+        15,
+        17,
+        18,
+        19
+       ],
+       [
+        16,
+        17,
+        19
+       ],
+       [
+        18,
+        19
+       ],
+       [
+        20
+       ],
+       [
+        21,
+        20,
+        22,
+        23
+       ],
+       [
+        20,
+        22,
+        23,
+        24,
+        25
+       ],
+       [
+        21,
+        26,
+        22,
+        27,
+        25
+       ],
+       [
+        22,
+        24,
+        27,
+        28
+       ],
+       [
+        23,
+        27,
+        25,
+        28
+       ],
+       [
+        25,
+        28
+       ],
+       [
+        29,
+        30
+       ],
+       [
+        31,
+        32,
+        30
+       ],
+       [
+        31,
+        29,
+        32,
+        33,
+        34,
+        35
+       ],
+       [
+        32,
+        30,
+        33,
+        35
+       ],
+       [
+        29,
+        33,
+        36
+       ],
+       [
+        30,
+        34,
+        35,
+        36
+       ],
+       [
+        31,
+        34
+       ],
+       [
+        32,
+        33,
+        34,
+        36
+       ],
+       [
+        35,
+        36
+       ],
+       [
+        37,
+        38
+       ],
+       [
+        37,
+        38
+       ],
+       [
+        37,
+        39
+       ],
+       [
+        40,
+        39,
+        38
+       ],
+       [
+        40,
+        37,
+        41
+       ],
+       [
+        37,
+        39,
+        41
+       ],
+       [
+        39,
+        38,
+        41
+       ],
+       [
+        38,
+        41
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       [
+        42
+       ],
+       []
+      ]
+     }
+    },
+    "instantiate": {
+     "ok": {
+      "density": [
+       "0x0.0p+0",
+       "0x0.0p+0",
+       "0x0.0p+0"
+      ],
+      "expectation": "0x1.67ffffffffffdp+7",
+      "moments": [
+       "0x1.67ffffffffffdp+7",
+       "0x1.5632d644c1c1bp+15",
+       "0x1.ac7b6713ee324p+23"
+      ],
+      "variance": "0x1.644b59130707cp+13"
+     }
+    },
+    "vertices": 43
+   },
+   "coalescent_4_linear_cont": {
+    "evaluate_trace": {
+     "ok": {
+      "edge_probs": [
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555555p-1"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       []
+      ],
+      "starting_vertex_idx": 0,
+      "vertex_rates": [
+       "0x1.0000000000000p+0",
+       "0x1.c71c71c71c71cp-4",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.5555555555555p-1",
+       "0x1.5555555555555p-1",
+       "0x0.0p+0"
+      ],
+      "vertex_targets": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5
+       ],
+       [
+        5
+       ],
+       []
+      ]
+     }
+    },
+    "instantiate": {
+     "ok": {
+      "density": [
+       "0x1.a504a2cb35ef1p-1",
+       "0x1.1b39556689a2ap-1",
+       "0x1.11fb18049fe08p-3"
+      ],
+      "expectation": "0x1.0000000000000p+0",
+      "moments": [
+       "0x1.0000000000000p+0",
+       "0x1.81948b0fcd6eap+0",
+       "0x1.9161f9add3c0cp+1"
+      ],
+      "variance": "0x1.0329161f9add4p-1"
+     }
+    },
+    "vertices": 6
+   },
+   "coalescent_4_linear_dph": {
+    "evaluate_trace": {
+     "ok": {
+      "edge_probs": [
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.5555555555556p-2",
+        "0x1.5555555555556p-1"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       []
+      ],
+      "starting_vertex_idx": 0,
+      "vertex_rates": [
+       "0x1.0000000000000p+0",
+       "0x1.0aaaaaaaaaaabp+4",
+       "0x1.0aaaaaaaaaaabp+5",
+       "0x1.9000000000000p+6",
+       "0x1.9000000000000p+6",
+       "0x0.0p+0"
+      ],
+      "vertex_targets": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5
+       ],
+       [
+        5
+       ],
+       []
+      ]
+     }
+    },
+    "instantiate": {
+     "ok": {
+      "density": [
+       "0x0.0p+0",
+       "0x0.0p+0",
+       "0x1.a75643fa17ee1p-14"
+      ],
+      "expectation": "0x1.2c00000000000p+7",
+      "moments": [
+       "0x1.2c00000000000p+7",
+       "0x1.0795c71c71c72p+15",
+       "0x1.3fe1315555555p+23"
+      ],
+      "variance": "0x1.5f371c71c71c8p+13"
+     }
+    },
+    "vertices": 6
+   },
+   "coalescent_4_log_cont": {
+    "evaluate_trace": {
+     "ok": {
+      "edge_probs": [
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.5555555555555p-2",
+        "0x1.5555555555556p-1"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       []
+      ],
+      "starting_vertex_idx": 0,
+      "vertex_rates": [
+       "0x1.0000000000000p+0",
+       "0x1.c71c71c71c71bp-4",
+       "0x1.c71c71c71c71cp-3",
+       "0x1.5555555555555p-1",
+       "0x1.5555555555555p-1",
+       "0x0.0p+0"
+      ],
+      "vertex_targets": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5
+       ],
+       [
+        5
+       ],
+       []
+      ]
+     }
+    },
+    "instantiate": {
+     "ok": {
+      "density": [
+       "0x1.a504a2cb35ef2p-1",
+       "0x1.1b39556689a2ap-1",
+       "0x1.11fb18049fe08p-3"
+      ],
+      "expectation": "0x1.fffffffffffffp-1",
+      "moments": [
+       "0x1.fffffffffffffp-1",
+       "0x1.81948b0fcd6e9p+0",
+       "0x1.9161f9add3c0cp+1"
+      ],
+      "variance": "0x1.0329161f9add4p-1"
+     }
+    },
+    "vertices": 6
+   },
+   "coalescent_4_log_dph": {
+    "evaluate_trace": {
+     "ok": {
+      "edge_probs": [
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.0000000000000p+0"
+       ],
+       [
+        "0x1.5555555555557p-2",
+        "0x1.5555555555555p-1"
+       ],
+       [
+        "0x1.fffffffffffffp-1"
+       ],
+       [
+        "0x1.fffffffffffffp-1"
+       ],
+       []
+      ],
+      "starting_vertex_idx": 0,
+      "vertex_rates": [
+       "0x1.0000000000000p+0",
+       "0x1.0aaaaaaaaaaabp+4",
+       "0x1.0aaaaaaaaaaaap+5",
+       "0x1.8fffffffffffdp+6",
+       "0x1.8fffffffffffdp+6",
+       "0x0.0p+0"
+      ],
+      "vertex_targets": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5
+       ],
+       [
+        5
+       ],
+       []
+      ]
+     }
+    },
+    "instantiate": {
+     "ok": {
+      "density": [
+       "0x0.0p+0",
+       "0x0.0p+0",
+       "0x1.a75643fa17ee4p-14"
+      ],
+      "expectation": "0x1.2bffffffffffep+7",
+      "moments": [
+       "0x1.2bffffffffffep+7",
+       "0x1.0795c71c71c6ep+15",
+       "0x1.3fe131555554fp+23"
+      ],
+      "variance": "0x1.5f371c71c71c2p+13"
+     }
+    },
+    "vertices": 6
+   }
+  }
+ }
+}

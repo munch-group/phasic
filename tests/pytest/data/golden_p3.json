@@ -1,0 +1,5286 @@
+{
+ "classes": {
+  "elim": {
+   "r": 1e-13,
+   "s": 1e-15,
+   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs (D-4 floor)"
+  },
+  "exact": {
+   "r": 0.0,
+   "s": 0.0,
+   "source": "integers, counts, outcomes: equal on every host"
+  },
+  "fd": {
+   "r": 1e-08,
+   "s": 1e-15,
+   "source": "finite-difference gradient: a one-ulp forward change becomes ~1e-16/eps relative after division by 2 eps"
+  },
+  "libm": {
+   "r": null,
+   "s": null,
+   "source": "cells dominated by libm (exp/log/pow); set from the measured spread"
+  },
+  "mpfr": {
+   "r": null,
+   "s": null,
+   "source": "cells at or near the MPFR switch; set from the measured spread"
+  }
+ },
+ "generator": "golden_p3",
+ "launch": {
+  "cpp": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  },
+  "python": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  }
+ },
+ "meta": {
+  "cpp": {
+   "from_callback": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   }
+  },
+  "python": {
+   "builders": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "ipv_validations": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "raising": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "wrapper": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   }
+  }
+ },
+ "provenance": {
+  "children_peak_rss_mb": 309.6,
+  "commit": "3a6bfc71a789a2acabed17b7fad63d60f6b6479c",
+  "dirty": true,
+  "groups": {
+   "cpp": {
+    "cell_seconds": {
+     "from_callback": 0.118
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1039",
+    "perturb_rounds": 2,
+    "pinned_cpu": 5,
+    "reference_host": true,
+    "seconds": 2.02,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:00:33Z"
+   },
+   "python": {
+    "cell_seconds": {
+     "builders": 0.018,
+     "ipv_validations": 0.007,
+     "raising": 0.004,
+     "wrapper": 0.005
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1039",
+    "perturb_rounds": 2,
+    "pinned_cpu": 5,
+    "reference_host": true,
+    "seconds": 1.96,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:00:31Z"
+   }
+  },
+  "time_utc": "2026-12-15T00:00:34Z"
+ },
+ "reference": {
+  "extension_compiler": [
+   "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  ],
+  "jaxlib": "0.7.2",
+  "jit_cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "jit_cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "libc": "glibc 2.39",
+  "machine": "x86_64",
+  "mpfr": true,
+  "numpy": "2.4.3",
+  "openmp": [
+   "libgomp"
+  ],
+  "os": "Linux Ubuntu 24.04.5 LTS",
+  "packages_count": 426,
+  "packages_sha256": "16af3091a48061bf8bb0e7a80b8860d28057eb0bb0d9683a18fae2ff8f706b50",
+  "python": "3.13.13",
+  "xla_ffi": true
+ },
+ "schema": 1,
+ "values": {
+  "cpp": {
+   "from_callback": {
+    "callback_raises": {
+     "raise": "RuntimeError: p3 fixture: callback raised"
+    },
+    "const": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         0
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         0
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [],
+       "param_length": 0,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "extend_stored_capped": {
+     "ok": {
+      "after": 5,
+      "before": 5,
+      "graph": {
+       "layout": {
+        "constant_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          3
+         ]
+        ],
+        "dyn_ordering": [
+         "bool"
+        ],
+        "edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          3
+         ]
+        ],
+        "is_aux": [
+         "ndarray",
+         "bool",
+         [
+          5
+         ]
+        ],
+        "is_discrete": [
+         "bool"
+        ],
+        "n_vertices": [
+         "int"
+        ],
+        "param_edges": [
+         "ndarray",
+         "float64",
+         [
+          6,
+          3
+         ]
+        ],
+        "param_length": [
+         "int"
+        ],
+        "start_edges": [
+         "ndarray",
+         "float64",
+         [
+          1,
+          2
+         ]
+        ],
+        "start_param_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          2
+         ]
+        ],
+        "state_length": [
+         "int"
+        ],
+        "states": [
+         "ndarray",
+         "int32",
+         [
+          5,
+          4
+         ]
+        ],
+        "vertex_indices": [
+         "ndarray",
+         "int32",
+         [
+          5
+         ]
+        ],
+        "was_dph": [
+         "bool"
+        ],
+        "weight_mode": [
+         "str"
+        ]
+       },
+       "value": {
+        "constant_edges": [],
+        "dyn_ordering": false,
+        "edges": [],
+        "is_aux": [
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "is_discrete": false,
+        "n_vertices": 5,
+        "param_edges": [
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+2"
+         ],
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+2"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+1",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.0000000000000p+2",
+          "0x1.0000000000000p+1"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+1",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.0000000000000p+2",
+          "0x1.0000000000000p+1"
+         ]
+        ],
+        "param_length": 1,
+        "start_edges": [
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+0"
+         ]
+        ],
+        "start_param_edges": [],
+        "state_length": 4,
+        "states": [
+         [
+          0,
+          0,
+          0,
+          0
+         ],
+         [
+          4,
+          0,
+          0,
+          0
+         ],
+         [
+          2,
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          2,
+          0,
+          0
+         ],
+         [
+          1,
+          0,
+          1,
+          0
+         ]
+        ],
+        "vertex_indices": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "was_dph": false,
+        "weight_mode": "linear"
+       }
+      }
+     }
+    },
+    "extend_stored_on_python_graph": {
+     "raise": "RuntimeError: extend: this graph has no stored callback (it was not built via Graph::from_callback); call extend(callback, vertex_index) instead."
+    },
+    "extend_with_callback": {
+     "ok": {
+      "before": 5,
+      "graph": {
+       "layout": {
+        "constant_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          3
+         ]
+        ],
+        "dyn_ordering": [
+         "bool"
+        ],
+        "edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          3
+         ]
+        ],
+        "is_aux": [
+         "ndarray",
+         "bool",
+         [
+          6
+         ]
+        ],
+        "is_discrete": [
+         "bool"
+        ],
+        "n_vertices": [
+         "int"
+        ],
+        "param_edges": [
+         "ndarray",
+         "float64",
+         [
+          8,
+          3
+         ]
+        ],
+        "param_length": [
+         "int"
+        ],
+        "start_edges": [
+         "ndarray",
+         "float64",
+         [
+          1,
+          2
+         ]
+        ],
+        "start_param_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          2
+         ]
+        ],
+        "state_length": [
+         "int"
+        ],
+        "states": [
+         "ndarray",
+         "int32",
+         [
+          6,
+          4
+         ]
+        ],
+        "vertex_indices": [
+         "ndarray",
+         "int32",
+         [
+          6
+         ]
+        ],
+        "was_dph": [
+         "bool"
+        ],
+        "weight_mode": [
+         "str"
+        ]
+       },
+       "value": {
+        "constant_edges": [],
+        "dyn_ordering": false,
+        "edges": [],
+        "is_aux": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "is_discrete": false,
+        "n_vertices": 6,
+        "param_edges": [
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+2"
+         ],
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+2"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+1",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.0000000000000p+2",
+          "0x1.0000000000000p+1"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+1",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.0000000000000p+2",
+          "0x1.0000000000000p+1"
+         ],
+         [
+          "0x1.8000000000000p+1",
+          "0x1.4000000000000p+2",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+2",
+          "0x1.4000000000000p+2",
+          "0x1.0000000000000p+0"
+         ]
+        ],
+        "param_length": 1,
+        "start_edges": [
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+0"
+         ]
+        ],
+        "start_param_edges": [],
+        "state_length": 4,
+        "states": [
+         [
+          0,
+          0,
+          0,
+          0
+         ],
+         [
+          4,
+          0,
+          0,
+          0
+         ],
+         [
+          2,
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          2,
+          0,
+          0
+         ],
+         [
+          1,
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          1
+         ]
+        ],
+        "vertex_indices": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "was_dph": false,
+        "weight_mode": "linear"
+       }
+      }
+     }
+    },
+    "ipv_empty": {
+     "raise": "ValueError: from_callback: ipv must be non-empty"
+    },
+    "ipv_negative": {
+     "raise": "ValueError: from_callback: ipv probabilities must be positive"
+    },
+    "ipv_sum_gt_one": {
+     "raise": "ValueError: from_callback: ipv probabilities must sum to <= 1"
+    },
+    "ipv_zero_prob": {
+     "raise": "ValueError: from_callback: ipv probabilities must be positive"
+    },
+    "mixed_edge_modes": {
+     "raise": "RuntimeError: Cannot mix constant and parameterized edges. Graph mode is CONSTANT (locked by first non-IPV edge using scalar syntax). This edge uses array syntax. Use add_edge(vertex, scalar) for constant edges."
+    },
+    "param": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "param_length_3": {
+     "raise": "RuntimeError: Edge has too few coefficients: graph expects at least 3, got 1. Edges must have coefficients_length >= param_length."
+    },
+    "two_ipv_entries": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         2,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p-1"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p-1"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    }
+   }
+  },
+  "python": {
+   "builders": {
+    "extend_explicit_from_1": {
+     "ok": {
+      "before": 5,
+      "graph": {
+       "layout": {
+        "constant_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          3
+         ]
+        ],
+        "dyn_ordering": [
+         "bool"
+        ],
+        "edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          3
+         ]
+        ],
+        "is_aux": [
+         "ndarray",
+         "bool",
+         [
+          6
+         ]
+        ],
+        "is_discrete": [
+         "bool"
+        ],
+        "n_vertices": [
+         "int"
+        ],
+        "param_edges": [
+         "ndarray",
+         "float64",
+         [
+          8,
+          3
+         ]
+        ],
+        "param_length": [
+         "int"
+        ],
+        "start_edges": [
+         "ndarray",
+         "float64",
+         [
+          1,
+          2
+         ]
+        ],
+        "start_param_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          2
+         ]
+        ],
+        "state_length": [
+         "int"
+        ],
+        "states": [
+         "ndarray",
+         "int32",
+         [
+          6,
+          4
+         ]
+        ],
+        "vertex_indices": [
+         "ndarray",
+         "int32",
+         [
+          6
+         ]
+        ],
+        "was_dph": [
+         "bool"
+        ],
+        "weight_mode": [
+         "str"
+        ]
+       },
+       "value": {
+        "constant_edges": [],
+        "dyn_ordering": false,
+        "edges": [],
+        "is_aux": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "is_discrete": false,
+        "n_vertices": 6,
+        "param_edges": [
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+2"
+         ],
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+2"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+1",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.0000000000000p+2",
+          "0x1.0000000000000p+1"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+1",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.0000000000000p+2",
+          "0x1.0000000000000p+1"
+         ],
+         [
+          "0x1.8000000000000p+1",
+          "0x1.4000000000000p+2",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+2",
+          "0x1.4000000000000p+2",
+          "0x1.0000000000000p+0"
+         ]
+        ],
+        "param_length": 1,
+        "start_edges": [
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+0"
+         ]
+        ],
+        "start_param_edges": [],
+        "state_length": 4,
+        "states": [
+         [
+          0,
+          0,
+          0,
+          0
+         ],
+         [
+          4,
+          0,
+          0,
+          0
+         ],
+         [
+          2,
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          2,
+          0,
+          0
+         ],
+         [
+          1,
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          1
+         ]
+        ],
+        "vertex_indices": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "was_dph": false,
+        "weight_mode": "linear"
+       }
+      }
+     }
+    },
+    "extend_graph_callback_tuples": {
+     "ok": {
+      "before": 5,
+      "graph": {
+       "layout": {
+        "constant_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          3
+         ]
+        ],
+        "dyn_ordering": [
+         "bool"
+        ],
+        "edges": [
+         "ndarray",
+         "float64",
+         [
+          8,
+          3
+         ]
+        ],
+        "is_aux": [
+         "ndarray",
+         "bool",
+         [
+          6
+         ]
+        ],
+        "is_discrete": [
+         "bool"
+        ],
+        "n_vertices": [
+         "int"
+        ],
+        "param_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          0
+         ]
+        ],
+        "param_length": [
+         "int"
+        ],
+        "start_edges": [
+         "ndarray",
+         "float64",
+         [
+          1,
+          2
+         ]
+        ],
+        "start_param_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          0
+         ]
+        ],
+        "state_length": [
+         "int"
+        ],
+        "states": [
+         "ndarray",
+         "int32",
+         [
+          6,
+          4
+         ]
+        ],
+        "vertex_indices": [
+         "ndarray",
+         "int32",
+         [
+          6
+         ]
+        ],
+        "was_dph": [
+         "bool"
+        ],
+        "weight_mode": [
+         "str"
+        ]
+       },
+       "value": {
+        "constant_edges": [],
+        "dyn_ordering": false,
+        "edges": [
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+2"
+         ],
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+2"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+1",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.0000000000000p+2",
+          "0x1.0000000000000p+1"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+1",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.0000000000000p+2",
+          "0x1.0000000000000p+1"
+         ],
+         [
+          "0x1.8000000000000p+1",
+          "0x1.4000000000000p+2",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+2",
+          "0x1.4000000000000p+2",
+          "0x1.0000000000000p+0"
+         ]
+        ],
+        "is_aux": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "is_discrete": false,
+        "n_vertices": 6,
+        "param_edges": [],
+        "param_length": 0,
+        "start_edges": [
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+0"
+         ]
+        ],
+        "start_param_edges": [],
+        "state_length": 4,
+        "states": [
+         [
+          0,
+          0,
+          0,
+          0
+         ],
+         [
+          4,
+          0,
+          0,
+          0
+         ],
+         [
+          2,
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          2,
+          0,
+          0
+         ],
+         [
+          1,
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          1
+         ]
+        ],
+        "vertex_indices": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "was_dph": false,
+        "weight_mode": "linear"
+       }
+      }
+     }
+    },
+    "extend_no_callback": {
+     "raise": "RuntimeError: No callback provided and graph was not constructed with a callback. Please provide a callback to extend()."
+    },
+    "extend_parameterized_bad_child": {
+     "raise": "RuntimeError: Child must be list [state, [coeffs]] or tuple (state, weight, coeffs)"
+    },
+    "extend_parameterized_list_len3": {
+     "raise": "RuntimeError: List format must be [state, [coeffs]]"
+    },
+    "extend_stored_no_new_vertices": {
+     "ok": {
+      "before": 6,
+      "graph": {
+       "layout": {
+        "constant_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          3
+         ]
+        ],
+        "dyn_ordering": [
+         "bool"
+        ],
+        "edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          3
+         ]
+        ],
+        "is_aux": [
+         "ndarray",
+         "bool",
+         [
+          6
+         ]
+        ],
+        "is_discrete": [
+         "bool"
+        ],
+        "n_vertices": [
+         "int"
+        ],
+        "param_edges": [
+         "ndarray",
+         "float64",
+         [
+          5,
+          3
+         ]
+        ],
+        "param_length": [
+         "int"
+        ],
+        "start_edges": [
+         "ndarray",
+         "float64",
+         [
+          1,
+          2
+         ]
+        ],
+        "start_param_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          2
+         ]
+        ],
+        "state_length": [
+         "int"
+        ],
+        "states": [
+         "ndarray",
+         "int32",
+         [
+          6,
+          4
+         ]
+        ],
+        "vertex_indices": [
+         "ndarray",
+         "int32",
+         [
+          6
+         ]
+        ],
+        "was_dph": [
+         "bool"
+        ],
+        "weight_mode": [
+         "str"
+        ]
+       },
+       "value": {
+        "constant_edges": [],
+        "dyn_ordering": false,
+        "edges": [],
+        "is_aux": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "is_discrete": false,
+        "n_vertices": 6,
+        "param_edges": [
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+2"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+1",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.0000000000000p+2",
+          "0x1.0000000000000p+1"
+         ],
+         [
+          "0x1.8000000000000p+1",
+          "0x1.4000000000000p+2",
+          "0x1.0000000000000p+0"
+         ],
+         [
+          "0x1.0000000000000p+2",
+          "0x1.4000000000000p+2",
+          "0x1.0000000000000p+0"
+         ]
+        ],
+        "param_length": 1,
+        "start_edges": [
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+0"
+         ]
+        ],
+        "start_param_edges": [],
+        "state_length": 4,
+        "states": [
+         [
+          0,
+          0,
+          0,
+          0
+         ],
+         [
+          4,
+          0,
+          0,
+          0
+         ],
+         [
+          2,
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          2,
+          0,
+          0
+         ],
+         [
+          1,
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          1
+         ]
+        ],
+        "vertex_indices": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "was_dph": false,
+        "weight_mode": "linear"
+       }
+      }
+     }
+    },
+    "graph_cb_const": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         0
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         0
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [],
+       "param_length": 0,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "graph_cb_defect_ipv": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         2,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.3333333333333p-1"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.3333333333333p-2"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "graph_cb_explicit_ipv": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "graph_cb_kwargs_int": {
+     "result": {
+      "ok": {
+       "layout": {
+        "constant_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          3
+         ]
+        ],
+        "dyn_ordering": [
+         "bool"
+        ],
+        "edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          3
+         ]
+        ],
+        "is_aux": [
+         "ndarray",
+         "bool",
+         [
+          6
+         ]
+        ],
+        "is_discrete": [
+         "bool"
+        ],
+        "n_vertices": [
+         "int"
+        ],
+        "param_edges": [
+         "ndarray",
+         "float64",
+         [
+          5,
+          3
+         ]
+        ],
+        "param_length": [
+         "int"
+        ],
+        "start_edges": [
+         "ndarray",
+         "float64",
+         [
+          1,
+          2
+         ]
+        ],
+        "start_param_edges": [
+         "ndarray",
+         "float64",
+         [
+          0,
+          2
+         ]
+        ],
+        "state_length": [
+         "int"
+        ],
+        "states": [
+         "ndarray",
+         "int32",
+         [
+          6,
+          4
+         ]
+        ],
+        "vertex_indices": [
+         "ndarray",
+         "int32",
+         [
+          6
+         ]
+        ],
+        "was_dph": [
+         "bool"
+        ],
+        "weight_mode": [
+         "str"
+        ]
+       },
+       "value": {
+        "constant_edges": [],
+        "dyn_ordering": false,
+        "edges": [],
+        "is_aux": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "is_discrete": false,
+        "n_vertices": 6,
+        "param_edges": [
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+3"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.8000000000000p+1",
+          "0x1.0000000000000p+1"
+         ],
+         [
+          "0x1.0000000000000p+1",
+          "0x1.0000000000000p+2",
+          "0x1.0000000000000p+2"
+         ],
+         [
+          "0x1.8000000000000p+1",
+          "0x1.4000000000000p+2",
+          "0x1.0000000000000p+1"
+         ],
+         [
+          "0x1.0000000000000p+2",
+          "0x1.4000000000000p+2",
+          "0x1.0000000000000p+1"
+         ]
+        ],
+        "param_length": 1,
+        "start_edges": [
+         [
+          "0x1.0000000000000p+0",
+          "0x1.0000000000000p+0"
+         ]
+        ],
+        "start_param_edges": [],
+        "state_length": 4,
+        "states": [
+         [
+          0,
+          0,
+          0,
+          0
+         ],
+         [
+          4,
+          0,
+          0,
+          0
+         ],
+         [
+          2,
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          2,
+          0,
+          0
+         ],
+         [
+          1,
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          1
+         ]
+        ],
+        "vertex_indices": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "was_dph": false,
+        "weight_mode": "linear"
+       }
+      }
+     },
+     "stdout": []
+    },
+    "graph_cb_numpy_float64": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "graph_cb_numpy_int32": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "graph_cb_numpy_int64": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "graph_cb_numpy_ipv_state": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "graph_cb_param": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "graph_cb_theta_dim": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "graph_cb_zero_prob_ipv": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         2,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x0.0p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "pybind_callback_tuples": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         0
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         0
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [],
+       "param_length": 0,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "pybind_callback_tuples_parameterized": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x0.0p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "pybind_parameterized_ipv_edge": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p-1"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "pybind_parameterized_param_length": {
+     "raise": "RuntimeError: Edge has too few coefficients: graph expects at least 3, got 1. Edges must have coefficients_length >= param_length."
+    },
+    "pybind_two_dim_state": {
+     "raise": "RuntimeError: Number of dimensions must be one"
+    }
+   },
+   "ipv_validations": {
+    "arg_not_int_or_callable": {
+     "raise": "TypeError: First argument must be an integer state_length, a callback function, or a Graph instance, got str"
+    },
+    "callable_without_ipv": {
+     "raise": "ValueError: When providing a function not decorated with @callback, the ipv argument must be provided"
+    },
+    "decorated": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "decorated_with_ipv_too": {
+     "raise": "ValueError: When providing a function decorated with @callback, the ipv argument is ignored and should not be provided"
+    },
+    "graph_dict": {
+     "raise": "TypeError: ipv must be a list, got dict. Example: ipv=[5] or ipv=[[[5,0,0], <num>]]"
+    },
+    "graph_empty": {
+     "raise": "ValueError: ipv must be non-empty"
+    },
+    "graph_mixed_ints_lists": {
+     "raise": "TypeError: ipv must be a list of ints (e.g. [5]) or list of [state, prob] pairs (e.g. [[[5,0], <num>], [[4,1], <num>]]). Got: [3, [1, 0]]"
+    },
+    "graph_negative": {
+     "raise": "ValueError: ('IPV must be non-zero and sum to at most one', [[[4, 0, 0, 0], <num>]])"
+    },
+    "graph_not_a_list": {
+     "raise": "TypeError: ipv must be a list, got int. Example: ipv=[5] or ipv=[[[5,0,0], <num>]]"
+    },
+    "graph_numpy_int_state": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "graph_pair_prob_not_number": {
+     "raise": "TypeError: ipv[0][1] must be a number (probability), got str"
+    },
+    "graph_pair_state_not_list": {
+     "raise": "TypeError: ipv[0][0] must be a list (state vector), got int"
+    },
+    "graph_single_int_state": {
+     "ok": {
+      "layout": {
+       "constant_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "dyn_ordering": [
+        "bool"
+       ],
+       "edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         3
+        ]
+       ],
+       "is_aux": [
+        "ndarray",
+        "bool",
+        [
+         6
+        ]
+       ],
+       "is_discrete": [
+        "bool"
+       ],
+       "n_vertices": [
+        "int"
+       ],
+       "param_edges": [
+        "ndarray",
+        "float64",
+        [
+         5,
+         3
+        ]
+       ],
+       "param_length": [
+        "int"
+       ],
+       "start_edges": [
+        "ndarray",
+        "float64",
+        [
+         1,
+         2
+        ]
+       ],
+       "start_param_edges": [
+        "ndarray",
+        "float64",
+        [
+         0,
+         2
+        ]
+       ],
+       "state_length": [
+        "int"
+       ],
+       "states": [
+        "ndarray",
+        "int32",
+        [
+         6,
+         4
+        ]
+       ],
+       "vertex_indices": [
+        "ndarray",
+        "int32",
+        [
+         6
+        ]
+       ],
+       "was_dph": [
+        "bool"
+       ],
+       "weight_mode": [
+        "str"
+       ]
+      },
+      "value": {
+       "constant_edges": [],
+       "dyn_ordering": false,
+       "edges": [],
+       "is_aux": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "is_discrete": false,
+       "n_vertices": 6,
+       "param_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+2"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.8000000000000p+1",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+1",
+         "0x1.0000000000000p+2",
+         "0x1.0000000000000p+1"
+        ],
+        [
+         "0x1.8000000000000p+1",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ],
+        [
+         "0x1.0000000000000p+2",
+         "0x1.4000000000000p+2",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "param_length": 1,
+       "start_edges": [
+        [
+         "0x1.0000000000000p+0",
+         "0x1.0000000000000p+0"
+        ]
+       ],
+       "start_param_edges": [],
+       "state_length": 4,
+       "states": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0,
+         0
+        ],
+        [
+         1,
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ],
+       "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "was_dph": false,
+       "weight_mode": "linear"
+      }
+     }
+    },
+    "graph_sum_gt_one": {
+     "raise": "ValueError: ('IPV must be non-zero and sum to at most one', [[[4, 0, 0, 0], <num>], [[3, 1, 0, 0], <num>]])"
+    },
+    "graph_triple": {
+     "raise": "TypeError: ipv must be a list of ints (e.g. [5]) or list of [state, prob] pairs (e.g. [[[5,0], <num>], [[4,1], <num>]]). Got: [[[3, 0], <num>, 1]]"
+    },
+    "theta_dim_float": {
+     "raise": "TypeError: theta_dim must be an integer, got float"
+    },
+    "theta_dim_zero": {
+     "raise": "ValueError: theta_dim must be >= 1, got 0"
+    },
+    "validate_ipv_single_state_disallowed": {
+     "raise": "TypeError: To allow specifying a single state pass as IPV, pass allow_single_state=True."
+    }
+   },
+   "raising": {
+    "raise_first": {
+     "result": {
+      "raise": "ValueError: p3 golden: callback raised"
+     },
+     "stdout": [
+      "Exception raised in callback function"
+     ]
+    },
+    "raise_later": {
+     "result": {
+      "raise": "KeyError: 'p3 golden: callback raised at depth'"
+     },
+     "stdout": [
+      "Exception raised in callback function"
+     ]
+    }
+   },
+   "wrapper": {
+    "absorbing_empty": {
+     "ok": []
+    },
+    "assert_length": {
+     "raise": "AssertionError: ('Returned state and input state must be same length', [1, 0], array([4, 0, 0, 0], dtype=int32))"
+    },
+    "assert_self_loop": {
+     "raise": "AssertionError: Transitions returned by callback function cannot include the input state ([np.int32(4), np.int32(0), np.int32(0), np.int32(0)]): [[[np.int32(4), np.int32(0), np.int32(0), np.int32(0)], [<num>]]]"
+    },
+    "empty_state_explicit": {
+     "ok": [
+      [
+       [
+        4,
+        0,
+        0,
+        0
+       ],
+       "0x1.999999999999ap-2",
+       []
+      ],
+      [
+       [
+        2,
+        1,
+        0,
+        0
+       ],
+       "0x1.3333333333333p-1",
+       []
+      ]
+     ]
+    },
+    "empty_state_returns_ipv": {
+     "ok": [
+      [
+       [
+        4,
+        0,
+        0,
+        0
+       ],
+       "0x1.0000000000000p+0",
+       []
+      ]
+     ]
+    },
+    "float_kwarg_no_print": {
+     "result": {
+      "ok": [
+       [
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        "0x0.0p+0",
+        [
+         "0x1.2000000000000p+4"
+        ]
+       ]
+      ]
+     },
+     "stdout": []
+    },
+    "int_coercion_float_state": {
+     "ok": [
+      [
+       [
+        2,
+        1,
+        0,
+        0
+       ],
+       "0x0.0p+0",
+       [
+        "0x1.0000000000000p+0"
+       ]
+      ]
+     ]
+    },
+    "int_coercion_numpy_state": {
+     "ok": [
+      [
+       [
+        2,
+        1,
+        0,
+        0
+       ],
+       "0x1.0000000000000p+1",
+       []
+      ]
+     ]
+    },
+    "int_kwarg_print": {
+     "result": {
+      "ok": [
+       [
+        [
+         2,
+         1,
+         0,
+         0
+        ],
+        "0x0.0p+0",
+        [
+         "0x1.2000000000000p+4"
+        ]
+       ]
+      ]
+     },
+     "stdout": [
+      "Integer argument scale=3 will be passed to callback as float"
+     ]
+    },
+    "ipv_sum_gt_one": {
+     "raise": "ValueError: ('IPV must be non-zero and sum to at most one', [[[4, 0, 0, 0], <num>], [[2, 1, 0, 0], <num>]])"
+    },
+    "list_state_input": {
+     "raise": "TypeError: unsupported operand type(s) for -: 'list' and 'list'"
+    },
+    "none_state_returns_ipv": {
+     "ok": [
+      [
+       [
+        4,
+        0,
+        0,
+        0
+       ],
+       "0x1.0000000000000p+0",
+       []
+      ]
+     ]
+    },
+    "numpy_coeffs": {
+     "ok": [
+      [
+       [
+        2,
+        1,
+        0,
+        0
+       ],
+       "0x0.0p+0",
+       [
+        "0x1.8000000000000p+0"
+       ]
+      ]
+     ]
+    },
+    "raise_print": {
+     "result": {
+      "raise": "ZeroDivisionError: division by zero"
+     },
+     "stdout": [
+      "Exception raised in callback function"
+     ]
+    },
+    "three_tuple": {
+     "ok": [
+      [
+       [
+        2,
+        1,
+        0,
+        0
+       ],
+       "0x1.4000000000000p+2",
+       [
+        "0x1.0000000000000p+0",
+        "0x1.0000000000000p+1"
+       ]
+      ]
+     ]
+    },
+    "tuple_second_element": {
+     "ok": null
+    },
+    "weight_int_to_float": {
+     "ok": [
+      [
+       [
+        2,
+        1,
+        0,
+        0
+       ],
+       "0x1.8000000000000p+1",
+       []
+      ]
+     ]
+    },
+    "wrapped_and_ipv_attrs": {
+     "ok": [
+      true,
+      [
+       [
+        [
+         4,
+         0,
+         0,
+         0
+        ],
+        "0x1.0000000000000p+0"
+       ]
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

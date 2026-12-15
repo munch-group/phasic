@@ -1570,6 +1570,164 @@ from the user).
   The two compilers contract in different places (x86 GCC 15 v3 and Apple
   clang), so the D15 exception records will be per platform.
 
+### Batch 1: reference fixtures, determinism, D-7 comparison (gen5, 2026-12-15)
+
+Reference fixtures written on gen5 by `scripts/fixtures/golden.py NAME`
+(array job 13069976; api_pins after three trigger fixes, 13070100;
+golden_p2 after pinning its cache-directory line, 13070182). Generator
+wall times: golden_elimination 112 s, routing_gate 3 s, golden_p2 4 s,
+golden_p3 5 s, golden_p3_exceptions 36 s, golden_p4 292 s,
+refusal_matrix 129 s, api_pins 19 s, fd_domain_steps_golden 178 s,
+discretize_pins 5 s (all with the default 2 heap-perturbed reruns, none
+differing).
+
+Determinism: every generator rerun without perturbation on a second node
+at omp 4 and omp 1 (13069977, 13070109) and on 2-CPU allocations at omp 4
+(13070039, 13070111) is bit-identical to its reference (values compared
+bitwise, launch omp excepted). Every generator ran on at least two
+distinct nodes (cn-1011/1013/1018/1036/1037/1039).
+
+D-7 (`scripts/fixtures/d7_compare_darwin.py`, master's darwin records vs
+the new gen5 records): 3,418 values bit-identical, 200 within their class,
+105 outside, all FD gradients:
+- discretize pins: every value bitwise or within class `elim`; the
+  within-class ones are the 1-ulp pdf differences and ~1e-17 noise on
+  structural zeros of OI-128 (relative spread 1.0 there, covered by the
+  class's absolute term). Fields the darwin tests skipped are today's by
+  definition: `has_callback` false -> true on the five constant cases,
+  `indexed_constant` indexer length null -> 3, `param_skip_existing`'s
+  edges, the round trips' `is_aux`, `native_dph_input` now a refusal.
+- FD gradients: relative differences up to 1.1e-5 (`jix`), 3.8e-6
+  (`dcjp`), 2.1e-6 (`pam_linear_rw`), 6.8e-7 (`dc_exp`), 3.5e-7
+  (`multivar`), 1.3e-7 (`pfg_*`, `pam_*`), above the class `fd` floor of
+  1e-8. They are the darwin/Linux forward differences amplified by the
+  2-eps division (and production vs canonical XLA flags on the laptop).
+  For the user at the gate: the `fd` bound is set from the measured spread
+  (largest x 10, D-4), i.e. ~1.1e-4 if the darwin spread is taken as the
+  cross-platform measurement.
+
+Gate tests on gen5 (array 13070112, one file per task, runcap 7 GB): all
+pass except `test_gate_golden_p2` (the cache-directory line, fixed and
+regenerated). Time and peak RSS per file: test_golden_common 5 s/278 MB;
+test_gate_golden_elimination 85 s/2.8 GB; test_gate_routing 12 s/614 MB;
+test_gate_golden_p2 8 s/585 MB; test_gate_golden_p3 13 s/583 MB;
+test_gate_golden_p3_exceptions 73 s/750 MB; test_gate_golden_p4 215 s/
+840 MB; test_gate_refusal_matrix 23 s/967 MB; test_gate_api_pins 30 s/
+894 MB; test_gate_corpus_axes 15 s/281 MB; test_fd_domain_steps 230 s/
+1.7 GB (182 passed, the OI-132 xfail); test_gate_discretize_pins 12 s/
+587 MB; test_gate_discretize_cpp 12 s/587 MB (one refused case skipped).
+
+Corpus axes (`tests/pytest/data/corpus_axes.json`): 240 cells, 78
+covered, 39 n/a, 123 gaps (D-9 waiver list for the user; 86 of the gaps
+are on the SCC route).
+
+### Batch 1: findings while building the generators (worktree p1, 2026-12-14)
+
+Read from source (file:line at master `bb76f1a0`) or recorded by a trial
+generator run on gen5 (job outputs under `.jobs/p1/b1/out/`). New
+OPEN-ITEMS rows: OI-167 to OI-175.
+
+Defects (OPEN-ITEMS §2):
+- OI-167: `Graph.covariance(r1)` with the second reward vector omitted
+  SEGFAULTS (the `golden_p4` child died with -11; faulthandler put it in
+  `_covariance`). `_covariance` (`phasic_pybind.cpp:310-322`) and
+  `_covariance_discrete` (`:401`) default `rewards2` to an empty vector
+  and read `rewards2[i]` for every vertex; any `rewards2` shorter than
+  the vertex count reads out of bounds. The phase-4 fixture does not call
+  it (comment in `_golden_p4.py`).
+- OI-168: `phasic::Vertex::add_edge_parameterized` (`phasiccpp.cpp:1856`,
+  self-loop), the sibling at `:1820`, and the sub-intensity matrix failure
+  at `:1810` use `throw new`, so pybind cannot translate the exception:
+  Python sees "RuntimeError: Caught an unknown exception!" and the heap
+  object leaks. Pinned as such by the exception census.
+- OI-169: a failed `_save_param_compute_graph` leaves the C error state
+  (`ptd_err`) set; the next unrelated call that checks it (`add_edge`,
+  `scc_decomposition`) raises the stale "ptd_save: cannot open temp file"
+  message. The census clears the state before every trigger
+  (`_clear_ptd_err`) and pins the leak with one trigger
+  (`stale_ptd_err_scc_decomposition`).
+- OI-170: silent NaN results, recorded by the refusal-matrix trial: at a
+  parameter slot of exactly 0, `expected_sojourn_time` returns NaN without
+  raising (9 g1 cells) where expectation, variance and moments on the same
+  graph raise "Computation produced NaN ... numerical catastrophe"; the
+  joint-index host forward (`jix_hostfwd`, 8 cells) and its FD gradient
+  (`jix_fd`, 2 cells) return NaN too. (The daisy-chain NaN is OI-166.)
+- OI-171: the per-transition callback wrapper (`__init__.py:1574`) has
+  `assert "Use lists of lists not lists of tuples for transitions"`, which
+  asserts a non-empty string and never fires: a callback returning
+  tuple coefficients gets `None` back with no error.
+- OI-172: no error for invalid arguments: `laplace_transform(-100)` and
+  `stop_probability(-1)` return values; `expected_sojourn_time([99])`
+  (an index past the vertex count) raises a RuntimeError with an EMPTY
+  message.
+
+- OI-174: `Graph(g)` on a joint graph drops its joint classification
+  (`Graph.__init__` resets `_joint_prob_base_graph_indexer`): the routing
+  fixture shows the wrapped `joint_prob`/`joint_stop_prob` graphs accepted
+  with rewards and exposure and refused with `epoch_starts`, i.e. treated
+  as standard graphs.
+- Rule R3 refuses rewards only on `joint_prob` graphs; `joint_stop_prob`
+  accepts 1-D and 2-D rewards (`validate` ok). The corpus-axes waiver for
+  joint x rewards is therefore a gap, not "n/a"; epoch x rewards stays
+  "n/a" (epochs require a `joint_prob` graph).
+
+Divergences and smaller points (OPEN-ITEMS §5, OI-173):
+- C++ `from_callback` refuses an initial-probability entry of 0; Python
+  `Graph(cb, ipv)` accepts it.
+- `Graph(cb, ipv, <int kwarg>)` converts the kwarg to float before the
+  wrapper, so the wrapper's notice about int kwargs never shows through
+  `Graph`; `discretize()` results (`was_dph`) skip `_validate_native_dph`;
+  for `PHASIC_MODEL_MEMORY_CACHE_SIZE`, `pdf` at a negative time and
+  `variance` with a wrong rewards length a Python check fires before the
+  C++ one (so the C++ messages are unreachable from Python). All pinned
+  as they are.
+- `Graph.update_weights(theta)` uses `log=False` and no callback unless
+  passed (`__init__.py:2647-2650`): on a graph with `weight_mode='log'` or
+  a `weight_callback` it applies the LINEAR dot product. The docstring
+  points the JAX pipeline at `weight_mode`, but the direct read-outs after
+  `update_weights` silently use linear weights.
+- `probability_matching`'s grid search (`probability_matching.py:146`)
+  catches every exception and skips the value, so a model error looks like
+  "no better value".
+- The refusal matrix's hand-written `predicted()` (g1/g2) disagrees with
+  the outcome in 3 cells: `pam_ffi`/`pam_pybind` linear at slot 0 are
+  predicted to compute but raise the NaN catastrophe; `jix_fd` discrete is
+  predicted to refuse but returns NaN. The fixture records both columns.
+
+- OI-175: `StateIndexer` cannot be pickled (its `IndexResult` class is
+  made at run time by `make_dataclass`); `Property`, `PropertySet` and the
+  SVGD/MCMC result dicts round-trip. The committed old pickles
+  (`tests/pytest/data/pickles/`) therefore hold those four only.
+- `SVGD(precompile=...)` warns of the deprecation only for
+  `precompile=False` (`svgd.py:6123`); `True` passes silently.
+
+Counts and deviations from the plan text:
+- Exception census: Batch 0's grep counted 197 `throw` lines; without
+  comments and string literals (delimited raw strings included) there are
+  187 throws plus 36 `PTD_THROW_AND_CLEAR()` uses, 223 sites
+  (`graph_builder_ffi.cpp` has 3 real throws, not 9). 162 are triggered,
+  61 carry a reason (allocation, invariant, C++-only first check, D19 dead
+  code, Windows-only, NULL self, synthetic SCC).
+- Warning census: 23 live `warnings.warn` calls, not 25 (Batch 0 also
+  counted a docstring mention, `svgd_config.py:116`, and a commented-out
+  call, `__init__.py:2070`). Each has one trigger; the test
+  `test_every_warning_site_has_one_trigger` ties them by AST.
+- The SCC-route group runs at `min_omp=2` (phasic refuses
+  `parallel_elimination` below 2 threads); its launch record holds the
+  count used. The generators run one subprocess per group, not per file,
+  so groups with different launch variables cannot share a process.
+- The SCC route changes values: all 24 SCC cells of the elimination
+  fixture differ from their plain-route twins (so the route is exercised,
+  not silently plain).
+- Exposure is legal on plain (non-joint) graphs: rules R7, R8 and R10
+  apply there, R9 only requires epochs on joint graphs.
+  `from_svgd_call` does not validate; the routing fixture records
+  `svgd_config.validate` separately.
+- CI follow-up: `actions/checkout@v4`, `actions/upload-artifact@v4` and
+  `prefix-dev/setup-pixi@v0.8.10` target Node.js 20, which GitHub now runs
+  on Node 24 with a deprecation annotation; bump them in all workflows
+  (versions cannot be checked from the box).
+
 ### Batch 0 gate: PASSED, signed off by the user 2026-12-14
 
 Decisions taken as recommended:

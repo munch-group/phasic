@@ -1,0 +1,4361 @@
+{
+ "classes": {
+  "elim": {
+   "r": 1e-13,
+   "s": 1e-15,
+   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs (D-4 floor)"
+  },
+  "exact": {
+   "r": 0.0,
+   "s": 0.0,
+   "source": "integers, counts, outcomes: equal on every host"
+  },
+  "fd": {
+   "r": 1e-08,
+   "s": 1e-15,
+   "source": "finite-difference gradient: a one-ulp forward change becomes ~1e-16/eps relative after division by 2 eps"
+  },
+  "libm": {
+   "r": null,
+   "s": null,
+   "source": "cells dominated by libm (exp/log/pow); set from the measured spread"
+  },
+  "mpfr": {
+   "r": null,
+   "s": null,
+   "source": "cells at or near the MPFR switch; set from the measured spread"
+  }
+ },
+ "generator": "api_pins",
+ "launch": {
+  "cache_roundtrip": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  },
+  "pickles": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  },
+  "pickling": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  },
+  "warnings": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  },
+  "wrap": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  }
+ },
+ "meta": {
+  "cache_roundtrip": {
+   "callback_mode": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   }
+  },
+  "pickles": {
+   "round_trips": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   }
+  },
+  "pickling": {
+   "pickle_graph": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   }
+  },
+  "warnings": {
+   "__init__.<module>[PHASIC_DISABLE_GRAPH_CACHE]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "__init__.Graph.__init__[cache_trace kwarg]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "__init__.Graph.compute_trace": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "__init__.Graph.hierarchical": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "__init__.Graph.joint_prob_graph[mutation_rate]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "__init__._ensure_jax_active[x64 after jax import]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "_graph_reward_validation._validate_rewards[warn mode]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cache.clear_trace_cache": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cache.trace_cache_info": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "mcmc.MCMC.rhat[one chain]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "model_selection._violate[identical fixed masks]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "state_indexing.StateSpace.__init__": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "state_indexing.StateSpace.size": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "svgd.DataPrior.__init__[no convergence]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "svgd.SVGD.__init__[parallel pmap, 1 device]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "svgd.SVGD.__init__[precompile]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "svgd._compute_hpd[1 sample]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "svgd._compute_hpd[5 samples]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "svgd._warn_deprecated[_compute_hpd alpha]": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "svgd_config._check_R11_exposure_with_2d_rewards_warns": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "svgd_config._check_R13_fisher_preconditioner_with_joint_prob_warns": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "svgd_config._check_R27_nr_moments_ignored_on_joint_prob": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "svgd_config.assume": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   }
+  },
+  "wrap": {
+   "cppimport": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "joint_prob_cont": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "joint_prob_disc": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "joint_stop_prob": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "native_dph": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "standard_callback": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "standard_formula": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "standard_linear": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "standard_log": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "was_dph": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   }
+  }
+ },
+ "provenance": {
+  "children_peak_rss_mb": 521.7,
+  "commit": "3a6bfc71a789a2acabed17b7fad63d60f6b6479c",
+  "dirty": true,
+  "groups": {
+   "cache_roundtrip": {
+    "cell_seconds": {
+     "callback_mode": 0.029
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1039",
+    "perturb_rounds": 0,
+    "pinned_cpu": 10,
+    "reference_host": true,
+    "seconds": 2.01,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:11:13Z"
+   },
+   "pickles": {
+    "cell_seconds": {
+     "round_trips": 3.369
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1039",
+    "perturb_rounds": 0,
+    "pinned_cpu": 10,
+    "reference_host": true,
+    "seconds": 5.55,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:11:21Z"
+   },
+   "pickling": {
+    "cell_seconds": {
+     "pickle_graph": 0.001
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1039",
+    "perturb_rounds": 0,
+    "pinned_cpu": 10,
+    "reference_host": true,
+    "seconds": 2.15,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:11:09Z"
+   },
+   "warnings": {
+    "cell_seconds": {
+     "__init__.<module>[PHASIC_DISABLE_GRAPH_CACHE]": 2.019,
+     "__init__.Graph.__init__[cache_trace kwarg]": 0.0,
+     "__init__.Graph.compute_trace": 0.014,
+     "__init__.Graph.hierarchical": 0.0,
+     "__init__.Graph.joint_prob_graph[mutation_rate]": 0.004,
+     "__init__._ensure_jax_active[x64 after jax import]": 1.998,
+     "_graph_reward_validation._validate_rewards[warn mode]": 0.0,
+     "cache.clear_trace_cache": 0.0,
+     "cache.trace_cache_info": 0.0,
+     "mcmc.MCMC.rhat[one chain]": 0.071,
+     "model_selection._violate[identical fixed masks]": 0.0,
+     "state_indexing.StateSpace.__init__": 0.0,
+     "state_indexing.StateSpace.size": 0.0,
+     "svgd.DataPrior.__init__[no convergence]": 0.0,
+     "svgd.SVGD.__init__[parallel pmap, 1 device]": 0.256,
+     "svgd.SVGD.__init__[precompile]": 0.01,
+     "svgd._compute_hpd[1 sample]": 0.0,
+     "svgd._compute_hpd[5 samples]": 0.0,
+     "svgd._warn_deprecated[_compute_hpd alpha]": 0.0,
+     "svgd_config._check_R11_exposure_with_2d_rewards_warns": 0.0,
+     "svgd_config._check_R13_fisher_preconditioner_with_joint_prob_warns": 0.007,
+     "svgd_config._check_R27_nr_moments_ignored_on_joint_prob": 0.007,
+     "svgd_config.assume": 0.0
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1039",
+    "perturb_rounds": 0,
+    "pinned_cpu": 10,
+    "reference_host": true,
+    "seconds": 6.47,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:11:15Z"
+   },
+   "wrap": {
+    "cell_seconds": {
+     "cppimport": 0.089,
+     "joint_prob_cont": 0.014,
+     "joint_prob_disc": 0.013,
+     "joint_stop_prob": 0.019,
+     "native_dph": 0.008,
+     "standard_callback": 0.008,
+     "standard_formula": 0.009,
+     "standard_linear": 0.009,
+     "standard_log": 0.008,
+     "was_dph": 0.008
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1039",
+    "perturb_rounds": 0,
+    "pinned_cpu": 10,
+    "reference_host": true,
+    "seconds": 2.25,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:11:11Z"
+   }
+  },
+  "time_utc": "2026-12-15T00:11:26Z"
+ },
+ "reference": {
+  "extension_compiler": [
+   "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  ],
+  "jaxlib": "0.7.2",
+  "jit_cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "jit_cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "libc": "glibc 2.39",
+  "machine": "x86_64",
+  "mpfr": true,
+  "numpy": "2.4.3",
+  "openmp": [
+   "libgomp"
+  ],
+  "os": "Linux Ubuntu 24.04.5 LTS",
+  "packages_count": 426,
+  "packages_sha256": "16af3091a48061bf8bb0e7a80b8860d28057eb0bb0d9683a18fae2ff8f706b50",
+  "python": "3.13.13",
+  "xla_ffi": true
+ },
+ "schema": 1,
+ "values": {
+  "cache_roundtrip": {
+   "callback_mode": {
+    "before": "ok",
+    "graph_cache_save_load": {
+     "ok": {
+      "pmf": "ValueError: Graph has weight_mode='callback' but no weight_callback set. Set graph.weight_callback = my_callback_fn before calling pmf_from_graph().",
+      "weight_callback_is_none": true,
+      "weight_mode": "callback"
+     }
+    },
+    "serialize_from_serialized": {
+     "ok": {
+      "pmf": "ValueError: Graph has weight_mode='callback' but no weight_callback set. Set graph.weight_callback = my_callback_fn before calling pmf_from_graph().",
+      "weight_callback_is_none": true,
+      "weight_mode": "callback"
+     }
+    }
+   }
+  },
+  "pickles": {
+   "round_trips": {
+    "MCMC.get_results": {
+     "ok": {
+      "equal": true,
+      "structure": {
+       "acceptance_rate": {
+        "dtype": "float64",
+        "shape": [
+         2
+        ],
+        "type": "ndarray"
+       },
+       "chains": {
+        "dtype": "float64",
+        "shape": [
+         2,
+         5,
+         1
+        ],
+        "type": "ndarray"
+       },
+       "ess": {
+        "dtype": "float64",
+        "shape": [
+         1
+        ],
+        "type": "ndarray"
+       },
+       "history": {
+        "dtype": "float64",
+        "shape": [
+         2,
+         5,
+         1
+        ],
+        "type": "ndarray"
+       },
+       "hpd_level": "<float>",
+       "hpd_lower": {
+        "dtype": "float64",
+        "shape": [
+         1
+        ],
+        "type": "ndarray"
+       },
+       "hpd_upper": {
+        "dtype": "float64",
+        "shape": [
+         1
+        ],
+        "type": "ndarray"
+       },
+       "particles": {
+        "dtype": "float64",
+        "shape": [
+         10,
+         1
+        ],
+        "type": "ArrayImpl"
+       },
+       "particles_unconstrained": {
+        "dtype": "float64",
+        "shape": [
+         10,
+         1
+        ],
+        "type": "ArrayImpl"
+       },
+       "rhat": {
+        "dtype": "float64",
+        "shape": [
+         1
+        ],
+        "type": "ndarray"
+       },
+       "theta_mean": {
+        "dtype": "float64",
+        "shape": [
+         1
+        ],
+        "type": "ArrayImpl"
+       },
+       "theta_std": {
+        "dtype": "float64",
+        "shape": [
+         1
+        ],
+        "type": "ArrayImpl"
+       }
+      }
+     }
+    },
+    "Property": {
+     "ok": {
+      "equal": true,
+      "structure": {
+       "max_value": 4,
+       "min_value": 1,
+       "name": "descendants",
+       "offset": 0
+      }
+     }
+    },
+    "PropertySet": {
+     "ok": {
+      "equal": true,
+      "structure": {
+       "_bases": {
+        "dtype": "int64",
+        "shape": [
+         2
+        ],
+        "type": "ndarray"
+       },
+       "_radix_powers": {
+        "dtype": "int64",
+        "shape": [
+         2
+        ],
+        "type": "ndarray"
+       },
+       "name": "lineages",
+       "properties": [
+        "<Property>",
+        "<Property>"
+       ],
+       "property_dict": {
+        "descendants": "<Property>",
+        "pop": "<Property>"
+       }
+      }
+     }
+    },
+    "SVGD.get_results": {
+     "ok": {
+      "equal": true,
+      "structure": {
+       "history": {
+        "dtype": "float64",
+        "shape": [
+         4,
+         4,
+         1
+        ],
+        "type": "ArrayImpl"
+       },
+       "history_unconstrained": {
+        "dtype": "float64",
+        "shape": [
+         4,
+         4,
+         1
+        ],
+        "type": "ndarray"
+       },
+       "hpd_level": "<float>",
+       "hpd_lower": {
+        "dtype": "float64",
+        "shape": [
+         1
+        ],
+        "type": "ndarray"
+       },
+       "hpd_upper": {
+        "dtype": "float64",
+        "shape": [
+         1
+        ],
+        "type": "ndarray"
+       },
+       "particles": {
+        "dtype": "float64",
+        "shape": [
+         4,
+         1
+        ],
+        "type": "ArrayImpl"
+       },
+       "particles_unconstrained": {
+        "dtype": "float64",
+        "shape": [
+         4,
+         1
+        ],
+        "type": "ArrayImpl"
+       },
+       "theta_mean": {
+        "dtype": "float64",
+        "shape": [
+         1
+        ],
+        "type": "ArrayImpl"
+       },
+       "theta_std": {
+        "dtype": "float64",
+        "shape": [
+         1
+        ],
+        "type": "ArrayImpl"
+       }
+      }
+     }
+    },
+    "StateIndexer": {
+     "raise": "PicklingError: Can't pickle <class 'phasic.state_indexing.IndexResult'>: attribute lookup IndexResult on phasic.state_indexing failed"
+    }
+   }
+  },
+  "pickling": {
+   "pickle_graph": {
+    "int_graph": {
+     "raise": "TypeError: cannot pickle 'Graph' object"
+    },
+    "param_graph": {
+     "raise": "TypeError: cannot pickle 'Graph' object"
+    },
+    "wrapped_graph": {
+     "raise": "TypeError: cannot pickle 'Graph' object"
+    }
+   }
+  },
+  "warnings": {
+   "__init__.<module>[PHASIC_DISABLE_GRAPH_CACHE]": {
+    "own_site_seen": true,
+    "rc": 0,
+    "warnings": [
+     "UserWarning: PHASIC_DISABLE_GRAPH_CACHE no longer has an effect: graphs are cached only when you name the entry with Graph(..., cache_key=\"<name>\"), and are never cached otherwise."
+    ]
+   },
+   "__init__.Graph.__init__[cache_trace kwarg]": {
+    "own_site_seen": true,
+    "result": "raise",
+    "warnings": [
+     "DeprecationWarning: Graph(cache_trace=...) / Graph(hierarchical=...) is deprecated and no longer takes effect. The Python EliminationTrace path that this kwarg gated has been retired from the public moments()/expectation()/variance() entry points; those now route directly to the C++ implementation. The argument is ignored; the kwarg will be removed in a future release."
+    ]
+   },
+   "__init__.Graph.compute_trace": {
+    "own_site_seen": true,
+    "result": "raise",
+    "warnings": [
+     "DeprecationWarning: Graph.compute_trace() is deprecated. The Python EliminationTrace path it produces is no longer wired to moments() / expectation() / variance(); those route directly to the C++ implementation. compute_trace() will be removed in a future release."
+    ]
+   },
+   "__init__.Graph.hierarchical": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "DeprecationWarning: The 'hierarchical' property is deprecated. Use 'cache_trace' instead."
+    ]
+   },
+   "__init__.Graph.joint_prob_graph[mutation_rate]": {
+    "own_site_seen": true,
+    "result": "raise",
+    "warnings": [
+     "DeprecationWarning: joint_prob_graph(mutation_rate=...) is deprecated; use event_rate_coefficient=... instead (same meaning: a fixed scale on the event-edge rates, effective rate = event_rate_coefficient * theta[-1]). The mutation_rate keyword will be removed in a future release."
+    ]
+   },
+   "__init__._ensure_jax_active[x64 after jax import]": {
+    "own_site_seen": true,
+    "rc": 0,
+    "warnings": [
+     "RuntimeWarning: phasic enabled jax_enable_x64 after JAX was already imported. Any JAX arrays created before importing phasic are still float32 and may trip FFI dtype checks. Restart the kernel (or recreate arrays) if you see 'expected F64 but got F32' errors."
+    ]
+   },
+   "_graph_reward_validation._validate_rewards[warn mode]": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "UserWarning: rewards: some trajectories accumulate zero reward. The reward-transformed distribution has a point mass at r = 0 with weight 1 - P(visit a rewarded vertex); the continuous density returned by `pdf(t)` covers only r > 0. Read the atomic mass with `cdf(0)` on the transformed graph. `Graph.svgd` combines both into a zero-inflated likelihood automatically."
+    ]
+   },
+   "cache.clear_trace_cache": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "DeprecationWarning: clear_trace_cache() is deprecated. The Python EliminationTrace cache it manages is no longer populated by any public API; this helper now only cleans up leftover files from previous phasic versions. It will be removed in a future release."
+    ]
+   },
+   "cache.trace_cache_info": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "DeprecationWarning: trace_cache_info() is deprecated. The Python EliminationTrace cache it inspects is no longer populated by any public API. It will be removed in a future release."
+    ]
+   },
+   "mcmc.MCMC.rhat[one chain]": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "UserWarning: R-hat requires at least 2 chains"
+    ]
+   },
+   "model_selection._violate[identical fixed masks]": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "RuntimeWarning: Nested and full have identical fixed_mask \u2014 they are the same model, df = 0, LRT undefined."
+    ]
+   },
+   "state_indexing.StateSpace.__init__": {
+    "own_site_seen": true,
+    "result": "raise",
+    "warnings": [
+     "DeprecationWarning: StateSpace is deprecated. Use PropertySet(name, properties) or StateIndexer instead."
+    ]
+   },
+   "state_indexing.StateSpace.size": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "DeprecationWarning: StateSpace is deprecated. Use PropertySet(name, properties) or StateIndexer instead.",
+     "DeprecationWarning: StateSpace.size is deprecated. Use PropertySet.state_length instead."
+    ]
+   },
+   "svgd.DataPrior.__init__[no convergence]": {
+    "own_site_seen": true,
+    "result": "raise",
+    "warnings": [
+     "UserWarning: DataPrior: method_of_moments did not converge. Message: p1 pin: forced non-convergence"
+    ]
+   },
+   "svgd.SVGD.__init__[parallel pmap, 1 device]": {
+    "own_site_seen": true,
+    "result": "raise",
+    "warnings": [
+     "UserWarning: parallel='pmap' requested but only 1 JAX device available. Using 'vmap' instead. To use pmap, configure more devices via PTDALG_CPUS environment variable or initialize_distributed()."
+    ]
+   },
+   "svgd.SVGD.__init__[precompile]": {
+    "own_site_seen": true,
+    "result": "raise",
+    "warnings": [
+     "DeprecationWarning: precompile parameter is deprecated and will be removed in v1.0. Use jit=True/False instead."
+    ]
+   },
+   "svgd._compute_hpd[1 sample]": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "UserWarning: HPD interval requires at least 2 samples; returning (min, max)."
+    ]
+   },
+   "svgd._compute_hpd[5 samples]": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "UserWarning: HPD interval computed from only 5 samples; result may be unreliable."
+    ]
+   },
+   "svgd._warn_deprecated[_compute_hpd alpha]": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "DeprecationWarning: _compute_hpd(alpha=...) is deprecated; use level=... instead. It will be removed no earlier than phasic 0.34.0."
+    ]
+   },
+   "svgd_config._check_R11_exposure_with_2d_rewards_warns": {
+    "own_site_seen": true,
+    "result": "raise",
+    "warnings": [
+     "UserWarning: exposure + 2D rewards (multivariate) has not been benchmarked. The wrapper assumes the underlying multivariate model honours per-observation theta scaling. Verify against a Monte-Carlo cross-check before trusting posteriors."
+    ]
+   },
+   "svgd_config._check_R13_fisher_preconditioner_with_joint_prob_warns": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "UserWarning: preconditioner='fisher' + joint-probability graph: the Fisher score divides by the joint probability, which is unstable when those probabilities are small. Prefer preconditioner='auto' (the probability-Jacobian preconditioner, functional on joint-prob models) or preconditioner='none'."
+    ]
+   },
+   "svgd_config._check_R27_nr_moments_ignored_on_joint_prob": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "UserWarning: nr_moments=3 is ignored for joint-probability models (their likelihood uses converged visit counts, not moments). Remove nr_moments, or use a non-joint graph if you need moments."
+    ]
+   },
+   "svgd_config.assume": {
+    "own_site_seen": true,
+    "result": "ok",
+    "warnings": [
+     "SvgdAssumptionWarning: p1 pin: an assumption"
+    ]
+   }
+  },
+  "wrap": {
+   "cppimport": {
+    "after_assign_is_discrete_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 1
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 1
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_is_discrete_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 1
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 1
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 1
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 1
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 1
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 1
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      }
+     }
+    },
+    "after_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 1
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 1
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    }
+   },
+   "joint_prob_cont": {
+    "after_assign_is_discrete_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_is_discrete_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      }
+     }
+    },
+    "after_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    }
+   },
+   "joint_prob_disc": {
+    "after_assign_is_discrete_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_is_discrete_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      }
+     }
+    },
+    "after_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    }
+   },
+   "joint_stop_prob": {
+    "after_assign_is_discrete_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "ok": true
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_is_discrete_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "ok": true
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "ok": true
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "ok": true
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      }
+     }
+    },
+    "after_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": "<StateIndexer>"
+       },
+       "_joint_stop_prob_graph": {
+        "ok": true
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    }
+   },
+   "native_dph": {
+    "after_assign_is_discrete_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_is_discrete_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      }
+     }
+    },
+    "after_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    }
+   },
+   "standard_callback": {
+    "after_assign_is_discrete_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "callback"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": "<function>"
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "callback"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_is_discrete_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "callback"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": "<function>"
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "callback"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": "<function>"
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "callback"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": "<function>"
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "callback"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      }
+     }
+    },
+    "after_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "callback"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": "<function>"
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "callback"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    }
+   },
+   "standard_formula": {
+    "after_assign_is_discrete_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "formula"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": "c0*t0*t0 + c1*t1"
+       },
+       "weight_mode": {
+        "ok": "formula"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_is_discrete_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "formula"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": "c0*t0*t0 + c1*t1"
+       },
+       "weight_mode": {
+        "ok": "formula"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": "c0*t0*t0 + c1*t1"
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "formula"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": "c0*t0*t0 + c1*t1"
+       },
+       "weight_mode": {
+        "ok": "formula"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      }
+     }
+    },
+    "after_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "formula"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": "c0*t0*t0 + c1*t1"
+       },
+       "weight_mode": {
+        "ok": "formula"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    }
+   },
+   "standard_linear": {
+    "after_assign_is_discrete_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_is_discrete_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      }
+     }
+    },
+    "after_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    }
+   },
+   "standard_log": {
+    "after_assign_is_discrete_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_is_discrete_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      }
+     }
+    },
+    "after_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": false
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 2
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    }
+   },
+   "was_dph": {
+    "after_assign_is_discrete_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 3
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 3
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_is_discrete_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 3
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 3
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_source": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 3
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 3
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    },
+    "after_assign_weight_mode_on_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 3
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "log"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 3
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "log"
+       }
+      }
+     }
+    },
+    "after_wrap": {
+     "ok": {
+      "source": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": true
+       },
+       "param_length": {
+        "ok": 3
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      },
+      "wrap": {
+       "_indexer": {
+        "ok": null
+       },
+       "_joint_prob_base_graph_indexer": {
+        "ok": null
+       },
+       "_joint_stop_prob_graph": {
+        "raise": "AttributeError: 'Graph' object has no attribute '_joint_stop_prob_graph'"
+       },
+       "_weight_mode": {
+        "ok": "linear"
+       },
+       "get_was_dph": {
+        "ok": true
+       },
+       "is_discrete": {
+        "ok": false
+       },
+       "param_length": {
+        "ok": 3
+       },
+       "weight_callback": {
+        "ok": null
+       },
+       "weight_formula": {
+        "ok": null
+       },
+       "weight_mode": {
+        "ok": "linear"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -19,6 +19,7 @@ Sections:
 from __future__ import annotations
 
 import json
+import os
 import logging
 
 import numpy as np
@@ -56,25 +57,31 @@ TIMES = jnp.asarray(C.TIMES)
 
 
 # ===================================================================== 1
-with open(C.GOLDEN_PATH) as _fh:
-    _GOLD = json.load(_fh)
-_PARAMS = [(name, tuple(theta), mode) for name, theta in C.CELLS for mode in C.modes_for(name)]
+# The record (tests/pytest/data/fd_domain_steps_golden.json, generator
+# _golden_fd.py) holds today's gradients on the reference host since refactor
+# phase 1 (decision D-7 (a)); before, it was a darwin-arm64 capture of master
+# f5afcaf2 compared only there. One test per cell name (one group each).
+import _golden_common as golden_common  # noqa: E402
+
+_GOLDEN_GEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_golden_fd.py")
+_FD_GROUPS = list(dict.fromkeys(n for n, _ in C.CELLS))
 
 
-@pytest.mark.skipif(_GOLD["platform"] != C.platform_tag(),
-                    reason="goldens were captured on " + _GOLD["platform"])
-@pytest.mark.parametrize("name,theta,mode", _PARAMS,
-                         ids=[f"{n}-{','.join(map(str, t))}-{m}" for n, t, m in _PARAMS])
-def test_undeclared_gradients_are_bit_identical_to_master(name, theta, mode):
-    """§2 goal 2 / §4.7: undeclared slots keep today's numbers, compared with
-    master in the SAME mode (XLA rewrites x/(2 eps) under jit)."""
-    want = np.array([float.fromhex(h) for h in _GOLD["grads"][C.key(name, theta, mode)]])
-    got = np.ravel(C.grad_in_mode(name, list(theta), mode))
-    if name in C.NON_REPRODUCIBLE:
-        # master itself is not reproducible run to run here (OI-022)
-        np.testing.assert_allclose(got, want, rtol=C.NON_REPRODUCIBLE_RTOL, atol=0)
-    else:
-        assert got.tobytes() == want.tobytes(), (got, want, got - want)
+@pytest.mark.parametrize("group", _FD_GROUPS)
+def test_undeclared_gradients_match_the_record(group):
+    """§2 goal 2 / §4.7: undeclared slots keep the recorded numbers, compared
+    in the SAME mode (XLA rewrites x/(2 eps) under jit), by the §4.0 rules:
+    bitwise on the reference host, at class "fd" elsewhere."""
+    golden_common.check_fixture(_GOLDEN_GEN, C.GOLDEN_PATH, groups=[group])
+
+
+def test_record_has_every_cell():
+    with open(C.GOLDEN_PATH) as fh:
+        rec = json.load(fh)
+    want = {n: sorted(f"{','.join(repr(float(x)) for x in t)}|{m}"
+                      for n2, t in C.CELLS if n2 == n for m in C.modes_for(n))
+            for n in _FD_GROUPS}
+    assert {g: sorted(v) for g, v in rec["values"].items()} == want
 
 
 # pmf_from_cpp cannot be vmapped (OI-123): that combination is not generated

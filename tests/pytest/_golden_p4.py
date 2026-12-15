@@ -234,9 +234,9 @@ CORPUS = [(n, k) for n in ("coalescent", "two_island", "chain") for k in ("cont"
 CLS = {"pmf": "libm", "*": "elim"}
 
 GROUPS = [
-    Group("core", lambda: [Cell(f"{n}_{k}", CLS, _axes(n, k, "1d"), core_cell(n, k))
+    Group("core", lambda: [Cell(f"{n}_{k}", CLS, _axes(n, k, ["none", "1d", "2d"]), core_cell(n, k))
                            for n, k in CORPUS]),
-    Group("cpp", lambda: [Cell(f"{n}_{k}", CLS, _axes(n, k, "1d"), jit_cell(n, k))
+    Group("cpp", lambda: [Cell(f"{n}_{k}", CLS, _axes(n, k, ["none", "1d", "2d"]), jit_cell(n, k))
                           for n, k in CORPUS]),
     Group("constant", constant_cells),
 ]

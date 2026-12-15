@@ -4,12 +4,13 @@
 Each cell is a model built through one finite-difference site, a theta at which
 today's FD rule works, and a scalar loss. ``grad_in_mode`` evaluates its
 gradient eagerly, under ``jit`` and under ``vmap(grad)``. The golden values were
-captured on master ``ff049679`` (before any Plan A source change) by
-``experiments/fd_domain_steps/batch1/capture_golden.py`` into
-``tests/pytest/data/fd_domain_steps_golden.json``; ``test_fd_domain_steps.py``
-recomputes them on the current code and requires BIT equality in the same mode
-on the capture platform. Every cell is UNDECLARED (no ``param_domains``) and
-outside the §2 band, so Plan A must leave it bit for bit unchanged.
+first captured on darwin-arm64 from master ``ff049679``/``f5afcaf2`` (before any
+Plan A source change); since refactor phase 1 (decision D-7 (a)) they are
+today's values on the reference host, written by ``_golden_fd.py`` into
+``tests/pytest/data/fd_domain_steps_golden.json`` and compared by
+``test_fd_domain_steps.py`` under the §4.0 fixture rules. Every cell is
+UNDECLARED (no ``param_domains``) and outside the §2 band, so Plan A must
+leave it bit for bit unchanged.
 """
 from __future__ import annotations
 

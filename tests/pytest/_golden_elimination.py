@@ -161,9 +161,12 @@ def chain_cell(rates):
     return fn
 
 
-def _axes(model, mode, kind, route, rewards="none"):
+def _axes(model, mode, kind, route, rewards=("none", "1d")):
+    """Corpus-axis tags (§4.7); a grid cell reads moments with and without a
+    1-D reward vector."""
     return {"weight_mode": mode, "kind": {"cont": "continuous", "dph": "native_dph"}[kind],
-            "rewards": rewards, "exposure": "no", "route": route, "model": model}
+            "rewards": list(rewards) if not isinstance(rewards, str) else rewards,
+            "exposure": "no", "route": route, "model": model}
 
 
 def _grid(route):

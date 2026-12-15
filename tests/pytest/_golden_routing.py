@@ -11,8 +11,10 @@ of ``test_cpp_from_callback.py``. The epoch/daisy route is a call variant
 Recorded per graph (all exact: strings, bools, ints):
 - ``_classify_graph_kind(g)``;
 - ``from_svgd_call`` with fixed observations of the kind's shape, with no
-  extra kwargs, ``weight_formula=``, ``callback=``, and (joint) with
-  ``epoch_starts=``: the fields graph_kind, is_discrete, graph_was_dph,
+  extra kwargs, ``weight_formula=``, ``callback=``, 1-D and 2-D ``rewards=``,
+  ``exposure=`` (alone and with 1-D rewards), and (joint) ``epoch_starts=``
+  alone and with ``exposure=``: the fields (and ``svgd_config.validate``'s
+  outcome on that config) graph_kind, is_discrete, graph_was_dph,
   effective_weight_mode;
 - ``method_of_moments`` with rewards none / 1-D / 2-D: which ``Graph``
   classmethod it calls and with which routing arguments, captured by a spy
@@ -242,9 +244,24 @@ def _rewards(g):
     return r, np.stack([r, 2 * r])
 
 
+def _run_validate(cfg):
+    """svgd_config.validate(cfg): 'ok' or the rule's exception (warnings
+    are silenced; R11 and R13 only warn)."""
+    import warnings
+    from phasic.svgd_config import validate
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            validate(cfg)
+            return "ok"
+        except Exception as e:  # noqa: BLE001
+            return f"{type(e).__name__}: {normalise_message(e)}"
+
+
 def _svgd_fields(cfg):
     return {k: getattr(cfg, k) for k in ("graph_kind", "is_discrete", "graph_was_dph",
-                                         "effective_weight_mode")}
+                                         "effective_weight_mode", "rewards_kind",
+                                         "has_exposure", "has_epoch_starts", "final_read")}
 
 
 def record(name, build, kind, wrap):
@@ -256,14 +273,23 @@ def record(name, build, kind, wrap):
         g = Graph(g)
     obs = _observations(g, kind)
     out = {"kind": _classify_graph_kind(g), "param_length": int(g.param_length())}
+    import numpy as np
+    r1, r2 = _rewards(g)
+    ones = np.ones(len(obs))
     calls = {"plain": {}, "weight_formula": {"weight_formula": "c0*t0"},
-             "callback": {"callback": lambda t, c: c[0] * t[0]}}
+             "callback": {"callback": lambda t, c: c[0] * t[0]},
+             "rewards_1d": {"rewards": r1}, "rewards_2d": {"rewards": r2},
+             "exposure": {"exposure": ones, "exposure_param_index": 0},
+             "exposure_rewards_1d": {"exposure": ones, "exposure_param_index": 0, "rewards": r1}}
     if kind == "joint":
         calls["epoch"] = {"epoch_starts": [0.0, 0.5]}
+        calls["epoch_exposure"] = {"epoch_starts": [0.0, 0.5], "exposure": ones,
+                                   "exposure_param_index": 0}
     fsc = {}
     for label, kw in calls.items():
         try:
-            fsc[label] = _svgd_fields(from_svgd_call(g, obs, **kw))
+            cfg = from_svgd_call(g, obs, **kw)
+            fsc[label] = {**_svgd_fields(cfg), "validate": _run_validate(cfg)}
         except Exception as e:  # noqa: BLE001
             fsc[label] = {"raise": f"{type(e).__name__}: {normalise_message(e)}"}
     out["from_svgd_call"] = fsc
@@ -287,12 +313,24 @@ def record(name, build, kind, wrap):
     return out
 
 
+def _axes(name):
+    """Corpus-axis tags (§4.7): the routing record of a graph covers method of
+    moments with rewards none/1-D/2-D and the svgd routing (incl. the epoch
+    leaf on joint graphs)."""
+    mode = name.split("_", 1)[1] if name.startswith("standard_") else "linear"
+    kind = {"native_dph": "native_dph", "was_dph": "was_dph"}.get(name, "continuous")
+    if name.startswith("joint"):
+        kind = ["joint", "epoch"]
+    return {"weight_mode": mode, "kind": kind, "rewards": ["none", "1d", "2d"],
+            "exposure": ["no", "yes"], "route": "plain"}
+
+
 def cells():
     out = []
     for name, (build, kind) in corpus().items():
         for wrap in (False, True):
             label = f"{name}{'_wrapped' if wrap else ''}"
-            out.append(Cell(label, "exact", {"graph": name, "wrapped": wrap},
+            out.append(Cell(label, "exact", {**_axes(name), "graph": name, "wrapped": wrap},
                             lambda b=build, k=kind, w=wrap, n=name: record(n, b, k, w)))
     return out
 

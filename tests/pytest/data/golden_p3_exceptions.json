@@ -1,0 +1,3216 @@
+{
+ "classes": {
+  "elim": {
+   "r": 1e-13,
+   "s": 1e-15,
+   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs (D-4 floor)"
+  },
+  "exact": {
+   "r": 0.0,
+   "s": 0.0,
+   "source": "integers, counts, outcomes: equal on every host"
+  },
+  "fd": {
+   "r": 1e-08,
+   "s": 1e-15,
+   "source": "finite-difference gradient: a one-ulp forward change becomes ~1e-16/eps relative after division by 2 eps"
+  },
+  "libm": {
+   "r": null,
+   "s": null,
+   "source": "cells dominated by libm (exp/log/pow); set from the measured spread"
+  },
+  "mpfr": {
+   "r": null,
+   "s": null,
+   "source": "cells at or near the MPFR switch; set from the measured spread"
+  }
+ },
+ "generator": "golden_p3_exceptions",
+ "launch": {
+  "census": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  },
+  "triggers": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  }
+ },
+ "meta": {
+  "census": {
+   "census": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   }
+  },
+  "triggers": {
+   "accumulated_visiting_time_rate_overflow": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "add_aux_array_on_const": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "add_aux_empty": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "add_aux_scalar_on_param": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "add_aux_string": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "add_aux_vertex_constant_zero": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "add_edge_const_after_param": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "add_edge_empty_coeffs": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "add_edge_param_after_const": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "add_edge_param_self_loop": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "add_edge_self_loop": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "add_edge_string": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "append_theta_block_constant": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "append_theta_block_count0": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "append_theta_block_overlap": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "base_context_methods": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_bad_json": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_cdf_zero_rewards_3d": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_dph_pmf_rowsum": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_dph_rewards_fraction": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_dph_rewards_negative": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_formula_c_error": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_formula_negative": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_formula_no_tape": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_log_negative": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_missing_key": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_mv_joint": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_mv_rewards_dims": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_mv_times_dims": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_rewards_3d": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_tape_not_formula": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_theta_2d": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_theta_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_unknown_mode": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_visits_bad_vertex": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "builder_visits_no_convergence": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "c_trace_op_index_null_pointer": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "callback_tuples_ndim_child": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "callback_tuples_ndim_ipv": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "callback_tuples_param_ndim_child": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "callback_tuples_param_ndim_ipv": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_add_epoch_constant": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_add_epoch_formula": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_add_epoch_no_callback": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_add_epoch_ragged": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_add_epoch_wasdph": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_coefficient_at_range": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_covariance_discrete_one_reward": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_covariance_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_extend_no_stored_callback": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_find_vertex_p_missing": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_from_callback_ipv_empty": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_from_callback_ipv_negative": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_from_callback_ipv_sum": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_from_callback_param_length_3": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_moments_power0": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_moments_rewards_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_profile_theta_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_reward_visit_probability_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_variance_discrete_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_wf_arity": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_wf_bad_char": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_wf_blank": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_wf_func_no_args": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_wf_theta_in_condition": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_wf_trailing": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_wf_unclosed": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_wf_unexpected": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_wf_unknown_func": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cpp_wf_unknown_ident": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "discretize_callable_negative": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "discretize_constant": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "discretize_constant_graph": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "discretize_log_mode": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "discretize_native_dph": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "discretize_none_callable": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "discretize_ragged_coefficients": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "discretize_rate_negative": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "dmatrix_1d": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "dmatrix_int": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "dph_context_continuous_graph": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "dph_pmf_continuous_graph": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "dph_stop_probability_continuous": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "expected_sojourn_time_bad_index": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "expected_waiting_time_c_error": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "expected_waiting_time_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "extend_ndim_child": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "extend_param_bad_child": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "extend_param_list_len3": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "extend_param_ndim_child": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "ffi_dph_rowsum": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "ffi_memory_env_invalid": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "find_vertex_missing": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "from_matrices_ipv_sum": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "from_matrices_sim_shape": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "from_matrices_states_rows": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "hash_from_hex_short": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "imatrix_1d": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "imatrix_float": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "laplace_transform_negative": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "load_cpp_builder": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "load_prc_missing": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "load_synth_ex_missing": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "model_memory_capacity_zero": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "pdf_negative_time": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "pdf_rate_overflow": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "pdf_step_cap": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "pybind_moments_power0": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "pybind_moments_rewards_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "pybind_variance_discrete_rewards_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "pybind_variance_discrete_rowsum": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "python_variance_discrete_rewards_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "reward_transform_discrete_continuous": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "reward_transform_discrete_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "reward_transform_negative": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "sample_discrete_continuous_graph": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "sample_discrete_rewards_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "sample_multivariate_discrete_rewards_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "sample_multivariate_rewards_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "sample_rewards_len": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "save_prc_bad_path": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "save_prc_ex_stub": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "save_prc_none": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "save_synth_ex_no_prc": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "scc_at_range": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "scc_compose_bad_theta": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "set_param_length_zero": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "set_parameter_name_constant": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "set_parameter_name_index": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "stale_ptd_err_add_edge": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "stale_ptd_err_add_edge_param": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "stale_ptd_err_scc_decomposition": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "stop_probability_negative_time": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "stop_probability_rate_overflow": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "synth_prc_not_synthetic": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "theta_layout_formula": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "update_ipv_length": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "update_weights_callback_negative": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "update_weights_constant_graph": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "update_weights_empty_graph": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "update_weights_log_negative": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "validate_bad_graph": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "vertex_wrong_state_length": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "wasdph_variance_discrete_not_validated": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "widen_ragged_coefficients": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "widen_synthetic": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   }
+  }
+ },
+ "provenance": {
+  "children_peak_rss_mb": 325.8,
+  "commit": "3a6bfc71a789a2acabed17b7fad63d60f6b6479c",
+  "dirty": true,
+  "groups": {
+   "census": {
+    "cell_seconds": {
+     "census": 30.763
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1039",
+    "perturb_rounds": 0,
+    "pinned_cpu": 10,
+    "reference_host": true,
+    "seconds": 32.71,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:00:31Z"
+   },
+   "triggers": {
+    "cell_seconds": {
+     "accumulated_visiting_time_rate_overflow": 0.001,
+     "add_aux_array_on_const": 0.0,
+     "add_aux_empty": 0.0,
+     "add_aux_scalar_on_param": 0.0,
+     "add_aux_string": 0.0,
+     "add_aux_vertex_constant_zero": 0.0,
+     "add_edge_const_after_param": 0.0,
+     "add_edge_empty_coeffs": 0.0,
+     "add_edge_param_after_const": 0.0,
+     "add_edge_param_self_loop": 0.0,
+     "add_edge_self_loop": 0.0,
+     "add_edge_string": 0.0,
+     "append_theta_block_constant": 0.0,
+     "append_theta_block_count0": 0.0,
+     "append_theta_block_overlap": 0.0,
+     "base_context_methods": 0.0,
+     "builder_bad_json": 0.0,
+     "builder_cdf_zero_rewards_3d": 0.001,
+     "builder_dph_pmf_rowsum": 0.0,
+     "builder_dph_rewards_fraction": 0.0,
+     "builder_dph_rewards_negative": 0.0,
+     "builder_formula_c_error": 0.001,
+     "builder_formula_negative": 0.0,
+     "builder_formula_no_tape": 0.0,
+     "builder_log_negative": 0.0,
+     "builder_missing_key": 0.0,
+     "builder_mv_joint": 0.0,
+     "builder_mv_rewards_dims": 0.0,
+     "builder_mv_times_dims": 0.0,
+     "builder_rewards_3d": 0.0,
+     "builder_tape_not_formula": 0.0,
+     "builder_theta_2d": 0.0,
+     "builder_theta_len": 0.0,
+     "builder_unknown_mode": 0.0,
+     "builder_visits_bad_vertex": 0.0,
+     "builder_visits_no_convergence": 0.0,
+     "c_trace_op_index_null_pointer": 0.0,
+     "callback_tuples_ndim_child": 0.0,
+     "callback_tuples_ndim_ipv": 0.0,
+     "callback_tuples_param_ndim_child": 0.0,
+     "callback_tuples_param_ndim_ipv": 0.0,
+     "cpp_add_epoch_constant": 0.07,
+     "cpp_add_epoch_formula": 0.001,
+     "cpp_add_epoch_no_callback": 0.001,
+     "cpp_add_epoch_ragged": 0.001,
+     "cpp_add_epoch_wasdph": 0.001,
+     "cpp_coefficient_at_range": 0.001,
+     "cpp_covariance_discrete_one_reward": 0.003,
+     "cpp_covariance_len": 0.001,
+     "cpp_extend_no_stored_callback": 0.001,
+     "cpp_find_vertex_p_missing": 0.001,
+     "cpp_from_callback_ipv_empty": 0.0,
+     "cpp_from_callback_ipv_negative": 0.0,
+     "cpp_from_callback_ipv_sum": 0.0,
+     "cpp_from_callback_param_length_3": 0.0,
+     "cpp_moments_power0": 0.001,
+     "cpp_moments_rewards_len": 0.001,
+     "cpp_profile_theta_len": 0.001,
+     "cpp_reward_visit_probability_len": 0.001,
+     "cpp_variance_discrete_len": 0.001,
+     "cpp_wf_arity": 0.001,
+     "cpp_wf_bad_char": 0.001,
+     "cpp_wf_blank": 0.001,
+     "cpp_wf_func_no_args": 0.001,
+     "cpp_wf_theta_in_condition": 0.001,
+     "cpp_wf_trailing": 0.001,
+     "cpp_wf_unclosed": 0.001,
+     "cpp_wf_unexpected": 0.001,
+     "cpp_wf_unknown_func": 0.001,
+     "cpp_wf_unknown_ident": 0.001,
+     "discretize_callable_negative": 0.0,
+     "discretize_constant": 0.0,
+     "discretize_constant_graph": 0.0,
+     "discretize_log_mode": 0.0,
+     "discretize_native_dph": 0.0,
+     "discretize_none_callable": 0.0,
+     "discretize_ragged_coefficients": 0.0,
+     "discretize_rate_negative": 0.0,
+     "dmatrix_1d": 0.0,
+     "dmatrix_int": 0.0,
+     "dph_context_continuous_graph": 0.0,
+     "dph_pmf_continuous_graph": 0.0,
+     "dph_stop_probability_continuous": 0.0,
+     "expected_sojourn_time_bad_index": 0.0,
+     "expected_waiting_time_c_error": 0.0,
+     "expected_waiting_time_len": 0.0,
+     "extend_ndim_child": 0.0,
+     "extend_param_bad_child": 0.0,
+     "extend_param_list_len3": 0.0,
+     "extend_param_ndim_child": 0.0,
+     "ffi_dph_rowsum": 0.054,
+     "ffi_memory_env_invalid": 0.566,
+     "find_vertex_missing": 0.0,
+     "from_matrices_ipv_sum": 0.0,
+     "from_matrices_sim_shape": 0.0,
+     "from_matrices_states_rows": 0.0,
+     "hash_from_hex_short": 0.0,
+     "imatrix_1d": 0.0,
+     "imatrix_float": 0.0,
+     "laplace_transform_negative": 0.0,
+     "load_cpp_builder": 0.0,
+     "load_prc_missing": 0.0,
+     "load_synth_ex_missing": 0.0,
+     "model_memory_capacity_zero": 0.0,
+     "pdf_negative_time": 0.0,
+     "pdf_rate_overflow": 0.0,
+     "pdf_step_cap": 0.0,
+     "pybind_moments_power0": 0.0,
+     "pybind_moments_rewards_len": 0.0,
+     "pybind_variance_discrete_rewards_len": 0.0,
+     "pybind_variance_discrete_rowsum": 0.0,
+     "python_variance_discrete_rewards_len": 0.0,
+     "reward_transform_discrete_continuous": 0.0,
+     "reward_transform_discrete_len": 0.0,
+     "reward_transform_negative": 0.0,
+     "sample_discrete_continuous_graph": 0.0,
+     "sample_discrete_rewards_len": 0.0,
+     "sample_multivariate_discrete_rewards_len": 0.0,
+     "sample_multivariate_rewards_len": 0.0,
+     "sample_rewards_len": 0.0,
+     "save_prc_bad_path": 0.0,
+     "save_prc_ex_stub": 0.0,
+     "save_prc_none": 0.0,
+     "save_synth_ex_no_prc": 0.0,
+     "scc_at_range": 0.002,
+     "scc_compose_bad_theta": 0.002,
+     "set_param_length_zero": 0.0,
+     "set_parameter_name_constant": 0.0,
+     "set_parameter_name_index": 0.0,
+     "stale_ptd_err_add_edge": 0.0,
+     "stale_ptd_err_add_edge_param": 0.0,
+     "stale_ptd_err_scc_decomposition": 0.002,
+     "stop_probability_negative_time": 0.0,
+     "stop_probability_rate_overflow": 0.0,
+     "synth_prc_not_synthetic": 0.0,
+     "theta_layout_formula": 0.0,
+     "update_ipv_length": 0.0,
+     "update_weights_callback_negative": 0.0,
+     "update_weights_constant_graph": 0.0,
+     "update_weights_empty_graph": 0.0,
+     "update_weights_log_negative": 0.0,
+     "validate_bad_graph": 0.0,
+     "vertex_wrong_state_length": 0.0,
+     "wasdph_variance_discrete_not_validated": 0.0,
+     "widen_ragged_coefficients": 0.0,
+     "widen_synthetic": 0.0
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1039",
+    "perturb_rounds": 0,
+    "pinned_cpu": 10,
+    "reference_host": true,
+    "seconds": 2.91,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:01:04Z"
+   }
+  },
+  "time_utc": "2026-12-15T00:01:05Z"
+ },
+ "reference": {
+  "extension_compiler": [
+   "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  ],
+  "jaxlib": "0.7.2",
+  "jit_cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "jit_cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "libc": "glibc 2.39",
+  "machine": "x86_64",
+  "mpfr": true,
+  "numpy": "2.4.3",
+  "openmp": [
+   "libgomp"
+  ],
+  "os": "Linux Ubuntu 24.04.5 LTS",
+  "packages_count": 426,
+  "packages_sha256": "16af3091a48061bf8bb0e7a80b8860d28057eb0bb0d9683a18fae2ff8f706b50",
+  "python": "3.13.13",
+  "xla_ffi": true
+ },
+ "schema": 1,
+ "values": {
+  "census": {
+   "census": {
+    "non_site_triggers": {
+     "c_trace_op_index_null_pointer": "a null trace pointer returns {} before the index check",
+     "discretize_constant_graph": "a constant graph is accepted (the check is for constant edges on a parameterized graph)",
+     "ffi_memory_env_invalid": "the Python layer validates the variable first",
+     "laplace_transform_negative": "no C error for a negative argument",
+     "pdf_negative_time": "the Python layer checks before the C++ pdf",
+     "python_variance_discrete_rewards_len": "the Python layer checks before pybind _variance_discrete",
+     "stale_ptd_err_scc_decomposition": "FINDING: a stale ptd_err from an earlier failed call surfaces here",
+     "stop_probability_negative_time": "no error for a negative time",
+     "synth_prc_not_synthetic": "returns None on a non-synthetic graph",
+     "wasdph_variance_discrete_not_validated": "was_dph graphs skip _validate_native_dph (by design)",
+     "widen_ragged_coefficients": "widen_layout itself does not check (its callers do)"
+    },
+    "sites": [
+     {
+      "assigned": [
+       "pybind_moments_rewards_len",
+       "pybind_moments_power0"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::_moments::std::runtime_error::#1"
+     },
+     {
+      "assigned": [
+       "pybind_moments_rewards_len",
+       "pybind_moments_power0"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::_moments::std::runtime_error::#2"
+     },
+     {
+      "assigned": [
+       "pybind_variance_discrete_rewards_len"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::_variance_discrete::std::runtime_error::#1"
+     },
+     {
+      "assigned": [
+       "callback_tuples_ndim_ipv"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::build_state_space_callback_tuples::std::runtime_error::Number of dimensions must be one#1"
+     },
+     {
+      "assigned": [
+       "callback_tuples_ndim_child",
+       "callback_tuples_param_ndim_child",
+       "extend_ndim_child",
+       "extend_param_ndim_child"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::capsule::std::runtime_error::Number of dimensions must be one#1"
+     },
+     {
+      "assigned": [
+       "callback_tuples_param_ndim_ipv"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::build_state_space_callback_tuples_parameterized::std::runtime_error::Number of dimensions must be one#1"
+     },
+     {
+      "assigned": [
+       "callback_tuples_ndim_child",
+       "callback_tuples_param_ndim_child",
+       "extend_ndim_child",
+       "extend_param_ndim_child"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::capsule::std::runtime_error::Number of dimensions must be one#2"
+     },
+     {
+      "assigned": "self/this pointer from pybind is never null",
+      "key": "src/cpp/phasic_pybind.cpp::extend_state_space_callback_tuples::std::runtime_error::Graph pointer is null#1"
+     },
+     {
+      "assigned": [
+       "callback_tuples_ndim_child",
+       "callback_tuples_param_ndim_child",
+       "extend_ndim_child",
+       "extend_param_ndim_child"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::capsule::std::runtime_error::Number of dimensions must be one#3"
+     },
+     {
+      "assigned": "self/this pointer from pybind is never null",
+      "key": "src/cpp/phasic_pybind.cpp::extend_state_space_callback_tuples_parameterized::std::runtime_error::Graph pointer is null#1"
+     },
+     {
+      "assigned": [
+       "extend_param_list_len3"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::capsule::std::runtime_error::List format must be [state, [coeffs]]#1"
+     },
+     {
+      "assigned": [
+       "extend_param_bad_child"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::capsule::std::runtime_error::Child must be list [state, [coeffs]] or tuple (state, weight, coeffs)#1"
+     },
+     {
+      "assigned": [
+       "callback_tuples_ndim_child",
+       "callback_tuples_param_ndim_child",
+       "extend_ndim_child",
+       "extend_param_ndim_child"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::capsule::std::runtime_error::Number of dimensions must be one#4"
+     },
+     {
+      "assigned": [
+       "imatrix_float",
+       "imatrix_1d",
+       "dmatrix_int",
+       "dmatrix_1d"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::class_<iMatrix>::std::runtime_error::Incompatible format: expected a double array!#1"
+     },
+     {
+      "assigned": [
+       "imatrix_float",
+       "imatrix_1d",
+       "dmatrix_int",
+       "dmatrix_1d"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::class_<iMatrix>::std::runtime_error::Incompatible buffer dimension!#1"
+     },
+     {
+      "assigned": [
+       "imatrix_float",
+       "imatrix_1d",
+       "dmatrix_int",
+       "dmatrix_1d"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::class_<dMatrix>::std::runtime_error::Incompatible format: expected a double array!#1"
+     },
+     {
+      "assigned": [
+       "imatrix_float",
+       "imatrix_1d",
+       "dmatrix_int",
+       "dmatrix_1d"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::class_<dMatrix>::std::runtime_error::Incompatible buffer dimension!#1"
+     },
+     {
+      "assigned": [
+       "save_prc_none"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::delim::std::runtime_error::no parameterized_reward_compute_graph to save; #1"
+     },
+     {
+      "assigned": [
+       "save_prc_bad_path"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::delim::std::runtime_error::save failed: #1"
+     },
+     {
+      "assigned": [
+       "load_prc_missing"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::delim::std::runtime_error::load failed or cache miss: #1"
+     },
+     {
+      "assigned": [
+       "save_prc_ex_stub"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::delim::std::runtime_error::_save_param_compute_graph_ex: use #1"
+     },
+     {
+      "assigned": [
+       "save_synth_ex_no_prc"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::delim::std::runtime_error::no parameterized_reward_compute_graph; call #1"
+     },
+     {
+      "assigned": [
+       "save_prc_bad_path"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::delim::std::runtime_error::save failed: #2"
+     },
+     {
+      "assigned": "needs a synthetic SCC graph with placeholder anchors (WP-3 path, dead per OI)",
+      "key": "src/cpp/phasic_pybind.cpp::delim::std::runtime_error::save_ex failed: #1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasic_pybind.cpp::py::arg::std::runtime_error::oom for external_table copy#1"
+     },
+     {
+      "assigned": [
+       "load_synth_ex_missing"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::arg::std::runtime_error::load_ex failed or cache miss: #1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasic_pybind.cpp::py::arg::std::runtime_error::failed to allocate weight_formula tape#1"
+     },
+     {
+      "assigned": [
+       "sample_rewards_len",
+       "sample_discrete_rewards_len",
+       "sample_multivariate_rewards_len",
+       "sample_multivariate_discrete_rewards_len"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::arg::std::runtime_error::#1"
+     },
+     {
+      "assigned": [
+       "sample_rewards_len",
+       "sample_discrete_rewards_len",
+       "sample_multivariate_rewards_len",
+       "sample_multivariate_discrete_rewards_len"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::arg::std::runtime_error::#2"
+     },
+     {
+      "assigned": [
+       "sample_rewards_len",
+       "sample_discrete_rewards_len",
+       "sample_multivariate_rewards_len",
+       "sample_multivariate_discrete_rewards_len"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::arg::std::runtime_error::#3"
+     },
+     {
+      "assigned": [
+       "sample_rewards_len",
+       "sample_discrete_rewards_len",
+       "sample_multivariate_rewards_len",
+       "sample_multivariate_discrete_rewards_len"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::arg::std::runtime_error::#4"
+     },
+     {
+      "assigned": [
+       "from_matrices_sim_shape"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::delim::std::runtime_error::SIM must be square and have same dimension as IPV length#1"
+     },
+     {
+      "assigned": [
+       "from_matrices_states_rows"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::delim::std::runtime_error::states must have same number of rows as IPV length#1"
+     },
+     {
+      "assigned": [
+       "from_matrices_ipv_sum"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::delim::std::runtime_error::Initial probability vector does not sum to one\\n#1"
+     },
+     {
+      "assigned": [
+       "scc_compose_bad_theta"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::get_or_compute_prc failed: #1"
+     },
+     {
+      "assigned": [
+       "scc_compose_bad_theta"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::cache_file_path build failed: #1"
+     },
+     {
+      "assigned": [
+       "scc_compose_bad_theta"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::cache_file_path: hash computation failed#1"
+     },
+     {
+      "assigned": [
+       "scc_compose_bad_theta"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::compose failed: #1"
+     },
+     {
+      "assigned": "needs a synthetic SCC graph with placeholder anchors (WP-3 path, dead per OI); a non-synthetic graph returns None (trigger synth_prc_not_synthetic)",
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::synth_get_or_compute_prc failed: #1"
+     },
+     {
+      "assigned": "needs a C trace pointer, produced only by the retired on-disk C trace cache (_c_load_trace_from_cache; phase 2 deletes it)",
+      "key": "src/cpp/phasic_pybind.cpp::def::std::out_of_range::Operation index out of range#1"
+     },
+     {
+      "assigned": [
+       "stale_ptd_err_add_edge",
+       "stale_ptd_err_add_edge_param"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::class_<phasic::Vertex>::std::runtime_error::#1"
+     },
+     {
+      "assigned": [
+       "add_edge_empty_coeffs"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::class_<phasic::Vertex>::std::invalid_argument::Edge coefficients cannot be empty#1"
+     },
+     {
+      "assigned": [
+       "stale_ptd_err_add_edge",
+       "stale_ptd_err_add_edge_param"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::class_<phasic::Vertex>::std::runtime_error::#2"
+     },
+     {
+      "assigned": [
+       "add_edge_string"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::class_<phasic::Vertex>::std::invalid_argument::add_edge() expects either a scalar (float/int) or array-like (list/ndarray) argument#1"
+     },
+     {
+      "assigned": [
+       "add_aux_scalar_on_param"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::arg::std::invalid_argument::Graph is parameterized. add_aux_vertex() requires array of coefficients, not scalar. #1"
+     },
+     {
+      "assigned": [
+       "add_aux_array_on_const"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::arg::std::invalid_argument::Graph is not parameterized. add_aux_vertex() requires scalar rate, not array. #1"
+     },
+     {
+      "assigned": [
+       "add_aux_empty"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::arg::std::invalid_argument::Rate coefficients cannot be empty#1"
+     },
+     {
+      "assigned": [
+       "add_aux_string"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::arg::std::invalid_argument::add_aux_vertex() expects either a scalar (float/int) or array-like (list/ndarray) argument#1"
+     },
+     {
+      "assigned": [
+       "load_cpp_builder"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::def::py::error_already_set::#1"
+     },
+     {
+      "assigned": "dead: below load_cpp_builder's NotImplementedError (D19, phase 0d)",
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::Cannot open file: #1"
+     },
+     {
+      "assigned": "dead: below load_cpp_builder's NotImplementedError (D19, phase 0d)",
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::C++ file must implement: phasic::Graph build_model(const double* theta, int n_params)#1"
+     },
+     {
+      "assigned": "dead: below load_cpp_builder's NotImplementedError (D19, phase 0d)",
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::Failed to compile C++ model#1"
+     },
+     {
+      "assigned": "dead: below load_cpp_builder's NotImplementedError (D19, phase 0d)",
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::Compilation failed: #1"
+     },
+     {
+      "assigned": "Windows-only branch (not built on the CI platforms)",
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::Failed to load library (Windows error: #1"
+     },
+     {
+      "assigned": "dead: below load_cpp_builder's NotImplementedError (D19, phase 0d)",
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::Failed to find functions in library#1"
+     },
+     {
+      "assigned": "dead: below load_cpp_builder's NotImplementedError (D19, phase 0d)",
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::Failed to load library: #1"
+     },
+     {
+      "assigned": "dead: below load_cpp_builder's NotImplementedError (D19, phase 0d)",
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::Failed to find functions in library#2"
+     },
+     {
+      "assigned": [
+       "builder_theta_2d"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::class_<phasic::parameterized::GraphBuilder>::std::runtime_error::theta must be 1-dimensional#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasic_pybind.cpp::def::std::runtime_error::Failed to compute graph hash#1"
+     },
+     {
+      "assigned": [
+       "hash_from_hex_short"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::def::std::invalid_argument::Invalid hex string (must be 64 characters)#1"
+     },
+     {
+      "assigned": [
+       "pybind_variance_discrete_rowsum"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::_validate_native_dph::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "sample_discrete_continuous_graph"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::py::arg::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "vertex_wrong_state_length"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::assert_same_length::std::invalid_argument::#1"
+     },
+     {
+      "assigned": [
+       "find_vertex_missing"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::find_vertex::std::runtime_error::No such vertex found\\n#1"
+     },
+     {
+      "assigned": [
+       "cpp_find_vertex_p_missing"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::find_vertex_p::std::runtime_error::No such vertex found\\n#1"
+     },
+     {
+      "assigned": [
+       "cpp_from_callback_ipv_empty"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::from_callback::std::invalid_argument::from_callback: ipv must be non-empty#1"
+     },
+     {
+      "assigned": [
+       "cpp_from_callback_ipv_negative"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::from_callback::std::invalid_argument::from_callback: ipv probabilities must be positive#1"
+     },
+     {
+      "assigned": [
+       "cpp_from_callback_ipv_sum"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::from_callback::std::invalid_argument::from_callback: ipv probabilities must sum to <= 1#1"
+     },
+     {
+      "assigned": "C++ from_matrices: the binding checks the same condition first (site named in the rule) (phasic_pybind.cpp from_matrices)",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::from_matrices::std::runtime_error::SIM must be square and have same dimension as IPV length#1"
+     },
+     {
+      "assigned": "C++ from_matrices: the binding checks the same condition first (site named in the rule) (phasic_pybind.cpp from_matrices)",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::from_matrices::std::runtime_error::SIM must be square and have same dimension as IPV length#2"
+     },
+     {
+      "assigned": "C++ from_matrices: the binding checks the same condition first (site named in the rule) (phasic_pybind.cpp from_matrices)",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::from_matrices::std::runtime_error::states must have same number of rows as IPV length#1"
+     },
+     {
+      "assigned": "C++ from_matrices: the binding checks the same condition first (site named in the rule) (phasic_pybind.cpp from_matrices)",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::from_matrices::std::runtime_error::Initial probability vector does not sum to one\\n#1"
+     },
+     {
+      "assigned": [
+       "cpp_extend_no_stored_callback"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::extend::std::runtime_error::extend: this graph has no stored callback (it was not built via #1"
+     },
+     {
+      "assigned": [
+       "discretize_rate_negative"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::discretize_check_rate::std::invalid_argument::rate must be larger than 0 and finite, got #1"
+     },
+     {
+      "assigned": [
+       "discretize_native_dph"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::discretize_impl::std::invalid_argument::discretize() needs a continuous graph (or a discretize() result), #1"
+     },
+     {
+      "assigned": [
+       "discretize_constant"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::discretize_impl::std::invalid_argument::discretize() does not support coefficient-less constant #1"
+     },
+     {
+      "assigned": [
+       "discretize_log_mode"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::discretize_impl::std::invalid_argument::discretize() adds coefficient slots, which is only defined for #1"
+     },
+     {
+      "assigned": [
+       "discretize_ragged_coefficients"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::discretize_impl::std::invalid_argument::discretize() needs every edge's coefficient vector to have #1"
+     },
+     {
+      "assigned": [
+       "discretize_callable_negative"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::discretize_impl::std::invalid_argument::discretize(rate=callable): the rate must be finite and >= 0, but #1"
+     },
+     {
+      "assigned": [
+       "discretize_none_callable"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::discretize::std::invalid_argument::discretize: the rate callback is empty#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::profile::std::runtime_error::profile: SCC decomposition failed#1"
+     },
+     {
+      "assigned": [
+       "cpp_profile_theta_len"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::std::function<int::std::runtime_error::#1"
+     },
+     {
+      "assigned": [
+       "cpp_wf_bad_char"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::wf_tokenize::wf_err::weight_formula: invalid character '#1"
+     },
+     {
+      "assigned": [
+       "cpp_wf_unclosed"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::expect_op::wf_err::weight_formula: expected '#1"
+     },
+     {
+      "assigned": [
+       "cpp_wf_trailing"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::parse::wf_err::weight_formula: unexpected trailing '#1"
+     },
+     {
+      "assigned": [
+       "cpp_wf_func_no_args"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::atom::wf_err::weight_formula: function '#1"
+     },
+     {
+      "assigned": [
+       "cpp_wf_unknown_ident"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::atom::wf_err::weight_formula: unknown identifier '#1"
+     },
+     {
+      "assigned": [
+       "cpp_wf_unexpected"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::atom::wf_err::weight_formula: unexpected '#1"
+     },
+     {
+      "assigned": [
+       "cpp_wf_unknown_func"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::call::wf_err::weight_formula: unknown function '#1"
+     },
+     {
+      "assigned": [
+       "cpp_wf_arity"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::call::wf_err::weight_formula: #1"
+     },
+     {
+      "assigned": "internal invariant; not reachable through the public or private Python API",
+      "key": "src/cpp/phasiccpp.cpp::call::wf_err::weight_formula: internal error on function '#1"
+     },
+     {
+      "assigned": [
+       "cpp_wf_theta_in_condition"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::wf_check_theta_indep::wf_err::weight_formula: #1"
+     },
+     {
+      "assigned": [
+       "cpp_wf_blank"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::weight_formula::WeightFormulaError::weight_formula must be a non-empty string#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::weight_formula::std::runtime_error::weight_formula: failed to allocate weight tape#1"
+     },
+     {
+      "assigned": [
+       "cpp_add_epoch_ragged"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::require_uniform_coefficient_length::std::invalid_argument:: needs every edge's coefficient vector #1"
+     },
+     {
+      "assigned": [
+       "widen_synthetic"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::widen_layout::std::invalid_argument::Cannot widen the coefficient layout of a synthetic SCC graph: #1"
+     },
+     {
+      "assigned": "internal invariant; not reachable through the public or private Python API",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::widen_layout::std::runtime_error::widen_layout: vertex index does not match its position#1"
+     },
+     {
+      "assigned": "internal invariant; not reachable through the public or private Python API",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::widen_layout::std::runtime_error::widen_layout: widened graph recreated a vertex at a different index#1"
+     },
+     {
+      "assigned": [
+       "theta_layout_formula"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::theta_layout::std::invalid_argument::theta_layout is undefined for weight_mode='formula': the formula #1"
+     },
+     {
+      "assigned": "internal invariant; not reachable through the public or private Python API (append_theta_block refuses overlap and out-of-range blocks)",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::theta_layout::std::runtime_error::theta_layout: a recorded parameter block ('#1"
+     },
+     {
+      "assigned": "internal invariant; not reachable through the public or private Python API (append_theta_block refuses overlap and out-of-range blocks)",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::theta_layout::std::runtime_error::theta_layout: recorded parameter blocks overlap at slot #1"
+     },
+     {
+      "assigned": [
+       "set_parameter_name_constant"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::set_parameter_name::std::invalid_argument::set_parameter_name: this graph has no parameterized edges, so it #1"
+     },
+     {
+      "assigned": [
+       "set_parameter_name_index"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::set_parameter_name::std::out_of_range::set_parameter_name: index #1"
+     },
+     {
+      "assigned": [
+       "append_theta_block_constant"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::append_theta_block::std::invalid_argument::append_theta_block: the graph is not parameterized#1"
+     },
+     {
+      "assigned": [
+       "append_theta_block_count0"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::append_theta_block::std::invalid_argument::append_theta_block: count must be between 1 and param_length() #1"
+     },
+     {
+      "assigned": [
+       "append_theta_block_overlap"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::append_theta_block::std::invalid_argument::append_theta_block: the new block would overlap the recorded #1"
+     },
+     {
+      "assigned": [
+       "cpp_add_epoch_constant"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::add_epoch::std::invalid_argument::add_epoch needs a parameterized model, but this graph has no #1"
+     },
+     {
+      "assigned": [
+       "cpp_add_epoch_wasdph"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::add_epoch::std::invalid_argument::add_epoch is not supported on a discretize()'d graph: epoch #1"
+     },
+     {
+      "assigned": [
+       "cpp_add_epoch_formula"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::add_epoch::std::invalid_argument::add_epoch() adds coefficient slots, which is only defined for #1"
+     },
+     {
+      "assigned": [
+       "cpp_add_epoch_no_callback"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::add_epoch::std::runtime_error::add_epoch: no callback available. Either build the graph via #1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::phase_type_distribution::new::#1"
+     },
+     {
+      "assigned": [
+       "add_edge_self_loop"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_edge::new::The edge to add is between the same vertex\\n#1"
+     },
+     {
+      "assigned": [
+       "add_edge_const_after_param"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_edge::std::runtime_error::Cannot mix constant and parameterized edges. #1"
+     },
+     {
+      "assigned": [
+       "add_edge_param_self_loop"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_edge_parameterized::new::The edge to add is between the same vertex\\n#1"
+     },
+     {
+      "assigned": [
+       "add_edge_param_after_const"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_edge_parameterized::std::runtime_error::Cannot mix constant and parameterized edges. #1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_aux_vertex::std::runtime_error::Failed to allocate edge#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_aux_vertex::std::runtime_error::Failed to allocate edge array#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_aux_vertex::std::runtime_error::Failed to allocate edge#2"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_aux_vertex::std::runtime_error::Failed to allocate edge array#2"
+     },
+     {
+      "assigned": [
+       "add_aux_vertex_constant_zero"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_aux_vertex_constant::std::invalid_argument::add_aux_vertex_constant: weight must be strictly positive#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_aux_vertex_constant::std::runtime_error::Failed to allocate edge#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_aux_vertex_constant::std::runtime_error::Failed to allocate edge array#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_edge_constant::std::runtime_error::add_edge_constant: failed to allocate edge#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_edge_constant::std::runtime_error::add_edge_constant: failed to grow edge array#1"
+     },
+     {
+      "assigned": [
+       "update_weights_log_negative"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::update_weights_parameterized::std::runtime_error::#1"
+     },
+     {
+      "assigned": [
+       "update_ipv_length"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::update_ipv::std::runtime_error::#1"
+     },
+     {
+      "assigned": [
+       "update_weights_empty_graph"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::update_weights_parameterized::std::runtime_error::Cannot call update_weights() on empty graph (no edges added yet). #1"
+     },
+     {
+      "assigned": [
+       "update_weights_constant_graph"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::update_weights_parameterized::std::runtime_error::Cannot call update_weights() on constant graph. #1"
+     },
+     {
+      "assigned": [
+       "update_weights_callback_negative"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::update_weights_parameterized::std::runtime_error::Callback returned non-positive weight: #1"
+     },
+     {
+      "assigned": [
+       "cpp_from_callback_param_length_3"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_edge::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "cpp_from_callback_param_length_3"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Vertex::add_edge_parameterized::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "reward_transform_negative"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::reward_transform::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "reward_transform_negative"
+      ],
+      "key": "src/cpp/phasiccpp.cpp::phasic::Graph::reward_transform_p::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": "the macro's definition; its uses are listed as PTD_THROW_AND_CLEAR sites",
+      "key": "api/cpp/phasiccpp.h::None::std::runtime_error::#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "api/cpp/phasiccpp.h::Graph::std::runtime_error::Failed to create ptd_avl_tree\\n#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "api/cpp/phasiccpp.h::Graph::std::runtime_error::Failed to create ptd_graph\\n#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "api/cpp/phasiccpp.h::Graph::std::runtime_error::Failed to create ptd_avl_tree\\n#2"
+     },
+     {
+      "assigned": [
+       "set_param_length_zero"
+      ],
+      "key": "api/cpp/phasiccpp.h::set_param_length::std::runtime_error::#1"
+     },
+     {
+      "assigned": [
+       "reward_transform_discrete_len"
+      ],
+      "key": "api/cpp/phasiccpp.h::_check_reward_length::std::runtime_error::: rewards length #1"
+     },
+     {
+      "assigned": [
+       "expected_waiting_time_len"
+      ],
+      "key": "api/cpp/phasiccpp.h::expected_waiting_time::std::runtime_error::expected_waiting_time: rewards length #1"
+     },
+     {
+      "assigned": [
+       "cpp_moments_rewards_len",
+       "cpp_moments_power0"
+      ],
+      "key": "api/cpp/phasiccpp.h::moments::std::runtime_error::#1"
+     },
+     {
+      "assigned": [
+       "cpp_moments_rewards_len",
+       "cpp_moments_power0"
+      ],
+      "key": "api/cpp/phasiccpp.h::moments::std::runtime_error::#2"
+     },
+     {
+      "assigned": [
+       "cpp_covariance_len"
+      ],
+      "key": "api/cpp/phasiccpp.h::covariance::std::runtime_error::#1"
+     },
+     {
+      "assigned": [
+       "cpp_variance_discrete_len"
+      ],
+      "key": "api/cpp/phasiccpp.h::variance_discrete::std::runtime_error::#1"
+     },
+     {
+      "assigned": [
+       "cpp_covariance_discrete_one_reward"
+      ],
+      "key": "api/cpp/phasiccpp.h::covariance_discrete::std::runtime_error::#1"
+     },
+     {
+      "assigned": "C++ Graph::sample: the binding checks the same condition first (site named in the rule) (phasic_pybind.cpp sample)",
+      "key": "api/cpp/phasiccpp.h::sample::std::runtime_error::#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "api/cpp/phasiccpp.h::as_matrices::std::runtime_error::Graph::as_matrices: failed to build phase-type distribution#1"
+     },
+     {
+      "assigned": [
+       "cpp_reward_visit_probability_len"
+      ],
+      "key": "api/cpp/phasiccpp.h::reward_visit_probability::std::runtime_error::#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "api/cpp/phasiccpp.h::scc_decomposition::std::runtime_error::Graph::scc_decomposition: failed to compute SCC#1"
+     },
+     {
+      "assigned": [
+       "pdf_step_cap"
+      ],
+      "key": "api/cpp/phasiccpp.h::pdf::std::invalid_argument::#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "api/cpp/phasiccpp.h::Vertex::std::runtime_error::Failed to create ptd_vertex\\n#1"
+     },
+     {
+      "assigned": [
+       "cpp_coefficient_at_range"
+      ],
+      "key": "api/cpp/phasiccpp.h::coefficient_at::std::out_of_range::Coefficient index out of range#1"
+     },
+     {
+      "assigned": [
+       "base_context_methods"
+      ],
+      "key": "api/cpp/phasiccpp.h::step::std::runtime_error::Not implemented#1"
+     },
+     {
+      "assigned": [
+       "base_context_methods"
+      ],
+      "key": "api/cpp/phasiccpp.h::pmf::std::runtime_error::Not implemented#1"
+     },
+     {
+      "assigned": [
+       "base_context_methods"
+      ],
+      "key": "api/cpp/phasiccpp.h::pdf::std::runtime_error::Not implemented#1"
+     },
+     {
+      "assigned": [
+       "base_context_methods"
+      ],
+      "key": "api/cpp/phasiccpp.h::cdf::std::runtime_error::Not implemented#1"
+     },
+     {
+      "assigned": [
+       "base_context_methods"
+      ],
+      "key": "api/cpp/phasiccpp.h::time::std::runtime_error::Not implemented#1"
+     },
+     {
+      "assigned": [
+       "base_context_methods"
+      ],
+      "key": "api/cpp/phasiccpp.h::jumps::std::runtime_error::Not implemented#1"
+     },
+     {
+      "assigned": [
+       "base_context_methods"
+      ],
+      "key": "api/cpp/phasiccpp.h::stop_probability::std::runtime_error::Not implemented#1"
+     },
+     {
+      "assigned": [
+       "base_context_methods"
+      ],
+      "key": "api/cpp/phasiccpp.h::accumulated_visits::std::runtime_error::Not implemented#1"
+     },
+     {
+      "assigned": [
+       "base_context_methods"
+      ],
+      "key": "api/cpp/phasiccpp.h::accumulated_visiting_time::std::runtime_error::Not implemented#1"
+     },
+     {
+      "assigned": [
+       "expected_waiting_time_c_error"
+      ],
+      "key": "api/cpp/phasiccpp.h::expected_waiting_time::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "expected_sojourn_time_bad_index"
+      ],
+      "key": "api/cpp/phasiccpp.h::expected_sojourn_time::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "expected_sojourn_time_bad_index"
+      ],
+      "key": "api/cpp/phasiccpp.h::expected_sojourn_time::PTD_THROW_AND_CLEAR::#2"
+     },
+     {
+      "assigned": "C++ API only (debug helpers, not bound)",
+      "key": "api/cpp/phasiccpp.h::debug_fwdmode_grad::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": "C++ API only (debug helpers, not bound)",
+      "key": "api/cpp/phasiccpp.h::debug_reverse_grad::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "sample_discrete_continuous_graph"
+      ],
+      "key": "api/cpp/phasiccpp.h::dph_random_sample_c::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "sample_discrete_continuous_graph"
+      ],
+      "key": "api/cpp/phasiccpp.h::mdph_random_sample_c::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "sample_discrete_continuous_graph"
+      ],
+      "key": "api/cpp/phasiccpp.h::dph_random_sample_stop_vertex::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "validate_bad_graph"
+      ],
+      "key": "api/cpp/phasiccpp.h::validate::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "reward_transform_discrete_continuous"
+      ],
+      "key": "api/cpp/phasiccpp.h::dph_reward_transform::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "reward_transform_discrete_continuous"
+      ],
+      "key": "api/cpp/phasiccpp.h::dph_reward_transform_p::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "api/cpp/phasiccpp.h::clone::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "api/cpp/phasiccpp.h::clone_p::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "pdf_rate_overflow"
+      ],
+      "key": "api/cpp/phasiccpp.h::pdf::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "dph_pmf_continuous_graph"
+      ],
+      "key": "api/cpp/phasiccpp.h::dph_pmf::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "dph_pmf_continuous_graph"
+      ],
+      "key": "api/cpp/phasiccpp.h::dph_pmf::PTD_THROW_AND_CLEAR::#2"
+     },
+     {
+      "assigned": "fails only when its graph clone fails: allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "api/cpp/phasiccpp.h::laplace_transform::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "stop_probability_rate_overflow",
+       "accumulated_visiting_time_rate_overflow"
+      ],
+      "key": "api/cpp/phasiccpp.h::stop_probability::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "stop_probability_rate_overflow",
+       "accumulated_visiting_time_rate_overflow"
+      ],
+      "key": "api/cpp/phasiccpp.h::accumulated_visiting_time::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "dph_stop_probability_continuous"
+      ],
+      "key": "api/cpp/phasiccpp.h::dph_stop_probability::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "dph_stop_probability_continuous"
+      ],
+      "key": "api/cpp/phasiccpp.h::dph_stop_probability::PTD_THROW_AND_CLEAR::#2"
+     },
+     {
+      "assigned": [
+       "dph_stop_probability_continuous"
+      ],
+      "key": "api/cpp/phasiccpp.h::dph_accumulated_visits::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "dph_stop_probability_continuous"
+      ],
+      "key": "api/cpp/phasiccpp.h::dph_accumulated_visits::PTD_THROW_AND_CLEAR::#2"
+     },
+     {
+      "assigned": [
+       "dph_context_continuous_graph"
+      ],
+      "key": "api/cpp/phasiccpp.h::DPHProbabilityDistributionContext::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "dph_context_continuous_graph"
+      ],
+      "key": "api/cpp/phasiccpp.h::step::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "builder_unknown_mode"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::parse_structure::std::invalid_argument::Unknown weight_mode: #1"
+     },
+     {
+      "assigned": [
+       "builder_formula_no_tape"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::parse_structure::std::invalid_argument::weight_mode='formula' requires a 'weight_formula_tape' #1"
+     },
+     {
+      "assigned": [
+       "builder_tape_not_formula"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::parse_structure::std::invalid_argument::'weight_formula_tape' present but weight_mode is not #1"
+     },
+     {
+      "assigned": [
+       "builder_bad_json",
+       "builder_missing_key"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::parse_structure::std::runtime_error::#1"
+     },
+     {
+      "assigned": [
+       "builder_bad_json",
+       "builder_missing_key"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::parse_structure::std::runtime_error::#2"
+     },
+     {
+      "assigned": [
+       "builder_theta_len"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::build::std::invalid_argument::#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::build::std::runtime_error::GraphBuilder: failed to allocate constant edge#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::build::std::runtime_error::GraphBuilder: failed to grow constant-edge array#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::build::std::runtime_error::failed to allocate weight_formula tape#1"
+     },
+     {
+      "assigned": [
+       "builder_formula_c_error"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_weight::std::invalid_argument::#1"
+     },
+     {
+      "assigned": [
+       "builder_formula_negative"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_weight::std::invalid_argument::weight_formula produced a non-finite or negative edge weight#1"
+     },
+     {
+      "assigned": [
+       "builder_log_negative"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_weight::std::invalid_argument::log weight mode requires all (coefficient * parameter) products to be positive. #1"
+     },
+     {
+      "assigned": "internal invariant; not reachable through the public or private Python API",
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_moments_impl::std::runtime_error::expected_waiting_time returned empty vector#1"
+     },
+     {
+      "assigned": "internal invariant; not reachable through the public or private Python API",
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_moments_impl::std::runtime_error::expected_waiting_time returned empty vector for higher moment#1"
+     },
+     {
+      "assigned": [
+       "builder_dph_rewards_negative"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::rewards_to_int_or_throw::std::runtime_error::discrete (DPH) reward transform requires finite non-negative #1"
+     },
+     {
+      "assigned": [
+       "builder_dph_rewards_fraction"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::rewards_to_int_or_throw::std::runtime_error::discrete (DPH) reward transform requires non-negative integer #1"
+     },
+     {
+      "assigned": [
+       "builder_rewards_3d"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_pmf_and_moments::std::runtime_error::Rewards must be 1D or 2D array#1"
+     },
+     {
+      "assigned": [
+       "builder_cdf_zero_rewards_3d"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_pmf_moments_and_cdf_zero::std::runtime_error::Rewards must be 1D or 2D array#1"
+     },
+     {
+      "assigned": [
+       "builder_mv_joint"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_pmf_multivariate::std::runtime_error::Joint PDF computation not yet implemented.\\n#1"
+     },
+     {
+      "assigned": [
+       "builder_mv_times_dims"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_pmf_multivariate::std::invalid_argument::Dimension mismatch: times has #1"
+     },
+     {
+      "assigned": [
+       "builder_mv_rewards_dims"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_pmf_multivariate::std::invalid_argument::Dimension mismatch: rewards has #1"
+     },
+     {
+      "assigned": [
+       "builder_visits_bad_vertex"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_accumulated_visits_converged::std::invalid_argument::Vertex index #1"
+     },
+     {
+      "assigned": [
+       "builder_visits_no_convergence"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_accumulated_visits_converged::std::runtime_error::Convergence not achieved for vertex #1"
+     },
+     {
+      "assigned": [
+       "builder_dph_pmf_rowsum"
+      ],
+      "key": "src/cpp/parameterized/graph_builder.cpp::GraphBuilder::compute_pmf_and_moments::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": "the Python layer validates PHASIC_MODEL_MEMORY_CACHE_SIZE first (PTDConfigError; pinned by trigger ffi_memory_env_invalid)",
+      "key": "src/cpp/parameterized/graph_builder_ffi.cpp::model_memory_capacity_now::std::invalid_argument::#1"
+     },
+     {
+      "assigned": "the Python layer validates PHASIC_MODEL_MEMORY_CACHE_SIZE first (PTDConfigError; pinned by trigger ffi_memory_env_invalid)",
+      "key": "src/cpp/parameterized/graph_builder_ffi.cpp::model_memory_capacity_now::std::invalid_argument::#2"
+     },
+     {
+      "assigned": [
+       "model_memory_capacity_zero"
+      ],
+      "key": "src/cpp/parameterized/graph_builder_ffi.cpp::set_model_memory_capacity::std::invalid_argument::model memory cache size must be >= 1#1"
+     },
+     {
+      "assigned": [
+       "ffi_dph_rowsum"
+      ],
+      "key": "src/cpp/parameterized/graph_builder_ffi.cpp::ComputePmfAndMomentsFfiImpl::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "ffi_dph_rowsum"
+      ],
+      "key": "src/cpp/parameterized/graph_builder_ffi.cpp::ComputePmfAndMomentsFfiImpl::PTD_THROW_AND_CLEAR::#2"
+     },
+     {
+      "assigned": [
+       "ffi_dph_rowsum"
+      ],
+      "key": "src/cpp/parameterized/graph_builder_ffi.cpp::ComputePmfMultivariateFfiImpl::PTD_THROW_AND_CLEAR::#1"
+     },
+     {
+      "assigned": [
+       "ffi_dph_rowsum"
+      ],
+      "key": "src/cpp/parameterized/graph_builder_ffi.cpp::ComputePmfMultivariateFfiImpl::PTD_THROW_AND_CLEAR::#2"
+     },
+     {
+      "assigned": "self/this pointer from pybind is never null (constructed from a successful C decomposition)",
+      "key": "api/cpp/scc_graph.cpp::SCCGraph::SCCGraph::std::invalid_argument::SCCGraph: null C struct pointer#1"
+     },
+     {
+      "assigned": [
+       "scc_at_range"
+      ],
+      "key": "api/cpp/scc_graph.cpp::SCCGraph::scc_at::std::out_of_range::SCCGraph::scc_at: index out of range#1"
+     },
+     {
+      "assigned": "self/this pointer from pybind is never null (constructed from a successful C decomposition)",
+      "key": "api/cpp/scc_graph.cpp::SCCVertex::SCCVertex::std::invalid_argument::SCCVertex: null C struct pointer#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "api/cpp/scc_graph.cpp::SCCVertex::hash::std::runtime_error::SCCVertex::hash: failed to compute hash#1"
+     },
+     {
+      "assigned": "self/this pointer from pybind is never null (the binding passes a valid metadata pointer)",
+      "key": "api/cpp/scc_graph.cpp::SCCVertex::as_synthetic_graph::std::invalid_argument::SCCVertex::as_synthetic_graph: metadata_out must not be null#1"
+     },
+     {
+      "assigned": "allocation failure (malloc / ptd_*_create returned NULL); needs fault injection",
+      "key": "api/cpp/scc_graph.cpp::SCCVertex::as_synthetic_graph::std::runtime_error::#1"
+     }
+    ],
+    "unassigned": [],
+    "unknown_triggers": [],
+    "unused_triggers": []
+   }
+  },
+  "triggers": {
+   "accumulated_visiting_time_rate_overflow": {
+    "raise": "RuntimeError: Maximum outgoing rate (<num>) is too large to build a phase-type distribution: the auto-selected granularity (~2x the max rate) would overflow the representable range. This usually means the model diverged or the rate/time units need rescaling."
+   },
+   "add_aux_array_on_const": {
+    "raise": "ValueError: Graph is not parameterized. add_aux_vertex() requires scalar rate, not array. Example: v.add_aux_vertex(<num>)"
+   },
+   "add_aux_empty": {
+    "raise": "ValueError: Rate coefficients cannot be empty"
+   },
+   "add_aux_scalar_on_param": {
+    "raise": "ValueError: Graph is parameterized. add_aux_vertex() requires array of coefficients, not scalar. Example: v.add_aux_vertex([<num>, <num>])"
+   },
+   "add_aux_string": {
+    "raise": "ValueError: add_aux_vertex() expects either a scalar (float/int) or array-like (list/ndarray) argument"
+   },
+   "add_aux_vertex_constant_zero": {
+    "raise": "ValueError: add_aux_vertex_constant: weight must be strictly positive"
+   },
+   "add_edge_const_after_param": {
+    "raise": "RuntimeError: Cannot mix constant and parameterized edges. Graph mode is PARAMETERIZED (locked by first non-IPV edge using array syntax). This edge uses scalar syntax. Use add_edge(vertex, [coefficients]) for parameterized edges."
+   },
+   "add_edge_empty_coeffs": {
+    "raise": "ValueError: Edge coefficients cannot be empty"
+   },
+   "add_edge_param_after_const": {
+    "raise": "RuntimeError: Cannot mix constant and parameterized edges. Graph mode is CONSTANT (locked by first non-IPV edge using scalar syntax). This edge uses array syntax. Use add_edge(vertex, scalar) for constant edges."
+   },
+   "add_edge_param_self_loop": {
+    "raise": "RuntimeError: Caught an unknown exception!"
+   },
+   "add_edge_self_loop": {
+    "raise": "RuntimeError: Caught an unknown exception!"
+   },
+   "add_edge_string": {
+    "raise": "ValueError: add_edge() expects either a scalar (float/int) or array-like (list/ndarray) argument"
+   },
+   "append_theta_block_constant": {
+    "raise": "ValueError: append_theta_block: the graph is not parameterized"
+   },
+   "append_theta_block_count0": {
+    "raise": "ValueError: append_theta_block: count must be between 1 and param_length() 1"
+   },
+   "append_theta_block_overlap": {
+    "raise": "ValueError: append_theta_block: the new block would overlap the recorded block 'a'; append it right after widening"
+   },
+   "base_context_methods": {
+    "ok": {
+     "accumulated_visiting_time": {
+      "raise": "RuntimeError: Not implemented"
+     },
+     "accumulated_visits": {
+      "raise": "RuntimeError: Not implemented"
+     },
+     "cdf": {
+      "raise": "RuntimeError: Not implemented"
+     },
+     "jumps": {
+      "raise": "RuntimeError: Not implemented"
+     },
+     "pdf": {
+      "raise": "RuntimeError: Not implemented"
+     },
+     "pmf": {
+      "raise": "RuntimeError: Not implemented"
+     },
+     "step": {
+      "raise": "RuntimeError: Not implemented"
+     },
+     "stop_probability": {
+      "raise": "RuntimeError: Not implemented"
+     },
+     "time": {
+      "raise": "RuntimeError: Not implemented"
+     }
+    }
+   },
+   "builder_bad_json": {
+    "raise": "RuntimeError: Failed to parse graph structure JSON: [json.exception.parse_error.101] parse error at line 1, column 3: syntax error while parsing object key - invalid literal; last read: '{no'; expected string literal"
+   },
+   "builder_cdf_zero_rewards_3d": {
+    "raise": "RuntimeError: Rewards must be 1D or 2D array"
+   },
+   "builder_dph_pmf_rowsum": {
+    "raise": "RuntimeError: Expected vertex with index 1 (state 4 0 0 0) to have outgoing rate <= 1. Is '60'. Are you sure this is a discrete phase-type distribution?"
+   },
+   "builder_dph_rewards_fraction": {
+    "raise": "RuntimeError: discrete (DPH) reward transform requires non-negative integer rewards; got <num> at index 0"
+   },
+   "builder_dph_rewards_negative": {
+    "raise": "RuntimeError: discrete (DPH) reward transform requires non-negative integer rewards; got <num> at index 0"
+   },
+   "builder_formula_c_error": {
+    "raise": "ValueError: weight_formula evaluation failed: weight_formula tape stack depth 1000000 exceeds limit 256"
+   },
+   "builder_formula_negative": {
+    "raise": "ValueError: weight_formula produced a non-finite or negative edge weight"
+   },
+   "builder_formula_no_tape": {
+    "raise": "RuntimeError: Error parsing graph structure: weight_mode='formula' requires a 'weight_formula_tape' object in the serialized graph"
+   },
+   "builder_log_negative": {
+    "raise": "ValueError: log weight mode requires all (coefficient * parameter) products to be positive. Got non-positive product at index 0"
+   },
+   "builder_missing_key": {
+    "raise": "RuntimeError: Failed to parse graph structure JSON: [json.exception.out_of_range.403] key 'param_length' not found"
+   },
+   "builder_mv_joint": {
+    "raise": "RuntimeError: Joint PDF computation not yet implemented. Use compute_joint=false for independent feature PDFs (sparse mode). Joint PDF support planned for Phase 2."
+   },
+   "builder_mv_rewards_dims": {
+    "raise": "ValueError: Dimension mismatch: rewards has 3 vertices but graph has 6 vertices"
+   },
+   "builder_mv_times_dims": {
+    "raise": "ValueError: Dimension mismatch: times has 3 features but rewards has 2 features"
+   },
+   "builder_rewards_3d": {
+    "raise": "RuntimeError: Rewards must be 1D or 2D array"
+   },
+   "builder_tape_not_formula": {
+    "raise": "RuntimeError: Error parsing graph structure: 'weight_formula_tape' present but weight_mode is not 'formula'"
+   },
+   "builder_theta_2d": {
+    "raise": "RuntimeError: theta must be 1-dimensional"
+   },
+   "builder_theta_len": {
+    "raise": "ValueError: Theta length mismatch: expected 1, got 3"
+   },
+   "builder_unknown_mode": {
+    "raise": "RuntimeError: Error parsing graph structure: Unknown weight_mode: foo"
+   },
+   "builder_visits_bad_vertex": {
+    "raise": "ValueError: Vertex index 99 out of range [0, 6)"
+   },
+   "builder_visits_no_convergence": {
+    "raise": "RuntimeError: Convergence not achieved for vertex 1 after 1 iterations. Current diff: <num>"
+   },
+   "c_trace_op_index_null_pointer": {
+    "ok": {}
+   },
+   "callback_tuples_ndim_child": {
+    "raise": "RuntimeError: Number of dimensions must be one"
+   },
+   "callback_tuples_ndim_ipv": {
+    "raise": "RuntimeError: Number of dimensions must be one"
+   },
+   "callback_tuples_param_ndim_child": {
+    "raise": "RuntimeError: Number of dimensions must be one"
+   },
+   "callback_tuples_param_ndim_ipv": {
+    "raise": "RuntimeError: Number of dimensions must be one"
+   },
+   "cpp_add_epoch_constant": {
+    "raise": "ValueError: add_epoch needs a parameterized model, but this graph has no parameterized edges (it must have parameterized edges to take theta). Give rates as coefficient vectors to make them parameters."
+   },
+   "cpp_add_epoch_formula": {
+    "raise": "ValueError: add_epoch() adds coefficient slots, which is only defined for weight_mode='linear', but this graph has a weight formula. Apply add_epoch() to the linear graph first and set the formula on the result."
+   },
+   "cpp_add_epoch_no_callback": {
+    "raise": "RuntimeError: add_epoch: no callback available. Either build the graph via Graph::from_callback (which stores its callback) or pass a callback to add_epoch()."
+   },
+   "cpp_add_epoch_ragged": {
+    "raise": "ValueError: add_epoch needs every edge's coefficient vector to have length param_length (or 0 for a constant edge)"
+   },
+   "cpp_add_epoch_wasdph": {
+    "raise": "ValueError: add_epoch is not supported on a discretize()'d graph: epoch transitions are computed from the continuous stop probability and occupancy. Add epochs to the continuous graph first."
+   },
+   "cpp_coefficient_at_range": {
+    "raise": "IndexError: Coefficient index out of range"
+   },
+   "cpp_covariance_discrete_one_reward": {
+    "raise": "RuntimeError: Failed: covariance_discrete requires two reward vectors of length 6 (one entry per vertex); got 6 and 0"
+   },
+   "cpp_covariance_len": {
+    "raise": "RuntimeError: Failed: covariance requires two reward vectors of length 6 (one entry per vertex); got 1 and 1"
+   },
+   "cpp_extend_no_stored_callback": {
+    "raise": "RuntimeError: extend: this graph has no stored callback (it was not built via Graph::from_callback); call extend(callback, vertex_index) instead."
+   },
+   "cpp_find_vertex_p_missing": {
+    "raise": "RuntimeError: No such vertex found"
+   },
+   "cpp_from_callback_ipv_empty": {
+    "raise": "ValueError: from_callback: ipv must be non-empty"
+   },
+   "cpp_from_callback_ipv_negative": {
+    "raise": "ValueError: from_callback: ipv probabilities must be positive"
+   },
+   "cpp_from_callback_ipv_sum": {
+    "raise": "ValueError: from_callback: ipv probabilities must sum to <= 1"
+   },
+   "cpp_from_callback_param_length_3": {
+    "raise": "RuntimeError: Edge has too few coefficients: graph expects at least 3, got 1. Edges must have coefficients_length >= param_length."
+   },
+   "cpp_moments_power0": {
+    "raise": "RuntimeError: Failed: power must be a strictly positive integer. Got 0"
+   },
+   "cpp_moments_rewards_len": {
+    "raise": "RuntimeError: Failed: Rewards must match the number of vertices. Expected 6, got 1"
+   },
+   "cpp_profile_theta_len": {
+    "raise": "RuntimeError: profile: theta must have length param_length=1; got 3"
+   },
+   "cpp_reward_visit_probability_len": {
+    "raise": "RuntimeError: reward_visit_probability: rewards must have length n_vertices=6; got 1"
+   },
+   "cpp_variance_discrete_len": {
+    "raise": "RuntimeError: Failed: Rewards must match the number of vertices. Expected 6, got 1"
+   },
+   "cpp_wf_arity": {
+    "raise": "RuntimeError: weight_formula: pow() takes 2 argument(s) but got 1 in 'pow(t0)'"
+   },
+   "cpp_wf_bad_char": {
+    "raise": "RuntimeError: weight_formula: invalid character '$' at position 3 in 't0 $ c0'"
+   },
+   "cpp_wf_blank": {
+    "raise": "RuntimeError: weight_formula must be a non-empty string"
+   },
+   "cpp_wf_func_no_args": {
+    "raise": "RuntimeError: weight_formula: function 'exp' used without arguments in 'exp'"
+   },
+   "cpp_wf_theta_in_condition": {
+    "raise": "RuntimeError: weight_formula: the condition of select() must be theta-independent (it may use c<j> and constants but not t<i>) in 'select(t0 > 1, c0, 0)'. Comparisons/indicators are non-differentiable and SVGD gradients are finite differences, so a theta-dependent condition would sit on the gradient path. For smooth theta-gating use logistic(...) instead."
+   },
+   "cpp_wf_trailing": {
+    "raise": "RuntimeError: weight_formula: unexpected trailing 'c0' in 't0 c0'"
+   },
+   "cpp_wf_unclosed": {
+    "raise": "RuntimeError: weight_formula: expected ')' but found 'end of input' in 'exp(t0'"
+   },
+   "cpp_wf_unexpected": {
+    "raise": "RuntimeError: weight_formula: unexpected ')' in ')'"
+   },
+   "cpp_wf_unknown_func": {
+    "raise": "RuntimeError: weight_formula: unknown function 'foo' in 'foo(t0)'"
+   },
+   "cpp_wf_unknown_ident": {
+    "raise": "RuntimeError: weight_formula: unknown identifier 'foo' in 'foo'. Use t<i> for theta, c<j> for coefficients, or a known function (exp, log, sqrt, logistic, pow, delta, select, and, or, not)."
+   },
+   "discretize_callable_negative": {
+    "raise": "ValueError: discretize(rate=callable): the rate must be finite and >= 0, but the callable returned <num> at state [4, 0, 0, 0]."
+   },
+   "discretize_constant": {
+    "raise": "ValueError: discretize() does not support coefficient-less constant edges (add_edge_constant) on a parameterized graph, but vertex 1 has one: every transient vertex gains a theta-dependent aux edge, and a discretized graph renormalises every edge per theta, so a constant edge would drift between update_weights calls. Give the rate as a coefficient list instead."
+   },
+   "discretize_constant_graph": {
+    "ok": [
+     "Graph",
+     [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+     ]
+    ]
+   },
+   "discretize_log_mode": {
+    "raise": "ValueError: discretize() adds coefficient slots, which is only defined for weight_mode='linear', but this graph has weight_mode='log'. Apply discretize() to the linear graph first and set the weight mode (or formula/callback) on the result."
+   },
+   "discretize_native_dph": {
+    "raise": "ValueError: discretize() needs a continuous graph (or a discretize() result), but this graph is a native discrete (DPH) graph: its edge weights are already probabilities. Discretize the continuous graph instead."
+   },
+   "discretize_none_callable": {
+    "raise": "ValueError: discretize: the rate callback is empty"
+   },
+   "discretize_ragged_coefficients": {
+    "raise": "ValueError: discretize() needs every edge's coefficient vector to have length param_length()=1 (or 0 for a constant edge), but vertex 2 has an edge with 2 coefficients. The new slot would overwrite the extra per-edge data."
+   },
+   "discretize_rate_negative": {
+    "raise": "ValueError: rate must be larger than 0 and finite, got <num>"
+   },
+   "dmatrix_1d": {
+    "raise": "RuntimeError: Incompatible buffer dimension!"
+   },
+   "dmatrix_int": {
+    "raise": "RuntimeError: Incompatible format: expected a double array!"
+   },
+   "dph_context_continuous_graph": {
+    "raise": "RuntimeError: Expected vertex with index 1 (state 1) to have outgoing rate <= 1. Is '2'. Are you sure this is a discrete phase-type distribution?"
+   },
+   "dph_pmf_continuous_graph": {
+    "raise": "RuntimeError: Expected vertex with index 1 (state 1) to have outgoing rate <= 1. Is '2'. Are you sure this is a discrete phase-type distribution?"
+   },
+   "dph_stop_probability_continuous": {
+    "raise": "RuntimeError: Expected vertex with index 1 (state 1) to have outgoing rate <= 1. Is '2'. Are you sure this is a discrete phase-type distribution?"
+   },
+   "expected_sojourn_time_bad_index": {
+    "raise": "RuntimeError: "
+   },
+   "expected_waiting_time_c_error": {
+    "raise": "RuntimeError: Multiple edges to the same vertex!. From vertex with index 1 (state 1). To vertex with index 2 (state 2)"
+   },
+   "expected_waiting_time_len": {
+    "raise": "RuntimeError: expected_waiting_time: rewards length 2 must equal the number of vertices 6"
+   },
+   "extend_ndim_child": {
+    "raise": "RuntimeError: Number of dimensions must be one"
+   },
+   "extend_param_bad_child": {
+    "raise": "RuntimeError: Child must be list [state, [coeffs]] or tuple (state, weight, coeffs)"
+   },
+   "extend_param_list_len3": {
+    "raise": "RuntimeError: List format must be [state, [coeffs]]"
+   },
+   "extend_param_ndim_child": {
+    "raise": "RuntimeError: Number of dimensions must be one"
+   },
+   "ffi_dph_rowsum": {
+    "raise": "XlaRuntimeError: INTERNAL: Expected vertex with index 1 (state 4 0 0 0) to have outgoing rate <= 1. Is '60'. Are you sure this is a discrete phase-type distribution?"
+   },
+   "ffi_memory_env_invalid": {
+    "ok": {
+     "rc": 1,
+     "result": "phasic.exceptions.PTDConfigError: PHASIC_MODEL_MEMORY_CACHE_SIZE must be an integer >= 1; got 'abc'."
+    }
+   },
+   "find_vertex_missing": {
+    "raise": "RuntimeError: No such vertex found"
+   },
+   "from_matrices_ipv_sum": {
+    "raise": "RuntimeError: Initial probability vector does not sum to one"
+   },
+   "from_matrices_sim_shape": {
+    "raise": "RuntimeError: SIM must be square and have same dimension as IPV length"
+   },
+   "from_matrices_states_rows": {
+    "raise": "RuntimeError: states must have same number of rows as IPV length"
+   },
+   "hash_from_hex_short": {
+    "raise": "ValueError: Invalid hex string (must be 64 characters)"
+   },
+   "imatrix_1d": {
+    "raise": "RuntimeError: Incompatible buffer dimension!"
+   },
+   "imatrix_float": {
+    "raise": "RuntimeError: Incompatible format: expected a double array!"
+   },
+   "laplace_transform_negative": {
+    "ok": 4
+   },
+   "load_cpp_builder": {
+    "raise": "NotImplementedError: load_cpp_builder is disabled until refactor phase 12 (user C++ models, OI-089): it loaded a library from a predictable /tmp path and passed graph structs between two compiled copies of phasic, which can corrupt memory. For C++ models use Graph.pmf_from_cpp(cpp_file), which compiles and evaluates the model inside its own library."
+   },
+   "load_prc_missing": {
+    "raise": "RuntimeError: load failed or cache miss:"
+   },
+   "load_synth_ex_missing": {
+    "raise": "RuntimeError: load_ex failed or cache miss:"
+   },
+   "model_memory_capacity_zero": {
+    "raise": "ValueError: model memory cache size must be >= 1"
+   },
+   "pdf_negative_time": {
+    "raise": "ValueError: time must be non-negative"
+   },
+   "pdf_rate_overflow": {
+    "raise": "RuntimeError: Maximum outgoing rate (<num>) is too large to build a phase-type distribution: the auto-selected granularity (~2x the max rate) would overflow the representable range. This usually means the model diverged or the rate/time units need rescaling."
+   },
+   "pdf_step_cap": {
+    "raise": "ValueError: granularity * time = <num> would require too many forward-algorithm steps (cap: <num>). granularity=2000000000000, time=<num>. Reduce granularity, rescale your time/rate units, or check that no edge has an outsized rate."
+   },
+   "pybind_moments_power0": {
+    "raise": "RuntimeError: Failed: power must be a strictly positive integer. Got 0"
+   },
+   "pybind_moments_rewards_len": {
+    "raise": "RuntimeError: Failed: Rewards must match the number of vertices. Expected 6, got 2"
+   },
+   "pybind_variance_discrete_rewards_len": {
+    "raise": "RuntimeError: Failed: Rewards must match the number of vertices. Expected 6, got 1"
+   },
+   "pybind_variance_discrete_rowsum": {
+    "raise": "RuntimeError: Expected vertex with index 1 (state 4 0 0 0) to have outgoing rate <= 1. Is '60'. Are you sure this is a discrete phase-type distribution?"
+   },
+   "python_variance_discrete_rewards_len": {
+    "raise": "ValueError: rewards length (1) must equal number of vertices (6)"
+   },
+   "reward_transform_discrete_continuous": {
+    "raise": "RuntimeError: Expected vertex with index 1 (state 1) to have outgoing rate <= 1. Is '2'. Are you sure this is a discrete phase-type distribution?"
+   },
+   "reward_transform_discrete_len": {
+    "raise": "RuntimeError: dph_reward_transform: rewards length 1 must equal the number of vertices 6"
+   },
+   "reward_transform_negative": {
+    "raise": "RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0."
+   },
+   "sample_discrete_continuous_graph": {
+    "raise": "RuntimeError: Expected vertex with index 1 (state 1) to have outgoing rate <= 1. Is '2'. Are you sure this is a discrete phase-type distribution?"
+   },
+   "sample_discrete_rewards_len": {
+    "raise": "RuntimeError: Failed: Rewards must match the number of vertices. Expected 6, got 1"
+   },
+   "sample_multivariate_discrete_rewards_len": {
+    "raise": "RuntimeError: Failed: Rewards rows must match the number of vertices. Expected 6, got 2"
+   },
+   "sample_multivariate_rewards_len": {
+    "raise": "RuntimeError: Failed: Rewards rows must match the number of vertices. Expected 6, got 2"
+   },
+   "sample_rewards_len": {
+    "raise": "RuntimeError: Failed: Rewards must match the number of vertices. Expected 6, got 1"
+   },
+   "save_prc_bad_path": {
+    "raise": "RuntimeError: save failed: ptd_save: cannot open temp file <path>: No such file or directory"
+   },
+   "save_prc_ex_stub": {
+    "raise": "RuntimeError: _save_param_compute_graph_ex: use _save_synthetic_param_compute_graph instead (needs the synthetic graph for anchor collection)"
+   },
+   "save_prc_none": {
+    "raise": "RuntimeError: no parameterized_reward_compute_graph to save; call expected_waiting_time/etc. first to populate it"
+   },
+   "save_synth_ex_no_prc": {
+    "raise": "RuntimeError: no parameterized_reward_compute_graph; call expected_waiting_time first"
+   },
+   "scc_at_range": {
+    "raise": "IndexError: SCCGraph::scc_at: index out of range"
+   },
+   "scc_compose_bad_theta": {
+    "raise": "RuntimeError: compose failed: ptd_compose_scc_prcs: theta length 1 != param_length 2"
+   },
+   "set_param_length_zero": {
+    "raise": "RuntimeError: param_length must be > 0"
+   },
+   "set_parameter_name_constant": {
+    "raise": "ValueError: set_parameter_name: this graph has no parameterized edges, so it has no parameters to name"
+   },
+   "set_parameter_name_index": {
+    "raise": "IndexError: set_parameter_name: index 5 is out of range for param_length() 1"
+   },
+   "stale_ptd_err_add_edge": {
+    "raise": "RuntimeError: ptd_save: cannot open temp file <path>: No such file or directory"
+   },
+   "stale_ptd_err_add_edge_param": {
+    "raise": "RuntimeError: ptd_save: cannot open temp file <path>: No such file or directory"
+   },
+   "stale_ptd_err_scc_decomposition": {
+    "raise": "RuntimeError: ptd_save: cannot open temp file <path>: No such file or directory"
+   },
+   "stop_probability_negative_time": {
+    "ok": [
+     "0x0.0p+0",
+     "0x1.0000000000000p+0",
+     "0x0.0p+0",
+     "0x0.0p+0"
+    ]
+   },
+   "stop_probability_rate_overflow": {
+    "raise": "RuntimeError: Maximum outgoing rate (<num>) is too large to build a phase-type distribution: the auto-selected granularity (~2x the max rate) would overflow the representable range. This usually means the model diverged or the rate/time units need rescaling."
+   },
+   "synth_prc_not_synthetic": {
+    "ok": null
+   },
+   "theta_layout_formula": {
+    "raise": "ValueError: theta_layout is undefined for weight_mode='formula': the formula decides how theta maps to the coefficient slots, and theta's length is resolved at inference time."
+   },
+   "update_ipv_length": {
+    "raise": "RuntimeError: ptd_graph_update_ipv: ipv length 2 does not match number of starting-vertex edges 1"
+   },
+   "update_weights_callback_negative": {
+    "raise": "RuntimeError: Callback returned non-positive weight: <num>. All edge weights must be strictly positive."
+   },
+   "update_weights_constant_graph": {
+    "raise": "RuntimeError: Cannot call update_weights() on constant graph. Graph has constant edges (created with scalar syntax: add_edge(v, <num>)). Use parameterized edges (array syntax: add_edge(v, [<num>])) if you need to update weights."
+   },
+   "update_weights_empty_graph": {
+    "raise": "RuntimeError: Cannot call update_weights() on empty graph (no edges added yet). Add edges using add_edge() before calling update_weights()."
+   },
+   "update_weights_log_negative": {
+    "raise": "RuntimeError: log=True requires all (coefficient * parameter) products to be positive. Got <num> at coefficient index 0 (coefficient=<num>, parameter=<num>). Check that all coefficients and parameters are positive."
+   },
+   "validate_bad_graph": {
+    "raise": "RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 1 (state 1). Weight must be strictly larger than 0."
+   },
+   "vertex_wrong_state_length": {
+    "raise": "ValueError: Vector `state` argument must have same size as graph state length. Was '2' expected '4'"
+   },
+   "wasdph_variance_discrete_not_validated": {
+    "ok": "0x1.01c71c71c71c2p+9"
+   },
+   "widen_ragged_coefficients": {
+    "ok": 2
+   },
+   "widen_synthetic": {
+    "raise": "ValueError: Cannot widen the coefficient layout of a synthetic SCC graph: its Type-A/phantom edges carry placeholder coefficients, and the rebuilt graph would no longer be marked synthetic."
+   }
+  }
+ }
+}

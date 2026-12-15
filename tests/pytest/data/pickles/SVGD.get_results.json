@@ -1,0 +1,221 @@
+{
+ "history": {
+  "dtype": "float64",
+  "shape": [
+   4,
+   4,
+   1
+  ],
+  "type": "ArrayImpl",
+  "values": [
+   [
+    [
+     "0x1.35e28cfba19afp-1"
+    ],
+    [
+     "0x1.3acc99c891c1fp+0"
+    ],
+    [
+     "0x1.713e90ee5536bp+0"
+    ],
+    [
+     "0x1.0b7225ef8d71fp+1"
+    ]
+   ],
+   [
+    [
+     "0x1.38b7cec7a15eap-1"
+    ],
+    [
+     "0x1.3a5a8f747afcap+0"
+    ],
+    [
+     "0x1.6fbda9d6a6154p+0"
+    ],
+    [
+     "0x1.09c58ff9bc09bp+1"
+    ]
+   ],
+   [
+    [
+     "0x1.3b8d99db96f46p-1"
+    ],
+    [
+     "0x1.39ec1573d46bcp+0"
+    ],
+    [
+     "0x1.6e43f11194402p+0"
+    ],
+    [
+     "0x1.081c76642fcc0p+1"
+    ]
+   ],
+   [
+    [
+     "0x1.3e63f20541790p-1"
+    ],
+    [
+     "0x1.3981156e29251p+0"
+    ],
+    [
+     "0x1.6cd140b940ea0p+0"
+    ],
+    [
+     "0x1.0676c7ea84a6dp+1"
+    ]
+   ]
+  ]
+ },
+ "history_unconstrained": {
+  "dtype": "float64",
+  "shape": [
+   4,
+   4,
+   1
+  ],
+  "type": "ndarray",
+  "values": [
+   [
+    [
+     "-0x1.796a1c67a5978p-3"
+    ],
+    [
+     "0x1.c4854fedeba5ap-1"
+    ],
+    [
+     "0x1.2c356e215cc85p+0"
+    ],
+    [
+     "0x1.f5121552435b8p+0"
+    ]
+   ],
+   [
+    [
+     "-0x1.608a2146f8d1bp-3"
+    ],
+    [
+     "0x1.c342df8782da4p-1"
+    ],
+    [
+     "0x1.2a3ced81376dbp+0"
+    ],
+    [
+     "0x1.f13ef00c5c2fdp+0"
+    ]
+   ],
+   [
+    [
+     "-0x1.47cf3479da314p-3"
+    ],
+    [
+     "0x1.c20a49e5382acp-1"
+    ],
+    [
+     "0x1.284cf031db0bep+0"
+    ],
+    [
+     "0x1.ed71f0c4bb005p+0"
+    ]
+   ],
+   [
+    [
+     "-0x1.2f3887630ae6dp-3"
+    ],
+    [
+     "0x1.c0db54fa88bc8p-1"
+    ],
+    [
+     "0x1.26654f38fab50p+0"
+    ],
+    [
+     "0x1.e9aaf38692c1fp+0"
+    ]
+   ]
+  ]
+ },
+ "hpd_level": "0x1.e666666666666p-1",
+ "hpd_lower": {
+  "dtype": "float64",
+  "shape": [
+   1
+  ],
+  "type": "ndarray",
+  "values": [
+   "0x1.3e63f20541790p-1"
+  ]
+ },
+ "hpd_upper": {
+  "dtype": "float64",
+  "shape": [
+   1
+  ],
+  "type": "ndarray",
+  "values": [
+   "0x1.0676c7ea84a6dp+1"
+  ]
+ },
+ "particles": {
+  "dtype": "float64",
+  "shape": [
+   4,
+   1
+  ],
+  "type": "ArrayImpl",
+  "values": [
+   [
+    "0x1.3e63f20541790p-1"
+   ],
+   [
+    "0x1.3981156e29251p+0"
+   ],
+   [
+    "0x1.6cd140b940ea0p+0"
+   ],
+   [
+    "0x1.0676c7ea84a6dp+1"
+   ]
+  ]
+ },
+ "particles_unconstrained": {
+  "dtype": "float64",
+  "shape": [
+   4,
+   1
+  ],
+  "type": "ArrayImpl",
+  "values": [
+   [
+    "-0x1.2f3887630ae6dp-3"
+   ],
+   [
+    "0x1.c0db54fa88bc8p-1"
+   ],
+   [
+    "0x1.26654f38fab50p+0"
+   ],
+   [
+    "0x1.e9aaf38692c1fp+0"
+   ]
+  ]
+ },
+ "theta_mean": {
+  "dtype": "float64",
+  "shape": [
+   1
+  ],
+  "type": "ArrayImpl",
+  "values": [
+   "0x1.549c77bfc5064p+0"
+  ]
+ },
+ "theta_std": {
+  "dtype": "float64",
+  "shape": [
+   1
+  ],
+  "type": "ArrayImpl",
+  "values": [
+   "0x1.0529436389e2bp-1"
+  ]
+ }
+}

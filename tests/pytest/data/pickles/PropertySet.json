@@ -1,0 +1,33 @@
+{
+ "_bases": {
+  "dtype": "int64",
+  "shape": [
+   2
+  ],
+  "type": "ndarray",
+  "values": [
+   4,
+   2
+  ]
+ },
+ "_radix_powers": {
+  "dtype": "int64",
+  "shape": [
+   2
+  ],
+  "type": "ndarray",
+  "values": [
+   1,
+   4
+  ]
+ },
+ "name": "lineages",
+ "properties": [
+  "<Property>",
+  "<Property>"
+ ],
+ "property_dict": {
+  "descendants": "<Property>",
+  "pop": "<Property>"
+ }
+}

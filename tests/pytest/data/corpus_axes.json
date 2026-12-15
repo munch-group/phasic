@@ -1,0 +1,3143 @@
+{
+ "axes": {
+  "exposure": [
+   "no",
+   "yes"
+  ],
+  "kind": [
+   "continuous",
+   "native_dph",
+   "was_dph",
+   "joint",
+   "epoch"
+  ],
+  "rewards": [
+   "none",
+   "1d",
+   "2d"
+  ],
+  "route": [
+   "plain",
+   "scc"
+  ],
+  "weight_mode": [
+   "linear",
+   "log",
+   "formula",
+   "callback"
+  ]
+ },
+ "cells": [
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_elimination",
+    "golden_p2",
+    "golden_p3",
+    "golden_p4",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_elimination"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_elimination",
+    "golden_p4",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_elimination"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_p4",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_elimination",
+    "golden_p2",
+    "golden_p4",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_elimination"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_elimination",
+    "golden_p4",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_elimination"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_p4",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_p4",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_p4",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "golden_p4",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route on joint/epoch graphs: no phase-1 fixture (the SCC cells are the elimination grid)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R9: exposure on a joint-probability graph requires epoch_starts (the epoch kind)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route on joint/epoch graphs: no phase-1 fixture (the SCC cells are the elimination grid)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route on joint/epoch graphs: no phase-1 fixture (the SCC cells are the elimination grid)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "linear"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "golden_elimination",
+    "golden_p2",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "golden_elimination"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "golden_elimination",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "golden_elimination"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "golden_elimination",
+    "golden_p2",
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "golden_elimination"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "golden_elimination",
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "golden_elimination"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "joint/epoch graphs with a non-linear weight mode: routing recorded only for linear joint graphs"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route on joint/epoch graphs: no phase-1 fixture (the SCC cells are the elimination grid)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R9: exposure on a joint-probability graph requires epoch_starts (the epoch kind)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R9: exposure on a joint-probability graph requires epoch_starts (the epoch kind)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "joint/epoch graphs with a non-linear weight mode: routing recorded only for linear joint graphs"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route on joint/epoch graphs: no phase-1 fixture (the SCC cells are the elimination grid)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route on joint/epoch graphs: no phase-1 fixture (the SCC cells are the elimination grid)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "log"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "golden_elimination",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "golden_elimination"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "golden_elimination",
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "golden_elimination"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "golden_elimination",
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "golden_elimination"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "golden_elimination",
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "golden_elimination"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "joint/epoch graphs with a non-linear weight mode: routing recorded only for linear joint graphs"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route on joint/epoch graphs: no phase-1 fixture (the SCC cells are the elimination grid)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R9: exposure on a joint-probability graph requires epoch_starts (the epoch kind)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R9: exposure on a joint-probability graph requires epoch_starts (the epoch kind)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "joint/epoch graphs with a non-linear weight mode: routing recorded only for linear joint graphs"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route on joint/epoch graphs: no phase-1 fixture (the SCC cells are the elimination grid)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route on joint/epoch graphs: no phase-1 fixture (the SCC cells are the elimination grid)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "formula"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "fixtures": [
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "fixtures": [
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "fixtures": [
+    "refusal_matrix",
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "continuous",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "fixtures": [
+    "refusal_matrix"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); no value fixture for this kind/mode"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "was_dph",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route with exposure: exposure is an inference-layer input; the SCC cells record elimination read-outs, which have no exposure"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "joint/epoch graphs with a non-linear weight mode: routing recorded only for linear joint graphs"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "SCC route on joint/epoch graphs: no phase-1 fixture (the SCC cells are the elimination grid)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R9: exposure on a joint-probability graph requires epoch_starts (the epoch kind)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R9: exposure on a joint-probability graph requires epoch_starts (the epoch kind)"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "joint",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "gap",
+    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R21: callback is rejected under epoch_starts"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R21: callback is rejected under epoch_starts"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R21: callback is rejected under epoch_starts"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "none",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R21: callback is rejected under epoch_starts"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R21: callback is rejected under epoch_starts"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R21: callback is rejected under epoch_starts"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R21: callback is rejected under epoch_starts"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "1d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R21: callback is rejected under epoch_starts"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R21: callback is rejected under epoch_starts"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "no",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R21: callback is rejected under epoch_starts"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R21: callback is rejected under epoch_starts"
+   }
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "epoch",
+    "rewards": "2d",
+    "route": "scc",
+    "weight_mode": "callback"
+   },
+   "waiver": {
+    "category": "n/a",
+    "reason": "svgd rule R21: callback is rejected under epoch_starts"
+   }
+  }
+ ],
+ "fixtures_missing": [],
+ "fixtures_read": [
+  "golden_elimination",
+  "routing_gate",
+  "golden_p2",
+  "golden_p3",
+  "golden_p3_exceptions",
+  "golden_p4",
+  "refusal_matrix",
+  "api_pins",
+  "fd_domain_steps_golden",
+  "discretize_pins"
+ ],
+ "oi065": {
+  "CDF/sojourn/Laplace with no cross-path gate": "sojourn: golden_elimination; CDF at 0: refusal_matrix (cdf_zero|1d). Laplace: WAIVER (gap): no phase 2-4 input reads it",
+  "SCC numeric equivalence": "golden_elimination scc group (values recorded; they differ from the plain route in all 24 cells, a Batch 1 finding)",
+  "ctypes-JIT paths": "refusal_matrix (moments_from_graph and pmf_from_cpp groups, mfg_*/cpp_*); golden_p4 (moments_from_graph, the constant pmf_from_graph route)",
+  "discrete and cyclic cross-path": "golden_p4 (the same read-outs per route on cyclic two_island, native DPH and was_dph); golden_elimination (cyclic, DPH). Each path is pinned; equality ACROSS paths is not asserted (phase gates compare)",
+  "gradient equivalence across paths": "WAIVER (gap): gradients are not a phase 2-4 input; the exact/FD gradient record is the B3 atlas and Plan A's fd_domain_steps fixture",
+  "graph sizes above 7 vertices": "golden_elimination (21 to 1166 vertices), golden_p4 (up to 22 vertices)",
+  "multivariate PMF": "golden_p4 (pmf_and_moments_from_graph_multivariate, 2-D rewards); refusal_matrix (multivariate|2d site)"
+ }
+}

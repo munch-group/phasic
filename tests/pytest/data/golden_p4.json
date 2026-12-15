@@ -1,0 +1,4758 @@
+{
+ "classes": {
+  "elim": {
+   "r": 1e-13,
+   "s": 1e-15,
+   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs (D-4 floor)"
+  },
+  "exact": {
+   "r": 0.0,
+   "s": 0.0,
+   "source": "integers, counts, outcomes: equal on every host"
+  },
+  "fd": {
+   "r": 1e-08,
+   "s": 1e-15,
+   "source": "finite-difference gradient: a one-ulp forward change becomes ~1e-16/eps relative after division by 2 eps"
+  },
+  "libm": {
+   "r": null,
+   "s": null,
+   "source": "cells dominated by libm (exp/log/pow); set from the measured spread"
+  },
+  "mpfr": {
+   "r": null,
+   "s": null,
+   "source": "cells at or near the MPFR switch; set from the measured spread"
+  }
+ },
+ "generator": "golden_p4",
+ "launch": {
+  "constant": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  },
+  "core": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  },
+  "cpp": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  }
+ },
+ "meta": {
+  "constant": {
+   "constant_graphs": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "rewards": "none",
+     "route": "plain",
+     "weight_mode": "constant"
+    },
+    "class": {
+     "*": "elim",
+     "pmf_from_graph_constant_cont": "libm",
+     "pmf_from_graph_constant_dph": "libm"
+    },
+    "mpfr": true,
+    "oi": null
+   }
+  },
+  "core": {
+   "chain_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "chain",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "chain_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "chain",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "chain_wasdph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "was_dph",
+     "model": "chain",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "coalescent",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "coalescent",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_wasdph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "was_dph",
+     "model": "coalescent",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": true,
+    "oi": null
+   },
+   "two_island_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "two_island",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "two_island_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "two_island",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "two_island_wasdph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "was_dph",
+     "model": "two_island",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": true,
+    "oi": null
+   }
+  },
+  "cpp": {
+   "chain_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "chain",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "chain_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "chain",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "chain_wasdph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "was_dph",
+     "model": "chain",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "coalescent",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "coalescent",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "coalescent_wasdph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "was_dph",
+     "model": "coalescent",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": true,
+    "oi": null
+   },
+   "two_island_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "two_island",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "two_island_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "two_island",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "two_island_wasdph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "was_dph",
+     "model": "two_island",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   }
+  }
+ },
+ "provenance": {
+  "children_peak_rss_mb": 493.5,
+  "commit": "3a6bfc71a789a2acabed17b7fad63d60f6b6479c",
+  "dirty": true,
+  "groups": {
+   "constant": {
+    "cell_seconds": {
+     "constant_graphs": 17.912
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1039",
+    "perturb_rounds": 2,
+    "pinned_cpu": 14,
+    "reference_host": true,
+    "seconds": 20.25,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:05:02Z"
+   },
+   "core": {
+    "cell_seconds": {
+     "chain_cont": 0.162,
+     "chain_dph": 40.482,
+     "chain_wasdph": 40.131,
+     "coalescent_cont": 0.26,
+     "coalescent_dph": 39.563,
+     "coalescent_wasdph": 38.527,
+     "two_island_cont": 0.193,
+     "two_island_dph": 39.634,
+     "two_island_wasdph": 38.445
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1039",
+    "perturb_rounds": 2,
+    "pinned_cpu": 14,
+    "reference_host": true,
+    "seconds": 239.65,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:00:31Z"
+   },
+   "cpp": {
+    "cell_seconds": {
+     "chain_cont": 9.014,
+     "chain_dph": 0.006,
+     "chain_wasdph": 0.006,
+     "coalescent_cont": 9.93,
+     "coalescent_dph": 0.008,
+     "coalescent_wasdph": 0.009,
+     "two_island_cont": 9.068,
+     "two_island_dph": 0.011,
+     "two_island_wasdph": 0.011
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1039",
+    "perturb_rounds": 2,
+    "pinned_cpu": 14,
+    "reference_host": true,
+    "seconds": 30.87,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:04:31Z"
+   }
+  },
+  "time_utc": "2026-12-15T00:05:20Z"
+ },
+ "reference": {
+  "extension_compiler": [
+   "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  ],
+  "jaxlib": "0.7.2",
+  "jit_cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "jit_cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "libc": "glibc 2.39",
+  "machine": "x86_64",
+  "mpfr": true,
+  "numpy": "2.4.3",
+  "openmp": [
+   "libgomp"
+  ],
+  "os": "Linux Ubuntu 24.04.5 LTS",
+  "packages_count": 426,
+  "packages_sha256": "16af3091a48061bf8bb0e7a80b8860d28057eb0bb0d9683a18fae2ff8f706b50",
+  "python": "3.13.13",
+  "xla_ffi": true
+ },
+ "schema": 1,
+ "values": {
+  "constant": {
+   "constant_graphs": {
+    "as_matrices_cont": {
+     "ok": {
+      "indices": [
+       2,
+       3
+      ],
+      "ipv": [
+       "0x1.0000000000000p+0",
+       "0x0.0p+0"
+      ],
+      "sim": [
+       [
+        "-0x1.0000000000000p+1",
+        "0x1.0000000000000p+1"
+       ],
+       [
+        "0x0.0p+0",
+        "-0x1.8000000000000p+1"
+       ]
+      ],
+      "states": [
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ]
+     }
+    },
+    "as_matrices_dph": {
+     "ok": {
+      "indices": [
+       2,
+       3
+      ],
+      "ipv": [
+       "0x1.0000000000000p+0",
+       "0x0.0p+0"
+      ],
+      "sim": [
+       [
+        "-0x1.999999999999ap-3",
+        "0x1.999999999999ap-3"
+       ],
+       [
+        "0x0.0p+0",
+        "-0x1.3333333333333p-2"
+       ]
+      ],
+      "states": [
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ]
+     }
+    },
+    "discretize_after_update_weights": {
+     "ok": 2
+    },
+    "expectation_on_discretized_OI078": {
+     "ok": {
+      "expectation": "0x1.f44ec4ec4ec67p+7",
+      "is_discrete": true,
+      "moments2": [
+       "0x1.f44ec4ec4ec67p+7",
+       "0x1.6095e40f7c0dbp+16"
+      ]
+     }
+    },
+    "pmf_from_graph_constant_cont": {
+     "ok": [
+      "0x1.bd45c01b635a1p-1",
+      "0x1.0707444ec1f41p-1",
+      "0x1.84af2d2a62813p-4"
+     ]
+    },
+    "pmf_from_graph_constant_dph": {
+     "ok": [
+      "0x0.0p+0",
+      "0x1.eb851eb851eb8p-5",
+      "0x1.a0902de00d1b7p-4"
+     ]
+    }
+   }
+  },
+  "core": {
+   "chain_cont": {
+    "graph_builder": {
+     "ok": [
+      "0x1.aaaaaaaaaaaaap-1",
+      "0x1.0e38e38e38e38p+0",
+      "0x1.ce38e38e38e36p+0",
+      "0x1.f425ed097b423p+1",
+      "0x1.486522c3f35b8p+3",
+      "0x1.fc6522c3f35b7p+4",
+      "0x1.c6105447a34a9p+6",
+      "0x1.cc358d851786fp+8",
+      "0x1.052c1511e8d28p+11",
+      "0x1.4862bc39975a1p+13",
+      "0x1.c54a6c8a20127p+15",
+      "0x1.54d9264510092p+18",
+      "0x1.156a7d10135a3p+21",
+      "0x1.e608c07d6be91p+23",
+      "0x1.c80133fa63718p+26",
+      "0x1.c83c88fd97a0fp+29",
+      "0x1.e4ea586fb611ep+32",
+      "0x1.10d39453b046ap+36",
+      "0x1.4407ba2e8dcd3p+39",
+      "0x1.95140e6e2ba59p+42",
+      "0x1.09d9b5f70a30ep+46",
+      "0x1.6d8f85a7dbc3cp+49",
+      "0x1.06c1278da68bap+53",
+      "0x1.8a23bad17a685p+56",
+      "0x1.33ecf45a17f02p+60"
+     ]
+    },
+    "is_discrete": false,
+    "model": {
+     "default_1d": {
+      "ok": {
+       "moments": [
+        "0x1.2aaaaaaaaaaaap+0",
+        "0x1.071c71c71c71cp+1",
+        "0x1.371c71c71c71cp+2",
+        "0x1.ced097b425ed0p+3",
+        "0x1.9fadd3c0ca457p+5",
+        "0x1.b62dd3c0ca456p+7",
+        "0x1.0972bb85cb532p+10",
+        "0x1.6bc64f5d0f198p+12",
+        "0x1.165e3b85cb532p+15",
+        "0x1.d6de433452dfdp+17",
+        "0x1.b4633ceff6a28p+20",
+        "0x1.b7f4dc6ff6a27p+23",
+        "0x1.df84eb114b2ffp+26",
+        "0x1.18fcf77c9686ap+30",
+        "0x1.606cacd314284p+33",
+        "0x1.d716b33b72e05p+36",
+        "0x1.4e51d3c182c98p+40",
+        "0x1.f630b50897c64p+43",
+        "0x1.8dfd44e0e4749p+47",
+        "0x1.4bebeadfb7668p+51",
+        "0x1.229abdfb93e54p+55",
+        "0x1.0a81a578fe416p+59",
+        "0x1.fef99e03a8995p+62",
+        "0x1.ff1a76a8798e3p+66",
+        "0x1.0a3ff26d76447p+71"
+       ],
+       "pmf": [
+        "0x1.41359d1b88c99p-1",
+        "0x1.0df50aaaee243p-1",
+        "0x1.82b65370bc0d8p-3"
+       ]
+      }
+     },
+     "default_none": {
+      "ok": {
+       "moments": [
+        "0x1.aaaaaaaaaaaaap-1",
+        "0x1.0e38e38e38e38p+0",
+        "0x1.ce38e38e38e36p+0",
+        "0x1.f425ed097b423p+1",
+        "0x1.486522c3f35b8p+3",
+        "0x1.fc6522c3f35b7p+4",
+        "0x1.c6105447a34a9p+6",
+        "0x1.cc358d851786fp+8",
+        "0x1.052c1511e8d28p+11",
+        "0x1.4862bc39975a1p+13",
+        "0x1.c54a6c8a20127p+15",
+        "0x1.54d9264510092p+18",
+        "0x1.156a7d10135a3p+21",
+        "0x1.e608c07d6be91p+23",
+        "0x1.c80133fa63718p+26",
+        "0x1.c83c88fd97a0fp+29",
+        "0x1.e4ea586fb611ep+32",
+        "0x1.10d39453b046ap+36",
+        "0x1.4407ba2e8dcd3p+39",
+        "0x1.95140e6e2ba59p+42",
+        "0x1.09d9b5f70a30ep+46",
+        "0x1.6d8f85a7dbc3cp+49",
+        "0x1.06c1278da68bap+53",
+        "0x1.8a23bad17a685p+56",
+        "0x1.33ecf45a17f02p+60"
+       ],
+       "pmf": [
+        "0x1.bd45c01b635a1p-1",
+        "0x1.0707444ec1f41p-1",
+        "0x1.84af2d2a62813p-4"
+       ]
+      }
+     },
+     "ffi_1d": {
+      "ok": {
+       "moments": [
+        "0x1.2aaaaaaaaaaaap+0",
+        "0x1.071c71c71c71cp+1",
+        "0x1.371c71c71c71cp+2",
+        "0x1.ced097b425ed0p+3",
+        "0x1.9fadd3c0ca457p+5",
+        "0x1.b62dd3c0ca456p+7",
+        "0x1.0972bb85cb532p+10",
+        "0x1.6bc64f5d0f198p+12",
+        "0x1.165e3b85cb532p+15",
+        "0x1.d6de433452dfdp+17",
+        "0x1.b4633ceff6a28p+20",
+        "0x1.b7f4dc6ff6a27p+23",
+        "0x1.df84eb114b2ffp+26",
+        "0x1.18fcf77c9686ap+30",
+        "0x1.606cacd314284p+33",
+        "0x1.d716b33b72e05p+36",
+        "0x1.4e51d3c182c98p+40",
+        "0x1.f630b50897c64p+43",
+        "0x1.8dfd44e0e4749p+47",
+        "0x1.4bebeadfb7668p+51",
+        "0x1.229abdfb93e54p+55",
+        "0x1.0a81a578fe416p+59",
+        "0x1.fef99e03a8995p+62",
+        "0x1.ff1a76a8798e3p+66",
+        "0x1.0a3ff26d76447p+71"
+       ],
+       "pmf": [
+        "0x1.41359d1b88c99p-1",
+        "0x1.0df50aaaee243p-1",
+        "0x1.82b65370bc0d8p-3"
+       ]
+      }
+     },
+     "ffi_none": {
+      "ok": {
+       "moments": [
+        "0x1.aaaaaaaaaaaaap-1",
+        "0x1.0e38e38e38e38p+0",
+        "0x1.ce38e38e38e36p+0",
+        "0x1.f425ed097b423p+1",
+        "0x1.486522c3f35b8p+3",
+        "0x1.fc6522c3f35b7p+4",
+        "0x1.c6105447a34a9p+6",
+        "0x1.cc358d851786fp+8",
+        "0x1.052c1511e8d28p+11",
+        "0x1.4862bc39975a1p+13",
+        "0x1.c54a6c8a20127p+15",
+        "0x1.54d9264510092p+18",
+        "0x1.156a7d10135a3p+21",
+        "0x1.e608c07d6be91p+23",
+        "0x1.c80133fa63718p+26",
+        "0x1.c83c88fd97a0fp+29",
+        "0x1.e4ea586fb611ep+32",
+        "0x1.10d39453b046ap+36",
+        "0x1.4407ba2e8dcd3p+39",
+        "0x1.95140e6e2ba59p+42",
+        "0x1.09d9b5f70a30ep+46",
+        "0x1.6d8f85a7dbc3cp+49",
+        "0x1.06c1278da68bap+53",
+        "0x1.8a23bad17a685p+56",
+        "0x1.33ecf45a17f02p+60"
+       ],
+       "pmf": [
+        "0x1.bd45c01b635a1p-1",
+        "0x1.0707444ec1f41p-1",
+        "0x1.84af2d2a62813p-4"
+       ]
+      }
+     },
+     "multivariate_2d": {
+      "ok": {
+       "moments": [
+        [
+         "0x1.2aaaaaaaaaaaap+0",
+         "0x1.071c71c71c71cp+1",
+         "0x1.371c71c71c71cp+2",
+         "0x1.ced097b425ed0p+3"
+        ],
+        [
+         "0x1.aaaaaaaaaaaaap-1",
+         "0x1.0e38e38e38e38p+0",
+         "0x1.ce38e38e38e36p+0",
+         "0x1.f425ed097b423p+1"
+        ]
+       ],
+       "pmf": [
+        [
+         "0x1.41359d1b88c99p-1",
+         "0x1.bd45c01b635a1p-1"
+        ],
+        [
+         "0x1.0df50aaaee243p-1",
+         "0x1.0707444ec1f41p-1"
+        ],
+        [
+         "0x1.82b65370bc0d8p-3",
+         "0x1.84af2d2a62813p-4"
+        ]
+       ]
+      }
+     }
+    },
+    "param_length": 1,
+    "pybind": {
+     "covariance_2d": {
+      "ok": "0x1.e38e38e38e38ep-2"
+     },
+     "expectation_1d": {
+      "ok": "0x1.2aaaaaaaaaaaap+0"
+     },
+     "expectation_none": {
+      "ok": "0x1.aaaaaaaaaaaaap-1"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.2aaaaaaaaaaaap+0",
+       "0x1.071c71c71c71bp+1",
+       "0x1.371c71c71c71ap+2",
+       "0x1.ced097b425eccp+3",
+       "0x1.9fadd3c0ca453p+5",
+       "0x1.b62dd3c0ca451p+7",
+       "0x1.0972bb85cb52ep+10",
+       "0x1.6bc64f5d0f192p+12",
+       "0x1.165e3b85cb52cp+15",
+       "0x1.d6de433452df2p+17",
+       "0x1.b4633ceff6a1cp+20",
+       "0x1.b7f4dc6ff6a1bp+23",
+       "0x1.df84eb114b2f0p+26",
+       "0x1.18fcf77c96860p+30",
+       "0x1.606cacd314278p+33",
+       "0x1.d716b33b72df3p+36",
+       "0x1.4e51d3c182c8ap+40",
+       "0x1.f630b50897c4ep+43",
+       "0x1.8dfd44e0e4735p+47",
+       "0x1.4bebeadfb7656p+51",
+       "0x1.229abdfb93e43p+55",
+       "0x1.0a81a578fe406p+59",
+       "0x1.fef99e03a8974p+62",
+       "0x1.ff1a76a8798c0p+66",
+       "0x1.0a3ff26d76434p+71"
+      ]
+     },
+     "moments_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (4 vertices)>, 4; kwargs: rewards=array([[0., 1., 2., 1.], [0., 1., 1., 1.]])"
+     },
+     "moments_discrete_flag_on_continuous": {
+      "raise": "ValueError: discrete=True only valid for discrete distributions"
+     },
+     "moments_none": {
+      "ok": [
+       "0x1.aaaaaaaaaaaaap-1",
+       "0x1.0e38e38e38e38p+0",
+       "0x1.ce38e38e38e36p+0",
+       "0x1.f425ed097b423p+1",
+       "0x1.486522c3f35b8p+3",
+       "0x1.fc6522c3f35b7p+4",
+       "0x1.c6105447a34a9p+6",
+       "0x1.cc358d851786fp+8",
+       "0x1.052c1511e8d28p+11",
+       "0x1.4862bc39975a1p+13",
+       "0x1.c54a6c8a20127p+15",
+       "0x1.54d9264510092p+18",
+       "0x1.156a7d10135a3p+21",
+       "0x1.e608c07d6be91p+23",
+       "0x1.c80133fa63718p+26",
+       "0x1.c83c88fd97a0fp+29",
+       "0x1.e4ea586fb611ep+32",
+       "0x1.10d39453b046ap+36",
+       "0x1.4407ba2e8dcd3p+39",
+       "0x1.95140e6e2ba59p+42",
+       "0x1.09d9b5f70a30ep+46",
+       "0x1.6d8f85a7dbc3cp+49",
+       "0x1.06c1278da68bap+53",
+       "0x1.8a23bad17a685p+56",
+       "0x1.33ecf45a17f02p+60"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.638e38e38e38cp-1"
+     },
+     "variance_none": {
+      "ok": "0x1.71c71c71c71c6p-2"
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "vertices": 4
+   },
+   "chain_dph": {
+    "graph_builder": {
+     "ok": [
+      "0x1.0aaaaaaaaaaaap+3",
+      "0x1.a638e38e38e37p+6",
+      "0x1.c3638e38e38e0p+10",
+      "0x1.314425ed097b2p+15",
+      "0x1.f517522c3f35ap+19",
+      "0x1.e4d7e35ba7819p+24",
+      "0x1.0ea4a2a41511ep+30",
+      "0x1.56e1efe366e44p+35",
+      "0x1.e6789ba4b075ep+40",
+      "0x1.7e4a8f760d3d6p+46",
+      "0x1.49cff9d049a5dp+52",
+      "0x1.35ffea478af6ap+58",
+      "0x1.3b62ac7e63245p+64",
+      "0x1.59591a86e9667p+70",
+      "0x1.950376ea80a4cp+76",
+      "0x1.fa8633d621694p+82",
+      "0x1.507a47e5e3c9fp+89",
+      "0x1.d9474bfd5ed46p+95",
+      "0x1.5f5071633f83ep+102",
+      "0x1.127de43969964p+109",
+      "0x1.c25e3f296e30cp+115",
+      "0x1.830d687d8af45p+122",
+      "0x1.5bc0b0d3c414bp+129",
+      "0x1.46064cde63999p+136",
+      "0x1.3e633a84b5ae6p+143"
+     ]
+    },
+    "is_discrete": true,
+    "model": {
+     "default_1d": {
+      "ok": {
+       "moments": [
+        "0x1.7555555555555p+3",
+        "0x1.7671c71c71c70p+7",
+        "0x1.e8ae38e38e38ap+11",
+        "0x1.8bbe2f684bda0p+16",
+        "0x1.7ffe4b29161f7p+21",
+        "0x1.b3089c16e9e04p+26",
+        "0x1.1a27be99db208p+32",
+        "0x1.9cbaf6353f168p+37",
+        "0x1.5049a33e175cep+43",
+        "0x1.2e39b44634df6p+49",
+        "0x1.291e31a231ad8p+55",
+        "0x1.3d4b40026bdfcp+61",
+        "0x1.6ddd996263582p+67",
+        "0x1.c527d5e3e8950p+73",
+        "0x1.2c132d6b9f89bp+80",
+        "0x1.a73c01d7c0420p+86",
+        "0x1.3cba69b32d94bp+93",
+        "0x1.f56f807d9dc6dp+99",
+        "0x1.a2a6dca76b79ep+106",
+        "0x1.6fb3ad2f4a860p+113",
+        "0x1.52ee8347ab48cp+120",
+        "0x1.4728f1cc523e0p+127",
+        "0x1.4a0c241ccba0dp+134",
+        "0x1.5b59835891610p+141",
+        "0x1.7cb6da145276dp+148"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.495182a9930bfp-4"
+       ]
+      }
+     },
+     "default_none": {
+      "ok": {
+       "moments": [
+        "0x1.0aaaaaaaaaaaap+3",
+        "0x1.84e38e38e38e1p+6",
+        "0x1.764e38e38e38cp+10",
+        "0x1.c4ad2f684bd9ep+14",
+        "0x1.4b9236e9e0653p+19",
+        "0x1.1e48178b0fcd6p+24",
+        "0x1.1d59e3951a565p+29",
+        "0x1.42fe456e88841p+34",
+        "0x1.99b39ccd1c0eap+39",
+        "0x1.20058239a8626p+45",
+        "0x1.bccabbdb8c5c6p+50",
+        "0x1.76522a8678895p+56",
+        "0x1.55119e870b2f4p+62",
+        "0x1.4e8e17153cb4cp+68",
+        "0x1.5f86d21a0f00ep+74",
+        "0x1.89ed718559a82p+80",
+        "0x1.d4fdd30115ab9p+86",
+        "0x1.2795e8299c311p+93",
+        "0x1.8946b0543f6a1p+99",
+        "0x1.1363f7abd72aep+106",
+        "0x1.94f62526162dap+112",
+        "0x1.37ec71b85fa72p+119",
+        "0x1.f65c5340a022cp+125",
+        "0x1.a61e797e67c70p+132",
+        "0x1.7178f729ab2d1p+139"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x1.eb851eb851ebap-5",
+        "0x1.a0902de00d1b8p-4"
+       ]
+      }
+     },
+     "ffi_1d": {
+      "ok": {
+       "moments": [
+        "0x1.7555555555555p+3",
+        "0x1.7671c71c71c70p+7",
+        "0x1.e8ae38e38e38ap+11",
+        "0x1.8bbe2f684bda0p+16",
+        "0x1.7ffe4b29161f7p+21",
+        "0x1.b3089c16e9e04p+26",
+        "0x1.1a27be99db208p+32",
+        "0x1.9cbaf6353f168p+37",
+        "0x1.5049a33e175cep+43",
+        "0x1.2e39b44634df6p+49",
+        "0x1.291e31a231ad8p+55",
+        "0x1.3d4b40026bdfcp+61",
+        "0x1.6ddd996263582p+67",
+        "0x1.c527d5e3e8950p+73",
+        "0x1.2c132d6b9f89bp+80",
+        "0x1.a73c01d7c0420p+86",
+        "0x1.3cba69b32d94bp+93",
+        "0x1.f56f807d9dc6dp+99",
+        "0x1.a2a6dca76b79ep+106",
+        "0x1.6fb3ad2f4a860p+113",
+        "0x1.52ee8347ab48cp+120",
+        "0x1.4728f1cc523e0p+127",
+        "0x1.4a0c241ccba0dp+134",
+        "0x1.5b59835891610p+141",
+        "0x1.7cb6da145276dp+148"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.495182a9930bfp-4"
+       ]
+      }
+     },
+     "ffi_none": {
+      "ok": {
+       "moments": [
+        "0x1.0aaaaaaaaaaaap+3",
+        "0x1.84e38e38e38e1p+6",
+        "0x1.764e38e38e38cp+10",
+        "0x1.c4ad2f684bd9ep+14",
+        "0x1.4b9236e9e0653p+19",
+        "0x1.1e48178b0fcd6p+24",
+        "0x1.1d59e3951a565p+29",
+        "0x1.42fe456e88841p+34",
+        "0x1.99b39ccd1c0eap+39",
+        "0x1.20058239a8626p+45",
+        "0x1.bccabbdb8c5c6p+50",
+        "0x1.76522a8678895p+56",
+        "0x1.55119e870b2f4p+62",
+        "0x1.4e8e17153cb4cp+68",
+        "0x1.5f86d21a0f00ep+74",
+        "0x1.89ed718559a82p+80",
+        "0x1.d4fdd30115ab9p+86",
+        "0x1.2795e8299c311p+93",
+        "0x1.8946b0543f6a1p+99",
+        "0x1.1363f7abd72aep+106",
+        "0x1.94f62526162dap+112",
+        "0x1.37ec71b85fa72p+119",
+        "0x1.f65c5340a022cp+125",
+        "0x1.a61e797e67c70p+132",
+        "0x1.7178f729ab2d1p+139"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x1.eb851eb851ebap-5",
+        "0x1.a0902de00d1b8p-4"
+       ]
+      }
+     },
+     "multivariate_2d": {
+      "ok": {
+       "moments": [
+        [
+         "0x1.7555555555555p+3",
+         "0x1.7671c71c71c70p+7",
+         "0x1.e8ae38e38e38ap+11",
+         "0x1.8bbe2f684bda0p+16"
+        ],
+        [
+         "0x1.0aaaaaaaaaaaap+3",
+         "0x1.84e38e38e38e1p+6",
+         "0x1.764e38e38e38cp+10",
+         "0x1.c4ad2f684bd9ep+14"
+        ]
+       ],
+       "pmf": [
+        [
+         "0x0.0p+0",
+         "0x0.0p+0"
+        ],
+        [
+         "0x0.0p+0",
+         "0x1.eb851eb851ebap-5"
+        ],
+        [
+         "0x1.495182a9930bfp-4",
+         "0x1.a0902de00d1b8p-4"
+        ]
+       ]
+      }
+     }
+    },
+    "param_length": 1,
+    "pybind": {
+     "covariance_2d": {
+      "ok": "-0x1.3fffffffffff0p+2"
+     },
+     "expectation_1d": {
+      "ok": "0x1.7555555555555p+3"
+     },
+     "expectation_none": {
+      "ok": "0x1.0aaaaaaaaaaaap+3"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.7555555555555p+3",
+       "0x1.83c71c71c71c6p+7",
+       "0x1.0a01c71c71c71p+12",
+       "0x1.c89a2f684bda0p+16",
+       "0x1.d82f9bc0ca456p+21",
+       "0x1.1e5486badd3bfp+27",
+       "0x1.8f12681a72d48p+32",
+       "0x1.3a99ffa4dade6p+38",
+       "0x1.150bd9b1165c4p+44",
+       "0x1.0dbd46fcea904p+50",
+       "0x1.1fdf0954ac8f6p+56",
+       "0x1.4e4ecd997354ap+62",
+       "0x1.a3d3c7cd3c023p+68",
+       "0x1.1b84e462803b0p+75",
+       "0x1.99e6363c4e5d4p+81",
+       "0x1.3bd83a55fca8ep+88",
+       "0x1.0274372f14387p+95",
+       "0x1.bfb3ee0d2125dp+101",
+       "0x1.9932c136dc96ep+108",
+       "0x1.899d5c807b908p+115",
+       "0x1.8d802d3d37f06p+122",
+       "0x1.a47f827ed5656p+129",
+       "0x1.d102dd4b8284fp+136",
+       "0x1.0c486af5f8893p+144",
+       "0x1.4273940badb0dp+151"
+      ]
+     },
+     "moments_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (4 vertices)>, 4; kwargs: rewards=array([[0., 1., 2., 1.], [0., 1., 1., 1.]])"
+     },
+     "moments_discrete_flag_on_continuous": null,
+     "moments_none": {
+      "ok": [
+       "0x1.0aaaaaaaaaaaap+3",
+       "0x1.84e38e38e38e1p+6",
+       "0x1.764e38e38e38cp+10",
+       "0x1.c4ad2f684bd9ep+14",
+       "0x1.4b9236e9e0653p+19",
+       "0x1.1e48178b0fcd6p+24",
+       "0x1.1d59e3951a565p+29",
+       "0x1.42fe456e88841p+34",
+       "0x1.99b39ccd1c0eap+39",
+       "0x1.20058239a8626p+45",
+       "0x1.bccabbdb8c5c6p+50",
+       "0x1.76522a8678895p+56",
+       "0x1.55119e870b2f4p+62",
+       "0x1.4e8e17153cb4cp+68",
+       "0x1.5f86d21a0f00ep+74",
+       "0x1.89ed718559a82p+80",
+       "0x1.d4fdd30115ab9p+86",
+       "0x1.2795e8299c311p+93",
+       "0x1.8946b0543f6a1p+99",
+       "0x1.1363f7abd72aep+106",
+       "0x1.94f62526162dap+112",
+       "0x1.37ec71b85fa72p+119",
+       "0x1.f65c5340a022cp+125",
+       "0x1.a61e797e67b79p+132",
+       "0x1.7178f729aafc1p+139"
+      ]
+     },
+     "moments_plain_call_1d": {
+      "ok": [
+       "0x1.7555555555555p+3",
+       "0x1.9b1c71c71c71cp+7",
+       "0x1.2fd1c71c71c71p+12",
+       "0x1.1a7ad097b425ep+17",
+       "0x1.3d234e9e06521p+22",
+       "0x1.a1e14c4587e68p+27",
+       "0x1.3c705a955dc2bp+33",
+       "0x1.0f08820223779p+39",
+       "0x1.03402037fd402p+45",
+       "0x1.1214d4d82a02cp+51",
+       "0x1.3d83889f555e5p+57",
+       "0x1.90235a38559d5p+63",
+       "0x1.10933aad9c6c1p+70",
+       "0x1.8f4ee4dad9ccap+76",
+       "0x1.39040e7f5c5c7p+83",
+       "0x1.0581ba1035033p+90",
+       "0x1.cff631e3eeba4p+96",
+       "0x1.b394a36e45a7ep+103",
+       "0x1.af803ae4e97abp+110",
+       "0x1.c1d66c0248ed9p+117",
+       "0x1.ec4d986945152p+124",
+       "0x1.1a2cb6816307bp+132",
+       "0x1.52228b1fe3706p+139",
+       "0x1.a6c6595f72ce9p+146",
+       "0x1.134bbbbe333c2p+154"
+      ]
+     },
+     "moments_plain_call_none": {
+      "ok": [
+       "0x1.0aaaaaaaaaaaap+3",
+       "0x1.a638e38e38e37p+6",
+       "0x1.c3638e38e38e0p+10",
+       "0x1.314425ed097b2p+15",
+       "0x1.f517522c3f35ap+19",
+       "0x1.e4d7e35ba7819p+24",
+       "0x1.0ea4a2a41511ep+30",
+       "0x1.56e1efe366e44p+35",
+       "0x1.e6789ba4b075ep+40",
+       "0x1.7e4a8f760d3d6p+46",
+       "0x1.49cff9d049a5dp+52",
+       "0x1.35ffea478af6ap+58",
+       "0x1.3b62ac7e63245p+64",
+       "0x1.59591a86e9667p+70",
+       "0x1.950376ea80a4cp+76",
+       "0x1.fa8633d621694p+82",
+       "0x1.507a47e5e3c9fp+89",
+       "0x1.d9474bfd5ed46p+95",
+       "0x1.5f5071633f83ep+102",
+       "0x1.127de43969964p+109",
+       "0x1.c25e3f296e30cp+115",
+       "0x1.830d687d8af45p+122",
+       "0x1.5bc0b0d3c414bp+129",
+       "0x1.46064cde63999p+136",
+       "0x1.3e633a84b5ae6p+143"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.98e38e38e38e6p+5"
+     },
+     "variance_none": {
+      "ok": "0x1.bc71c71c71c70p+4"
+     }
+    },
+    "python_continuous_to_discrete": {
+     "ok": [
+      "0x1.0aaaaaaaaaaaap+3",
+      "0x1.84e38e38e38e1p+6",
+      "0x1.764e38e38e38cp+10",
+      "0x1.c4ad2f684bd9ep+14",
+      "0x1.4b9236e9e0653p+19",
+      "0x1.1e48178b0fcd6p+24",
+      "0x1.1d59e3951a565p+29",
+      "0x1.42fe456e88841p+34",
+      "0x1.99b39ccd1c0eap+39",
+      "0x1.20058239a8626p+45",
+      "0x1.bccabbdb8c5c6p+50",
+      "0x1.76522a8678895p+56",
+      "0x1.55119e870b2f4p+62",
+      "0x1.4e8e17153cb4cp+68",
+      "0x1.5f86d21a0f00ep+74",
+      "0x1.89ed718559a82p+80",
+      "0x1.d4fdd30115ab9p+86",
+      "0x1.2795e8299c311p+93",
+      "0x1.8946b0543f6a1p+99",
+      "0x1.1363f7abd72aep+106",
+      "0x1.94f62526162dap+112",
+      "0x1.37ec71b85fa72p+119",
+      "0x1.f65c5340a022cp+125",
+      "0x1.a61e797e67b79p+132",
+      "0x1.7178f729aafc1p+139"
+     ]
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "vertices": 4
+   },
+   "chain_wasdph": {
+    "graph_builder": {
+     "ok": [
+      "0x1.5155555555550p+7",
+      "0x1.5305c71c71c64p+15",
+      "0x1.cc61d38e38e1ap+23",
+      "0x1.8b7d075212f44p+32",
+      "0x1.9c42001bfc556p+41",
+      "0x1.fa875b43c9546p+50",
+      "0x1.66fbedf8b5bedp+60",
+      "0x1.20abbdf2569c2p+70",
+      "0x1.03eb502121bf8p+80",
+      "0x1.033abcb866d20p+90",
+      "0x1.1bcfc110fdb84p+100",
+      "0x1.528238e12ac44p+110",
+      "0x1.b4fe441532c63p+120",
+      "0x1.2f93afb329521p+131",
+      "0x1.c3baa6717b58cp+141",
+      "0x1.66662a62c2340p+152",
+      "0x1.2e11657b51b43p+163",
+      "0x1.0d8881fdf446fp+174",
+      "0x1.fbaf92fc05887p+184",
+      "0x1.f744ce4317ca4p+195",
+      "0x1.05e853c092047p+207",
+      "0x1.1d92e8aabfb18p+218",
+      "0x1.4586dd088585ep+229",
+      "0x1.8332ca8b39818p+240",
+      "0x1.dfbd686620754p+251"
+     ]
+    },
+    "is_discrete": true,
+    "model": {
+     "default_1d": {
+      "ok": {
+       "moments": [
+        "0x1.b755555555555p+7",
+        "0x1.36368e38e38e5p+16",
+        "0x1.395bb40e38e3dp+25",
+        "0x1.a06f155f7da1cp+34",
+        "0x1.5886ca517ef5cp+44",
+        "0x1.55a4abc7039aap+54",
+        "0x1.8b1c43c9f460ap+64",
+        "0x1.05159a235f5e6p+75",
+        "0x1.8429522f17825p+85",
+        "0x1.409a5012ee537p+96",
+        "0x1.234833b7a345ep+107",
+        "0x1.20b376572a3bdp+118",
+        "0x1.35fcf06a592e4p+129",
+        "0x1.6672b2e0735fep+140",
+        "0x1.bc16f63ff1ff9p+151",
+        "0x1.256fb446d6c04p+163",
+        "0x1.9c0492b27d757p+174",
+        "0x1.324670e1b3e51p+186",
+        "0x1.e0a377b194d3ep+197",
+        "0x1.8cfba053191afp+209",
+        "0x1.5848321c81ce4p+221",
+        "0x1.38cb99d2f6473p+233",
+        "0x1.291b1d63d1cd0p+245",
+        "0x1.26792344515eap+257",
+        "0x1.300658cb84faap+269"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.1fcb8d175df40p-11"
+       ]
+      }
+     },
+     "default_none": {
+      "ok": {
+       "moments": [
+        "0x1.5155555555550p+7",
+        "0x1.51b471c71c70ep+15",
+        "0x1.c86a138e38e1ap+23",
+        "0x1.861c83c2f6827p+32",
+        "0x1.9493c763cada3p+41",
+        "0x1.ee8c72bc8365cp+50",
+        "0x1.5cb4b4222ca43p+60",
+        "0x1.16fb8acca30d3p+70",
+        "0x1.f3dae54f1956cp+79",
+        "0x1.f006017f30c90p+89",
+        "0x1.0e2bd4655cac3p+100",
+        "0x1.40a1de6bd2694p+110",
+        "0x1.9bdb61b304512p+120",
+        "0x1.1cb1ce72bc0b9p+131",
+        "0x1.a588392f894ebp+141",
+        "0x1.4cc90e7957bb6p+152",
+        "0x1.1717c28fa1232p+163",
+        "0x1.ef9a80136b28ep+173",
+        "0x1.d07271c0baca4p+184",
+        "0x1.ca21e3c4a380cp+195",
+        "0x1.da7b49dc77015p+206",
+        "0x1.0166b7658702ep+218",
+        "0x1.23f6e6e653425p+229",
+        "0x1.59904aaf0f871p+240",
+        "0x1.aa0a92300c805p+251"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x1.2b6c0b1c82699p-11",
+        "0x1.49027c45979cap-64"
+       ]
+      }
+     },
+     "ffi_1d": {
+      "ok": {
+       "moments": [
+        "0x1.b755555555555p+7",
+        "0x1.36368e38e38e5p+16",
+        "0x1.395bb40e38e3dp+25",
+        "0x1.a06f155f7da1cp+34",
+        "0x1.5886ca517ef5cp+44",
+        "0x1.55a4abc7039aap+54",
+        "0x1.8b1c43c9f460ap+64",
+        "0x1.05159a235f5e6p+75",
+        "0x1.8429522f17825p+85",
+        "0x1.409a5012ee537p+96",
+        "0x1.234833b7a345ep+107",
+        "0x1.20b376572a3bdp+118",
+        "0x1.35fcf06a592e4p+129",
+        "0x1.6672b2e0735fep+140",
+        "0x1.bc16f63ff1ff9p+151",
+        "0x1.256fb446d6c04p+163",
+        "0x1.9c0492b27d757p+174",
+        "0x1.324670e1b3e51p+186",
+        "0x1.e0a377b194d3ep+197",
+        "0x1.8cfba053191afp+209",
+        "0x1.5848321c81ce4p+221",
+        "0x1.38cb99d2f6473p+233",
+        "0x1.291b1d63d1cd0p+245",
+        "0x1.26792344515eap+257",
+        "0x1.300658cb84faap+269"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.1fcb8d175df40p-11"
+       ]
+      }
+     },
+     "ffi_none": {
+      "ok": {
+       "moments": [
+        "0x1.5155555555550p+7",
+        "0x1.51b471c71c70ep+15",
+        "0x1.c86a138e38e1ap+23",
+        "0x1.861c83c2f6827p+32",
+        "0x1.9493c763cada3p+41",
+        "0x1.ee8c72bc8365cp+50",
+        "0x1.5cb4b4222ca43p+60",
+        "0x1.16fb8acca30d3p+70",
+        "0x1.f3dae54f1956cp+79",
+        "0x1.f006017f30c90p+89",
+        "0x1.0e2bd4655cac3p+100",
+        "0x1.40a1de6bd2694p+110",
+        "0x1.9bdb61b304512p+120",
+        "0x1.1cb1ce72bc0b9p+131",
+        "0x1.a588392f894ebp+141",
+        "0x1.4cc90e7957bb6p+152",
+        "0x1.1717c28fa1232p+163",
+        "0x1.ef9a80136b28ep+173",
+        "0x1.d07271c0baca4p+184",
+        "0x1.ca21e3c4a380cp+195",
+        "0x1.da7b49dc77015p+206",
+        "0x1.0166b7658702ep+218",
+        "0x1.23f6e6e653425p+229",
+        "0x1.59904aaf0f871p+240",
+        "0x1.aa0a92300c805p+251"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x1.2b6c0b1c82699p-11",
+        "0x1.49027c45979cap-64"
+       ]
+      }
+     },
+     "multivariate_2d": {
+      "ok": {
+       "moments": [
+        [
+         "0x1.b755555555555p+7",
+         "0x1.36368e38e38e5p+16",
+         "0x1.395bb40e38e3dp+25",
+         "0x1.a06f155f7da1cp+34"
+        ],
+        [
+         "0x1.5155555555550p+7",
+         "0x1.51b471c71c70ep+15",
+         "0x1.c86a138e38e1ap+23",
+         "0x1.861c83c2f6827p+32"
+        ]
+       ],
+       "pmf": [
+        [
+         "0x0.0p+0",
+         "0x0.0p+0"
+        ],
+        [
+         "0x0.0p+0",
+         "0x1.2b6c0b1c82697p-11"
+        ],
+        [
+         "0x1.1fcb8d175df40p-11",
+         "0x1.49027c45979c7p-64"
+        ]
+       ]
+      }
+     }
+    },
+    "param_length": 2,
+    "pybind": {
+     "covariance_2d": {
+      "ok": "-0x1.876aaaaaaaab0p+11"
+     },
+     "expectation_1d": {
+      "ok": "0x1.b755555555555p+7"
+     },
+     "expectation_none": {
+      "ok": "0x1.5155555555550p+7"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.b755555555555p+7",
+       "0x1.374338e38e391p+16",
+       "0x1.3bc417638e392p+25",
+       "0x1.a58f1fcffda1bp+34",
+       "0x1.5e675922f748bp+44",
+       "0x1.5d1d681221a76p+54",
+       "0x1.95aa8e300752fp+64",
+       "0x1.0d54fed80fd0bp+75",
+       "0x1.925322255c10ap+85",
+       "0x1.4de1096bb92fap+96",
+       "0x1.30c8e170e31f5p+107",
+       "0x1.2f84c4c007122p+118",
+       "0x1.4772267e1e22fp+129",
+       "0x1.7c6ee69fd56cdp+140",
+       "0x1.d990e3e0ed37ap+151",
+       "0x1.3a662b6cb8cfep+163",
+       "0x1.bb8c64bc2e9ccp+174",
+       "0x1.4b4782c5310edp+186",
+       "0x1.052c5d1a2932bp+198",
+       "0x1.b17b02d6ace4dp+209",
+       "0x1.79b8414f1e53bp+221",
+       "0x1.58ce015ddcf4cp+233",
+       "0x1.4910ab34ebdd2p+245",
+       "0x1.47b2b581121ddp+257",
+       "0x1.53ef20d0c1001p+269"
+      ]
+     },
+     "moments_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (6 vertices)>, 4; kwargs: rewards=array([[0., 1., 2., 1., 0., 3.], [0., 1., 1., 1., 1., 1.]])"
+     },
+     "moments_discrete_flag_on_continuous": null,
+     "moments_none": {
+      "ok": [
+       "0x1.5155555555550p+7",
+       "0x1.51b471c71c70ep+15",
+       "0x1.c86a138e38e1ap+23",
+       "0x1.861c83c2f6827p+32",
+       "0x1.9493c763cada3p+41",
+       "0x1.ee8c72bc8365cp+50",
+       "0x1.5cb4b4222ca43p+60",
+       "0x1.16fb8acca30d3p+70",
+       "0x1.f3dae54f1956cp+79",
+       "0x1.f006017f30c90p+89",
+       "0x1.0e2bd4655cac3p+100",
+       "0x1.40a1de6bd2694p+110",
+       "0x1.9bdb61b304512p+120",
+       "0x1.1cb1ce72bc0b9p+131",
+       "0x1.a588392f894ebp+141",
+       "0x1.4cc90e7957bb6p+152",
+       "0x1.1717c28fa1232p+163",
+       "0x1.ef9a80136b28ep+173",
+       "0x1.d07271c0baca4p+184",
+       "0x1.ca21e3c4a380cp+195",
+       "0x1.da7b49dc77015p+206",
+       "0x1.0166b7658702ep+218",
+       "0x1.23f6e6e653425p+229",
+       "0x1.59904aaf0f871p+240",
+       "0x1.aa0a92300c805p+251"
+      ]
+     },
+     "moments_plain_call_1d": {
+      "ok": [
+       "0x1.b755555555555p+7",
+       "0x1.381ee38e38e3bp+16",
+       "0x1.3d97d7e38e392p+25",
+       "0x1.a945c55884be3p+34",
+       "0x1.628aa83a61282p+44",
+       "0x1.624833da2ebfcp+54",
+       "0x1.9ce27415cbce8p+64",
+       "0x1.12eea1cd02cdap+75",
+       "0x1.9be659590aba5p+85",
+       "0x1.56d4f25603e7bp+96",
+       "0x1.39e101962a4dfp+107",
+       "0x1.397edd78fd2e0p+118",
+       "0x1.53348f3dc86bap+129",
+       "0x1.8b418cef3222dp+140",
+       "0x1.ed7769c858381p+151",
+       "0x1.489362579ba20p+163",
+       "0x1.d0e9e0425e77cp+174",
+       "0x1.5c425a096b168p+186",
+       "0x1.135e4c674e2f0p+198",
+       "0x1.ca62f4d3ce248p+209",
+       "0x1.9099244ed9b16p+221",
+       "0x1.6ec432284f58ap+233",
+       "0x1.5f0e171bb09bep+245",
+       "0x1.5ea04b329317ep+257",
+       "0x1.6cca130738c07p+269"
+      ]
+     },
+     "moments_plain_call_none": {
+      "ok": [
+       "0x1.5155555555550p+7",
+       "0x1.5305c71c71c64p+15",
+       "0x1.cc61d38e38e1ap+23",
+       "0x1.8b7d075212f44p+32",
+       "0x1.9c42001bfc556p+41",
+       "0x1.fa875b43c9546p+50",
+       "0x1.66fbedf8b5bedp+60",
+       "0x1.20abbdf2569c2p+70",
+       "0x1.03eb502121bf8p+80",
+       "0x1.033abcb866d20p+90",
+       "0x1.1bcfc110fdb84p+100",
+       "0x1.528238e12ac44p+110",
+       "0x1.b4fe441532c63p+120",
+       "0x1.2f93afb329521p+131",
+       "0x1.c3baa6717b58cp+141",
+       "0x1.66662a62c2340p+152",
+       "0x1.2e11657b51b43p+163",
+       "0x1.0d8881fdf446fp+174",
+       "0x1.fbaf92fc05887p+184",
+       "0x1.f744ce4317ca4p+195",
+       "0x1.05e853c092047p+207",
+       "0x1.1d92e8aabfb18p+218",
+       "0x1.4586dd088585ep+229",
+       "0x1.8332ca8b39818p+240",
+       "0x1.dfbd686620754p+251"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.e6e471c71c727p+14"
+     },
+     "variance_none": {
+      "ok": "0x1.cdce38e38e374p+13"
+     }
+    },
+    "python_continuous_to_discrete": {
+     "ok": [
+      "0x1.5155555555550p+7",
+      "0x1.51b471c71c70ep+15",
+      "0x1.c86a138e38e1ap+23",
+      "0x1.861c83c2f6827p+32",
+      "0x1.9493c763cada3p+41",
+      "0x1.ee8c72bc8365cp+50",
+      "0x1.5cb4b4222ca43p+60",
+      "0x1.16fb8acca30d3p+70",
+      "0x1.f3dae54f1956cp+79",
+      "0x1.f006017f30c90p+89",
+      "0x1.0e2bd4655cac3p+100",
+      "0x1.40a1de6bd2694p+110",
+      "0x1.9bdb61b304512p+120",
+      "0x1.1cb1ce72bc0b9p+131",
+      "0x1.a588392f894ebp+141",
+      "0x1.4cc90e7957bb6p+152",
+      "0x1.1717c28fa1232p+163",
+      "0x1.ef9a80136b28ep+173",
+      "0x1.d07271c0baca4p+184",
+      "0x1.ca21e3c4a380cp+195",
+      "0x1.da7b49dc77015p+206",
+      "0x1.0166b7658702ep+218",
+      "0x1.23f6e6e653425p+229",
+      "0x1.59904aaf0f871p+240",
+      "0x1.aa0a92300c805p+251"
+     ]
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "vertices": 6
+   },
+   "coalescent_cont": {
+    "graph_builder": {
+     "ok": [
+      "0x1.4834834834835p+0",
+      "0x1.29bdaf8c33d70p+1",
+      "0x1.6b9d72a52d5a8p+2",
+      "0x1.1d398905832d6p+4",
+      "0x1.1416774b57522p+6",
+      "0x1.3f47d1704ab47p+8",
+      "0x1.ae202d392f0ccp+10",
+      "0x1.4af31a05030b7p+13",
+      "0x1.1e6c437fe789dp+16",
+      "0x1.136a16660f115p+19",
+      "0x1.234e729716406p+22",
+      "0x1.501fb59743340p+25",
+      "0x1.a427bfc4ecaa0p+28",
+      "0x1.1acc029c2abb9p+32",
+      "0x1.97e155a37130fp+35",
+      "0x1.39c107984bf8dp+39",
+      "0x1.006eff0a269e9p+43",
+      "0x1.bbd3cd3b72af4p+46",
+      "0x1.956b51a9e73d1p+50",
+      "0x1.85d37fc4087e2p+54",
+      "0x1.8993123aa9997p+58",
+      "0x1.a047dd20e11bfp+62",
+      "0x1.cc4f76faa5c40p+66",
+      "0x1.09904e7cf035ep+71",
+      "0x1.3f2fe82ecacbcp+75"
+     ]
+    },
+    "is_discrete": false,
+    "model": {
+     "default_1d": {
+      "ok": {
+       "moments": [
+        "0x1.3483483483483p+0",
+        "0x1.a13dc51765278p+1",
+        "0x1.cbc17dfc9b9f4p+3",
+        "0x1.5b8326774ecaep+6",
+        "0x1.4b9b912437a09p+9",
+        "0x1.7d3f1cff8c5f8p+12",
+        "0x1.00279fca1e0c4p+16",
+        "0x1.89bcf69167073p+19",
+        "0x1.5495e63b7a53bp+23",
+        "0x1.476a128494b2fp+27",
+        "0x1.5a4404c6e4135p+31",
+        "0x1.8f83f52811ed3p+35",
+        "0x1.f3617219652aep+39",
+        "0x1.501df2d68d7e1p+44",
+        "0x1.e4c7e23fcb0cbp+48",
+        "0x1.74e832fc4552ap+53",
+        "0x1.30c77da22bd84p+58",
+        "0x1.07c0454fc8632p+63",
+        "0x1.e1da49ba7cbe7p+67",
+        "0x1.cf51ddef221eep+72",
+        "0x1.d3c6556758733p+77",
+        "0x1.eec2fffb1f02cp+82",
+        "0x1.118bcf828d989p+88",
+        "0x1.3ba1519e97277p+93",
+        "0x1.7b5cf816844b1p+98"
+       ],
+       "pmf": [
+        "0x1.6660900409293p-1",
+        "0x1.49fb6ee03d40dp-2",
+        "0x1.05b442865bd24p-3"
+       ]
+      }
+     },
+     "default_none": {
+      "ok": {
+       "moments": [
+        "0x1.4834834834835p+0",
+        "0x1.29bdaf8c33d70p+1",
+        "0x1.6b9d72a52d5a8p+2",
+        "0x1.1d398905832d6p+4",
+        "0x1.1416774b57522p+6",
+        "0x1.3f47d1704ab47p+8",
+        "0x1.ae202d392f0ccp+10",
+        "0x1.4af31a05030b7p+13",
+        "0x1.1e6c437fe789dp+16",
+        "0x1.136a16660f115p+19",
+        "0x1.234e729716406p+22",
+        "0x1.501fb59743340p+25",
+        "0x1.a427bfc4ecaa0p+28",
+        "0x1.1acc029c2abb9p+32",
+        "0x1.97e155a37130fp+35",
+        "0x1.39c107984bf8dp+39",
+        "0x1.006eff0a269e9p+43",
+        "0x1.bbd3cd3b72af4p+46",
+        "0x1.956b51a9e73d1p+50",
+        "0x1.85d37fc4087e2p+54",
+        "0x1.8993123aa9997p+58",
+        "0x1.a047dd20e11bfp+62",
+        "0x1.cc4f76faa5c40p+66",
+        "0x1.09904e7cf035ep+71",
+        "0x1.3f2fe82ecacbcp+75"
+       ],
+       "pmf": [
+        "0x1.2eacc8c9b5814p-1",
+        "0x1.3e4bd8fc8a3d9p-1",
+        "0x1.a1cd615320d2ep-3"
+       ]
+      }
+     },
+     "ffi_1d": {
+      "ok": {
+       "moments": [
+        "0x1.3483483483483p+0",
+        "0x1.a13dc51765278p+1",
+        "0x1.cbc17dfc9b9f4p+3",
+        "0x1.5b8326774ecaep+6",
+        "0x1.4b9b912437a09p+9",
+        "0x1.7d3f1cff8c5f8p+12",
+        "0x1.00279fca1e0c4p+16",
+        "0x1.89bcf69167073p+19",
+        "0x1.5495e63b7a53bp+23",
+        "0x1.476a128494b2fp+27",
+        "0x1.5a4404c6e4135p+31",
+        "0x1.8f83f52811ed3p+35",
+        "0x1.f3617219652aep+39",
+        "0x1.501df2d68d7e1p+44",
+        "0x1.e4c7e23fcb0cbp+48",
+        "0x1.74e832fc4552ap+53",
+        "0x1.30c77da22bd84p+58",
+        "0x1.07c0454fc8632p+63",
+        "0x1.e1da49ba7cbe7p+67",
+        "0x1.cf51ddef221eep+72",
+        "0x1.d3c6556758733p+77",
+        "0x1.eec2fffb1f02cp+82",
+        "0x1.118bcf828d989p+88",
+        "0x1.3ba1519e97277p+93",
+        "0x1.7b5cf816844b1p+98"
+       ],
+       "pmf": [
+        "0x1.6660900409293p-1",
+        "0x1.49fb6ee03d40dp-2",
+        "0x1.05b442865bd24p-3"
+       ]
+      }
+     },
+     "ffi_none": {
+      "ok": {
+       "moments": [
+        "0x1.4834834834835p+0",
+        "0x1.29bdaf8c33d70p+1",
+        "0x1.6b9d72a52d5a8p+2",
+        "0x1.1d398905832d6p+4",
+        "0x1.1416774b57522p+6",
+        "0x1.3f47d1704ab47p+8",
+        "0x1.ae202d392f0ccp+10",
+        "0x1.4af31a05030b7p+13",
+        "0x1.1e6c437fe789dp+16",
+        "0x1.136a16660f115p+19",
+        "0x1.234e729716406p+22",
+        "0x1.501fb59743340p+25",
+        "0x1.a427bfc4ecaa0p+28",
+        "0x1.1acc029c2abb9p+32",
+        "0x1.97e155a37130fp+35",
+        "0x1.39c107984bf8dp+39",
+        "0x1.006eff0a269e9p+43",
+        "0x1.bbd3cd3b72af4p+46",
+        "0x1.956b51a9e73d1p+50",
+        "0x1.85d37fc4087e2p+54",
+        "0x1.8993123aa9997p+58",
+        "0x1.a047dd20e11bfp+62",
+        "0x1.cc4f76faa5c40p+66",
+        "0x1.09904e7cf035ep+71",
+        "0x1.3f2fe82ecacbcp+75"
+       ],
+       "pmf": [
+        "0x1.2eacc8c9b5814p-1",
+        "0x1.3e4bd8fc8a3d9p-1",
+        "0x1.a1cd615320d2ep-3"
+       ]
+      }
+     },
+     "multivariate_2d": {
+      "ok": {
+       "moments": [
+        [
+         "0x1.3483483483483p+0",
+         "0x1.a13dc51765278p+1",
+         "0x1.cbc17dfc9b9f4p+3",
+         "0x1.5b8326774ecaep+6"
+        ],
+        [
+         "0x1.4834834834835p+0",
+         "0x1.29bdaf8c33d6fp+1",
+         "0x1.6b9d72a52d5a6p+2",
+         "0x1.1d398905832d6p+4"
+        ]
+       ],
+       "pmf": [
+        [
+         "0x1.6660900409293p-1",
+         "0x1.2eacc8c9b5814p-1"
+        ],
+        [
+         "0x1.49fb6ee03d40dp-2",
+         "0x1.3e4bd8fc8a3dap-1"
+        ],
+        [
+         "0x1.05b442865bd24p-3",
+         "0x1.a1cd615320d2ep-3"
+        ]
+       ]
+      }
+     }
+    },
+    "param_length": 1,
+    "pybind": {
+     "covariance_2d": {
+      "ok": "0x1.4f9c5c3beb214p-1"
+     },
+     "expectation_1d": {
+      "ok": "0x1.3483483483483p+0"
+     },
+     "expectation_none": {
+      "ok": "0x1.4834834834835p+0"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.3483483483483p+0",
+       "0x1.a13dc51765278p+1",
+       "0x1.cbc17dfc9b9f4p+3",
+       "0x1.5b8326774ecaep+6",
+       "0x1.4b9b912437a09p+9",
+       "0x1.7d3f1cff8c5f7p+12",
+       "0x1.00279fca1e0c4p+16",
+       "0x1.89bcf69167070p+19",
+       "0x1.5495e63b7a53ap+23",
+       "0x1.476a128494b30p+27",
+       "0x1.5a4404c6e4134p+31",
+       "0x1.8f83f52811ed4p+35",
+       "0x1.f3617219652aep+39",
+       "0x1.501df2d68d7dep+44",
+       "0x1.e4c7e23fcb0ccp+48",
+       "0x1.74e832fc45529p+53",
+       "0x1.30c77da22bd81p+58",
+       "0x1.07c0454fc8632p+63",
+       "0x1.e1da49ba7cbe7p+67",
+       "0x1.cf51ddef221eep+72",
+       "0x1.d3c6556758733p+77",
+       "0x1.eec2fffb1f02cp+82",
+       "0x1.118bcf828d988p+88",
+       "0x1.3ba1519e97277p+93",
+       "0x1.7b5cf816844b1p+98"
+      ]
+     },
+     "moments_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (12 vertices)>, 4; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3.], [0., 1., 1."
+     },
+     "moments_discrete_flag_on_continuous": {
+      "raise": "ValueError: discrete=True only valid for discrete distributions"
+     },
+     "moments_none": {
+      "ok": [
+       "0x1.4834834834835p+0",
+       "0x1.29bdaf8c33d70p+1",
+       "0x1.6b9d72a52d5a8p+2",
+       "0x1.1d398905832d6p+4",
+       "0x1.1416774b57522p+6",
+       "0x1.3f47d1704ab47p+8",
+       "0x1.ae202d392f0ccp+10",
+       "0x1.4af31a05030b7p+13",
+       "0x1.1e6c437fe789dp+16",
+       "0x1.136a16660f115p+19",
+       "0x1.234e729716406p+22",
+       "0x1.501fb59743340p+25",
+       "0x1.a427bfc4ecaa0p+28",
+       "0x1.1acc029c2abb9p+32",
+       "0x1.97e155a37130fp+35",
+       "0x1.39c107984bf8dp+39",
+       "0x1.006eff0a269e9p+43",
+       "0x1.bbd3cd3b72af4p+46",
+       "0x1.956b51a9e73d1p+50",
+       "0x1.85d37fc4087e2p+54",
+       "0x1.8993123aa9997p+58",
+       "0x1.a047dd20e11bfp+62",
+       "0x1.cc4f76faa5c40p+66",
+       "0x1.09904e7cf035ep+71",
+       "0x1.3f2fe82ecacbcp+75"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.ceaf611d744d6p+0"
+     },
+     "variance_none": {
+      "ok": "0x1.5d6987d390ea6p-1"
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "vertices": 12
+   },
+   "coalescent_dph": {
+    "graph_builder": {
+     "ok": [
+      "0x1.0aaaaaaaaaaabp+5",
+      "0x1.891c71c71c71dp+10",
+      "0x1.8611c71c71c72p+16",
+      "0x1.f136000000001p+22",
+      "0x1.870ae2f684bdap+29",
+      "0x1.6f6da816e9e08p+36",
+      "0x1.922db8ed9f141p+43",
+      "0x1.f6d9b5bfa52e0p+50",
+      "0x1.6198b9a25c2ffp+58",
+      "0x1.14414f75bc766p+66",
+      "0x1.dad1652c6b77dp+73",
+      "0x1.bd24aa50716b6p+81",
+      "0x1.c4195bf1b67d5p+89",
+      "0x1.ee7bc7db001eap+97",
+      "0x1.21bc894eea90dp+106",
+      "0x1.6a2bac8de5d1ap+114",
+      "0x1.e10201949b674p+122",
+      "0x1.52356934e63e3p+131",
+      "0x1.f607483699b6ep+139",
+      "0x1.8835b06dcd490p+148",
+      "0x1.41bc0abaee91ap+157",
+      "0x1.147d9938e416fp+166",
+      "0x1.f0d1af525f9fep+174",
+      "0x1.d1c4945d4573fp+183",
+      "0x1.c6d9f8e319ab1p+192"
+     ]
+    },
+    "is_discrete": true,
+    "model": {
+     "default_1d": {
+      "ok": {
+       "moments": [
+        "0x1.f555555555551p+4",
+        "0x1.0c871c71c71c3p+11",
+        "0x1.d4c371c71c70cp+17",
+        "0x1.187206b425ec4p+25",
+        "0x1.a78ef4df61f81p+32",
+        "0x1.817031be4e634p+40",
+        "0x1.9a0c8c056b863p+48",
+        "0x1.f3131e15c5d66p+56",
+        "0x1.55dd62fa68ccbp+65",
+        "0x1.0444fddde8ca0p+74",
+        "0x1.b3fde0e682f8bp+82",
+        "0x1.8e6799e946a7cp+91",
+        "0x1.8a69587898dadp+100",
+        "0x1.a4808047f629cp+109",
+        "0x1.e0588e9c1d9a3p+118",
+        "0x1.24a5225321a90p+128",
+        "0x1.7ade4de5ba428p+137",
+        "0x1.03acbb848a18cp+147",
+        "0x1.77bc553ea2516p+156",
+        "0x1.1e245ed543962p+166",
+        "0x1.c99d7920d71b5p+175",
+        "0x1.7f58ebac77fb2p+185",
+        "0x1.4fbacb998703fp+195",
+        "0x1.32cf85535f72cp+205",
+        "0x1.2410b287b1660p+215"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.516872b020c4ap-5"
+       ]
+      }
+     },
+     "default_none": {
+      "ok": {
+       "moments": [
+        "0x1.0aaaaaaaaaaabp+5",
+        "0x1.80c71c71c71c7p+10",
+        "0x1.73c5c71c71c72p+16",
+        "0x1.cd4fcc71c71c9p+22",
+        "0x1.616088cf684bcp+29",
+        "0x1.438ad6168d6ebp+36",
+        "0x1.59281e0fba05dp+43",
+        "0x1.a4a58305987c2p+50",
+        "0x1.2053aa6056a7bp+58",
+        "0x1.b728eb3fb285dp+65",
+        "0x1.6fe3b1eeb33bep+73",
+        "0x1.50336b397439dp+81",
+        "0x1.4cd8492d387a8p+89",
+        "0x1.62debf89c810dp+97",
+        "0x1.9560c2e07c8eap+105",
+        "0x1.edf23503cf7f7p+113",
+        "0x1.3fbd9fdd860dbp+122",
+        "0x1.b64c64b4d9ce7p+130",
+        "0x1.3d18fbc7f69a0p+139",
+        "0x1.e2f8f42874f2dp+147",
+        "0x1.8232f050cfaa3p+156",
+        "0x1.438585f3cf8dfp+165",
+        "0x1.1b55cf963c72bp+174",
+        "0x1.02ede76993f67p+183",
+        "0x1.ecf85f1bcb715p+191"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.ba5e353f7cedcp-11"
+       ]
+      }
+     },
+     "ffi_1d": {
+      "ok": {
+       "moments": [
+        "0x1.f555555555551p+4",
+        "0x1.0c871c71c71c3p+11",
+        "0x1.d4c371c71c70cp+17",
+        "0x1.187206b425ec4p+25",
+        "0x1.a78ef4df61f81p+32",
+        "0x1.817031be4e634p+40",
+        "0x1.9a0c8c056b863p+48",
+        "0x1.f3131e15c5d66p+56",
+        "0x1.55dd62fa68ccbp+65",
+        "0x1.0444fddde8ca0p+74",
+        "0x1.b3fde0e682f8bp+82",
+        "0x1.8e6799e946a7cp+91",
+        "0x1.8a69587898dadp+100",
+        "0x1.a4808047f629cp+109",
+        "0x1.e0588e9c1d9a3p+118",
+        "0x1.24a5225321a90p+128",
+        "0x1.7ade4de5ba428p+137",
+        "0x1.03acbb848a18cp+147",
+        "0x1.77bc553ea2516p+156",
+        "0x1.1e245ed543962p+166",
+        "0x1.c99d7920d71b5p+175",
+        "0x1.7f58ebac77fb2p+185",
+        "0x1.4fbacb998703fp+195",
+        "0x1.32cf85535f72cp+205",
+        "0x1.2410b287b1660p+215"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.516872b020c4ap-5"
+       ]
+      }
+     },
+     "ffi_none": {
+      "ok": {
+       "moments": [
+        "0x1.0aaaaaaaaaaabp+5",
+        "0x1.80c71c71c71c7p+10",
+        "0x1.73c5c71c71c72p+16",
+        "0x1.cd4fcc71c71c9p+22",
+        "0x1.616088cf684bcp+29",
+        "0x1.438ad6168d6ebp+36",
+        "0x1.59281e0fba05dp+43",
+        "0x1.a4a58305987c2p+50",
+        "0x1.2053aa6056a7bp+58",
+        "0x1.b728eb3fb285dp+65",
+        "0x1.6fe3b1eeb33bep+73",
+        "0x1.50336b397439dp+81",
+        "0x1.4cd8492d387a8p+89",
+        "0x1.62debf89c810dp+97",
+        "0x1.9560c2e07c8eap+105",
+        "0x1.edf23503cf7f7p+113",
+        "0x1.3fbd9fdd860dbp+122",
+        "0x1.b64c64b4d9ce7p+130",
+        "0x1.3d18fbc7f69a0p+139",
+        "0x1.e2f8f42874f2dp+147",
+        "0x1.8232f050cfaa3p+156",
+        "0x1.438585f3cf8dfp+165",
+        "0x1.1b55cf963c72bp+174",
+        "0x1.02ede76993f67p+183",
+        "0x1.ecf85f1bcb715p+191"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.ba5e353f7cedcp-11"
+       ]
+      }
+     },
+     "multivariate_2d": {
+      "ok": {
+       "moments": [
+        [
+         "0x1.f555555555551p+4",
+         "0x1.0c871c71c71c3p+11",
+         "0x1.d4c371c71c70cp+17",
+         "0x1.187206b425ec4p+25"
+        ],
+        [
+         "0x1.0aaaaaaaaaaabp+5",
+         "0x1.80c71c71c71c6p+10",
+         "0x1.73c5c71c71c71p+16",
+         "0x1.cd4fcc71c71c6p+22"
+        ]
+       ],
+       "pmf": [
+        [
+         "0x0.0p+0",
+         "0x0.0p+0"
+        ],
+        [
+         "0x0.0p+0",
+         "0x0.0p+0"
+        ],
+        [
+         "0x1.516872b020c4ap-5",
+         "0x1.ba5e353f7cedbp-11"
+        ]
+       ]
+      }
+     }
+    },
+    "param_length": 1,
+    "pybind": {
+     "covariance_2d": {
+      "ok": "-0x1.08aaaaaaaaaaep+8"
+     },
+     "expectation_1d": {
+      "ok": "0x1.f555555555557p+4"
+     },
+     "expectation_none": {
+      "ok": "0x1.0aaaaaaaaaaabp+5"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.f555555555557p+4",
+       "0x1.0f871c71c71c8p+11",
+       "0x1.e05ac71c71c73p+17",
+       "0x1.23743c097b428p+25",
+       "0x1.be63ce306b74fp+32",
+       "0x1.9bd06d093748ap+40",
+       "0x1.bc05eb1e4872ap+48",
+       "0x1.11ce315a06a29p+57",
+       "0x1.7c0d27ede6d30p+65",
+       "0x1.25211dfac19b7p+74",
+       "0x1.f17152ac9d97fp+82",
+       "0x1.cc79ddbd79ae2p+91",
+       "0x1.cdca1006a6381p+100",
+       "0x1.f2bc68093cbd7p+109",
+       "0x1.208ee2a57579fp+119",
+       "0x1.642b3d6080087p+128",
+       "0x1.d31926ddfcc84p+137",
+       "0x1.444e387905f37p+147",
+       "0x1.db591d6a74b66p+156",
+       "0x1.6eb4385e86509p+166",
+       "0x1.29092bb2dfe03p+176",
+       "0x1.f81f2a8a99399p+185",
+       "0x1.bf3c886723ae6p+195",
+       "0x1.9e0560ab02ff1p+205",
+       "0x1.8f3df9dddbc7ap+215"
+      ]
+     },
+     "moments_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (12 vertices)>, 4; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3.], [0., 1., 1."
+     },
+     "moments_discrete_flag_on_continuous": null,
+     "moments_none": {
+      "ok": [
+       "0x1.0aaaaaaaaaaabp+5",
+       "0x1.80c71c71c71c7p+10",
+       "0x1.73c5c71c71c72p+16",
+       "0x1.cd4fcc71c71c9p+22",
+       "0x1.616088cf684bcp+29",
+       "0x1.438ad6168d6ebp+36",
+       "0x1.59281e0fba05dp+43",
+       "0x1.a4a58305987c2p+50",
+       "0x1.2053aa6056a7bp+58",
+       "0x1.b728eb3fb285dp+65",
+       "0x1.6fe3b1eeb33bep+73",
+       "0x1.50336b397439dp+81",
+       "0x1.4cd8492d387a8p+89",
+       "0x1.62debf89c810dp+97",
+       "0x1.9560c2e07c8eap+105",
+       "0x1.edf23503cf7f7p+113",
+       "0x1.3fbd9fdd860dbp+122",
+       "0x1.b64c64b4d9ce7p+130",
+       "0x1.3d18fbc7f69a0p+139",
+       "0x1.e2f8f42874f2dp+147",
+       "0x1.8232f050cfaa3p+156",
+       "0x1.438585f3cf8dfp+165",
+       "0x1.1b55cf963c72bp+174",
+       "0x1.02ede76993f66p+183",
+       "0x1.ecf85f1bcb711p+191"
+      ]
+     },
+     "moments_plain_call_1d": {
+      "ok": [
+       "0x1.f555555555557p+4",
+       "0x1.1371c71c71c72p+11",
+       "0x1.ed3471c71c71dp+17",
+       "0x1.2ee565ed097b6p+25",
+       "0x1.d5ade6e6b74f0p+32",
+       "0x1.b6bd26d122c3fp+40",
+       "0x1.df05cbe8bda9bp+48",
+       "0x1.2b204d9be1951p+57",
+       "0x1.a476373bbb565p+65",
+       "0x1.4869ee3ea05d6p+74",
+       "0x1.1a331e8aecd0fp+83",
+       "0x1.088c36f251f5fp+92",
+       "0x1.0cac858ed400ep+101",
+       "0x1.25dbaa5a5a68fp+110",
+       "0x1.585cd11b1f35cp+119",
+       "0x1.ae73a4cdb5043p+128",
+       "0x1.1dd8ab5f6675dp+138",
+       "0x1.91f89a720fe6ap+147",
+       "0x1.2a567a42aada0p+157",
+       "0x1.d227187ebd586p+166",
+       "0x1.7e640f69995d9p+176",
+       "0x1.489dfc17d36d6p+186",
+       "0x1.273deff8ebc57p+196",
+       "0x1.14ca10bb42d33p+206",
+       "0x1.0e4d54388c75ep+216"
+      ]
+     },
+     "moments_plain_call_none": {
+      "ok": [
+       "0x1.0aaaaaaaaaaabp+5",
+       "0x1.891c71c71c71dp+10",
+       "0x1.8611c71c71c72p+16",
+       "0x1.f136000000001p+22",
+       "0x1.870ae2f684bdap+29",
+       "0x1.6f6da816e9e08p+36",
+       "0x1.922db8ed9f141p+43",
+       "0x1.f6d9b5bfa52e0p+50",
+       "0x1.6198b9a25c2ffp+58",
+       "0x1.14414f75bc766p+66",
+       "0x1.dad1652c6b77dp+73",
+       "0x1.bd24aa50716b6p+81",
+       "0x1.c4195bf1b67d5p+89",
+       "0x1.ee7bc7db001eap+97",
+       "0x1.21bc894eea90dp+106",
+       "0x1.6a2bac8de5d1ap+114",
+       "0x1.e10201949b674p+122",
+       "0x1.52356934e63e3p+131",
+       "0x1.f607483699b6ep+139",
+       "0x1.8835b06dcd490p+148",
+       "0x1.41bc0abaee91ap+157",
+       "0x1.147d9938e416fp+166",
+       "0x1.f0d1af525f9fep+174",
+       "0x1.d1c4945d4573fp+183",
+       "0x1.c6d9f8e319ab1p+192"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.239c71c71c71bp+10"
+     },
+     "variance_none": {
+      "ok": "0x1.ac00000000000p+8"
+     }
+    },
+    "python_continuous_to_discrete": {
+     "ok": [
+      "0x1.0aaaaaaaaaaabp+5",
+      "0x1.80c71c71c71c7p+10",
+      "0x1.73c5c71c71c72p+16",
+      "0x1.cd4fcc71c71c9p+22",
+      "0x1.616088cf684bcp+29",
+      "0x1.438ad6168d6ebp+36",
+      "0x1.59281e0fba05dp+43",
+      "0x1.a4a58305987c2p+50",
+      "0x1.2053aa6056a7bp+58",
+      "0x1.b728eb3fb285dp+65",
+      "0x1.6fe3b1eeb33bep+73",
+      "0x1.50336b397439dp+81",
+      "0x1.4cd8492d387a8p+89",
+      "0x1.62debf89c810dp+97",
+      "0x1.9560c2e07c8eap+105",
+      "0x1.edf23503cf7f7p+113",
+      "0x1.3fbd9fdd860dbp+122",
+      "0x1.b64c64b4d9ce7p+130",
+      "0x1.3d18fbc7f69a0p+139",
+      "0x1.e2f8f42874f2dp+147",
+      "0x1.8232f050cfaa3p+156",
+      "0x1.438585f3cf8dfp+165",
+      "0x1.1b55cf963c72bp+174",
+      "0x1.02ede76993f66p+183",
+      "0x1.ecf85f1bcb711p+191"
+     ]
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "vertices": 12
+   },
+   "coalescent_wasdph": {
+    "graph_builder": {
+     "ok": [
+      "0x1.0569069069076p+8",
+      "0x1.7897621ffa9f9p+16",
+      "0x1.6c18ab2a70ad9p+25",
+      "0x1.c35d49e164849p+34",
+      "0x1.58e94a74ffa4fp+44",
+      "0x1.3abfa003a1c1ep+54",
+      "0x1.4e883f1f39da2p+64",
+      "0x1.961e922671a9ep+74",
+      "0x1.1545b6b3d511fp+85",
+      "0x1.a4a594cc8a65ep+95",
+      "0x1.5efaaf7e55cd3p+106",
+      "0x1.3f7863d13d1b9p+117",
+      "0x1.3b058c6f8d79fp+128",
+      "0x1.4e879beac59b8p+139",
+      "0x1.7c9ed3723088ap+150",
+      "0x1.cdee9cad58cd3p+161",
+      "0x1.29d38a98564bep+173",
+      "0x1.96a1d03e62882p+184",
+      "0x1.250416745e920p+196",
+      "0x1.bc84138b61aedp+207",
+      "0x1.620838c47f0cdp+219",
+      "0x1.2764d08341318p+231",
+      "0x1.01abbbda0de62p+243",
+      "0x1.d51345841f4c6p+254",
+      "0x1.bcc0b1479e063p+266"
+     ]
+    },
+    "is_discrete": true,
+    "model": {
+     "default_1d": {
+      "ok": {
+       "moments": [
+        "0x1.246126126126dp+8",
+        "0x1.073ae08af4ff9p+17",
+        "0x1.5a02122bc2bf3p+26",
+        "0x1.32a77c75b5239p+36",
+        "0x1.57a972a37e1d3p+46",
+        "0x1.d135167d4fcacp+56",
+        "0x1.707daa439389cp+67",
+        "0x1.4e06cb5ca0d55p+78",
+        "0x1.54d22556a4c70p+89",
+        "0x1.827a08eefdd32p+100",
+        "0x1.e21d257df2727p+111",
+        "0x1.480e67163651fp+123",
+        "0x1.e3aa26226bab6p+134",
+        "0x1.7ff83ed7832f7p+146",
+        "0x1.469916524d8f5p+158",
+        "0x1.285195e270260p+170",
+        "0x1.1da64bf534f1dp+182",
+        "0x1.239005cdf1453p+194",
+        "0x1.3a2197001bdffp+206",
+        "0x1.64427ff319ecap+218",
+        "0x1.a83d7a6a4ee44p+230",
+        "0x1.089fe31d30642p+243",
+        "0x1.59217a19b041cp+255",
+        "0x1.d5b3373e39b09p+267",
+        "0x1.4ceebf11214f2p+280"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.005e4804cb068p-20"
+       ]
+      }
+     },
+     "default_none": {
+      "ok": {
+       "moments": [
+        "0x1.0569069069076p+8",
+        "0x1.7791f9196a368p+16",
+        "0x1.69e44acbc3fddp+25",
+        "0x1.bf1b92a776a8fp+34",
+        "0x1.548551a86578dp+44",
+        "0x1.35b95ad8182abp+54",
+        "0x1.481f916f63f1ep+64",
+        "0x1.8d0d330f5c4ffp+74",
+        "0x1.0e34f1990a095p+85",
+        "0x1.989b3720c6a61p+95",
+        "0x1.53d58b9e898a7p+106",
+        "0x1.3454383175479p+117",
+        "0x1.2f0e4ce56808dp+128",
+        "0x1.40c93432f1a65p+139",
+        "0x1.6bce9a1164675p+150",
+        "0x1.b81aae328e5b2p+161",
+        "0x1.1ad6b7e136850p+173",
+        "0x1.80ecbc91e9313p+184",
+        "0x1.147ae7d3e5a7dp+196",
+        "0x1.a214365bc5c62p+207",
+        "0x1.4be75616410f3p+219",
+        "0x1.1409c62f9378bp+231",
+        "0x1.e005b63ef0fbdp+242",
+        "0x1.b384dcf8b4fcbp+254",
+        "0x1.9b9b199d16fc5p+266"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.5f491a6e174e3p-21"
+       ]
+      }
+     },
+     "ffi_1d": {
+      "ok": {
+       "moments": [
+        "0x1.246126126126dp+8",
+        "0x1.073ae08af4ff9p+17",
+        "0x1.5a02122bc2bf3p+26",
+        "0x1.32a77c75b5239p+36",
+        "0x1.57a972a37e1d3p+46",
+        "0x1.d135167d4fcacp+56",
+        "0x1.707daa439389cp+67",
+        "0x1.4e06cb5ca0d55p+78",
+        "0x1.54d22556a4c70p+89",
+        "0x1.827a08eefdd32p+100",
+        "0x1.e21d257df2727p+111",
+        "0x1.480e67163651fp+123",
+        "0x1.e3aa26226bab6p+134",
+        "0x1.7ff83ed7832f7p+146",
+        "0x1.469916524d8f5p+158",
+        "0x1.285195e270260p+170",
+        "0x1.1da64bf534f1dp+182",
+        "0x1.239005cdf1453p+194",
+        "0x1.3a2197001bdffp+206",
+        "0x1.64427ff319ecap+218",
+        "0x1.a83d7a6a4ee44p+230",
+        "0x1.089fe31d30642p+243",
+        "0x1.59217a19b041cp+255",
+        "0x1.d5b3373e39b09p+267",
+        "0x1.4ceebf11214f2p+280"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.005e4804cb068p-20"
+       ]
+      }
+     },
+     "ffi_none": {
+      "ok": {
+       "moments": [
+        "0x1.0569069069076p+8",
+        "0x1.7791f9196a368p+16",
+        "0x1.69e44acbc3fddp+25",
+        "0x1.bf1b92a776a8fp+34",
+        "0x1.548551a86578dp+44",
+        "0x1.35b95ad8182abp+54",
+        "0x1.481f916f63f1ep+64",
+        "0x1.8d0d330f5c4ffp+74",
+        "0x1.0e34f1990a095p+85",
+        "0x1.989b3720c6a61p+95",
+        "0x1.53d58b9e898a7p+106",
+        "0x1.3454383175479p+117",
+        "0x1.2f0e4ce56808dp+128",
+        "0x1.40c93432f1a65p+139",
+        "0x1.6bce9a1164675p+150",
+        "0x1.b81aae328e5b2p+161",
+        "0x1.1ad6b7e136850p+173",
+        "0x1.80ecbc91e9313p+184",
+        "0x1.147ae7d3e5a7dp+196",
+        "0x1.a214365bc5c62p+207",
+        "0x1.4be75616410f3p+219",
+        "0x1.1409c62f9378bp+231",
+        "0x1.e005b63ef0fbdp+242",
+        "0x1.b384dcf8b4fcbp+254",
+        "0x1.9b9b199d16fc5p+266"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.5f491a6e174e3p-21"
+       ]
+      }
+     },
+     "multivariate_2d": {
+      "ok": {
+       "moments": [
+        [
+         "0x1.246126126126dp+8",
+         "0x1.073ae08af4ff9p+17",
+         "0x1.5a02122bc2bf3p+26",
+         "0x1.32a77c75b5239p+36"
+        ],
+        [
+         "0x1.0569069069075p+8",
+         "0x1.7791f9196a366p+16",
+         "0x1.69e44acbc3fdap+25",
+         "0x1.bf1b92a776a8bp+34"
+        ]
+       ],
+       "pmf": [
+        [
+         "0x0.0p+0",
+         "0x0.0p+0"
+        ],
+        [
+         "0x0.0p+0",
+         "0x0.0p+0"
+        ],
+        [
+         "0x1.005e4804cb068p-20",
+         "0x1.5f491a6e174c6p-21"
+        ]
+       ]
+      }
+     }
+    },
+    "param_length": 2,
+    "pybind": {
+     "covariance_2d": {
+      "ok": "-0x1.5ff1ab3d29fc6p+14"
+     },
+     "expectation_1d": {
+      "ok": "0x1.2461261261270p+8"
+     },
+     "expectation_none": {
+      "ok": "0x1.0569069069076p+8"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.2461261261270p+8",
+       "0x1.07aff6344f957p+17",
+       "0x1.5b4721a2dfbb3p+26",
+       "0x1.344ed90b3fdc1p+36",
+       "0x1.5a0c9f27557dbp+46",
+       "0x1.d5206fef2f74dp+56",
+       "0x1.742199167f0b7p+67",
+       "0x1.51cf9adf9cbebp+78",
+       "0x1.592d6aa3d8f8cp+89",
+       "0x1.87fac04d74ca9p+100",
+       "0x1.e9ae838df29fcp+111",
+       "0x1.4daf6cced9dafp+123",
+       "0x1.ecabf00f5bf9ap+134",
+       "0x1.87aedb169e184p+146",
+       "0x1.4da36807a2f17p+158",
+       "0x1.2f245740f600ep+170",
+       "0x1.24a5d4934798bp+182",
+       "0x1.2b22b32001fc5p+194",
+       "0x1.42c11474e2910p+206",
+       "0x1.6e90e82d72fe1p+218",
+       "0x1.b5242bfe4ae50p+230",
+       "0x1.1110721d39a0fp+243",
+       "0x1.64a68ec0949a2p+255",
+       "0x1.e6138e939286ep+267",
+       "0x1.59094e6a07b13p+280"
+      ]
+     },
+     "moments_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (22 vertices)>, 4; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+     },
+     "moments_discrete_flag_on_continuous": null,
+     "moments_none": {
+      "ok": [
+       "0x1.0569069069076p+8",
+       "0x1.7791f9196a368p+16",
+       "0x1.69e44acbc3fddp+25",
+       "0x1.bf1b92a776a8fp+34",
+       "0x1.548551a86578dp+44",
+       "0x1.35b95ad8182abp+54",
+       "0x1.481f916f63f1ep+64",
+       "0x1.8d0d330f5c4ffp+74",
+       "0x1.0e34f1990a095p+85",
+       "0x1.989b3720c6a61p+95",
+       "0x1.53d58b9e898a7p+106",
+       "0x1.3454383175479p+117",
+       "0x1.2f0e4ce56808dp+128",
+       "0x1.40c93432f1a65p+139",
+       "0x1.6bce9a1164675p+150",
+       "0x1.b81aae328e5b2p+161",
+       "0x1.1ad6b7e136850p+173",
+       "0x1.80ecbc91e9313p+184",
+       "0x1.147ae7d3e5a7dp+196",
+       "0x1.a214365bc5c62p+207",
+       "0x1.4be75616410f3p+219",
+       "0x1.1409c62f9378bp+231",
+       "0x1.e005b63ef0fbdp+242",
+       "0x1.b384dcf8b4fcbp+254",
+       "0x1.9b9b199d16fc4p+266"
+      ]
+     },
+     "moments_plain_call_1d": {
+      "ok": [
+       "0x1.2461261261270p+8",
+       "0x1.084226c758c60p+17",
+       "0x1.5cd33bc4c13bcp+26",
+       "0x1.36592ebd4b21ep+36",
+       "0x1.5d125d8dfbc6cp+46",
+       "0x1.da3889edff113p+56",
+       "0x1.78f879a00555ap+67",
+       "0x1.56ef532409aa9p+78",
+       "0x1.5f2a07e66fbc6p+89",
+       "0x1.8fa26ad444fa0p+100",
+       "0x1.f4515dc011a75p+111",
+       "0x1.55aa8eed058cep+123",
+       "0x1.f98a4c96ce9f2p+134",
+       "0x1.92c74101dea9ep+146",
+       "0x1.57d3cf7c8e6bbp+158",
+       "0x1.39125ba8f466dp+170",
+       "0x1.2ee2492eb46b0p+182",
+       "0x1.3643be21a0b20p+194",
+       "0x1.4f7b6cb722c81p+206",
+       "0x1.7dd760b2f66bap+218",
+       "0x1.c8564aa6a7b4bp+230",
+       "0x1.1dab12b7abbcap+243",
+       "0x1.75ea57ece2d1ep+255",
+       "0x1.feb3e2ffc44f6p+267",
+       "0x1.6b4c01a628bdcp+280"
+      ]
+     },
+     "moments_plain_call_none": {
+      "ok": [
+       "0x1.0569069069076p+8",
+       "0x1.7897621ffa9f9p+16",
+       "0x1.6c18ab2a70ad9p+25",
+       "0x1.c35d49e164849p+34",
+       "0x1.58e94a74ffa4fp+44",
+       "0x1.3abfa003a1c1ep+54",
+       "0x1.4e883f1f39da2p+64",
+       "0x1.961e922671a9ep+74",
+       "0x1.1545b6b3d511fp+85",
+       "0x1.a4a594cc8a65ep+95",
+       "0x1.5efaaf7e55cd3p+106",
+       "0x1.3f7863d13d1b9p+117",
+       "0x1.3b058c6f8d79fp+128",
+       "0x1.4e879beac59b8p+139",
+       "0x1.7c9ed3723088ap+150",
+       "0x1.cdee9cad58cd3p+161",
+       "0x1.29d38a98564bep+173",
+       "0x1.96a1d03e62882p+184",
+       "0x1.250416745e920p+196",
+       "0x1.bc84138b61aedp+207",
+       "0x1.620838c47f0cdp+219",
+       "0x1.2764d08341318p+231",
+       "0x1.01abbbda0de62p+243",
+       "0x1.d51345841f4c6p+254",
+       "0x1.bcc0b1479e063p+266"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.810ffabc398efp+15"
+     },
+     "variance_none": {
+      "ok": "0x1.b28a9a8245b10p+14"
+     }
+    },
+    "python_continuous_to_discrete": {
+     "ok": [
+      "0x1.0569069069076p+8",
+      "0x1.7791f9196a368p+16",
+      "0x1.69e44acbc3fddp+25",
+      "0x1.bf1b92a776a8fp+34",
+      "0x1.548551a86578dp+44",
+      "0x1.35b95ad8182abp+54",
+      "0x1.481f916f63f1ep+64",
+      "0x1.8d0d330f5c4ffp+74",
+      "0x1.0e34f1990a095p+85",
+      "0x1.989b3720c6a61p+95",
+      "0x1.53d58b9e898a7p+106",
+      "0x1.3454383175479p+117",
+      "0x1.2f0e4ce56808dp+128",
+      "0x1.40c93432f1a65p+139",
+      "0x1.6bce9a1164675p+150",
+      "0x1.b81aae328e5b2p+161",
+      "0x1.1ad6b7e136850p+173",
+      "0x1.80ecbc91e9313p+184",
+      "0x1.147ae7d3e5a7dp+196",
+      "0x1.a214365bc5c62p+207",
+      "0x1.4be75616410f3p+219",
+      "0x1.1409c62f9378bp+231",
+      "0x1.e005b63ef0fbdp+242",
+      "0x1.b384dcf8b4fcbp+254",
+      "0x1.9b9b199d16fc4p+266"
+     ]
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "vertices": 22
+   },
+   "two_island_cont": {
+    "graph_builder": {
+     "ok": [
+      "0x1.5ffffffffffffp+1",
+      "0x1.d555555555552p+3",
+      "0x1.d0ffffffffffdp+6",
+      "0x1.316aaaaaaaaa6p+10",
+      "0x1.f456aaaaaaaa2p+13",
+      "0x1.eb6655555554bp+17",
+      "0x1.197483555554fp+22",
+      "0x1.707156c71c714p+26",
+      "0x1.0f4ba2d3ffff8p+31",
+      "0x1.bbea1661aaa9cp+35",
+      "0x1.8f80347910a9cp+40",
+      "0x1.8837121a3d145p+45",
+      "0x1.a1269755fb232p+50",
+      "0x1.ddccdd5922a0ap+55",
+      "0x1.252dd6b2ccd0bp+61",
+      "0x1.7fc6c023ea27fp+66",
+      "0x1.0ae24a9a95048p+72",
+      "0x1.89066bb03fdffp+77",
+      "0x1.31786df3d5f5cp+83",
+      "0x1.f3d51d2e13bacp+88",
+      "0x1.ad60962cdfd75p+94",
+      "0x1.826af133b5eebp+100",
+      "0x1.6b903d7e75706p+106",
+      "0x1.64eedbaccc3b8p+112",
+      "0x1.6d06486c792c2p+118"
+     ]
+    },
+    "is_discrete": false,
+    "model": {
+     "default_1d": {
+      "ok": {
+       "moments": [
+        "0x1.2199999999998p+2",
+        "0x1.6b369d0369cffp+5",
+        "0x1.680072b020c46p+9",
+        "0x1.e2a105bc01a2fp+13",
+        "0x1.95c495116e458p+18",
+        "0x1.99b0441ee038dp+23",
+        "0x1.e2ab134e43ffbp+28",
+        "0x1.44f41014ab472p+34",
+        "0x1.ec3e165799d63p+39",
+        "0x1.9e40b4547ef4ap+45",
+        "0x1.7f7b4858938f0p+51",
+        "0x1.8344bd4cfe0e1p+57",
+        "0x1.a7af15e750339p+63",
+        "0x1.f32ddfad1ae77p+69",
+        "0x1.3b11636267203p+76",
+        "0x1.a83d312e79c4ep+82",
+        "0x1.2f785ca884916p+89",
+        "0x1.cbb3527e47cedp+95",
+        "0x1.6f85fe6221138p+102",
+        "0x1.354b4200d6d9bp+109",
+        "0x1.114e05628d47bp+116",
+        "0x1.fa01bcd2aaf8bp+122",
+        "0x1.e9b63d4b27947p+129",
+        "0x1.ee8c40c8022d1p+136",
+        "0x1.041ee1a313a86p+144"
+       ],
+       "pmf": [
+        "0x1.fa156bf94efe0p-3",
+        "0x1.ce8f288e1ffedp-3",
+        "0x1.3e84e92d9b151p-3"
+       ]
+      }
+     },
+     "default_none": {
+      "ok": {
+       "moments": [
+        "0x1.5ffffffffffffp+1",
+        "0x1.d555555555552p+3",
+        "0x1.d0ffffffffffdp+6",
+        "0x1.316aaaaaaaaa6p+10",
+        "0x1.f456aaaaaaaa2p+13",
+        "0x1.eb6655555554bp+17",
+        "0x1.197483555554fp+22",
+        "0x1.707156c71c714p+26",
+        "0x1.0f4ba2d3ffff8p+31",
+        "0x1.bbea1661aaa9cp+35",
+        "0x1.8f80347910a9cp+40",
+        "0x1.8837121a3d145p+45",
+        "0x1.a1269755fb232p+50",
+        "0x1.ddccdd5922a0ap+55",
+        "0x1.252dd6b2ccd0bp+61",
+        "0x1.7fc6c023ea27fp+66",
+        "0x1.0ae24a9a95048p+72",
+        "0x1.89066bb03fdffp+77",
+        "0x1.31786df3d5f5cp+83",
+        "0x1.f3d51d2e13bacp+88",
+        "0x1.ad60962cdfd75p+94",
+        "0x1.826af133b5eebp+100",
+        "0x1.6b903d7e75706p+106",
+        "0x1.64eedbaccc3b8p+112",
+        "0x1.6d06486c792c2p+118"
+       ],
+       "pmf": [
+        "0x1.6d5f10a2f1f25p-2",
+        "0x1.0cde35148957ap-2",
+        "0x1.63d23d5d12fe2p-3"
+       ]
+      }
+     },
+     "ffi_1d": {
+      "ok": {
+       "moments": [
+        "0x1.2199999999998p+2",
+        "0x1.6b369d0369cffp+5",
+        "0x1.680072b020c46p+9",
+        "0x1.e2a105bc01a2fp+13",
+        "0x1.95c495116e458p+18",
+        "0x1.99b0441ee038dp+23",
+        "0x1.e2ab134e43ffbp+28",
+        "0x1.44f41014ab472p+34",
+        "0x1.ec3e165799d63p+39",
+        "0x1.9e40b4547ef4ap+45",
+        "0x1.7f7b4858938f0p+51",
+        "0x1.8344bd4cfe0e1p+57",
+        "0x1.a7af15e750339p+63",
+        "0x1.f32ddfad1ae77p+69",
+        "0x1.3b11636267203p+76",
+        "0x1.a83d312e79c4ep+82",
+        "0x1.2f785ca884916p+89",
+        "0x1.cbb3527e47cedp+95",
+        "0x1.6f85fe6221138p+102",
+        "0x1.354b4200d6d9bp+109",
+        "0x1.114e05628d47bp+116",
+        "0x1.fa01bcd2aaf8bp+122",
+        "0x1.e9b63d4b27947p+129",
+        "0x1.ee8c40c8022d1p+136",
+        "0x1.041ee1a313a86p+144"
+       ],
+       "pmf": [
+        "0x1.fa156bf94efe0p-3",
+        "0x1.ce8f288e1ffedp-3",
+        "0x1.3e84e92d9b151p-3"
+       ]
+      }
+     },
+     "ffi_none": {
+      "ok": {
+       "moments": [
+        "0x1.5ffffffffffffp+1",
+        "0x1.d555555555552p+3",
+        "0x1.d0ffffffffffdp+6",
+        "0x1.316aaaaaaaaa6p+10",
+        "0x1.f456aaaaaaaa2p+13",
+        "0x1.eb6655555554bp+17",
+        "0x1.197483555554fp+22",
+        "0x1.707156c71c714p+26",
+        "0x1.0f4ba2d3ffff8p+31",
+        "0x1.bbea1661aaa9cp+35",
+        "0x1.8f80347910a9cp+40",
+        "0x1.8837121a3d145p+45",
+        "0x1.a1269755fb232p+50",
+        "0x1.ddccdd5922a0ap+55",
+        "0x1.252dd6b2ccd0bp+61",
+        "0x1.7fc6c023ea27fp+66",
+        "0x1.0ae24a9a95048p+72",
+        "0x1.89066bb03fdffp+77",
+        "0x1.31786df3d5f5cp+83",
+        "0x1.f3d51d2e13bacp+88",
+        "0x1.ad60962cdfd75p+94",
+        "0x1.826af133b5eebp+100",
+        "0x1.6b903d7e75706p+106",
+        "0x1.64eedbaccc3b8p+112",
+        "0x1.6d06486c792c2p+118"
+       ],
+       "pmf": [
+        "0x1.6d5f10a2f1f25p-2",
+        "0x1.0cde35148957ap-2",
+        "0x1.63d23d5d12fe2p-3"
+       ]
+      }
+     },
+     "multivariate_2d": {
+      "ok": {
+       "moments": [
+        [
+         "0x1.2199999999998p+2",
+         "0x1.6b369d0369cffp+5",
+         "0x1.680072b020c46p+9",
+         "0x1.e2a105bc01a2fp+13"
+        ],
+        [
+         "0x1.5ffffffffffffp+1",
+         "0x1.d555555555552p+3",
+         "0x1.d0ffffffffffdp+6",
+         "0x1.316aaaaaaaaa8p+10"
+        ]
+       ],
+       "pmf": [
+        [
+         "0x1.fa156bf94efe0p-3",
+         "0x1.6d5f10a2f1f25p-2"
+        ],
+        [
+         "0x1.ce8f288e1ffedp-3",
+         "0x1.0cde35148957ap-2"
+        ],
+        [
+         "0x1.3e84e92d9b151p-3",
+         "0x1.63d23d5d12fe2p-3"
+        ]
+       ]
+      }
+     }
+    },
+    "param_length": 2,
+    "pybind": {
+     "covariance_2d": {
+      "ok": "0x1.74e4b17e4b17ap+3"
+     },
+     "expectation_1d": {
+      "ok": "0x1.2199999999998p+2"
+     },
+     "expectation_none": {
+      "ok": "0x1.5ffffffffffffp+1"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.2199999999998p+2",
+       "0x1.6b369d0369d00p+5",
+       "0x1.680072b020c46p+9",
+       "0x1.e2a105bc01a2fp+13",
+       "0x1.95c495116e458p+18",
+       "0x1.99b0441ee038dp+23",
+       "0x1.e2ab134e43ffep+28",
+       "0x1.44f41014ab472p+34",
+       "0x1.ec3e165799d64p+39",
+       "0x1.9e40b4547ef4ap+45",
+       "0x1.7f7b4858938f1p+51",
+       "0x1.8344bd4cfe0e3p+57",
+       "0x1.a7af15e75033ep+63",
+       "0x1.f32ddfad1ae7cp+69",
+       "0x1.3b11636267206p+76",
+       "0x1.a83d312e79c55p+82",
+       "0x1.2f785ca88491bp+89",
+       "0x1.cbb3527e47cf4p+95",
+       "0x1.6f85fe622113dp+102",
+       "0x1.354b4200d6d9dp+109",
+       "0x1.114e05628d47ep+116",
+       "0x1.fa01bcd2aaf8fp+122",
+       "0x1.e9b63d4b2794dp+129",
+       "0x1.ee8c40c8022d3p+136",
+       "0x1.041ee1a313a89p+144"
+      ]
+     },
+     "moments_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (11 vertices)>, 4; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0.], [0., 1., 1., 1."
+     },
+     "moments_discrete_flag_on_continuous": {
+      "raise": "ValueError: discrete=True only valid for discrete distributions"
+     },
+     "moments_none": {
+      "ok": [
+       "0x1.5ffffffffffffp+1",
+       "0x1.d555555555552p+3",
+       "0x1.d0ffffffffffdp+6",
+       "0x1.316aaaaaaaaa6p+10",
+       "0x1.f456aaaaaaaa2p+13",
+       "0x1.eb6655555554bp+17",
+       "0x1.197483555554fp+22",
+       "0x1.707156c71c714p+26",
+       "0x1.0f4ba2d3ffff8p+31",
+       "0x1.bbea1661aaa9cp+35",
+       "0x1.8f80347910a9cp+40",
+       "0x1.8837121a3d145p+45",
+       "0x1.a1269755fb232p+50",
+       "0x1.ddccdd5922a0ap+55",
+       "0x1.252dd6b2ccd0bp+61",
+       "0x1.7fc6c023ea27fp+66",
+       "0x1.0ae24a9a95048p+72",
+       "0x1.89066bb03fdffp+77",
+       "0x1.31786df3d5f5cp+83",
+       "0x1.f3d51d2e13bacp+88",
+       "0x1.ad60962cdfd75p+94",
+       "0x1.826af133b5eebp+100",
+       "0x1.6b903d7e75706p+106",
+       "0x1.64eedbaccc3b8p+112",
+       "0x1.6d06486c792c2p+118"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.8ed111111110ep+4"
+     },
+     "variance_none": {
+      "ok": "0x1.c6aaaaaaaaaa7p+2"
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "vertices": 11
+   },
+   "two_island_dph": {
+    "graph_builder": {
+     "ok": [
+      "0x1.1300000000000p+8",
+      "0x1.1e75555555554p+17",
+      "0x1.bb7563ffffffcp+26",
+      "0x1.c71b365aaaaa6p+36",
+      "0x1.233c40aaf6aa6p+47",
+      "0x1.beeceaebab64bp+57",
+      "0x1.8ff8c7896863ap+68",
+      "0x1.990db8e500755p+79",
+      "0x1.d69f622cd13bbp+90",
+      "0x1.2ccedfb126b6ep+102",
+      "0x1.a6fce8b437037p+113",
+      "0x1.446ec841fd6b8p+125",
+      "0x1.0d93cd5248631p+137",
+      "0x1.e2747871914bfp+148",
+      "0x1.ce8e1406404fep+160",
+      "0x1.d90a783a9b471p+172",
+      "0x1.00fff934961d1p+185",
+      "0x1.27ade08eea3c5p+197",
+      "0x1.671429c1aa4c4p+209",
+      "0x1.cb060ced5e570p+221",
+      "0x1.341027388a422p+234",
+      "0x1.b130741e54929p+246",
+      "0x1.3e69bdf6eff8fp+259",
+      "0x1.e8726e15d3aa5p+271",
+      "0x1.863ff88c980eap+284"
+     ]
+    },
+    "is_discrete": true,
+    "model": {
+     "default_1d": {
+      "ok": {
+       "moments": [
+        "0x1.c48000000000fp+8",
+        "0x1.ba57caaaaaac8p+18",
+        "0x1.55b063f400020p+29",
+        "0x1.64f7a565af2d8p+40",
+        "0x1.d3ba4edbecc30p+51",
+        "0x1.6ffce40117091p+63",
+        "0x1.51d301e3cf9dcp+75",
+        "0x1.627336223e6aep+87",
+        "0x1.a262445eac463p+99",
+        "0x1.125c8247d1d8dp+112",
+        "0x1.8bd100a8b21f0p+124",
+        "0x1.37799c0d5b2d3p+137",
+        "0x1.0987de773f2f5p+150",
+        "0x1.e78d570801350p+162",
+        "0x1.df9452697d258p+175",
+        "0x1.f72fa88e409b1p+188",
+        "0x1.1879e02714e91p+202",
+        "0x1.4b1146edf1779p+215",
+        "0x1.9c7ea2aaca7dfp+228",
+        "0x1.0e7fe27c415e6p+242",
+        "0x1.7481b4bdb3f75p+255",
+        "0x1.0cb45a0570a90p+269",
+        "0x1.9546ad9e46065p+282",
+        "0x1.3eeb455c76f75p+296",
+        "0x1.056b7ec31512dp+310"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.2a65594b1fe3fp-11"
+       ]
+      }
+     },
+     "default_none": {
+      "ok": {
+       "moments": [
+        "0x1.1300000000000p+8",
+        "0x1.1debd55555554p+17",
+        "0x1.b9c7f8bfffffbp+26",
+        "0x1.c48300da25551p+36",
+        "0x1.2104b8d79a1b1p+47",
+        "0x1.baac6430c4d54p+57",
+        "0x1.8b68915aa3cadp+68",
+        "0x1.939d0f0a4494fp+79",
+        "0x1.cf79e2b6d45ecp+90",
+        "0x1.27ac934595603p+102",
+        "0x1.9ef95e970b24cp+113",
+        "0x1.3dad87ee7acdcp+125",
+        "0x1.0775cb81c8582p+137",
+        "0x1.d69b2834e57d4p+148",
+        "0x1.c25524b9bc95ep+160",
+        "0x1.cba94b21168c2p+172",
+        "0x1.f281d8a98c106p+184",
+        "0x1.1e3813ad09749p+197",
+        "0x1.5aed077d502f9p+209",
+        "0x1.baa4019b66784p+221",
+        "0x1.288015537ba46p+234",
+        "0x1.a0221dc7bba6cp+246",
+        "0x1.314aa664fad64p+259",
+        "0x1.d36c7420fdee2p+271",
+        "0x1.74bd47b8848d2p+284"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x1.3a92a30553261p-12",
+        "0x1.1d0123b3bcc51p-10"
+       ]
+      }
+     },
+     "ffi_1d": {
+      "ok": {
+       "moments": [
+        "0x1.c48000000000fp+8",
+        "0x1.ba57caaaaaac8p+18",
+        "0x1.55b063f400020p+29",
+        "0x1.64f7a565af2d8p+40",
+        "0x1.d3ba4edbecc30p+51",
+        "0x1.6ffce40117091p+63",
+        "0x1.51d301e3cf9dcp+75",
+        "0x1.627336223e6aep+87",
+        "0x1.a262445eac463p+99",
+        "0x1.125c8247d1d8dp+112",
+        "0x1.8bd100a8b21f0p+124",
+        "0x1.37799c0d5b2d3p+137",
+        "0x1.0987de773f2f5p+150",
+        "0x1.e78d570801350p+162",
+        "0x1.df9452697d258p+175",
+        "0x1.f72fa88e409b1p+188",
+        "0x1.1879e02714e91p+202",
+        "0x1.4b1146edf1779p+215",
+        "0x1.9c7ea2aaca7dfp+228",
+        "0x1.0e7fe27c415e6p+242",
+        "0x1.7481b4bdb3f75p+255",
+        "0x1.0cb45a0570a90p+269",
+        "0x1.9546ad9e46065p+282",
+        "0x1.3eeb455c76f75p+296",
+        "0x1.056b7ec31512dp+310"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.2a65594b1fe3fp-11"
+       ]
+      }
+     },
+     "ffi_none": {
+      "ok": {
+       "moments": [
+        "0x1.1300000000000p+8",
+        "0x1.1debd55555554p+17",
+        "0x1.b9c7f8bfffffbp+26",
+        "0x1.c48300da25551p+36",
+        "0x1.2104b8d79a1b1p+47",
+        "0x1.baac6430c4d54p+57",
+        "0x1.8b68915aa3cadp+68",
+        "0x1.939d0f0a4494fp+79",
+        "0x1.cf79e2b6d45ecp+90",
+        "0x1.27ac934595603p+102",
+        "0x1.9ef95e970b24cp+113",
+        "0x1.3dad87ee7acdcp+125",
+        "0x1.0775cb81c8582p+137",
+        "0x1.d69b2834e57d4p+148",
+        "0x1.c25524b9bc95ep+160",
+        "0x1.cba94b21168c2p+172",
+        "0x1.f281d8a98c106p+184",
+        "0x1.1e3813ad09749p+197",
+        "0x1.5aed077d502f9p+209",
+        "0x1.baa4019b66784p+221",
+        "0x1.288015537ba46p+234",
+        "0x1.a0221dc7bba6cp+246",
+        "0x1.314aa664fad64p+259",
+        "0x1.d36c7420fdee2p+271",
+        "0x1.74bd47b8848d2p+284"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x1.3a92a30553261p-12",
+        "0x1.1d0123b3bcc51p-10"
+       ]
+      }
+     },
+     "multivariate_2d": {
+      "ok": {
+       "moments": [
+        [
+         "0x1.c48000000000fp+8",
+         "0x1.ba57caaaaaac8p+18",
+         "0x1.55b063f400020p+29",
+         "0x1.64f7a565af2d8p+40"
+        ],
+        [
+         "0x1.1300000000000p+8",
+         "0x1.1debd55555554p+17",
+         "0x1.b9c7f8bfffffcp+26",
+         "0x1.c48300da25551p+36"
+        ]
+       ],
+       "pmf": [
+        [
+         "0x0.0p+0",
+         "0x0.0p+0"
+        ],
+        [
+         "0x0.0p+0",
+         "0x1.3a92a30553261p-12"
+        ],
+        [
+         "0x1.2a65594b1fe3fp-11",
+         "0x1.1d0123b3bcc51p-10"
+        ]
+       ]
+      }
+     }
+    },
+    "param_length": 2,
+    "pybind": {
+     "covariance_2d": {
+      "ok": "0x1.8e55555555200p+8"
+     },
+     "expectation_1d": {
+      "ok": "0x1.c47fffffffffep+8"
+     },
+     "expectation_none": {
+      "ok": "0x1.1300000000000p+8"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.c47fffffffffep+8",
+       "0x1.baef0aaaaaaa6p+18",
+       "0x1.56acd773ffffcp+29",
+       "0x1.6694df08982a7p+40",
+       "0x1.d69f4c4871677p+51",
+       "0x1.72e1e81ae15edp+63",
+       "0x1.550ccdc3b21a9p+75",
+       "0x1.666ea3b4c82ffp+87",
+       "0x1.a7ca7a4849c4fp+99",
+       "0x1.165f0e62d03e3p+112",
+       "0x1.9245b5049f93cp+124",
+       "0x1.3d15827e4e55ep+137",
+       "0x1.0ec38cd0153d0p+150",
+       "0x1.f1fdc48ef6833p+162",
+       "0x1.eaaa814cc42e5p+175",
+       "0x1.01d6d745abb69p+189",
+       "0x1.1feb5caecad7ap+202",
+       "0x1.546bc9f036f79p+215",
+       "0x1.a8db7305f22ebp+228",
+       "0x1.171263b114e2ap+242",
+       "0x1.80f41a269d3c3p+255",
+       "0x1.162591288af68p+269",
+       "0x1.a437d97718e00p+282",
+       "0x1.4b3ac34164cdep+296",
+       "0x1.0ff6e39e8e45bp+310"
+      ]
+     },
+     "moments_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (11 vertices)>, 4; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0.], [0., 1., 1., 1."
+     },
+     "moments_discrete_flag_on_continuous": null,
+     "moments_none": {
+      "ok": [
+       "0x1.1300000000000p+8",
+       "0x1.1debd55555554p+17",
+       "0x1.b9c7f8bfffffbp+26",
+       "0x1.c48300da25551p+36",
+       "0x1.2104b8d79a1b1p+47",
+       "0x1.baac6430c4d54p+57",
+       "0x1.8b68915aa3cadp+68",
+       "0x1.939d0f0a4494fp+79",
+       "0x1.cf79e2b6d45ecp+90",
+       "0x1.27ac934595603p+102",
+       "0x1.9ef95e970b24cp+113",
+       "0x1.3dad87ee7acdcp+125",
+       "0x1.0775cb81c8582p+137",
+       "0x1.d69b2834e57d4p+148",
+       "0x1.c25524b9bc95ep+160",
+       "0x1.cba94b21168c2p+172",
+       "0x1.f281d8a98c106p+184",
+       "0x1.1e3813ad09749p+197",
+       "0x1.5aed077d502f9p+209",
+       "0x1.baa4019b66784p+221",
+       "0x1.288015537ba46p+234",
+       "0x1.a0221dc7bba6cp+246",
+       "0x1.314aa664fad64p+259",
+       "0x1.d36c7420fdee2p+271",
+       "0x1.74bd47b8848d2p+284"
+      ]
+     },
+     "moments_plain_call_1d": {
+      "ok": [
+       "0x1.c47fffffffffep+8",
+       "0x1.bb602aaaaaaa6p+18",
+       "0x1.57530d5fffffcp+29",
+       "0x1.67962cd5dfffcp+40",
+       "0x1.d86041f1089eap+51",
+       "0x1.749c0bdc9bb16p+63",
+       "0x1.56f4d87c0d32dp+75",
+       "0x1.68c54d7e81f74p+87",
+       "0x1.aaf3cc3949f2ep+99",
+       "0x1.18b565b6e5ad6p+112",
+       "0x1.9606e377d3e9bp+124",
+       "0x1.40574c2f01080p+137",
+       "0x1.11cca04f8b1f2p+150",
+       "0x1.f80acc22be580p+162",
+       "0x1.f116ebaa5ebc9p+175",
+       "0x1.05751e0863d39p+189",
+       "0x1.243b2bda69a0dp+202",
+       "0x1.59d7176cf2debp+215",
+       "0x1.b0058dd766e4ap+228",
+       "0x1.1c0aaa0e20ea9p+242",
+       "0x1.882c510618735p+255",
+       "0x1.1ba069c11666cp+269",
+       "0x1.ace5330195606p+282",
+       "0x1.5262252c1d7f9p+296",
+       "0x1.1618b3ffd0944p+310"
+      ]
+     },
+     "moments_plain_call_none": {
+      "ok": [
+       "0x1.1300000000000p+8",
+       "0x1.1e75555555554p+17",
+       "0x1.bb7563ffffffcp+26",
+       "0x1.c71b365aaaaa6p+36",
+       "0x1.233c40aaf6aa6p+47",
+       "0x1.beeceaebab64bp+57",
+       "0x1.8ff8c7896863ap+68",
+       "0x1.990db8e500755p+79",
+       "0x1.d69f622cd13bbp+90",
+       "0x1.2ccedfb126b6ep+102",
+       "0x1.a6fce8b437037p+113",
+       "0x1.446ec841fd6b8p+125",
+       "0x1.0d93cd5248631p+137",
+       "0x1.e2747871914bfp+148",
+       "0x1.ce8e1406404fep+160",
+       "0x1.d90a783a9b471p+172",
+       "0x1.00fff934961d1p+185",
+       "0x1.27ade08eea3c5p+197",
+       "0x1.671429c1aa4c4p+209",
+       "0x1.cb060ced5e570p+221",
+       "0x1.341027388a422p+234",
+       "0x1.b130741e54929p+246",
+       "0x1.3e69bdf6eff8fp+259",
+       "0x1.e8726e15d3aa5p+271",
+       "0x1.863ff88c980eap+284"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.e4c5755555550p+17"
+     },
+     "variance_none": {
+      "ok": "0x1.146eaaaaaaaa8p+16"
+     }
+    },
+    "python_continuous_to_discrete": {
+     "ok": [
+      "0x1.1300000000000p+8",
+      "0x1.1debd55555554p+17",
+      "0x1.b9c7f8bfffffbp+26",
+      "0x1.c48300da25551p+36",
+      "0x1.2104b8d79a1b1p+47",
+      "0x1.baac6430c4d54p+57",
+      "0x1.8b68915aa3cadp+68",
+      "0x1.939d0f0a4494fp+79",
+      "0x1.cf79e2b6d45ecp+90",
+      "0x1.27ac934595603p+102",
+      "0x1.9ef95e970b24cp+113",
+      "0x1.3dad87ee7acdcp+125",
+      "0x1.0775cb81c8582p+137",
+      "0x1.d69b2834e57d4p+148",
+      "0x1.c25524b9bc95ep+160",
+      "0x1.cba94b21168c2p+172",
+      "0x1.f281d8a98c106p+184",
+      "0x1.1e3813ad09749p+197",
+      "0x1.5aed077d502f9p+209",
+      "0x1.baa4019b66784p+221",
+      "0x1.288015537ba46p+234",
+      "0x1.a0221dc7bba6cp+246",
+      "0x1.314aa664fad64p+259",
+      "0x1.d36c7420fdee2p+271",
+      "0x1.74bd47b8848d2p+284"
+     ]
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "vertices": 11
+   },
+   "two_island_wasdph": {
+    "graph_builder": {
+     "ok": [
+      "0x1.157fffffffffap+9",
+      "0x1.2366d7ffffff2p+19",
+      "0x1.c68c1567fffe0p+29",
+      "0x1.d5f68295981d4p+40",
+      "0x1.2ef66bf99a4dcp+52",
+      "0x1.d456fad10f702p+63",
+      "0x1.a6366bcb5ea40p+75",
+      "0x1.b2f77690b70a7p+87",
+      "0x1.f81b1a772cfcep+99",
+      "0x1.4492856329992p+112",
+      "0x1.cbc04f575a7bbp+124",
+      "0x1.633749d7debcep+137",
+      "0x1.2951ea1267405p+150",
+      "0x1.0c00e0d46af12p+163",
+      "0x1.02d546a204a67p+176",
+      "0x1.0aa444ace4737p+189",
+      "0x1.23da8a27e0ce8p+202",
+      "0x1.523d9f2ed645fp+215",
+      "0x1.9dc73d6c712f9p+228",
+      "0x1.0a69ce172edf4p+242",
+      "0x1.6837622630d14p+255",
+      "0x1.fe3d616cc56e5p+268",
+      "0x1.79cc71c9fe24bp+282",
+      "0x1.23e5a9e9007b1p+296",
+      "0x1.d5d944eee3c35p+309"
+     ]
+    },
+    "is_discrete": true,
+    "model": {
+     "default_1d": {
+      "ok": {
+       "moments": [
+        "0x1.a423333333336p+9",
+        "0x1.758a9a3d70a47p+20",
+        "0x1.026fa102e91cbp+32",
+        "0x1.e0f57524f14c3p+43",
+        "0x1.183ba166b3652p+56",
+        "0x1.8806e0d5e9ff6p+68",
+        "0x1.3ff09e4b95a48p+81",
+        "0x1.2a6a833164464p+94",
+        "0x1.392267ec2c2a0p+107",
+        "0x1.6d168077e3e5ep+120",
+        "0x1.d43a3eda50758p+133",
+        "0x1.478c4e54ebb95p+147",
+        "0x1.f0760dc2732c7p+160",
+        "0x1.952e99b836124p+174",
+        "0x1.624e4bcf9b4fap+188",
+        "0x1.4a78ee53368c4p+202",
+        "0x1.4781ddff1391cp+216",
+        "0x1.57a93cffeac91p+230",
+        "0x1.7ca547737660cp+244",
+        "0x1.bbcce88e3da76p+258",
+        "0x1.0fa711c1bb895p+273",
+        "0x1.5c656f6a460a0p+287",
+        "0x1.d321641a49526p+301",
+        "0x1.46c7d66f73031p+316",
+        "0x1.dc3f7d8e4762ep+330"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.215f5c2cf573bp-12"
+       ]
+      }
+     },
+     "default_none": {
+      "ok": {
+       "moments": [
+        "0x1.157fffffffffap+9",
+        "0x1.232177ffffff2p+19",
+        "0x1.c5b1999dfffe0p+29",
+        "0x1.d4a1d941de5d4p+40",
+        "0x1.2dd10aa6cf9c6p+52",
+        "0x1.d21fdb45d8a38p+63",
+        "0x1.a3d104af69d18p+75",
+        "0x1.b0167d5b384edp+87",
+        "0x1.f44b667452770p+99",
+        "0x1.41d01b3fb4a43p+112",
+        "0x1.c7690667fe679p+124",
+        "0x1.5f874361d2e8fp+137",
+        "0x1.25f453ba84360p+150",
+        "0x1.08b7ec40b2ca1p+163",
+        "0x1.fed610b442d2ap+175",
+        "0x1.06dfc69a12e9fp+189",
+        "0x1.1f7500b0474bfp+202",
+        "0x1.4cd451dfb358cp+215",
+        "0x1.96c5b9bded8e0p+228",
+        "0x1.05a776931bae9p+242",
+        "0x1.61722f96d8d58p+255",
+        "0x1.f42ccd8db60a6p+268",
+        "0x1.71fec1aa74befp+282",
+        "0x1.1d98cd2fadaafp+296",
+        "0x1.cb458c62d06e6p+309"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x1.271fc65bcb421p-12",
+        "0x1.6536efa2ec427p-32"
+       ]
+      }
+     },
+     "ffi_1d": {
+      "ok": {
+       "moments": [
+        "0x1.a423333333336p+9",
+        "0x1.758a9a3d70a47p+20",
+        "0x1.026fa102e91cbp+32",
+        "0x1.e0f57524f14c3p+43",
+        "0x1.183ba166b3652p+56",
+        "0x1.8806e0d5e9ff6p+68",
+        "0x1.3ff09e4b95a48p+81",
+        "0x1.2a6a833164464p+94",
+        "0x1.392267ec2c2a0p+107",
+        "0x1.6d168077e3e5ep+120",
+        "0x1.d43a3eda50758p+133",
+        "0x1.478c4e54ebb95p+147",
+        "0x1.f0760dc2732c7p+160",
+        "0x1.952e99b836124p+174",
+        "0x1.624e4bcf9b4fap+188",
+        "0x1.4a78ee53368c4p+202",
+        "0x1.4781ddff1391cp+216",
+        "0x1.57a93cffeac91p+230",
+        "0x1.7ca547737660cp+244",
+        "0x1.bbcce88e3da76p+258",
+        "0x1.0fa711c1bb895p+273",
+        "0x1.5c656f6a460a0p+287",
+        "0x1.d321641a49526p+301",
+        "0x1.46c7d66f73031p+316",
+        "0x1.dc3f7d8e4762ep+330"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x0.0p+0",
+        "0x1.215f5c2cf573bp-12"
+       ]
+      }
+     },
+     "ffi_none": {
+      "ok": {
+       "moments": [
+        "0x1.157fffffffffap+9",
+        "0x1.232177ffffff2p+19",
+        "0x1.c5b1999dfffe0p+29",
+        "0x1.d4a1d941de5d4p+40",
+        "0x1.2dd10aa6cf9c6p+52",
+        "0x1.d21fdb45d8a38p+63",
+        "0x1.a3d104af69d18p+75",
+        "0x1.b0167d5b384edp+87",
+        "0x1.f44b667452770p+99",
+        "0x1.41d01b3fb4a43p+112",
+        "0x1.c7690667fe679p+124",
+        "0x1.5f874361d2e8fp+137",
+        "0x1.25f453ba84360p+150",
+        "0x1.08b7ec40b2ca1p+163",
+        "0x1.fed610b442d2ap+175",
+        "0x1.06dfc69a12e9fp+189",
+        "0x1.1f7500b0474bfp+202",
+        "0x1.4cd451dfb358cp+215",
+        "0x1.96c5b9bded8e0p+228",
+        "0x1.05a776931bae9p+242",
+        "0x1.61722f96d8d58p+255",
+        "0x1.f42ccd8db60a6p+268",
+        "0x1.71fec1aa74befp+282",
+        "0x1.1d98cd2fadaafp+296",
+        "0x1.cb458c62d06e6p+309"
+       ],
+       "pmf": [
+        "0x0.0p+0",
+        "0x1.271fc65bcb421p-12",
+        "0x1.6536efa2ec427p-32"
+       ]
+      }
+     },
+     "multivariate_2d": {
+      "ok": {
+       "moments": [
+        [
+         "0x1.a423333333336p+9",
+         "0x1.758a9a3d70a47p+20",
+         "0x1.026fa102e91cbp+32",
+         "0x1.e0f57524f14c3p+43"
+        ],
+        [
+         "0x1.1580000000006p+9",
+         "0x1.2321780000011p+19",
+         "0x1.c5b1999e0002cp+29",
+         "0x1.d4a1d941de643p+40"
+        ]
+       ],
+       "pmf": [
+        [
+         "0x0.0p+0",
+         "0x0.0p+0"
+        ],
+        [
+         "0x0.0p+0",
+         "0x1.271fc65bcb421p-12"
+        ],
+        [
+         "0x1.215f5c2cf573bp-12",
+         "0x1.6536efa2ec387p-32"
+        ]
+       ]
+      }
+     }
+    },
+    "param_length": 3,
+    "pybind": {
+     "covariance_2d": {
+      "ok": "0x1.295e3d70a3d00p+11"
+     },
+     "expectation_1d": {
+      "ok": "0x1.a423333333328p+9"
+     },
+     "expectation_none": {
+      "ok": "0x1.157fffffffffap+9"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.a423333333328p+9",
+       "0x1.75ce9b0a3d6f8p+20",
+       "0x1.02cfb75274a00p+32",
+       "0x1.e207ab09df2f4p+43",
+       "0x1.1913d2fec3fd9p+56",
+       "0x1.898496b4ce961p+68",
+       "0x1.4168ef04cce25p+81",
+       "0x1.2c0601608eca8p+94",
+       "0x1.3b11b98f86fadp+107",
+       "0x1.6fa221b73655ep+120",
+       "0x1.d7dd1cebc4be5p+133",
+       "0x1.4a5a1b49d0705p+147",
+       "0x1.f51b0faa5fd12p+160",
+       "0x1.994b8779bec71p+174",
+       "0x1.662f3d9edee64p+188",
+       "0x1.4e5a80957b6d0p+202",
+       "0x1.4b9d644f163acp+216",
+       "0x1.5c3ed96433261p+230",
+       "0x1.82070871a6a07p+244",
+       "0x1.c26e1419889afp+258",
+       "0x1.13ed8e290d28ep+273",
+       "0x1.622888c1ae88ep+287",
+       "0x1.db3b08bbe7028p+301",
+       "0x1.4cb58a88474c3p+316",
+       "0x1.e5453bca817dap+330"
+      ]
+     },
+     "moments_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (19 vertices)>, 4; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+     },
+     "moments_discrete_flag_on_continuous": null,
+     "moments_none": {
+      "ok": [
+       "0x1.157fffffffffap+9",
+       "0x1.232177ffffff2p+19",
+       "0x1.c5b1999dfffe0p+29",
+       "0x1.d4a1d941de5d4p+40",
+       "0x1.2dd10aa6cf9c6p+52",
+       "0x1.d21fdb45d8a38p+63",
+       "0x1.a3d104af69d18p+75",
+       "0x1.b0167d5b384edp+87",
+       "0x1.f44b667452770p+99",
+       "0x1.41d01b3fb4a43p+112",
+       "0x1.c7690667fe679p+124",
+       "0x1.5f874361d2e8fp+137",
+       "0x1.25f453ba84360p+150",
+       "0x1.08b7ec40b2ca1p+163",
+       "0x1.fed610b442d2ap+175",
+       "0x1.06dfc69a12e9fp+189",
+       "0x1.1f7500b0474bfp+202",
+       "0x1.4cd451dfb358cp+215",
+       "0x1.96c5b9bded8e0p+228",
+       "0x1.05a776931bae9p+242",
+       "0x1.61722f96d8d58p+255",
+       "0x1.f42ccd8db60a6p+268",
+       "0x1.71fec1aa74befp+282",
+       "0x1.1d98cd2fadaafp+296",
+       "0x1.cb458c62d06e6p+309"
+      ]
+     },
+     "moments_plain_call_1d": {
+      "ok": [
+       "0x1.a423333333328p+9",
+       "0x1.76031f70a3d5fp+20",
+       "0x1.0315d4a013585p+32",
+       "0x1.e2c9e6f5948e7p+43",
+       "0x1.19aa98cb2d980p+56",
+       "0x1.8a8c695f1c6c2p+68",
+       "0x1.426b8e2f9d2d5p+81",
+       "0x1.2d1fb9118a9adp+94",
+       "0x1.3c63ebe80c631p+107",
+       "0x1.715e31e80b31bp+120",
+       "0x1.da569260efa11p+133",
+       "0x1.4c42117aabf2fp+147",
+       "0x1.f842be86e5721p+160",
+       "0x1.9c1665105c273p+174",
+       "0x1.68d123431a902p+188",
+       "0x1.50fcac4dd85dbp+202",
+       "0x1.4e66cde83732ep+216",
+       "0x1.5f5b12bc6d2f9p+230",
+       "0x1.85adcdfda29b1p+244",
+       "0x1.c6edb32a16ffep+258",
+       "0x1.16d459750edb9p+273",
+       "0x1.6611db088463fp+287",
+       "0x1.e0bb04acac551p+301",
+       "0x1.50bc59082aea9p+316",
+       "0x1.eb667d334abe7p+330"
+      ]
+     },
+     "moments_plain_call_none": {
+      "ok": [
+       "0x1.157fffffffffap+9",
+       "0x1.2366d7ffffff2p+19",
+       "0x1.c68c1567fffe0p+29",
+       "0x1.d5f68295981d4p+40",
+       "0x1.2ef66bf99a4dcp+52",
+       "0x1.d456fad10f702p+63",
+       "0x1.a6366bcb5ea40p+75",
+       "0x1.b2f77690b70a7p+87",
+       "0x1.f81b1a772cfcep+99",
+       "0x1.4492856329992p+112",
+       "0x1.cbc04f575a7bbp+124",
+       "0x1.633749d7debcep+137",
+       "0x1.2951ea1267405p+150",
+       "0x1.0c00e0d46af12p+163",
+       "0x1.02d546a204a67p+176",
+       "0x1.0aa444ace4737p+189",
+       "0x1.23da8a27e0ce8p+202",
+       "0x1.523d9f2ed645fp+215",
+       "0x1.9dc73d6c712f9p+228",
+       "0x1.0a69ce172edf4p+242",
+       "0x1.6837622630d14p+255",
+       "0x1.fe3d616cc56e5p+268",
+       "0x1.79cc71c9fe24bp+282",
+       "0x1.23e5a9e9007b1p+296",
+       "0x1.d5d944eee3c35p+309"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.9253720f5c27fp+19"
+     },
+     "variance_none": {
+      "ok": "0x1.1974afffffff1p+18"
+     }
+    },
+    "python_continuous_to_discrete": {
+     "ok": [
+      "0x1.157fffffffffap+9",
+      "0x1.232177ffffff2p+19",
+      "0x1.c5b1999dfffe0p+29",
+      "0x1.d4a1d941de5d4p+40",
+      "0x1.2dd10aa6cf9c6p+52",
+      "0x1.d21fdb45d8a38p+63",
+      "0x1.a3d104af69d18p+75",
+      "0x1.b0167d5b384edp+87",
+      "0x1.f44b667452770p+99",
+      "0x1.41d01b3fb4a43p+112",
+      "0x1.c7690667fe679p+124",
+      "0x1.5f874361d2e8fp+137",
+      "0x1.25f453ba84360p+150",
+      "0x1.08b7ec40b2ca1p+163",
+      "0x1.fed610b442d2ap+175",
+      "0x1.06dfc69a12e9fp+189",
+      "0x1.1f7500b0474bfp+202",
+      "0x1.4cd451dfb358cp+215",
+      "0x1.96c5b9bded8e0p+228",
+      "0x1.05a776931bae9p+242",
+      "0x1.61722f96d8d58p+255",
+      "0x1.f42ccd8db60a6p+268",
+      "0x1.71fec1aa74befp+282",
+      "0x1.1d98cd2fadaafp+296",
+      "0x1.cb458c62d06e6p+309"
+     ]
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "vertices": 19
+   }
+  },
+  "cpp": {
+   "chain_cont": {
+    "cpp_graph": {
+     "covariance_2d": {
+      "ok": "0x1.e38e38e38e38ep-2"
+     },
+     "covariance_discrete_2d": {
+      "ok": "0x1.fffffffffffffp-1"
+     },
+     "covariance_discrete_one_reward": {
+      "raise": "RuntimeError: Failed: covariance_discrete requires two reward vectors of length 4 (one entry per vertex); got 4 and 0"
+     },
+     "expectation_1d": {
+      "ok": "0x1.2aaaaaaaaaaaap+0"
+     },
+     "expectation_discrete_1d": {
+      "ok": "0x1.2aaaaaaaaaaaap+0"
+     },
+     "expectation_discrete_none": {
+      "ok": "0x1.aaaaaaaaaaaaap-1"
+     },
+     "expectation_none": {
+      "ok": "0x1.aaaaaaaaaaaaap-1"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.2aaaaaaaaaaaap+0",
+       "0x1.071c71c71c71bp+1",
+       "0x1.371c71c71c71ap+2",
+       "0x1.ced097b425eccp+3",
+       "0x1.9fadd3c0ca453p+5",
+       "0x1.b62dd3c0ca451p+7",
+       "0x1.0972bb85cb52ep+10",
+       "0x1.6bc64f5d0f192p+12",
+       "0x1.165e3b85cb52cp+15",
+       "0x1.d6de433452df2p+17",
+       "0x1.b4633ceff6a1cp+20",
+       "0x1.b7f4dc6ff6a1bp+23",
+       "0x1.df84eb114b2f0p+26",
+       "0x1.18fcf77c96860p+30",
+       "0x1.606cacd314278p+33",
+       "0x1.d716b33b72df3p+36",
+       "0x1.4e51d3c182c8ap+40",
+       "0x1.f630b50897c4ep+43",
+       "0x1.8dfd44e0e4735p+47",
+       "0x1.4bebeadfb7656p+51",
+       "0x1.229abdfb93e43p+55",
+       "0x1.0a81a578fe406p+59",
+       "0x1.fef99e03a8974p+62",
+       "0x1.ff1a76a8798c0p+66",
+       "0x1.0a3ff26d76434p+71"
+      ]
+     },
+     "moments_none": {
+      "ok": [
+       "0x1.aaaaaaaaaaaaap-1",
+       "0x1.0e38e38e38e38p+0",
+       "0x1.ce38e38e38e36p+0",
+       "0x1.f425ed097b423p+1",
+       "0x1.486522c3f35b8p+3",
+       "0x1.fc6522c3f35b7p+4",
+       "0x1.c6105447a34a9p+6",
+       "0x1.cc358d851786fp+8",
+       "0x1.052c1511e8d28p+11",
+       "0x1.4862bc39975a1p+13",
+       "0x1.c54a6c8a20127p+15",
+       "0x1.54d9264510092p+18",
+       "0x1.156a7d10135a3p+21",
+       "0x1.e608c07d6be91p+23",
+       "0x1.c80133fa63718p+26",
+       "0x1.c83c88fd97a0fp+29",
+       "0x1.e4ea586fb611ep+32",
+       "0x1.10d39453b046ap+36",
+       "0x1.4407ba2e8dcd3p+39",
+       "0x1.95140e6e2ba59p+42",
+       "0x1.09d9b5f70a30ep+46",
+       "0x1.6d8f85a7dbc3cp+49",
+       "0x1.06c1278da68bap+53",
+       "0x1.8a23bad17a685p+56",
+       "0x1.33ecf45a17f02p+60"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.638e38e38e38cp-1"
+     },
+     "variance_discrete_1d": {
+      "ok": "-0x1.238e38e38e38ep+0"
+     },
+     "variance_discrete_none": {
+      "ok": "-0x1.38e38e38e38e4p-1"
+     },
+     "variance_none": {
+      "ok": "0x1.71c71c71c71c6p-2"
+     }
+    },
+    "moments_from_graph": {
+     "ok": [
+      "0x1.aaaaaaaaaaaaap-1",
+      "0x1.0e38e38e38e38p+0",
+      "0x1.ce38e38e38e36p+0",
+      "0x1.f425ed097b423p+1",
+      "0x1.486522c3f35b8p+3",
+      "0x1.fc6522c3f35b7p+4",
+      "0x1.c6105447a34a9p+6",
+      "0x1.cc358d851786fp+8",
+      "0x1.052c1511e8d28p+11",
+      "0x1.4862bc39975a1p+13",
+      "0x1.c54a6c8a20127p+15",
+      "0x1.54d9264510092p+18",
+      "0x1.156a7d10135a3p+21",
+      "0x1.e608c07d6be91p+23",
+      "0x1.c80133fa63718p+26",
+      "0x1.c83c88fd97a0fp+29",
+      "0x1.e4ea586fb611ep+32",
+      "0x1.10d39453b046ap+36",
+      "0x1.4407ba2e8dcd3p+39",
+      "0x1.95140e6e2ba59p+42",
+      "0x1.09d9b5f70a30ep+46",
+      "0x1.6d8f85a7dbc3cp+49",
+      "0x1.06c1278da68bap+53",
+      "0x1.8a23bad17a685p+56",
+      "0x1.33ecf45a17f02p+60"
+     ]
+    }
+   },
+   "chain_dph": {
+    "cpp_graph": {
+     "covariance_2d": {
+      "ok": "0x1.79c71c71c71c4p+5"
+     },
+     "covariance_discrete_2d": {
+      "ok": "-0x1.3fffffffffff0p+2"
+     },
+     "covariance_discrete_one_reward": {
+      "raise": "RuntimeError: Failed: covariance_discrete requires two reward vectors of length 4 (one entry per vertex); got 4 and 0"
+     },
+     "expectation_1d": {
+      "ok": "0x1.7555555555555p+3"
+     },
+     "expectation_discrete_1d": {
+      "ok": "0x1.7555555555555p+3"
+     },
+     "expectation_discrete_none": {
+      "ok": "0x1.0aaaaaaaaaaaap+3"
+     },
+     "expectation_none": {
+      "ok": "0x1.0aaaaaaaaaaaap+3"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.7555555555555p+3",
+       "0x1.9b1c71c71c71cp+7",
+       "0x1.2fd1c71c71c71p+12",
+       "0x1.1a7ad097b425ep+17",
+       "0x1.3d234e9e06521p+22",
+       "0x1.a1e14c4587e68p+27",
+       "0x1.3c705a955dc2bp+33",
+       "0x1.0f08820223779p+39",
+       "0x1.03402037fd402p+45",
+       "0x1.1214d4d82a02cp+51",
+       "0x1.3d83889f555e5p+57",
+       "0x1.90235a38559d5p+63",
+       "0x1.10933aad9c6c1p+70",
+       "0x1.8f4ee4dad9ccap+76",
+       "0x1.39040e7f5c5c7p+83",
+       "0x1.0581ba1035033p+90",
+       "0x1.cff631e3eeba4p+96",
+       "0x1.b394a36e45a7ep+103",
+       "0x1.af803ae4e97abp+110",
+       "0x1.c1d66c0248ed9p+117",
+       "0x1.ec4d986945152p+124",
+       "0x1.1a2cb6816307bp+132",
+       "0x1.52228b1fe3706p+139",
+       "0x1.a6c6595f72ce9p+146",
+       "0x1.134bbbbe333c2p+154"
+      ]
+     },
+     "moments_none": {
+      "ok": [
+       "0x1.0aaaaaaaaaaaap+3",
+       "0x1.a638e38e38e37p+6",
+       "0x1.c3638e38e38e0p+10",
+       "0x1.314425ed097b2p+15",
+       "0x1.f517522c3f35ap+19",
+       "0x1.e4d7e35ba7819p+24",
+       "0x1.0ea4a2a41511ep+30",
+       "0x1.56e1efe366e44p+35",
+       "0x1.e6789ba4b075ep+40",
+       "0x1.7e4a8f760d3d6p+46",
+       "0x1.49cff9d049a5dp+52",
+       "0x1.35ffea478af6ap+58",
+       "0x1.3b62ac7e63245p+64",
+       "0x1.59591a86e9667p+70",
+       "0x1.950376ea80a4cp+76",
+       "0x1.fa8633d621694p+82",
+       "0x1.507a47e5e3c9fp+89",
+       "0x1.d9474bfd5ed46p+95",
+       "0x1.5f5071633f83ep+102",
+       "0x1.127de43969964p+109",
+       "0x1.c25e3f296e30cp+115",
+       "0x1.830d687d8af45p+122",
+       "0x1.5bc0b0d3c414bp+129",
+       "0x1.46064cde63999p+136",
+       "0x1.3e633a84b5ae6p+143"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.15c71c71c71c8p+6"
+     },
+     "variance_discrete_1d": {
+      "ok": "0x1.98e38e38e38e6p+5"
+     },
+     "variance_discrete_none": {
+      "ok": "0x1.638e38e38e38cp+6"
+     },
+     "variance_none": {
+      "ok": "0x1.20e38e38e38e2p+5"
+     }
+    }
+   },
+   "chain_wasdph": {
+    "cpp_graph": {
+     "covariance_2d": {
+      "ok": "0x1.05f071c71c718p+14"
+     },
+     "covariance_discrete_2d": {
+      "ok": "-0x1.876aaaaaaaab0p+11"
+     },
+     "covariance_discrete_one_reward": {
+      "raise": "RuntimeError: Failed: covariance_discrete requires two reward vectors of length 6 (one entry per vertex); got 6 and 0"
+     },
+     "expectation_1d": {
+      "ok": "0x1.b755555555555p+7"
+     },
+     "expectation_discrete_1d": {
+      "ok": "0x1.b755555555555p+7"
+     },
+     "expectation_discrete_none": {
+      "ok": "0x1.5155555555550p+7"
+     },
+     "expectation_none": {
+      "ok": "0x1.5155555555550p+7"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.b755555555555p+7",
+       "0x1.381ee38e38e3bp+16",
+       "0x1.3d97d7e38e392p+25",
+       "0x1.a945c55884be3p+34",
+       "0x1.628aa83a61282p+44",
+       "0x1.624833da2ebfcp+54",
+       "0x1.9ce27415cbce8p+64",
+       "0x1.12eea1cd02cdap+75",
+       "0x1.9be659590aba5p+85",
+       "0x1.56d4f25603e7bp+96",
+       "0x1.39e101962a4dfp+107",
+       "0x1.397edd78fd2e0p+118",
+       "0x1.53348f3dc86bap+129",
+       "0x1.8b418cef3222dp+140",
+       "0x1.ed7769c858381p+151",
+       "0x1.489362579ba20p+163",
+       "0x1.d0e9e0425e77cp+174",
+       "0x1.5c425a096b168p+186",
+       "0x1.135e4c674e2f0p+198",
+       "0x1.ca62f4d3ce248p+209",
+       "0x1.9099244ed9b16p+221",
+       "0x1.6ec432284f58ap+233",
+       "0x1.5f0e171bb09bep+245",
+       "0x1.5ea04b329317ep+257",
+       "0x1.6cca130738c07p+269"
+      ]
+     },
+     "moments_none": {
+      "ok": [
+       "0x1.5155555555550p+7",
+       "0x1.5305c71c71c64p+15",
+       "0x1.cc61d38e38e1ap+23",
+       "0x1.8b7d075212f44p+32",
+       "0x1.9c42001bfc556p+41",
+       "0x1.fa875b43c9546p+50",
+       "0x1.66fbedf8b5bedp+60",
+       "0x1.20abbdf2569c2p+70",
+       "0x1.03eb502121bf8p+80",
+       "0x1.033abcb866d20p+90",
+       "0x1.1bcfc110fdb84p+100",
+       "0x1.528238e12ac44p+110",
+       "0x1.b4fe441532c63p+120",
+       "0x1.2f93afb329521p+131",
+       "0x1.c3baa6717b58cp+141",
+       "0x1.66662a62c2340p+152",
+       "0x1.2e11657b51b43p+163",
+       "0x1.0d8881fdf446fp+174",
+       "0x1.fbaf92fc05887p+184",
+       "0x1.f744ce4317ca4p+195",
+       "0x1.05e853c092047p+207",
+       "0x1.1d92e8aabfb18p+218",
+       "0x1.4586dd088585ep+229",
+       "0x1.8332ca8b39818p+240",
+       "0x1.dfbd686620754p+251"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.ee85c71c71c7cp+14"
+     },
+     "variance_discrete_1d": {
+      "ok": "0x1.e6e471c71c727p+14"
+     },
+     "variance_discrete_none": {
+      "ok": "0x1.50631c71c71b9p+15"
+     },
+     "variance_none": {
+      "ok": "0x1.d3138e38e38c8p+13"
+     }
+    }
+   },
+   "coalescent_cont": {
+    "cpp_graph": {
+     "covariance_2d": {
+      "ok": "0x1.4f9c5c3beb214p-1"
+     },
+     "covariance_discrete_2d": {
+      "ok": "0x1.88d6173a112b0p-1"
+     },
+     "covariance_discrete_one_reward": {
+      "raise": "RuntimeError: Failed: covariance_discrete requires two reward vectors of length 12 (one entry per vertex); got 12 and 0"
+     },
+     "expectation_1d": {
+      "ok": "0x1.3483483483483p+0"
+     },
+     "expectation_discrete_1d": {
+      "ok": "0x1.3483483483483p+0"
+     },
+     "expectation_discrete_none": {
+      "ok": "0x1.4834834834835p+0"
+     },
+     "expectation_none": {
+      "ok": "0x1.4834834834835p+0"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.3483483483483p+0",
+       "0x1.a13dc51765278p+1",
+       "0x1.cbc17dfc9b9f4p+3",
+       "0x1.5b8326774ecaep+6",
+       "0x1.4b9b912437a09p+9",
+       "0x1.7d3f1cff8c5f7p+12",
+       "0x1.00279fca1e0c4p+16",
+       "0x1.89bcf69167070p+19",
+       "0x1.5495e63b7a53ap+23",
+       "0x1.476a128494b30p+27",
+       "0x1.5a4404c6e4134p+31",
+       "0x1.8f83f52811ed4p+35",
+       "0x1.f3617219652aep+39",
+       "0x1.501df2d68d7dep+44",
+       "0x1.e4c7e23fcb0ccp+48",
+       "0x1.74e832fc45529p+53",
+       "0x1.30c77da22bd81p+58",
+       "0x1.07c0454fc8632p+63",
+       "0x1.e1da49ba7cbe7p+67",
+       "0x1.cf51ddef221eep+72",
+       "0x1.d3c6556758733p+77",
+       "0x1.eec2fffb1f02cp+82",
+       "0x1.118bcf828d988p+88",
+       "0x1.3ba1519e97277p+93",
+       "0x1.7b5cf816844b1p+98"
+      ]
+     },
+     "moments_none": {
+      "ok": [
+       "0x1.4834834834835p+0",
+       "0x1.29bdaf8c33d70p+1",
+       "0x1.6b9d72a52d5a8p+2",
+       "0x1.1d398905832d6p+4",
+       "0x1.1416774b57522p+6",
+       "0x1.3f47d1704ab47p+8",
+       "0x1.ae202d392f0ccp+10",
+       "0x1.4af31a05030b7p+13",
+       "0x1.1e6c437fe789dp+16",
+       "0x1.136a16660f115p+19",
+       "0x1.234e729716406p+22",
+       "0x1.501fb59743340p+25",
+       "0x1.a427bfc4ecaa0p+28",
+       "0x1.1acc029c2abb9p+32",
+       "0x1.97e155a37130fp+35",
+       "0x1.39c107984bf8dp+39",
+       "0x1.006eff0a269e9p+43",
+       "0x1.bbd3cd3b72af4p+46",
+       "0x1.956b51a9e73d1p+50",
+       "0x1.85d37fc4087e2p+54",
+       "0x1.8993123aa9997p+58",
+       "0x1.a047dd20e11bfp+62",
+       "0x1.cc4f76faa5c40p+66",
+       "0x1.09904e7cf035ep+71",
+       "0x1.3f2fe82ecacbcp+75"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.ceaf611d744d6p+0"
+     },
+     "variance_discrete_1d": {
+      "ok": "-0x1.488ab00d76fe8p-2"
+     },
+     "variance_discrete_none": {
+      "ok": "-0x1.e76d3bc00ac50p-3"
+     },
+     "variance_none": {
+      "ok": "0x1.5d6987d390ea6p-1"
+     }
+    },
+    "moments_from_graph": {
+     "ok": [
+      "0x1.4834834834835p+0",
+      "0x1.29bdaf8c33d70p+1",
+      "0x1.6b9d72a52d5a8p+2",
+      "0x1.1d398905832d6p+4",
+      "0x1.1416774b57522p+6",
+      "0x1.3f47d1704ab47p+8",
+      "0x1.ae202d392f0ccp+10",
+      "0x1.4af31a05030b7p+13",
+      "0x1.1e6c437fe789dp+16",
+      "0x1.136a16660f115p+19",
+      "0x1.234e729716406p+22",
+      "0x1.501fb59743340p+25",
+      "0x1.a427bfc4ecaa0p+28",
+      "0x1.1acc029c2abb9p+32",
+      "0x1.97e155a37130fp+35",
+      "0x1.39c107984bf8dp+39",
+      "0x1.006eff0a269e9p+43",
+      "0x1.bbd3cd3b72af4p+46",
+      "0x1.956b51a9e73d1p+50",
+      "0x1.85d37fc4087e2p+54",
+      "0x1.8993123aa9997p+58",
+      "0x1.a047dd20e11bfp+62",
+      "0x1.cc4f76faa5c40p+66",
+      "0x1.09904e7cf035ep+71",
+      "0x1.3f2fe82ecacbcp+75"
+     ]
+    }
+   },
+   "coalescent_dph": {
+    "cpp_graph": {
+     "covariance_2d": {
+      "ok": "0x1.bb1c71c71c718p+8"
+     },
+     "covariance_discrete_2d": {
+      "ok": "-0x1.08aaaaaaaaaaep+8"
+     },
+     "covariance_discrete_one_reward": {
+      "raise": "RuntimeError: Failed: covariance_discrete requires two reward vectors of length 12 (one entry per vertex); got 12 and 0"
+     },
+     "expectation_1d": {
+      "ok": "0x1.f555555555557p+4"
+     },
+     "expectation_discrete_1d": {
+      "ok": "0x1.f555555555557p+4"
+     },
+     "expectation_discrete_none": {
+      "ok": "0x1.0aaaaaaaaaaabp+5"
+     },
+     "expectation_none": {
+      "ok": "0x1.0aaaaaaaaaaabp+5"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.f555555555557p+4",
+       "0x1.1371c71c71c72p+11",
+       "0x1.ed3471c71c71dp+17",
+       "0x1.2ee565ed097b6p+25",
+       "0x1.d5ade6e6b74f0p+32",
+       "0x1.b6bd26d122c3fp+40",
+       "0x1.df05cbe8bda9bp+48",
+       "0x1.2b204d9be1951p+57",
+       "0x1.a476373bbb565p+65",
+       "0x1.4869ee3ea05d6p+74",
+       "0x1.1a331e8aecd0fp+83",
+       "0x1.088c36f251f5fp+92",
+       "0x1.0cac858ed400ep+101",
+       "0x1.25dbaa5a5a68fp+110",
+       "0x1.585cd11b1f35cp+119",
+       "0x1.ae73a4cdb5043p+128",
+       "0x1.1dd8ab5f6675dp+138",
+       "0x1.91f89a720fe6ap+147",
+       "0x1.2a567a42aada0p+157",
+       "0x1.d227187ebd586p+166",
+       "0x1.7e640f69995d9p+176",
+       "0x1.489dfc17d36d6p+186",
+       "0x1.273deff8ebc57p+196",
+       "0x1.14ca10bb42d33p+206",
+       "0x1.0e4d54388c75ep+216"
+      ]
+     },
+     "moments_none": {
+      "ok": [
+       "0x1.0aaaaaaaaaaabp+5",
+       "0x1.891c71c71c71dp+10",
+       "0x1.8611c71c71c72p+16",
+       "0x1.f136000000001p+22",
+       "0x1.870ae2f684bdap+29",
+       "0x1.6f6da816e9e08p+36",
+       "0x1.922db8ed9f141p+43",
+       "0x1.f6d9b5bfa52e0p+50",
+       "0x1.6198b9a25c2ffp+58",
+       "0x1.14414f75bc766p+66",
+       "0x1.dad1652c6b77dp+73",
+       "0x1.bd24aa50716b6p+81",
+       "0x1.c4195bf1b67d5p+89",
+       "0x1.ee7bc7db001eap+97",
+       "0x1.21bc894eea90dp+106",
+       "0x1.6a2bac8de5d1ap+114",
+       "0x1.e10201949b674p+122",
+       "0x1.52356934e63e3p+131",
+       "0x1.f607483699b6ep+139",
+       "0x1.8835b06dcd490p+148",
+       "0x1.41bc0abaee91ap+157",
+       "0x1.147d9938e416fp+166",
+       "0x1.f0d1af525f9fep+174",
+       "0x1.d1c4945d4573fp+183",
+       "0x1.c6d9f8e319ab1p+192"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.3171c71c71c70p+10"
+     },
+     "variance_discrete_1d": {
+      "ok": "0x1.239c71c71c71bp+10"
+     },
+     "variance_discrete_none": {
+      "ok": "0x1.7871c71c71c72p+10"
+     },
+     "variance_none": {
+      "ok": "0x1.cd55555555554p+8"
+     }
+    }
+   },
+   "coalescent_wasdph": {
+    "cpp_graph": {
+     "covariance_2d": {
+      "ok": "0x1.e753946a81becp+14"
+     },
+     "covariance_discrete_2d": {
+      "ok": "-0x1.5ff1ab3d29fc6p+14"
+     },
+     "covariance_discrete_one_reward": {
+      "raise": "RuntimeError: Failed: covariance_discrete requires two reward vectors of length 22 (one entry per vertex); got 22 and 0"
+     },
+     "expectation_1d": {
+      "ok": "0x1.2461261261270p+8"
+     },
+     "expectation_discrete_1d": {
+      "ok": "0x1.2461261261270p+8"
+     },
+     "expectation_discrete_none": {
+      "ok": "0x1.0569069069076p+8"
+     },
+     "expectation_none": {
+      "ok": "0x1.0569069069076p+8"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.2461261261270p+8",
+       "0x1.084226c758c60p+17",
+       "0x1.5cd33bc4c13bcp+26",
+       "0x1.36592ebd4b21ep+36",
+       "0x1.5d125d8dfbc6cp+46",
+       "0x1.da3889edff113p+56",
+       "0x1.78f879a00555ap+67",
+       "0x1.56ef532409aa9p+78",
+       "0x1.5f2a07e66fbc6p+89",
+       "0x1.8fa26ad444fa0p+100",
+       "0x1.f4515dc011a75p+111",
+       "0x1.55aa8eed058cep+123",
+       "0x1.f98a4c96ce9f2p+134",
+       "0x1.92c74101dea9ep+146",
+       "0x1.57d3cf7c8e6bbp+158",
+       "0x1.39125ba8f466dp+170",
+       "0x1.2ee2492eb46b0p+182",
+       "0x1.3643be21a0b20p+194",
+       "0x1.4f7b6cb722c81p+206",
+       "0x1.7dd760b2f66bap+218",
+       "0x1.c8564aa6a7b4bp+230",
+       "0x1.1dab12b7abbcap+243",
+       "0x1.75ea57ece2d1ep+255",
+       "0x1.feb3e2ffc44f6p+267",
+       "0x1.6b4c01a628bdcp+280"
+      ]
+     },
+     "moments_none": {
+      "ok": [
+       "0x1.0569069069076p+8",
+       "0x1.7897621ffa9f9p+16",
+       "0x1.6c18ab2a70ad9p+25",
+       "0x1.c35d49e164849p+34",
+       "0x1.58e94a74ffa4fp+44",
+       "0x1.3abfa003a1c1ep+54",
+       "0x1.4e883f1f39da2p+64",
+       "0x1.961e922671a9ep+74",
+       "0x1.1545b6b3d511fp+85",
+       "0x1.a4a594cc8a65ep+95",
+       "0x1.5efaaf7e55cd3p+106",
+       "0x1.3f7863d13d1b9p+117",
+       "0x1.3b058c6f8d79fp+128",
+       "0x1.4e879beac59b8p+139",
+       "0x1.7c9ed3723088ap+150",
+       "0x1.cdee9cad58cd3p+161",
+       "0x1.29d38a98564bep+173",
+       "0x1.96a1d03e62882p+184",
+       "0x1.250416745e920p+196",
+       "0x1.bc84138b61aedp+207",
+       "0x1.620838c47f0cdp+219",
+       "0x1.2764d08341318p+231",
+       "0x1.01abbbda0de62p+243",
+       "0x1.d51345841f4c6p+254",
+       "0x1.bcc0b1479e063p+266"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.852d13adc8a7ep+15"
+     },
+     "variance_discrete_1d": {
+      "ok": "0x1.810ffabc398efp+15"
+     },
+     "variance_discrete_none": {
+      "ok": "0x1.768c9012d9cd8p+16"
+     },
+     "variance_none": {
+      "ok": "0x1.b6a03e9c87550p+14"
+     }
+    }
+   },
+   "two_island_cont": {
+    "cpp_graph": {
+     "covariance_2d": {
+      "ok": "0x1.74e4b17e4b17ap+3"
+     },
+     "covariance_discrete_2d": {
+      "ok": "0x1.2140da740da70p+2"
+     },
+     "covariance_discrete_one_reward": {
+      "raise": "RuntimeError: Failed: covariance_discrete requires two reward vectors of length 11 (one entry per vertex); got 11 and 0"
+     },
+     "expectation_1d": {
+      "ok": "0x1.2199999999998p+2"
+     },
+     "expectation_discrete_1d": {
+      "ok": "0x1.2199999999998p+2"
+     },
+     "expectation_discrete_none": {
+      "ok": "0x1.5ffffffffffffp+1"
+     },
+     "expectation_none": {
+      "ok": "0x1.5ffffffffffffp+1"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.2199999999998p+2",
+       "0x1.6b369d0369d00p+5",
+       "0x1.680072b020c46p+9",
+       "0x1.e2a105bc01a2fp+13",
+       "0x1.95c495116e458p+18",
+       "0x1.99b0441ee038dp+23",
+       "0x1.e2ab134e43ffep+28",
+       "0x1.44f41014ab472p+34",
+       "0x1.ec3e165799d64p+39",
+       "0x1.9e40b4547ef4ap+45",
+       "0x1.7f7b4858938f1p+51",
+       "0x1.8344bd4cfe0e3p+57",
+       "0x1.a7af15e75033ep+63",
+       "0x1.f32ddfad1ae7cp+69",
+       "0x1.3b11636267206p+76",
+       "0x1.a83d312e79c55p+82",
+       "0x1.2f785ca88491bp+89",
+       "0x1.cbb3527e47cf4p+95",
+       "0x1.6f85fe622113dp+102",
+       "0x1.354b4200d6d9dp+109",
+       "0x1.114e05628d47ep+116",
+       "0x1.fa01bcd2aaf8fp+122",
+       "0x1.e9b63d4b2794dp+129",
+       "0x1.ee8c40c8022d3p+136",
+       "0x1.041ee1a313a89p+144"
+      ]
+     },
+     "moments_none": {
+      "ok": [
+       "0x1.5ffffffffffffp+1",
+       "0x1.d555555555552p+3",
+       "0x1.d0ffffffffffdp+6",
+       "0x1.316aaaaaaaaa6p+10",
+       "0x1.f456aaaaaaaa2p+13",
+       "0x1.eb6655555554bp+17",
+       "0x1.197483555554fp+22",
+       "0x1.707156c71c714p+26",
+       "0x1.0f4ba2d3ffff8p+31",
+       "0x1.bbea1661aaa9cp+35",
+       "0x1.8f80347910a9cp+40",
+       "0x1.8837121a3d145p+45",
+       "0x1.a1269755fb232p+50",
+       "0x1.ddccdd5922a0ap+55",
+       "0x1.252dd6b2ccd0bp+61",
+       "0x1.7fc6c023ea27fp+66",
+       "0x1.0ae24a9a95048p+72",
+       "0x1.89066bb03fdffp+77",
+       "0x1.31786df3d5f5cp+83",
+       "0x1.f3d51d2e13bacp+88",
+       "0x1.ad60962cdfd75p+94",
+       "0x1.826af133b5eebp+100",
+       "0x1.6b903d7e75706p+106",
+       "0x1.64eedbaccc3b8p+112",
+       "0x1.6d06486c792c2p+118"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.8ed111111110ep+4"
+     },
+     "variance_discrete_1d": {
+      "ok": "0x1.cb3bbbbbbbbb7p+3"
+     },
+     "variance_discrete_none": {
+      "ok": "0x1.2555555555552p+3"
+     },
+     "variance_none": {
+      "ok": "0x1.c6aaaaaaaaaa7p+2"
+     }
+    },
+    "moments_from_graph": {
+     "ok": [
+      "0x1.5ffffffffffffp+1",
+      "0x1.d555555555552p+3",
+      "0x1.d0ffffffffffdp+6",
+      "0x1.316aaaaaaaaa6p+10",
+      "0x1.f456aaaaaaaa2p+13",
+      "0x1.eb6655555554bp+17",
+      "0x1.197483555554fp+22",
+      "0x1.707156c71c714p+26",
+      "0x1.0f4ba2d3ffff8p+31",
+      "0x1.bbea1661aaa9cp+35",
+      "0x1.8f80347910a9cp+40",
+      "0x1.8837121a3d145p+45",
+      "0x1.a1269755fb232p+50",
+      "0x1.ddccdd5922a0ap+55",
+      "0x1.252dd6b2ccd0bp+61",
+      "0x1.7fc6c023ea27fp+66",
+      "0x1.0ae24a9a95048p+72",
+      "0x1.89066bb03fdffp+77",
+      "0x1.31786df3d5f5cp+83",
+      "0x1.f3d51d2e13bacp+88",
+      "0x1.ad60962cdfd75p+94",
+      "0x1.826af133b5eebp+100",
+      "0x1.6b903d7e75706p+106",
+      "0x1.64eedbaccc3b8p+112",
+      "0x1.6d06486c792c2p+118"
+     ]
+    }
+   },
+   "two_island_dph": {
+    "cpp_graph": {
+     "covariance_2d": {
+      "ok": "0x1.c7312aaaaaaa6p+16"
+     },
+     "covariance_discrete_2d": {
+      "ok": "0x1.8e55555555200p+8"
+     },
+     "covariance_discrete_one_reward": {
+      "raise": "RuntimeError: Failed: covariance_discrete requires two reward vectors of length 11 (one entry per vertex); got 11 and 0"
+     },
+     "expectation_1d": {
+      "ok": "0x1.c47fffffffffep+8"
+     },
+     "expectation_discrete_1d": {
+      "ok": "0x1.c47fffffffffep+8"
+     },
+     "expectation_discrete_none": {
+      "ok": "0x1.1300000000000p+8"
+     },
+     "expectation_none": {
+      "ok": "0x1.1300000000000p+8"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.c47fffffffffep+8",
+       "0x1.bb602aaaaaaa6p+18",
+       "0x1.57530d5fffffcp+29",
+       "0x1.67962cd5dfffcp+40",
+       "0x1.d86041f1089eap+51",
+       "0x1.749c0bdc9bb16p+63",
+       "0x1.56f4d87c0d32dp+75",
+       "0x1.68c54d7e81f74p+87",
+       "0x1.aaf3cc3949f2ep+99",
+       "0x1.18b565b6e5ad6p+112",
+       "0x1.9606e377d3e9bp+124",
+       "0x1.40574c2f01080p+137",
+       "0x1.11cca04f8b1f2p+150",
+       "0x1.f80acc22be580p+162",
+       "0x1.f116ebaa5ebc9p+175",
+       "0x1.05751e0863d39p+189",
+       "0x1.243b2bda69a0dp+202",
+       "0x1.59d7176cf2debp+215",
+       "0x1.b0058dd766e4ap+228",
+       "0x1.1c0aaa0e20ea9p+242",
+       "0x1.882c510618735p+255",
+       "0x1.1ba069c11666cp+269",
+       "0x1.ace5330195606p+282",
+       "0x1.5262252c1d7f9p+296",
+       "0x1.1618b3ffd0944p+310"
+      ]
+     },
+     "moments_none": {
+      "ok": [
+       "0x1.1300000000000p+8",
+       "0x1.1e75555555554p+17",
+       "0x1.bb7563ffffffcp+26",
+       "0x1.c71b365aaaaa6p+36",
+       "0x1.233c40aaf6aa6p+47",
+       "0x1.beeceaebab64bp+57",
+       "0x1.8ff8c7896863ap+68",
+       "0x1.990db8e500755p+79",
+       "0x1.d69f622cd13bbp+90",
+       "0x1.2ccedfb126b6ep+102",
+       "0x1.a6fce8b437037p+113",
+       "0x1.446ec841fd6b8p+125",
+       "0x1.0d93cd5248631p+137",
+       "0x1.e2747871914bfp+148",
+       "0x1.ce8e1406404fep+160",
+       "0x1.d90a783a9b471p+172",
+       "0x1.00fff934961d1p+185",
+       "0x1.27ade08eea3c5p+197",
+       "0x1.671429c1aa4c4p+209",
+       "0x1.cb060ced5e570p+221",
+       "0x1.341027388a422p+234",
+       "0x1.b130741e54929p+246",
+       "0x1.3e69bdf6eff8fp+259",
+       "0x1.e8726e15d3aa5p+271",
+       "0x1.863ff88c980eap+284"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.e6d6355555550p+17"
+     },
+     "variance_discrete_1d": {
+      "ok": "0x1.e4c5755555550p+17"
+     },
+     "variance_discrete_none": {
+      "ok": "0x1.1d62555555554p+17"
+     },
+     "variance_none": {
+      "ok": "0x1.1581aaaaaaaa8p+16"
+     }
+    }
+   },
+   "two_island_wasdph": {
+    "cpp_graph": {
+     "covariance_2d": {
+      "ok": "0x1.b69a0947ae132p+18"
+     },
+     "covariance_discrete_2d": {
+      "ok": "0x1.295e3d70a3d00p+11"
+     },
+     "covariance_discrete_one_reward": {
+      "raise": "RuntimeError: Failed: covariance_discrete requires two reward vectors of length 19 (one entry per vertex); got 19 and 0"
+     },
+     "expectation_1d": {
+      "ok": "0x1.a423333333328p+9"
+     },
+     "expectation_discrete_1d": {
+      "ok": "0x1.a423333333328p+9"
+     },
+     "expectation_discrete_none": {
+      "ok": "0x1.157fffffffffap+9"
+     },
+     "expectation_none": {
+      "ok": "0x1.157fffffffffap+9"
+     },
+     "moments_1d": {
+      "ok": [
+       "0x1.a423333333328p+9",
+       "0x1.76031f70a3d5fp+20",
+       "0x1.0315d4a013585p+32",
+       "0x1.e2c9e6f5948e7p+43",
+       "0x1.19aa98cb2d980p+56",
+       "0x1.8a8c695f1c6c2p+68",
+       "0x1.426b8e2f9d2d5p+81",
+       "0x1.2d1fb9118a9adp+94",
+       "0x1.3c63ebe80c631p+107",
+       "0x1.715e31e80b31bp+120",
+       "0x1.da569260efa11p+133",
+       "0x1.4c42117aabf2fp+147",
+       "0x1.f842be86e5721p+160",
+       "0x1.9c1665105c273p+174",
+       "0x1.68d123431a902p+188",
+       "0x1.50fcac4dd85dbp+202",
+       "0x1.4e66cde83732ep+216",
+       "0x1.5f5b12bc6d2f9p+230",
+       "0x1.85adcdfda29b1p+244",
+       "0x1.c6edb32a16ffep+258",
+       "0x1.16d459750edb9p+273",
+       "0x1.6611db088463fp+287",
+       "0x1.e0bb04acac551p+301",
+       "0x1.50bc59082aea9p+316",
+       "0x1.eb667d334abe7p+330"
+      ]
+     },
+     "moments_none": {
+      "ok": [
+       "0x1.157fffffffffap+9",
+       "0x1.2366d7ffffff2p+19",
+       "0x1.c68c1567fffe0p+29",
+       "0x1.d5f68295981d4p+40",
+       "0x1.2ef66bf99a4dcp+52",
+       "0x1.d456fad10f702p+63",
+       "0x1.a6366bcb5ea40p+75",
+       "0x1.b2f77690b70a7p+87",
+       "0x1.f81b1a772cfcep+99",
+       "0x1.4492856329992p+112",
+       "0x1.cbc04f575a7bbp+124",
+       "0x1.633749d7debcep+137",
+       "0x1.2951ea1267405p+150",
+       "0x1.0c00e0d46af12p+163",
+       "0x1.02d546a204a67p+176",
+       "0x1.0aa444ace4737p+189",
+       "0x1.23da8a27e0ce8p+202",
+       "0x1.523d9f2ed645fp+215",
+       "0x1.9dc73d6c712f9p+228",
+       "0x1.0a69ce172edf4p+242",
+       "0x1.6837622630d14p+255",
+       "0x1.fe3d616cc56e5p+268",
+       "0x1.79cc71c9fe24bp+282",
+       "0x1.23e5a9e9007b1p+296",
+       "0x1.d5d944eee3c35p+309"
+      ]
+     },
+     "variance_1d": {
+      "ok": "0x1.93447c75c28e5p+19"
+     },
+     "variance_discrete_1d": {
+      "ok": "0x1.9253720f5c27fp+19"
+     },
+     "variance_discrete_none": {
+      "ok": "0x1.22dc17ffffff2p+19"
+     },
+     "variance_none": {
+      "ok": "0x1.19ff6fffffff1p+18"
+     }
+    }
+   }
+  }
+ }
+}

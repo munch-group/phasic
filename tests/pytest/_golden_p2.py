@@ -16,6 +16,7 @@ plans-and-findings/core-ssot-p1-inventory-gates-plan.md).
 usage: python -E -s tests/pytest/_golden_p2.py --out FILE
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -83,7 +84,10 @@ def names_record():
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         phasic.print_trace_cache_info()
-    printed = [normalise_message(line) for line in buf.getvalue().splitlines()]
+    # the directory depends on HOME / PHASIC_CACHE_DIR (normalise_message
+    # maps it to <path> or <tmp>); the line itself is what is pinned
+    printed = [re.sub(r"^Cache directory: .*$", "Cache directory: <dir>", normalise_message(line))
+               for line in buf.getvalue().splitlines()]
     from phasic.trace_serialization import is_cache_disabled
     import _golden_models as M
     with warnings.catch_warnings(record=True) as w:

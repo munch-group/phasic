@@ -1,89 +1,38 @@
 """Gate: the C++ discretize (phasic::Graph::discretize, bound as
-_discretize) reproduces the phase-0 records of Python discretize exactly
-(phase 3 of discretize-cpp-ssot-plan.md).
+_discretize) reproduces Python discretize (phase 3 of
+discretize-cpp-ssot-plan.md).
 
-Every pinned case and error case is re-run with Graph.discretize replaced by
-a thin shim that only marshals arguments (type checks, kwargs, numpy state
-for the callback, float conversion of its return) and calls C++. Python-only
-attributes (is_discrete, indexer, callback, epoch attributes) are the
-wrapper's job (phase 4) and are not compared here.
+Every pinned case, the error table and the callback argument are re-run with
+Graph.discretize replaced by _discretize_pins.cpp_shim, a thin shim that only
+marshals arguments and calls C++. Python-only attributes
+(_discretize_pins.PYTHON_SIDE) are the wrapper's job (phase 4) and are not
+compared. Under refactor phase 1 (decision D-7 (a)) the shim's values are the
+record's ``cpp`` group, compared by the §4.0 rules, and the committed ``cpp``
+cells must equal the ``python`` cells on every field they share; since D-7
+that includes param_skip_existing's edges (formerly skipped as an
+EXPECTED_CHANGES entry).
 """
-import json
-import numbers
 
-import numpy as np
 import pytest
 
 from phasic import Graph
 import _discretize_pins as pins
-from test_gate_discretize_pins import REC, _json, _same, case_params
-
-PYTHON_SIDE = {"is_discrete", "indexer_state_length", "has_callback", "attrs",
-               "last_callback_vertices_length"}
+import _golden_common as gc
+from test_gate_discretize_pins import GENERATOR, REC
 
 
-def _shim(self, rate, skip_existing=False, **kwargs):
-    """What the phase-4 Python wrapper will do around the C++ core."""
-    if not callable(rate):
-        if (isinstance(rate, (bool, np.bool_))
-                or not isinstance(rate, (int, float, np.integer, np.floating))):
-            raise TypeError(f"rate must be a number or callable, got {type(rate).__name__}")
-        Graph._discretize_check_rate(float(rate))   # C++; before the kwargs check
-        if kwargs:
-            raise TypeError(
-                f"discretize(): keyword arguments {sorted(kwargs)} are passed "
-                f"to a callable rate, but rate is a fixed number.")
-        arg = float(rate)
-    else:
-        def arg(state):
-            s = np.asarray(state, dtype=np.int32)
-            value = rate(s, **kwargs)
-            if isinstance(value, numbers.Real) and not isinstance(value, (bool, np.bool_)):
-                return float(value)
-            arr = np.asarray(value)
-            if arr.ndim != 0 or arr.dtype.kind not in 'iuf':
-                raise TypeError(
-                    f"discretize(rate=callable): the callable must return ONE number, "
-                    f"the discretization rate at the given state, but it returned "
-                    f"{type(value).__name__} {value!r} at state {[int(x) for x in s]}.")
-            return float(arr)
-    mode = getattr(self, '_weight_mode', 'linear')
-    g, rewards = super(Graph, self)._discretize(arg, skip_existing, bool(self.is_discrete), mode)
-    d = Graph(g)
-    d.is_discrete = True
-    d.rewards = np.array(rewards, dtype=int)
-    return d
+def test_cpp_group_matches_record():
+    gc.check_fixture(GENERATOR, pins.RECORDS, groups=["cpp"])
 
 
-@pytest.fixture
-def via_cpp(monkeypatch):
-    monkeypatch.setattr(Graph, "discretize", _shim)
-
-
-@pytest.mark.parametrize("name", case_params(sorted(pins.CASES)))
-def test_case_through_cpp(via_cpp, name):
-    build, call, theta = pins.CASES[name]
-    if name in pins.EXPECTED_ERRORS:
-        etype, phrase = pins.EXPECTED_ERRORS[name]
-        assert pins.error_record(lambda: call(build()), phrase) == \
-            {"type": etype, "phrase_in_message": True}
-        return
-    got = _json(pins.snapshot(call(build()), theta))
-    want = REC["cases"][name]
-    for key in want:
-        if key in PYTHON_SIDE or key in pins.EXPECTED_CHANGES.get(name, ()):
-            continue
-        assert _same(got[key], want[key]), f"{name}: field {key!r} differs"
-
-
-@pytest.mark.parametrize("name", sorted(pins.ERRORS))
-def test_error_through_cpp(via_cpp, name):
-    call, phrase = pins.ERRORS[name]
-    assert pins.error_record(call, phrase) == REC["errors"][name]
-
-
-def test_callback_argument_through_cpp(via_cpp):
-    assert pins.callback_arg_record() == REC["callback_arg"]
+def test_record_cpp_equals_python():
+    py, cpp = REC["values"]["python"], REC["values"]["cpp"]
+    assert set(cpp) == {c for c in py if c.startswith("case:")} | {"errors", "callback_arg"}
+    for cell, v in cpp.items():
+        want = py[cell]
+        if isinstance(v, dict) and cell.startswith("case:") and "type" not in v:
+            want = {k: x for k, x in want.items() if k not in pins.PYTHON_SIDE}
+        assert v == want, f"{cell}: C++ differs from Python"
 
 
 @pytest.mark.parametrize("name", sorted(pins.CASES))
@@ -94,5 +43,5 @@ def test_theta_layout_through_cpp_matches_python(name, monkeypatch):
     if name in pins.EXPECTED_ERRORS:
         pytest.skip("refused input (see EXPECTED_ERRORS)")
     want = call(build()).theta_layout
-    monkeypatch.setattr(Graph, "discretize", _shim)
+    monkeypatch.setattr(Graph, "discretize", pins.cpp_shim)
     assert call(build()).theta_layout == want

@@ -14,4 +14,8 @@ GENERATORS = [
     ("golden_p3", "_golden_p3", []),
     ("golden_p3_exceptions", "_golden_p3_exceptions", []),
     ("golden_p4", "_golden_p4", []),
+    ("refusal_matrix", "_golden_refusal", []),
+    ("api_pins", "_golden_api_pins", []),
+    ("fd_domain_steps_golden", "_golden_fd", []),
+    ("discretize_pins", "_golden_discretize", []),
 ]

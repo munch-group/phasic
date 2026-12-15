@@ -1,0 +1,3581 @@
+{
+ "classes": {
+  "elim": {
+   "r": 1e-13,
+   "s": 1e-15,
+   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs (D-4 floor)"
+  },
+  "exact": {
+   "r": 0.0,
+   "s": 0.0,
+   "source": "integers, counts, outcomes: equal on every host"
+  },
+  "fd": {
+   "r": 1e-08,
+   "s": 1e-15,
+   "source": "finite-difference gradient: a one-ulp forward change becomes ~1e-16/eps relative after division by 2 eps"
+  },
+  "libm": {
+   "r": null,
+   "s": null,
+   "source": "cells dominated by libm (exp/log/pow); set from the measured spread"
+  },
+  "mpfr": {
+   "r": null,
+   "s": null,
+   "source": "cells at or near the MPFR switch; set from the measured spread"
+  }
+ },
+ "generator": "routing_gate",
+ "launch": {
+  "routing": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  }
+ },
+ "meta": {
+  "routing": {
+   "cppimport": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "cppimport",
+     "kind": "continuous",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": false
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "cppimport_wrapped": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "cppimport",
+     "kind": "continuous",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": true
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "joint_prob_cont": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "joint_prob_cont",
+     "kind": [
+      "joint",
+      "epoch"
+     ],
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": false
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "joint_prob_cont_wrapped": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "joint_prob_cont",
+     "kind": [
+      "joint",
+      "epoch"
+     ],
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": true
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "joint_prob_disc": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "joint_prob_disc",
+     "kind": [
+      "joint",
+      "epoch"
+     ],
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": false
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "joint_prob_disc_wrapped": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "joint_prob_disc",
+     "kind": [
+      "joint",
+      "epoch"
+     ],
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": true
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "joint_stop_prob": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "joint_stop_prob",
+     "kind": [
+      "joint",
+      "epoch"
+     ],
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": false
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "joint_stop_prob_wrapped": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "joint_stop_prob",
+     "kind": [
+      "joint",
+      "epoch"
+     ],
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": true
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "native_dph": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "native_dph",
+     "kind": "native_dph",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": false
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "native_dph_wrapped": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "native_dph",
+     "kind": "native_dph",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": true
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "standard_callback": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "standard_callback",
+     "kind": "continuous",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "callback",
+     "wrapped": false
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "standard_callback_wrapped": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "standard_callback",
+     "kind": "continuous",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "callback",
+     "wrapped": true
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "standard_formula": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "standard_formula",
+     "kind": "continuous",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "formula",
+     "wrapped": false
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "standard_formula_wrapped": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "standard_formula",
+     "kind": "continuous",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "formula",
+     "wrapped": true
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "standard_linear": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "standard_linear",
+     "kind": "continuous",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": false
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "standard_linear_wrapped": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "standard_linear",
+     "kind": "continuous",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": true
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "standard_log": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "standard_log",
+     "kind": "continuous",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "log",
+     "wrapped": false
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "standard_log_wrapped": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "standard_log",
+     "kind": "continuous",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "log",
+     "wrapped": true
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "was_dph": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "was_dph",
+     "kind": "was_dph",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": false
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "was_dph_wrapped": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "graph": "was_dph",
+     "kind": "was_dph",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear",
+     "wrapped": true
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   }
+  }
+ },
+ "provenance": {
+  "children_peak_rss_mb": 335.1,
+  "commit": "3a6bfc71a789a2acabed17b7fad63d60f6b6479c",
+  "dirty": true,
+  "groups": {
+   "routing": {
+    "cell_seconds": {
+     "cppimport": 0.146,
+     "cppimport_wrapped": 0.012,
+     "joint_prob_cont": 0.07,
+     "joint_prob_cont_wrapped": 0.024,
+     "joint_prob_disc": 0.035,
+     "joint_prob_disc_wrapped": 0.026,
+     "joint_stop_prob": 0.026,
+     "joint_stop_prob_wrapped": 0.027,
+     "native_dph": 0.013,
+     "native_dph_wrapped": 0.014,
+     "standard_callback": 0.01,
+     "standard_callback_wrapped": 0.014,
+     "standard_formula": 0.015,
+     "standard_formula_wrapped": 0.014,
+     "standard_linear": 0.069,
+     "standard_linear_wrapped": 0.014,
+     "standard_log": 0.014,
+     "standard_log_wrapped": 0.014,
+     "was_dph": 0.015,
+     "was_dph_wrapped": 0.015
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1011",
+    "perturb_rounds": 2,
+    "pinned_cpu": 79,
+    "reference_host": true,
+    "seconds": 3.03,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-15T00:00:32Z"
+   }
+  },
+  "time_utc": "2026-12-15T00:00:33Z"
+ },
+ "reference": {
+  "extension_compiler": [
+   "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  ],
+  "jaxlib": "0.7.2",
+  "jit_cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "jit_cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "libc": "glibc 2.39",
+  "machine": "x86_64",
+  "mpfr": true,
+  "numpy": "2.4.3",
+  "openmp": [
+   "libgomp"
+  ],
+  "os": "Linux Ubuntu 24.04.5 LTS",
+  "packages_count": 426,
+  "packages_sha256": "16af3091a48061bf8bb0e7a80b8860d28057eb0bb0d9683a18fae2ff8f706b50",
+  "python": "3.13.13",
+  "xla_ffi": true
+ },
+ "schema": 1,
+ "values": {
+  "routing": {
+   "cppimport": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 1
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 1,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 1
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 1,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "cppimport_wrapped": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 1
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 1,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 1
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 1,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "joint_prob_cont": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.probability_matching",
+       "count": 1,
+       "kwargs": {
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "epoch": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": true,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "epoch_exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": true,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: exposure + vanilla joint-prob (no epoch_starts) is not supported. The per-observation theta-rescaling wrapper would fan out to O(n_obs) full graph eliminations per gradient and make JIT compilation effectively unbounded. Fix: call svgd() with epoch_starts=[<num>, ...] (one entry per epoch). For a time-homogeneous model with per-observation exposure, pass epoch_starts=[<num>] (single epoch). See do"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "joint_prob",
+    "method_of_moments": {
+     "1d": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     },
+     "2d": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     },
+     "none": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [
+      {
+       "args": [
+        {
+         "array": [
+          2
+         ],
+         "dtype": "float64"
+        },
+        {
+         "array": [
+          4
+         ],
+         "dtype": "int32"
+        }
+       ],
+       "call": "compute_sojourn_times_ffi",
+       "count": 31,
+       "kwargs": {},
+       "serialized_is_str": true
+      }
+     ],
+     "stopped_by_spy": true
+    }
+   },
+   "joint_prob_cont_wrapped": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "epoch": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": true,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: epoch_starts requires a joint-probability graph (built with graph.joint_prob_graph(...)). Got graph kind 'standard'. Either drop epoch_starts or build a joint-prob graph first."
+     },
+     "epoch_exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": true,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: epoch_starts requires a joint-probability graph (built with graph.joint_prob_graph(...)). Got graph kind 'standard'. Either drop epoch_starts or build a joint-prob graph first."
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "ok"
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     },
+     "2d": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     },
+     "none": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "joint_prob_disc": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.probability_matching",
+       "count": 1,
+       "kwargs": {
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "epoch": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": true,
+      "has_epoch_starts": true,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: Daisy-chain SVGD (epoch_starts=...) requires a continuous-time joint-prob graph. Construct it with discrete=False: graph.joint_prob_graph(indexer, ..., discrete=False)"
+     },
+     "epoch_exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": true,
+      "has_epoch_starts": true,
+      "has_exposure": true,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: Daisy-chain SVGD (epoch_starts=...) requires a continuous-time joint-prob graph. Construct it with discrete=False: graph.joint_prob_graph(indexer, ..., discrete=False)"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: exposure + vanilla joint-prob (no epoch_starts) is not supported. The per-observation theta-rescaling wrapper would fan out to O(n_obs) full graph eliminations per gradient and make JIT compilation effectively unbounded. Fix: call svgd() with epoch_starts=[<num>, ...] (one entry per epoch). For a time-homogeneous model with per-observation exposure, pass epoch_starts=[<num>] (single epoch). See do"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": true,
+      "rewards_kind": "1d",
+      "validate": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "1d",
+      "validate": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "joint_prob",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "joint_prob",
+    "method_of_moments": {
+     "1d": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     },
+     "2d": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     },
+     "none": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [
+      {
+       "args": [
+        {
+         "array": [
+          2
+         ],
+         "dtype": "float64"
+        },
+        {
+         "array": [
+          4
+         ],
+         "dtype": "int32"
+        }
+       ],
+       "call": "compute_sojourn_times_ffi",
+       "count": 31,
+       "kwargs": {},
+       "serialized_is_str": true
+      }
+     ],
+     "stopped_by_spy": true
+    }
+   },
+   "joint_prob_disc_wrapped": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "epoch": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": true,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: epoch_starts requires a joint-probability graph (built with graph.joint_prob_graph(...)). Got graph kind 'standard'. Either drop epoch_starts or build a joint-prob graph first."
+     },
+     "epoch_exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": true,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: epoch_starts requires a joint-probability graph (built with graph.joint_prob_graph(...)). Got graph kind 'standard'. Either drop epoch_starts or build a joint-prob graph first."
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "ok"
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     },
+     "2d": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     },
+     "none": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "joint_stop_prob": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.probability_matching",
+       "count": 1,
+       "kwargs": {
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "joint_stop_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "epoch": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_stop_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": true,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: epoch_starts requires a joint-probability graph (built with graph.joint_prob_graph(...)). Got graph kind 'joint_stop_prob'. Either drop epoch_starts or build a joint-prob graph first."
+     },
+     "epoch_exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_stop_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": true,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: epoch_starts requires a joint-probability graph (built with graph.joint_prob_graph(...)). Got graph kind 'joint_stop_prob'. Either drop epoch_starts or build a joint-prob graph first."
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_stop_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_stop_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_stop_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_stop_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "joint_stop_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "ok"
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "joint_stop_prob",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "joint_stop_prob",
+    "method_of_moments": {
+     "1d": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     },
+     "2d": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     },
+     "none": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+    }
+   },
+   "joint_stop_prob_wrapped": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "epoch": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": true,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: epoch_starts requires a joint-probability graph (built with graph.joint_prob_graph(...)). Got graph kind 'standard'. Either drop epoch_starts or build a joint-prob graph first."
+     },
+     "epoch_exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": true,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "SvgdConfigError: epoch_starts requires a joint-probability graph (built with graph.joint_prob_graph(...)). Got graph kind 'standard'. Either drop epoch_starts or build a joint-prob graph first."
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "ok"
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     },
+     "2d": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     },
+     "none": {
+      "calls": [],
+      "raise": "TypeError: observed_data must be a 1-D array or SparseObservations. For multivariate data, use dense_to_sparse()."
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "native_dph": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": true,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": true,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": true,
+         "nr_moments": 2,
+         "theta_dim": 2,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": true,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "native_dph_wrapped": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "standard_callback": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: callback weight mode requires an explicit theta_dim= or theta_init= argument. In callback mode the edge coefficient vector may carry auxiliary data, so theta_dim cannot be inferred from the graph without ambiguity. Pass theta_dim=<n> (or theta_init of shape (n_particles, n)) to make the parameter dimension explicit."
+     },
+     "2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: callback weight mode requires an explicit theta_dim= or theta_init= argument. In callback mode the edge coefficient vector may carry auxiliary data, so theta_dim cannot be inferred from the graph without ambiguity. Pass theta_dim=<n> (or theta_init of shape (n_particles, n)) to make the parameter dimension explicit."
+     },
+     "none": {
+      "calls": [],
+      "raise": "SvgdConfigError: callback weight mode requires an explicit theta_dim= or theta_init= argument. In callback mode the edge coefficient vector may carry auxiliary data, so theta_dim cannot be inferred from the graph without ambiguity. Pass theta_dim=<n> (or theta_init of shape (n_particles, n)) to make the parameter dimension explicit."
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "standard_callback_wrapped": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "standard_formula": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "standard_formula_wrapped": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "standard_linear": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "standard_linear_wrapped": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "standard_log": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "log",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "log",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "log",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "log",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "log",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "standard_log_wrapped": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": false,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 2,
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 2,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "was_dph": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": true,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": true,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": true,
+         "nr_moments": 3,
+         "theta_dim": 3
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": true,
+         "nr_moments": 3,
+         "theta_dim": 3,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": true,
+         "nr_moments": 3,
+         "theta_dim": 3
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 3,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   },
+   "was_dph_wrapped": {
+    "data_prior": {
+     "calls": [
+      {
+       "call": "graph.method_of_moments",
+       "count": 1,
+       "kwargs": {
+        "discrete": null,
+        "fixed": null,
+        "lower": "0x0.0p+0",
+        "nr_moments": null,
+        "rewards": null,
+        "std_multiplier": "0x1.0000000000000p+1",
+        "theta_dim": null,
+        "theta_init": null,
+        "verbose": false
+       }
+      }
+     ],
+     "stopped_by_spy": true
+    },
+    "from_svgd_call": {
+     "callback": {
+      "effective_weight_mode": "callback",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "exposure_rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": true,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "plain": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     },
+     "rewards_1d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "1d",
+      "validate": "ok"
+     },
+     "rewards_2d": {
+      "effective_weight_mode": "linear",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "2d",
+      "validate": "SvgdConfigError: 2-D (multivariate) rewards cannot pair with a 1-D dense observation vector (there is no per-feature observation identity). Convert to SparseObservations with phasic.svgd.dense_to_sparse(...) (works everywhere); 2-D dense observations of shape (n_times, n_features) are also accepted via the SVGD class entry -- see pmf_and_moments_from_graph_multivariate."
+     },
+     "weight_formula": {
+      "effective_weight_mode": "formula",
+      "final_read": "sojourn",
+      "graph_kind": "standard",
+      "graph_was_dph": true,
+      "has_epoch_starts": false,
+      "has_exposure": false,
+      "is_discrete": false,
+      "rewards_kind": "none",
+      "validate": "ok"
+     }
+    },
+    "kind": "standard",
+    "method_of_moments": {
+     "1d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 3,
+         "theta_dim": 3
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "2d": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph_multivariate",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 3,
+         "theta_dim": 3,
+         "use_ffi": false
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "none": {
+      "calls": [
+       {
+        "args": [],
+        "call": "Graph.pmf_and_moments_from_graph",
+        "count": 1,
+        "kwargs": {
+         "discrete": false,
+         "nr_moments": 3,
+         "theta_dim": 3
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     }
+    },
+    "param_length": 3,
+    "probability_matching": {
+     "calls": [],
+     "raise": "ValueError: probability_matching() requires a joint probability graph. Build one with graph.joint_prob_graph(indexer, ...)."
+    }
+   }
+  }
+ }
+}
