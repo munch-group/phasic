@@ -1621,6 +1621,55 @@ Corpus axes (`tests/pytest/data/corpus_axes.json`): 240 cells, 78
 covered, 39 n/a, 123 gaps (D-9 waiver list for the user; 86 of the gaps
 are on the SCC route).
 
+### Batch 1: mutation checks and the refusal-matrix CLI (gen5, job 13070237)
+
+`scripts/fixtures/mutation_check.py` (one value changed in a copy of each
+fixture, its cheapest group rerun, bitwise mode on the reference host): all
+10 fixtures catch the mutant (a float moved one ulp in 8, an outcome
+string marked in api_pins and refusal_matrix), and a changed corpus-axes
+tag makes the table differ from the one built from the fixtures. 52 s,
+597 MB. `scripts/fixtures/refusal_matrix.py --compare`: "refusal matrix
+unchanged (bitwise)", 107 s, 565 MB. The tolerance-mode mutation (a value
+moved by twice its class tolerance) runs in the golden-ab CI job.
+
+Heap perturbation: every golden test reruns its generator with
+`_golden_common.check_fixture`'s perturbed round (perturb=1; the exception
+census and API pins use 0 by design: their triggers mutate process state),
+and the reference runs used 2 perturbed rounds per cell, none differing.
+
+### Batch 1: test ids retired or added (declared before the suite gate)
+
+Base: the stored setup-A base `.gate_a2_base_cd3ffe72` (master `cd3ffe72`;
+master `bb76f1a0` differs from it only in scripts, plans, CI workflows and
+`_golden_registry.py`, not in `src/`, the tests, the build files or
+`pixi.lock`). Expected changes (`.jobs/p1/b1/expect_change.tsv`, 183 ids,
+FROM = base outcome, TO = absent):
+- `test_fd_domain_steps.py::test_undeclared_gradients_are_bit_identical_to_master[*]`:
+  74, skipped on Linux (darwin-only record); replaced by
+  `test_undeclared_gradients_match_the_record[<cell name>]` (17) and
+  `test_record_has_every_cell`.
+- `test_gate_discretize_pins.py`: `test_case_matches_record[*]` (2 passed,
+  20 OI-128 xfailed), `test_epoch_output_matches_record` (xfailed),
+  `test_error_matches_record[*]` (26), `test_inplace_matches_record[*]`
+  (2), `test_roundtrip_matches_record[*]` (2),
+  `test_callback_argument_matches_record`,
+  `test_intended_changes_have_their_new_values[*]` (6); replaced by
+  `test_python_group_matches_record`, `test_record_covers_every_case`,
+  `test_record_errors_show_their_error`,
+  `test_skip_existing_on_a_discretize_result_keeps_the_stored_weights`,
+  `test_roundtrip_keeps_the_aux_flags[*]`.
+- `test_gate_discretize_cpp.py`: `test_case_through_cpp[*]` (2 passed, 20
+  xfailed), `test_error_through_cpp[*]` (26),
+  `test_callback_argument_through_cpp`; replaced by
+  `test_cpp_group_matches_record` and `test_record_cpp_equals_python`.
+
+New files (`--new-file`): `test_golden_common.py`,
+`test_gate_golden_elimination.py`, `test_gate_routing.py`,
+`test_gate_golden_p2.py`, `test_gate_golden_p3.py`,
+`test_gate_golden_p3_exceptions.py`, `test_gate_golden_p4.py`,
+`test_gate_refusal_matrix.py`, `test_gate_api_pins.py`,
+`test_gate_corpus_axes.py`.
+
 ### Batch 1: findings while building the generators (worktree p1, 2026-12-14)
 
 Read from source (file:line at master `bb76f1a0`) or recorded by a trial
