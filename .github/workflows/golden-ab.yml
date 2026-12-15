@@ -158,6 +158,26 @@ jobs:
           else
             echo "one-ref run: report only"
           fi
+          # Spread against the committed reference fixtures (refactor phase 1,
+          # §4.0 / D-4): the gate tests of the last installed ref, each
+          # fixture's measured spread per tolerance class written by
+          # check_fixture to $OUT/spread, timings in the junit file. Report
+          # only: a class without a bound yet fails its test by design.
+          last="a"; [ -n "$AFTER" ] && last="b"
+          echo "::group::spread against the reference fixtures ($last)"
+          (cd "$GITHUB_WORKSPACE/$last" && PHASIC_GOLDEN_SPREAD_DIR="$OUT/spread" \
+            "$PY" "$RC" --mb 12000 --timeout 3600 -- "$PY" -m pytest -p no:cacheprovider -q \
+            --junitxml="$OUT/spread_junit.xml" --durations=0 \
+            tests/pytest/test_gate_golden_elimination.py tests/pytest/test_gate_golden_p2.py \
+            tests/pytest/test_gate_golden_p3.py tests/pytest/test_gate_golden_p3_exceptions.py \
+            tests/pytest/test_gate_golden_p4.py tests/pytest/test_gate_routing.py \
+            tests/pytest/test_gate_refusal_matrix.py tests/pytest/test_gate_api_pins.py \
+            tests/pytest/test_gate_corpus_axes.py tests/pytest/test_gate_discretize_pins.py \
+            tests/pytest/test_gate_discretize_cpp.py \
+            "tests/pytest/test_fd_domain_steps.py::test_undeclared_gradients_match_the_record" \
+            > "$OUT/spread_pytest.log" 2>&1) || echo "spread step: some comparisons failed (report only; see spread_pytest.log)"
+          tail -30 "$OUT/spread_pytest.log"
+          echo "::endgroup::"
           (cd "$OUT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 shasum -a 256 > SHA256SUMS)
           exit $rc
 
