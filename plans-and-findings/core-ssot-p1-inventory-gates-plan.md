@@ -1621,6 +1621,22 @@ Corpus axes (`tests/pytest/data/corpus_axes.json`): 240 cells, 78
 covered, 39 n/a, 123 gaps (D-9 waiver list for the user; 86 of the gaps
 are on the SCC route).
 
+### Batch 1: cluster suite gate (setup A, `.gate_p1_b1`, head `44580520`)
+
+Against the stored base `.gate_a2_base_cd3ffe72` (tools `c9d0f0e7`, 12
+shards + wide + 2 scale, all 15 jobs completed; a first attempt was
+discarded because a file was added to the tree while its shards ran).
+`compare.py --new-file <the 10 new files> --expect-change
+.jobs/p1/b1/expect_change.tsv`: 183 of 183 declared changes happened; 98
+new tests, all passing; candidate 3,571 passed / 2 failed / 51 skipped /
+39 xfailed (base 3,542 / 1 / 125 / 80). GATE FAIL on ONE test:
+`test_scc_parallelism_smoke::test_cpu_time_exceeds_wall_time_on_warm_path`
+passed -> failed (cpu/wall 0.98 over 20 warm calls). Not caused by this
+branch (no `src/` change; job 13070394 on one gen5 node: the branch passed
+5 then failed 5 runs, master failed 3 of 3 right after): the closed OI-162
+recurs under node load, now OI-176. For the user: accept the gate with
+this one listed load-dependent failure, or fix OI-176 first.
+
 ### Batch 1: mutation checks and the refusal-matrix CLI (gen5, job 13070237)
 
 `scripts/fixtures/mutation_check.py` (one value changed in a copy of each
