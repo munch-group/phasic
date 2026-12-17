@@ -1226,21 +1226,21 @@
   }
  },
  "provenance": {
-  "children_peak_rss_mb": 325.8,
-  "commit": "3a6bfc71a789a2acabed17b7fad63d60f6b6479c",
+  "children_peak_rss_mb": 323.3,
+  "commit": "bdec1eb0d917ad1c809b8d2190cbba1e2a727635",
   "dirty": true,
   "groups": {
    "census": {
     "cell_seconds": {
-     "census": 30.763
+     "census": 31.449
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1039",
+    "host": "cn-1052",
     "perturb_rounds": 0,
-    "pinned_cpu": 10,
+    "pinned_cpu": 27,
     "reference_host": true,
-    "seconds": 32.71,
+    "seconds": 74.46,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -1249,7 +1249,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:31Z"
+    "time_utc": "2026-12-17T22:26:10Z"
    },
    "triggers": {
     "cell_seconds": {
@@ -1270,11 +1270,11 @@
      "append_theta_block_overlap": 0.0,
      "base_context_methods": 0.0,
      "builder_bad_json": 0.0,
-     "builder_cdf_zero_rewards_3d": 0.001,
+     "builder_cdf_zero_rewards_3d": 0.02,
      "builder_dph_pmf_rowsum": 0.0,
      "builder_dph_rewards_fraction": 0.0,
      "builder_dph_rewards_negative": 0.0,
-     "builder_formula_c_error": 0.001,
+     "builder_formula_c_error": 0.009,
      "builder_formula_negative": 0.0,
      "builder_formula_no_tape": 0.0,
      "builder_log_negative": 0.0,
@@ -1294,20 +1294,20 @@
      "callback_tuples_ndim_ipv": 0.0,
      "callback_tuples_param_ndim_child": 0.0,
      "callback_tuples_param_ndim_ipv": 0.0,
-     "cpp_add_epoch_constant": 0.07,
+     "cpp_add_epoch_constant": 0.727,
      "cpp_add_epoch_formula": 0.001,
      "cpp_add_epoch_no_callback": 0.001,
      "cpp_add_epoch_ragged": 0.001,
      "cpp_add_epoch_wasdph": 0.001,
      "cpp_coefficient_at_range": 0.001,
-     "cpp_covariance_discrete_one_reward": 0.003,
+     "cpp_covariance_discrete_one_reward": 0.047,
      "cpp_covariance_len": 0.001,
      "cpp_extend_no_stored_callback": 0.001,
      "cpp_find_vertex_p_missing": 0.001,
-     "cpp_from_callback_ipv_empty": 0.0,
-     "cpp_from_callback_ipv_negative": 0.0,
-     "cpp_from_callback_ipv_sum": 0.0,
-     "cpp_from_callback_param_length_3": 0.0,
+     "cpp_from_callback_ipv_empty": 0.001,
+     "cpp_from_callback_ipv_negative": 0.001,
+     "cpp_from_callback_ipv_sum": 0.001,
+     "cpp_from_callback_param_length_3": 0.001,
      "cpp_moments_power0": 0.001,
      "cpp_moments_rewards_len": 0.001,
      "cpp_profile_theta_len": 0.001,
@@ -1343,8 +1343,8 @@
      "extend_param_bad_child": 0.0,
      "extend_param_list_len3": 0.0,
      "extend_param_ndim_child": 0.0,
-     "ffi_dph_rowsum": 0.054,
-     "ffi_memory_env_invalid": 0.566,
+     "ffi_dph_rowsum": 0.184,
+     "ffi_memory_env_invalid": 0.568,
      "find_vertex_missing": 0.0,
      "from_matrices_ipv_sum": 0.0,
      "from_matrices_sim_shape": 0.0,
@@ -1402,11 +1402,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1039",
+    "host": "cn-1052",
     "perturb_rounds": 0,
-    "pinned_cpu": 10,
+    "pinned_cpu": 27,
     "reference_host": true,
-    "seconds": 2.91,
+    "seconds": 3.92,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -1415,10 +1415,10 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:04Z"
+    "time_utc": "2026-12-17T22:26:44Z"
    }
   },
-  "time_utc": "2026-12-15T00:01:05Z"
+  "time_utc": "2026-12-17T22:26:46Z"
  },
  "reference": {
   "extension_compiler": [
@@ -3203,7 +3203,9 @@
     "raise": "ValueError: Vector `state` argument must have same size as graph state length. Was '2' expected '4'"
    },
    "wasdph_variance_discrete_not_validated": {
-    "ok": "0x1.01c71c71c71c2p+9"
+    "ok": {
+     "finite": true
+    }
    },
    "widen_ragged_coefficients": {
     "ok": 2

@@ -18,6 +18,7 @@ usage: python -E -s tests/pytest/_golden_p3_exceptions.py --out FILE
 """
 import importlib.util
 import json
+import math
 import os
 import re
 import sys
@@ -368,8 +369,10 @@ def triggers():
         "python_variance_discrete_rewards_len": lambda: _dph().variance(rewards=[1.0]),
         "pybind_variance_discrete_rowsum": lambda: pb.Graph.variance_discrete(
             (lambda g: (g.update_weights([10.0]), g)[1])(_dph())),
-        "wasdph_variance_discrete_not_validated": lambda: pb.Graph.variance_discrete(
-            M.coalescent(N).discretize(10.0)),
+        # the point is that it returns instead of raising; the value itself
+        # is an elimination read-out (FMA-dependent), not an exact-class pin
+        "wasdph_variance_discrete_not_validated": lambda: {"finite": math.isfinite(float(
+            pb.Graph.variance_discrete(M.coalescent(N).discretize(10.0))))},
         "callback_tuples_ndim_ipv": lambda: pb.Graph(callback_tuples=cb_tuples(True, False)),
         "callback_tuples_param_ndim_ipv": lambda: pb.Graph(
             callback_tuples_parameterized=cb_tuples(True, True)),

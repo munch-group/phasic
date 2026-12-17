@@ -1621,6 +1621,34 @@ Corpus axes (`tests/pytest/data/corpus_axes.json`): 240 cells, 78
 covered, 39 n/a, 123 gaps (D-9 waiver list for the user; 86 of the gaps
 are on the SCC route).
 
+### Batch 1: A/B dispatch 1, ubuntu-latest (run 50162711979, head `bdec1eb0`)
+
+Artifact checked (`SHA256SUMS` ok, both commits `bdec1eb0`). Only the
+ubuntu-latest leg was downloaded; no macOS artifact for this run. Runner:
+Xeon Platinum 8573C, GCC 15.2 (266 FMAs in the extension with no -march flag,
+`fma_b.json`; the cluster's GCC 13 emits none), glibc 2.43. A vs B (same
+commit, two installs): no difference. Spread step against the gen5
+reference fixtures (largest relative difference per class):
+
+| class | ubuntu spread | current bound | cells over |
+|---|---|---|---|
+| elim | 1.46e-13 (`golden_p4` two_island_dph covariance_2d, pybind and C++) | 1e-13 | 2 |
+| mpfr | 3.96e-15 (`golden_elimination`) | none yet | 25,392 (all "no bound") |
+| fd | 3.17e-7 (`dcjp`; also jix 2.7e-6, dc_exp, dc_noexp) | 1e-8 | 27 in 4 cells |
+| libm | no cell measured | none yet | 0 |
+
+Bitwise fixtures (`api_pins`, `golden_p3_exceptions`): api_pins equal.
+golden_p3_exceptions differed by 4 ulp in one cell, a bug in the fixture:
+the trigger `wasdph_variance_discrete_not_validated` recorded the
+variance itself in an exact-class, platform-independent fixture. It now
+records only that the call returned a finite value, the fixture is
+regenerated on gen5 (job 13668526; only that cell and provenance
+changed), and a new test refuses any non-integer float in that record.
+Mutation check rerun: all 10 fixtures catch their mutant. Graph cache
+keys equal on ubuntu (`test_graph_cache_keys` passed). Gate-test time on
+the runner: 636 s total (p4 221 s, fd 168 s, elimination 118 s, p3
+exceptions 79 s, rest under 21 s each); peak RSS 3.0 GB.
+
 ### Batch 1: cluster suite gate (setup A, `.gate_p1_b1`, head `44580520`)
 
 Against the stored base `.gate_a2_base_cd3ffe72` (tools `c9d0f0e7`, 12

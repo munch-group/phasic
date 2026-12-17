@@ -30,3 +30,16 @@ def test_every_site_assigned():
     disp = E.assign(E._census())
     bad = sorted(k for k, v in disp.items() if isinstance(v, str) and v.startswith("UNASSIGNED"))
     assert not bad, "throw sites without exactly one rule:\n" + "\n".join(bad)
+
+
+def test_record_holds_no_non_integer_floats():
+    """The fixture is compared bitwise on every platform, so it must hold no
+    floating-point read-out (one did: the ubuntu A/B run 50162711979 differed
+    by 4 ulp). Integers and 0/1 probabilities are exact everywhere."""
+    import json
+    import re
+    with open(os.path.join(HERE, "data", "golden_p3_exceptions.json")) as f:
+        text = json.dumps(json.load(f)["values"])
+    bad = [h for h in re.findall(r"-?0x[0-9a-f.]+p[+-]\d+", text)
+           if float.fromhex(h) != int(float.fromhex(h))]
+    assert not bad, bad
