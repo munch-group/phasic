@@ -1943,9 +1943,38 @@ same worktree directory, gen5, 1-CPU jobs (the box's limit this session,
   emits no FMA without `-march` (extension 0), so `ubuntu-latest`'s 145 FMAs
   (Batch 0 step 9, also GCC 15.2 and glibc 2.43) do not come from the GCC
   default as inferred there; cause not traced.
-- **Not done yet:** step 4 (A/B dispatch: user), step 5 (benchmark pairs:
-  protocol and K were measured on 2-CPU jobs) and the suite gate (the base's
-  `--cpus 2`) wait for the CPU limit and the decision on the image.
+- **Not done yet (at that point):** step 4 (A/B dispatch: user), step 5
+  and the suite gate waited for the CPU limit and the decision on the image.
+
+### Batch 2 steps 1-3 again, on the reference image (2026-12-18, later)
+
+The user continued the session in a box with the old image (Ubuntu
+24.04.5, GCC 13.3.0, glibc 2.39; jobs up to 2 CPUs), so steps 1-3 were
+repeated there; the GCC 15 results above are informative only. Records in
+`p1-batch2-records/old-image/`. One job checked out `d4fea05e`, built, then
+the next checked out the branch head `319e17bf` (source as `6019eb1f`) and
+built, in the same directory (jobs 13967027, 13967028, gen5, 2 CPUs).
+
+- **x86 `.text`:** before and after SHA-256 `9215cc7e…` IDENTICAL; FMA 0
+  both. install-dev 44 s -> 37 s.
+- **D-1:** 8 top-level entries before, 0 after; include trees 3/5/15.
+- **Generators:** all 10 re-run (array 13967029): `values`, `meta`,
+  `classes`, `reference`, `schema` and `generator` byte-identical to the
+  Batch 1 files; only `provenance` differs. RESULT IDENTICAL.
+- **Checks (job 13967030):** the 49 tests pass; every x86 FMA target 0;
+  Rcpp stubs at `-march=x86-64-v3` 45 FMAs each before, 0 after (GCC
+  pragma verified on the reference compiler); `phasic.c` at v3 123 -> 0
+  with the flag; ASan script passes.
+- OI-177 is moot for this batch (the old image is back); kept open as a
+  record that the image can change under a session, with its side finding.
+- **Suite gate:** cannot be submitted from this box: the stored base's wide
+  shard ran with `--cpus-per-task=4` (`group.txt`) and the box allows 2;
+  setup A requires the same options, so it waits for `slurm.max_cpus = 4`
+  (user).
+- **Benchmark (step 5):** second worktree `.claude/worktrees/p1-pre` at
+  `d4fea05e` with its own environment (job 13967403); pairs submitted as
+  arrays 13969162 (8 single-job pairs), 13969163 (`svgd_joint` [7,7], K=3)
+  and 13969164 (`svgd_formula` 10, K=3).
 
 ### Batch 1 gate: PASSED, signed off by the user 2026-12-18
 

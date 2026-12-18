@@ -19,3 +19,7 @@ All jobs gen5, 1 CPU (the box's limit on 2026-12-18), worktree p1.
 - `fixt-13966475.out`: `test_gate_golden_p2` on the new box image fails with
   "reference environment changed" (not a value change).
 - `jobs/`: the job scripts (`valdiff_b2.py` compares the fixtures).
+- `old-image/`: the same steps on the reference image (GCC 13.3), the
+  record that counts: before/after builds (13967027, 13967028), the pre-D15
+  benchmark tree (13967403), generator comparison (`valdiff_b2.txt`,
+  IDENTICAL), checks (13967030).
