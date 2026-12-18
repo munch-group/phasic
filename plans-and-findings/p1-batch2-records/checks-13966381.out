@@ -1,0 +1,65 @@
+node=cn-1040 head=6019eb1f dirty=0
+== tests touched by the change
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+49 passed, 3 warnings in 237.20s (0:03:57)
+[runcap] exit 0, peak RSS 2440 MB, 246s, peak VSZ 5567 MB
+== FMA targets (x86, D15 head)
+ 1213 |     if (op == "and") return WF_AND; if (op == "or") return WF_OR;
+      |     ^~
+/home/kmt/phasic/.claude/worktrees/p1/.pixi/envs/default/lib/python3.13/site-packages/phasic/include/cpp/phasiccpp.cpp:1213:37: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1213 |     if (op == "and") return WF_AND; if (op == "or") return WF_OR;
+      |                                     ^~
+extension phasic_pybind.cpython-313-x86_64-linux-gnu.so
+jit user_model_fma_target_model_fce524f904562eb2e7992bed6e1970a1c8ba297725ecc5525ee1e95b971f3ba6.so
+cppimport _cpp_from_callback_fixture.cpython-313-x86_64-linux-gnu.so
+rcpp_stub stub_coalescent_with_freqbins.so
+rcpp_stub stub_coalescent_with_selection.so
+rcpp_stub stub_laplace_transform.so
+[runcap] exit 0, peak RSS 703 MB, 31s, peak VSZ 1381 MB
+cppimport: 0 FMA in 0 functions
+extension/phasic_pybind.cpython-313-x86_64-linux-gnu.so: 0 FMA in 0 functions
+jit: 0 FMA in 0 functions
+rcpp_stub/stub_coalescent_with_freqbins.so: 0 FMA in 0 functions
+rcpp_stub/stub_coalescent_with_selection.so: 0 FMA in 0 functions
+rcpp_stub/stub_laplace_transform.so: 0 FMA in 0 functions
+== JIT flags seen by the JIT library build
+(['-O3', '-fPIC', '-ffp-contract=off'], ['-O3', '-fPIC', '-std=c++14', '-ffp-contract=off'])
+== Rcpp stubs at -march=x86-64-v3 (GCC contracts there by default): pre-D15 examples vs D15 examples
+built /home/kmt/phasic/.jobs/p1/b2/stub_v3_a/rcpp_stub/stub_coalescent_with_freqbins.so
+built /home/kmt/phasic/.jobs/p1/b2/stub_v3_a/rcpp_stub/stub_coalescent_with_selection.so
+built /home/kmt/phasic/.jobs/p1/b2/stub_v3_a/rcpp_stub/stub_laplace_transform.so
+-- side a
+rcpp_stub/stub_coalescent_with_freqbins.so: 48 FMA in 14 functions
+        15  ptd_b3_moments_core(ptd_graph*, ptd_desc_reward_compute_parameterized_off const*, int, double const*, unsigned long, double const*, unsigned long, ptd_b3_contra
+         8  ptd_b3_sojourn_grad_core(ptd_graph*, unsigned long const*, unsigned long, double*, int) [clone .isra.0]
+         6  ptd_wf_grad_theta(ptd_weight_tape const*, double const*, unsigned long, double const*, unsigned long, double*)
+         3  ptd_moments_grad_theta_dph
+         2  ptd_graph_build_ex_absorbation_time_comp_graph_parameterized_off(ptd_desc_reward_compute_parameterized_off const*)
+         2  _ptd_graph_reward_transform(ptd_graph*, double*, unsigned long**)
+         2  ptd_graph_ex_absorbation_time_comp_graph
+         2  ptd_graph_ex_absorbation_time_comp_graph_dyn(ptd_graph*)
+         2  ptd_graph_build_ex_absorbation_time_comp_graph_parameterized
+         2  ptd_expected_sojourn_time_subset
+         1  ptd_b3_moments_core(ptd_graph*, ptd_desc_reward_compute_parameterized_off const*, int, double const*, unsigned long, double const*, unsigned long, ptd_b3_contra
+built /home/kmt/phasic/.jobs/p1/b2/stub_v3_b/rcpp_stub/stub_coalescent_with_freqbins.so
+built /home/kmt/phasic/.jobs/p1/b2/stub_v3_b/rcpp_stub/stub_coalescent_with_selection.so
+built /home/kmt/phasic/.jobs/p1/b2/stub_v3_b/rcpp_stub/stub_laplace_transform.so
+-- side b
+rcpp_stub/stub_coalescent_with_freqbins.so: 0 FMA in 0 functions
+rcpp_stub/stub_coalescent_with_selection.so: 0 FMA in 0 functions
+rcpp_stub/stub_laplace_transform.so: 0 FMA in 0 functions
+-- control: the D15 extension's C core at -march=x86-64-v3 with and without -ffp-contract=off (phasic.c alone)
+phasic.c flags='' FMA=120
+phasic.c flags='-ffp-contract=off' FMA=0
+== ASan script, D15 head (pass expected)
+vec_erase PASS
+vec_sort PASS
+EXPECTATION MET (every case: pass)
+[runcap] exit 0, peak RSS 332 MB, 10s, peak VSZ 370 MB
+4
+== end

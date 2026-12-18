@@ -1,0 +1,11 @@
+api_pins: groups 5; values changed []; meta changed []; other changed ['reference']; differs only as expected: ['provenance']
+discretize_pins: groups 2; values changed []; meta changed []; other changed ['reference']; differs only as expected: ['provenance']
+fd_domain_steps_golden: groups 21; values changed []; meta changed []; other changed ['reference']; differs only as expected: ['provenance']
+golden_elimination: groups 4; values changed []; meta changed []; other changed ['reference']; differs only as expected: ['provenance']
+golden_p2: groups 2; values changed []; meta changed []; other changed ['reference']; differs only as expected: ['provenance']
+golden_p3: groups 2; values changed []; meta changed []; other changed ['reference']; differs only as expected: ['provenance']
+golden_p3_exceptions: groups 2; values changed []; meta changed []; other changed ['reference']; differs only as expected: ['provenance']
+golden_p4: groups 5; values changed []; meta changed []; other changed ['reference']; differs only as expected: ['provenance']
+refusal_matrix: groups 33; values changed []; meta changed []; other changed ['reference']; differs only as expected: ['provenance']
+routing_gate: groups 1; values changed []; meta changed []; other changed ['reference']; differs only as expected: ['provenance']
+RESULT 10 differences

@@ -1,0 +1,12 @@
+{
+ "arch": "x86_64",
+ "files": {
+  "cppimport": {},
+  "extension/phasic_pybind.cpython-313-x86_64-linux-gnu.so": {},
+  "jit": {},
+  "rcpp_stub/stub_coalescent_with_freqbins.so": {},
+  "rcpp_stub/stub_coalescent_with_selection.so": {},
+  "rcpp_stub/stub_laplace_transform.so": {}
+ },
+ "total": 0
+}

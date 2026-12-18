@@ -1,0 +1,54 @@
+{
+ "arch": "x86_64",
+ "files": {
+  "rcpp_stub/stub_coalescent_with_freqbins.so": {
+   "_ptd_graph_reward_transform(ptd_graph*, double*, unsigned long**)": 2,
+   "ptd_b3_moments_core(ptd_graph*, ptd_desc_reward_compute_parameterized_off const*, int, double const*, unsigned long, double const*, unsigned long, ptd_b3_contract, ptd_b3_dph_ctx const*, double*, double*) [clone .isra.0]": 15,
+   "ptd_b3_moments_core(ptd_graph*, ptd_desc_reward_compute_parameterized_off const*, int, double const*, unsigned long, double const*, unsigned long, ptd_b3_contract, ptd_b3_dph_ctx const*, double*, double*) [clone .isra.0] [clone .cold]": 1,
+   "ptd_b3_sojourn_grad_core(ptd_graph*, unsigned long const*, unsigned long, double*, int) [clone .isra.0]": 8,
+   "ptd_dph_stirling2(int, int)": 1,
+   "ptd_expected_sojourn_time": 1,
+   "ptd_expected_sojourn_time_subset": 2,
+   "ptd_expected_waiting_time": 1,
+   "ptd_graph_build_ex_absorbation_time_comp_graph_parameterized": 2,
+   "ptd_graph_build_ex_absorbation_time_comp_graph_parameterized_off(ptd_desc_reward_compute_parameterized_off const*)": 2,
+   "ptd_graph_ex_absorbation_time_comp_graph": 2,
+   "ptd_graph_ex_absorbation_time_comp_graph_dyn(ptd_graph*)": 2,
+   "ptd_moments_grad_theta_dph": 3,
+   "ptd_wf_grad_theta(ptd_weight_tape const*, double const*, unsigned long, double const*, unsigned long, double*)": 6
+  },
+  "rcpp_stub/stub_coalescent_with_selection.so": {
+   "_ptd_graph_reward_transform(ptd_graph*, double*, unsigned long**)": 2,
+   "ptd_b3_moments_core(ptd_graph*, ptd_desc_reward_compute_parameterized_off const*, int, double const*, unsigned long, double const*, unsigned long, ptd_b3_contract, ptd_b3_dph_ctx const*, double*, double*) [clone .isra.0]": 15,
+   "ptd_b3_moments_core(ptd_graph*, ptd_desc_reward_compute_parameterized_off const*, int, double const*, unsigned long, double const*, unsigned long, ptd_b3_contract, ptd_b3_dph_ctx const*, double*, double*) [clone .isra.0] [clone .cold]": 1,
+   "ptd_b3_sojourn_grad_core(ptd_graph*, unsigned long const*, unsigned long, double*, int) [clone .isra.0]": 8,
+   "ptd_dph_stirling2(int, int)": 1,
+   "ptd_expected_sojourn_time": 1,
+   "ptd_expected_sojourn_time_subset": 2,
+   "ptd_expected_waiting_time": 1,
+   "ptd_graph_build_ex_absorbation_time_comp_graph_parameterized": 2,
+   "ptd_graph_build_ex_absorbation_time_comp_graph_parameterized_off(ptd_desc_reward_compute_parameterized_off const*)": 2,
+   "ptd_graph_ex_absorbation_time_comp_graph": 2,
+   "ptd_graph_ex_absorbation_time_comp_graph_dyn(ptd_graph*)": 2,
+   "ptd_moments_grad_theta_dph": 3,
+   "ptd_wf_grad_theta(ptd_weight_tape const*, double const*, unsigned long, double const*, unsigned long, double*)": 6
+  },
+  "rcpp_stub/stub_laplace_transform.so": {
+   "_ptd_graph_reward_transform(ptd_graph*, double*, unsigned long**)": 2,
+   "ptd_b3_moments_core(ptd_graph*, ptd_desc_reward_compute_parameterized_off const*, int, double const*, unsigned long, double const*, unsigned long, ptd_b3_contract, ptd_b3_dph_ctx const*, double*, double*) [clone .isra.0]": 15,
+   "ptd_b3_moments_core(ptd_graph*, ptd_desc_reward_compute_parameterized_off const*, int, double const*, unsigned long, double const*, unsigned long, ptd_b3_contract, ptd_b3_dph_ctx const*, double*, double*) [clone .isra.0] [clone .cold]": 1,
+   "ptd_b3_sojourn_grad_core(ptd_graph*, unsigned long const*, unsigned long, double*, int) [clone .isra.0]": 8,
+   "ptd_dph_stirling2(int, int)": 1,
+   "ptd_expected_sojourn_time": 1,
+   "ptd_expected_sojourn_time_subset": 2,
+   "ptd_expected_waiting_time": 1,
+   "ptd_graph_build_ex_absorbation_time_comp_graph_parameterized": 2,
+   "ptd_graph_build_ex_absorbation_time_comp_graph_parameterized_off(ptd_desc_reward_compute_parameterized_off const*)": 2,
+   "ptd_graph_ex_absorbation_time_comp_graph": 2,
+   "ptd_graph_ex_absorbation_time_comp_graph_dyn(ptd_graph*)": 2,
+   "ptd_moments_grad_theta_dph": 3,
+   "ptd_wf_grad_theta(ptd_weight_tape const*, double const*, unsigned long, double const*, unsigned long, double*)": 6
+  }
+ },
+ "total": 144
+}

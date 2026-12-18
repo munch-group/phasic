@@ -1878,6 +1878,75 @@ Counts and deviations from the plan text:
   on Node 24 with a deprecation annotation; bump them in all workflows
   (versions cannot be checked from the box).
 
+### Batch 2 steps 1-3: D15 and D-1 on the cluster (worktree p1, 2026-12-18)
+
+Records: `plans-and-findings/p1-batch2-records/` (README there). Before =
+`d4fea05e` (the Batch 1 handoff head), after = `6019eb1f`. Both built in the
+same worktree directory, gen5, 1-CPU jobs (the box's limit this session,
+`slurm.max_cpus = 1`).
+
+- **Change (`6019eb1f`).** CMake: `add_compile_options` with
+  `-ffp-contract=off` for C and C++ (GNU/Clang/AppleClang) before the first
+  target; `PHASIC_INSTALL_C_LIBS` (default OFF) guards the four install
+  calls; `libphasic`/`libphasiccpp` are `EXCLUDE_FROM_ALL` unless it or
+  `PHASIC_BUILD_TESTS` is on (that option moved to the top so it is known
+  there). `_jit_commands`: the flag in both lists. The flag in the six test
+  cppimport modules (four in fact 14, plus `_cpp_p3_fixture.cpp` and
+  `_cpp_p4_fixture.cpp` from Batch 1), the inline module of
+  `test_g5_api_fingerprint.py`, the two docs modules (D-2 (b);
+  `cpp_state_spaces.cpp` gets a new `extra_compile_args` line) and the four
+  compile lines of the ASan script. The three Rcpp examples (D-2 (a)): the
+  pragmas before the `#include` of `phasic.c`, guarded by compiler
+  (`__clang__`: `STDC FP_CONTRACT OFF`; other `__GNUC__`: `GCC optimize`).
+  `fma_targets.py` gains `rcpp_stub/`: a stub per example made of the
+  example's own lines up to its `phasic.c` include (Rcpp/GSL includes
+  dropped, paths pointed at the tree), compiled as C++ `-O2 -g`. New test
+  `tests/pytest/test_install_tree.py` (7 tests; a `--new-file` for the
+  gate).
+- **x86 `.text` (step 1 and 3):** before and after `.text` SHA-256
+  `76ce8d1d…` IDENTICAL; FMA count 0 on both. install-dev 75 s -> 60 s
+  (two `phasic.c` compiles fewer).
+- **D-1:** before, `importlib.metadata.files('phasic')` held 8 top-level
+  entries (`lib/liblibphasic{,cpp}.so*`, `include/phasic.h`,
+  `include/phasiccpp.h`); after, none, and `site-packages/lib` and
+  `site-packages/include` are gone from disk; `phasic/include/{c,cpp,jit}`
+  hold 3/5/15 files on both sides. `test_install_tree.py` passes.
+- **Generators (step 3):** all 10 re-run on `6019eb1f` (array 13966380):
+  `values` and `meta` byte-identical to the committed Batch 1 reference
+  files in every group. Only `reference` and `provenance` differ, because of
+  the image change below.
+- **FMA targets, x86:** extension, `pmf_from_cpp` JIT library (flags
+  confirmed in the job), cppimport module and the three Rcpp stubs: 0 FMAs
+  each.
+- **D-2 GCC pragma verified (lifts the limitation D-2 records):** at
+  `-march=x86-64-v3`, where GCC contracts, the stubs of the pre-D15 examples
+  hold FMAs (`coalescent_with_freqbins` 48 in 14 functions, among them
+  `ptd_b3_moments_core` 15 + 1 in a second copy, `ptd_b3_sojourn_grad_core` 8) and the stubs of
+  the D15 examples hold 0. Control: `phasic.c` alone at v3 has 120 FMAs
+  without the flag and 0 with it. The clang pragma is checked by the A/B
+  dispatch (macOS leg).
+- **Tests touched by the change** (job 13966381): `test_install_tree`,
+  `test_jit_source_rule`, `test_g5_api_fingerprint`,
+  `test_cpp_from_callback`, `test_cpp_api_assignment`,
+  `test_cpp_add_epoch_lossless`: 49 passed. ASan script on `6019eb1f`:
+  every case passes.
+- **The box image changed between Batch 1 and Batch 2 (to the user).** The
+  Batch 1 fixtures were generated earlier on 2026-12-18 (job 13945504) on
+  Ubuntu 24.04.5, GCC 13.3.0, glibc 2.39. This box (started 20:33 the same
+  day) and its jobs run Ubuntu 26.04.1, GCC 15.2.0, glibc 2.43. The
+  before/after comparisons above are within the new image (both sides), so
+  they stand, and the generator values are unchanged across the image change
+  too. But every golden fixture test now stops in `regenerate` mode
+  ("reference environment changed: extension_compiler, jit_cc, jit_cxx,
+  libc, os"; job 13966475, `test_gate_golden_p2`), and the stored setup-A
+  base `.gate_a2_base_cd3ffe72` was collected on the old image. GCC 15.2 here
+  emits no FMA without `-march` (extension 0), so `ubuntu-latest`'s 145 FMAs
+  (Batch 0 step 9, also GCC 15.2 and glibc 2.43) do not come from the GCC
+  default as inferred there; cause not traced.
+- **Not done yet:** step 4 (A/B dispatch: user), step 5 (benchmark pairs:
+  protocol and K were measured on 2-CPU jobs) and the suite gate (the base's
+  `--cpus 2`) wait for the CPU limit and the decision on the image.
+
 ### Batch 1 gate: PASSED, signed off by the user 2026-12-18
 
 User decisions at the gate: the D-4 bounds as proposed (elim r 1.5e-12,
