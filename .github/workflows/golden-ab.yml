@@ -165,18 +165,14 @@ jobs:
           # only: a class without a bound yet fails its test by design.
           last="a"; [ -n "$AFTER" ] && last="b"
           echo "::group::spread against the reference fixtures ($last)"
+          ids=$(grep -v -e '^#' -e '^$' "$GITHUB_WORKSPACE/$last/scripts/fixtures/spread_tests.txt")
+          # shellcheck disable=SC2086  # one id per word
           (cd "$GITHUB_WORKSPACE/$last" && PHASIC_GOLDEN_SPREAD_DIR="$OUT/spread" \
             "$PY" "$RC" --mb 12000 --timeout 3600 -- "$PY" -m pytest -p no:cacheprovider -q \
-            --junitxml="$OUT/spread_junit.xml" --durations=0 \
-            tests/pytest/test_gate_golden_elimination.py tests/pytest/test_gate_golden_p2.py \
-            tests/pytest/test_gate_golden_p3.py tests/pytest/test_gate_golden_p3_exceptions.py \
-            tests/pytest/test_gate_golden_p4.py tests/pytest/test_gate_routing.py \
-            tests/pytest/test_gate_refusal_matrix.py tests/pytest/test_gate_api_pins.py \
-            tests/pytest/test_gate_corpus_axes.py tests/pytest/test_gate_discretize_pins.py \
-            tests/pytest/test_gate_discretize_cpp.py \
-            "tests/pytest/test_fd_domain_steps.py::test_undeclared_gradients_match_the_record" \
+            --junitxml="$OUT/spread_junit.xml" --durations=0 $ids \
             > "$OUT/spread_pytest.log" 2>&1) || echo "spread step: some comparisons failed (report only; see spread_pytest.log)"
           tail -30 "$OUT/spread_pytest.log"
+          [ -d "$OUT/spread" ] && "$PY" -I "$T/fixtures/spread_summary.py" "$OUT/spread" --json "$OUT/spread_summary.json" || true
           echo "::endgroup::"
           (cd "$OUT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 shasum -a 256 > SHA256SUMS)
           exit $rc

@@ -1,0 +1,16 @@
+# Test ids run by the spread measurement against the committed reference
+# fixtures (refactor phase 1, §4.0 / D-4). Read by scripts/fixtures/spread_local.sh
+# and by the spread step of .github/workflows/golden-ab.yml: change it here only.
+# One pytest id per line, relative to the repository root.
+tests/pytest/test_gate_golden_elimination.py
+tests/pytest/test_gate_golden_p2.py
+tests/pytest/test_gate_golden_p3.py
+tests/pytest/test_gate_golden_p3_exceptions.py
+tests/pytest/test_gate_golden_p4.py
+tests/pytest/test_gate_routing.py
+tests/pytest/test_gate_refusal_matrix.py
+tests/pytest/test_gate_api_pins.py
+tests/pytest/test_gate_corpus_axes.py
+tests/pytest/test_gate_discretize_pins.py
+tests/pytest/test_gate_discretize_cpp.py
+tests/pytest/test_fd_domain_steps.py::test_undeclared_gradients_match_the_record
