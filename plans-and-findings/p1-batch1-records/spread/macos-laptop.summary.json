@@ -1,0 +1,500 @@
+{
+ "classes": {
+  "elim": {
+   "max": 1.0,
+   "where": "discretize_pins__cpp",
+   "over": 2,
+   "no_bound": 0
+  },
+  "fd": {
+   "max": 1.086e-05,
+   "where": "fd_domain_steps_golden__jix",
+   "over": 105,
+   "no_bound": 0
+  },
+  "libm": {
+   "max": 1.0,
+   "where": "golden_p4",
+   "over": 0,
+   "no_bound": 270
+  },
+  "mpfr": {
+   "max": 3.963e-15,
+   "where": "golden_elimination",
+   "over": 0,
+   "no_bound": 11857
+  }
+ },
+ "fixtures": {
+  "api_pins": {
+   "mode": "bitwise",
+   "reference_fields_differing": [],
+   "failures": {}
+  },
+  "discretize_pins__cpp": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {}
+  },
+  "discretize_pins__python": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {}
+  },
+  "fd_domain_steps_golden__cdf_zero": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {}
+  },
+  "fd_domain_steps_golden__cpp": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 2
+   }
+  },
+  "fd_domain_steps_golden__dc_efg": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 1
+   }
+  },
+  "fd_domain_steps_golden__dc_exp": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 12
+   }
+  },
+  "fd_domain_steps_golden__dc_noexp": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 3
+   }
+  },
+  "fd_domain_steps_golden__dcjp": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 16
+   }
+  },
+  "fd_domain_steps_golden__jix": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 8
+   }
+  },
+  "fd_domain_steps_golden__mfg": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {}
+  },
+  "fd_domain_steps_golden__multivar": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 8
+   }
+  },
+  "fd_domain_steps_golden__pam_formula": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 5
+   }
+  },
+  "fd_domain_steps_golden__pam_linear": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 6
+   }
+  },
+  "fd_domain_steps_golden__pam_linear_ffi": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 5
+   }
+  },
+  "fd_domain_steps_golden__pam_linear_rw": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 8
+   }
+  },
+  "fd_domain_steps_golden__pam_log": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 8
+   }
+  },
+  "fd_domain_steps_golden__pfg_callback": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 5
+   }
+  },
+  "fd_domain_steps_golden__pfg_dph": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {}
+  },
+  "fd_domain_steps_golden__pfg_formula": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 5
+   }
+  },
+  "fd_domain_steps_golden__pfg_linear": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 5
+   }
+  },
+  "fd_domain_steps_golden__pfg_log": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "over:fd": 8
+   }
+  },
+  "fd_domain_steps_golden__pfg_wasdph": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {}
+  },
+  "fd_domain_steps_golden__rvp_linear": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {}
+  },
+  "golden_elimination": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "no_bound:mpfr": 11857,
+    "no_bound:libm": 168
+   }
+  },
+  "golden_p2": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "no_bound:libm": 22
+   }
+  },
+  "golden_p3": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {}
+  },
+  "golden_p3_exceptions": {
+   "mode": "bitwise",
+   "reference_fields_differing": [],
+   "failures": {}
+  },
+  "golden_p4": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {
+    "no_bound:libm": 80,
+    "over:elim": 2
+   }
+  },
+  "routing_gate": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "machine",
+    "openmp",
+    "os",
+    "packages_count",
+    "packages_sha256"
+   ],
+   "failures": {}
+  }
+ }
+}

@@ -1,0 +1,36 @@
+class    largest relative difference   over bound  no bound  where
+elim     1.000e+00                     2           0         discretize_pins__cpp
+fd       1.086e-05                     105         0         fd_domain_steps_golden__jix
+libm     1.000e+00                     0           270       golden_p4
+mpfr     3.963e-15                     0           11857     golden_elimination
+
+api_pins: bitwise; differing []; failures none
+discretize_pins__cpp: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures none
+discretize_pins__python: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures none
+fd_domain_steps_golden__cdf_zero: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures none
+fd_domain_steps_golden__cpp: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 2}
+fd_domain_steps_golden__dc_efg: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 1}
+fd_domain_steps_golden__dc_exp: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 12}
+fd_domain_steps_golden__dc_noexp: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 3}
+fd_domain_steps_golden__dcjp: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 16}
+fd_domain_steps_golden__jix: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 8}
+fd_domain_steps_golden__mfg: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures none
+fd_domain_steps_golden__multivar: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 8}
+fd_domain_steps_golden__pam_formula: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 5}
+fd_domain_steps_golden__pam_linear: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 6}
+fd_domain_steps_golden__pam_linear_ffi: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 5}
+fd_domain_steps_golden__pam_linear_rw: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 8}
+fd_domain_steps_golden__pam_log: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 8}
+fd_domain_steps_golden__pfg_callback: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 5}
+fd_domain_steps_golden__pfg_dph: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures none
+fd_domain_steps_golden__pfg_formula: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 5}
+fd_domain_steps_golden__pfg_linear: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 5}
+fd_domain_steps_golden__pfg_log: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'over:fd': 8}
+fd_domain_steps_golden__pfg_wasdph: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures none
+fd_domain_steps_golden__rvp_linear: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures none
+golden_elimination: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'no_bound:mpfr': 11857, 'no_bound:libm': 168}
+golden_p2: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'no_bound:libm': 22}
+golden_p3: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures none
+golden_p3_exceptions: bitwise; differing []; failures none
+golden_p4: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures {'no_bound:libm': 80, 'over:elim': 2}
+routing_gate: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'machine', 'openmp', 'os', 'packages_count', 'packages_sha256']; failures none
