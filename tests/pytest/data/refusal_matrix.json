@@ -5373,21 +5373,21 @@
   }
  },
  "provenance": {
-  "children_peak_rss_mb": 396.5,
-  "commit": "3a6bfc71a789a2acabed17b7fad63d60f6b6479c",
+  "children_peak_rss_mb": 395.5,
+  "commit": "248febfd8b2a49c006a59a892367290e7bfe78a5",
   "dirty": true,
   "groups": {
    "cpp_cont": {
     "cell_seconds": {
-     "pmf_from_cpp|none|cont|cpp|s1": 9.858
+     "pmf_from_cpp|none|cont|cpp|s1": 8.704
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 12.42,
+    "seconds": 10.65,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5396,19 +5396,19 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:02:08Z"
+    "time_utc": "2026-12-18T17:49:05Z"
    },
    "cpp_dph": {
     "cell_seconds": {
-     "pmf_from_cpp|none|dph|cpp|s1": 9.879
+     "pmf_from_cpp|none|dph|cpp|s1": 8.684
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 12.36,
+    "seconds": 10.61,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5417,31 +5417,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:02:20Z"
+    "time_utc": "2026-12-18T17:49:16Z"
    },
    "g1_cont_callback_lin": {
     "cell_seconds": {
-     "cdf_zero|1d|cont|callback_lin|s1": 0.138,
+     "cdf_zero|1d|cont|callback_lin|s1": 0.1,
      "direct_density|none|cont|callback_lin|s1": 0.001,
-     "direct_expectation|none|cont|callback_lin|s1": 0.002,
+     "direct_expectation|none|cont|callback_lin|s1": 0.001,
      "direct_moments2|none|cont|callback_lin|s1": 0.001,
      "direct_sojourn|none|cont|callback_lin|s1": 0.001,
      "direct_variance|none|cont|callback_lin|s1": 0.001,
-     "multivariate|2d|cont|callback_lin|s1": 0.168,
-     "pam_ffi|1d|cont|callback_lin|s1": 0.128,
-     "pam_ffi|none|cont|callback_lin|s1": 0.135,
-     "pam_pybind|1d|cont|callback_lin|s1": 0.143,
-     "pam_pybind|none|cont|callback_lin|s1": 0.169,
-     "pfg|none|cont|callback_lin|s1": 0.111,
-     "rvp|1d|cont|callback_lin|s1": 0.118
+     "multivariate|2d|cont|callback_lin|s1": 0.115,
+     "pam_ffi|1d|cont|callback_lin|s1": 0.096,
+     "pam_ffi|none|cont|callback_lin|s1": 0.097,
+     "pam_pybind|1d|cont|callback_lin|s1": 0.104,
+     "pam_pybind|none|cont|callback_lin|s1": 0.117,
+     "pfg|none|cont|callback_lin|s1": 0.079,
+     "rvp|1d|cont|callback_lin|s1": 0.084
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.71,
+    "seconds": 2.79,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5450,31 +5450,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:50Z"
+    "time_utc": "2026-12-18T17:48:04Z"
    },
    "g1_cont_callback_sqrt": {
     "cell_seconds": {
-     "cdf_zero|1d|cont|callback_sqrt|s1": 0.15,
+     "cdf_zero|1d|cont|callback_sqrt|s1": 0.104,
      "direct_density|none|cont|callback_sqrt|s1": 0.001,
-     "direct_expectation|none|cont|callback_sqrt|s1": 0.002,
+     "direct_expectation|none|cont|callback_sqrt|s1": 0.001,
      "direct_moments2|none|cont|callback_sqrt|s1": 0.001,
      "direct_sojourn|none|cont|callback_sqrt|s1": 0.001,
      "direct_variance|none|cont|callback_sqrt|s1": 0.001,
-     "multivariate|2d|cont|callback_sqrt|s1": 0.169,
-     "pam_ffi|1d|cont|callback_sqrt|s1": 0.137,
-     "pam_ffi|none|cont|callback_sqrt|s1": 0.139,
-     "pam_pybind|1d|cont|callback_sqrt|s1": 0.145,
-     "pam_pybind|none|cont|callback_sqrt|s1": 0.175,
-     "pfg|none|cont|callback_sqrt|s1": 0.144,
-     "rvp|1d|cont|callback_sqrt|s1": 0.119
+     "multivariate|2d|cont|callback_sqrt|s1": 0.118,
+     "pam_ffi|1d|cont|callback_sqrt|s1": 0.1,
+     "pam_ffi|none|cont|callback_sqrt|s1": 0.1,
+     "pam_pybind|1d|cont|callback_sqrt|s1": 0.106,
+     "pam_pybind|none|cont|callback_sqrt|s1": 0.122,
+     "pfg|none|cont|callback_sqrt|s1": 0.098,
+     "rvp|1d|cont|callback_sqrt|s1": 0.084
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.8,
+    "seconds": 2.85,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5483,31 +5483,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:53Z"
+    "time_utc": "2026-12-18T17:48:06Z"
    },
    "g1_cont_formula_div": {
     "cell_seconds": {
-     "cdf_zero|1d|cont|formula_div|s1": 0.099,
+     "cdf_zero|1d|cont|formula_div|s1": 0.073,
      "direct_density|none|cont|formula_div|s1": 0.001,
      "direct_expectation|none|cont|formula_div|s1": 0.001,
      "direct_moments2|none|cont|formula_div|s1": 0.001,
      "direct_sojourn|none|cont|formula_div|s1": 0.001,
      "direct_variance|none|cont|formula_div|s1": 0.001,
-     "multivariate|2d|cont|formula_div|s1": 0.133,
-     "pam_ffi|1d|cont|formula_div|s1": 0.056,
-     "pam_ffi|none|cont|formula_div|s1": 0.055,
-     "pam_pybind|1d|cont|formula_div|s1": 0.113,
-     "pam_pybind|none|cont|formula_div|s1": 0.14,
-     "pfg|none|cont|formula_div|s1": 0.073,
-     "rvp|1d|cont|formula_div|s1": 0.115
+     "multivariate|2d|cont|formula_div|s1": 0.094,
+     "pam_ffi|1d|cont|formula_div|s1": 0.046,
+     "pam_ffi|none|cont|formula_div|s1": 0.046,
+     "pam_pybind|1d|cont|formula_div|s1": 0.08,
+     "pam_pybind|none|cont|formula_div|s1": 0.097,
+     "pfg|none|cont|formula_div|s1": 0.058,
+     "rvp|1d|cont|formula_div|s1": 0.082
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.39,
+    "seconds": 2.54,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5516,31 +5516,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:43Z"
+    "time_utc": "2026-12-18T17:47:59Z"
    },
    "g1_cont_formula_lin": {
     "cell_seconds": {
-     "cdf_zero|1d|cont|formula_lin|s1": 0.1,
+     "cdf_zero|1d|cont|formula_lin|s1": 0.073,
      "direct_density|none|cont|formula_lin|s1": 0.001,
-     "direct_expectation|none|cont|formula_lin|s1": 0.002,
+     "direct_expectation|none|cont|formula_lin|s1": 0.001,
      "direct_moments2|none|cont|formula_lin|s1": 0.001,
      "direct_sojourn|none|cont|formula_lin|s1": 0.001,
      "direct_variance|none|cont|formula_lin|s1": 0.001,
-     "multivariate|2d|cont|formula_lin|s1": 0.136,
-     "pam_ffi|1d|cont|formula_lin|s1": 0.054,
-     "pam_ffi|none|cont|formula_lin|s1": 0.057,
-     "pam_pybind|1d|cont|formula_lin|s1": 0.118,
-     "pam_pybind|none|cont|formula_lin|s1": 0.14,
-     "pfg|none|cont|formula_lin|s1": 0.064,
-     "rvp|1d|cont|formula_lin|s1": 0.112
+     "multivariate|2d|cont|formula_lin|s1": 0.094,
+     "pam_ffi|1d|cont|formula_lin|s1": 0.045,
+     "pam_ffi|none|cont|formula_lin|s1": 0.046,
+     "pam_pybind|1d|cont|formula_lin|s1": 0.081,
+     "pam_pybind|none|cont|formula_lin|s1": 0.1,
+     "pfg|none|cont|formula_lin|s1": 0.051,
+     "rvp|1d|cont|formula_lin|s1": 0.075
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.4,
+    "seconds": 2.54,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5549,31 +5549,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:39Z"
+    "time_utc": "2026-12-18T17:47:56Z"
    },
    "g1_cont_formula_sqrt": {
     "cell_seconds": {
-     "cdf_zero|1d|cont|formula_sqrt|s1": 0.099,
+     "cdf_zero|1d|cont|formula_sqrt|s1": 0.073,
      "direct_density|none|cont|formula_sqrt|s1": 0.001,
-     "direct_expectation|none|cont|formula_sqrt|s1": 0.002,
+     "direct_expectation|none|cont|formula_sqrt|s1": 0.001,
      "direct_moments2|none|cont|formula_sqrt|s1": 0.001,
      "direct_sojourn|none|cont|formula_sqrt|s1": 0.001,
      "direct_variance|none|cont|formula_sqrt|s1": 0.001,
-     "multivariate|2d|cont|formula_sqrt|s1": 0.137,
-     "pam_ffi|1d|cont|formula_sqrt|s1": 0.055,
-     "pam_ffi|none|cont|formula_sqrt|s1": 0.057,
-     "pam_pybind|1d|cont|formula_sqrt|s1": 0.113,
-     "pam_pybind|none|cont|formula_sqrt|s1": 0.142,
-     "pfg|none|cont|formula_sqrt|s1": 0.064,
-     "rvp|1d|cont|formula_sqrt|s1": 0.111
+     "multivariate|2d|cont|formula_sqrt|s1": 0.094,
+     "pam_ffi|1d|cont|formula_sqrt|s1": 0.045,
+     "pam_ffi|none|cont|formula_sqrt|s1": 0.046,
+     "pam_pybind|1d|cont|formula_sqrt|s1": 0.081,
+     "pam_pybind|none|cont|formula_sqrt|s1": 0.097,
+     "pfg|none|cont|formula_sqrt|s1": 0.053,
+     "rvp|1d|cont|formula_sqrt|s1": 0.076
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.4,
+    "seconds": 2.57,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5582,31 +5582,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:46Z"
+    "time_utc": "2026-12-18T17:48:01Z"
    },
    "g1_cont_linear": {
     "cell_seconds": {
-     "cdf_zero|1d|cont|linear|s1": 0.088,
+     "cdf_zero|1d|cont|linear|s1": 0.061,
      "direct_density|none|cont|linear|s1": 0.001,
      "direct_expectation|none|cont|linear|s1": 0.001,
      "direct_moments2|none|cont|linear|s1": 0.001,
      "direct_sojourn|none|cont|linear|s1": 0.001,
      "direct_variance|none|cont|linear|s1": 0.001,
-     "multivariate|2d|cont|linear|s1": 0.189,
-     "pam_ffi|1d|cont|linear|s1": 0.034,
-     "pam_ffi|none|cont|linear|s1": 0.028,
-     "pam_pybind|1d|cont|linear|s1": 0.098,
-     "pam_pybind|none|cont|linear|s1": 0.114,
-     "pfg|none|cont|linear|s1": 0.027,
-     "rvp|1d|cont|linear|s1": 0.075
+     "multivariate|2d|cont|linear|s1": 0.129,
+     "pam_ffi|1d|cont|linear|s1": 0.027,
+     "pam_ffi|none|cont|linear|s1": 0.021,
+     "pam_pybind|1d|cont|linear|s1": 0.069,
+     "pam_pybind|none|cont|linear|s1": 0.176,
+     "pfg|none|cont|linear|s1": 0.019,
+     "rvp|1d|cont|linear|s1": 0.046
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.31,
+    "seconds": 2.62,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5615,31 +5615,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:33Z"
+    "time_utc": "2026-12-18T17:47:50Z"
    },
    "g1_cont_log": {
     "cell_seconds": {
-     "cdf_zero|1d|cont|log|s1": 0.099,
+     "cdf_zero|1d|cont|log|s1": 0.089,
      "direct_density|none|cont|log|s1": 0.001,
      "direct_expectation|none|cont|log|s1": 0.001,
      "direct_moments2|none|cont|log|s1": 0.001,
      "direct_sojourn|none|cont|log|s1": 0.001,
      "direct_variance|none|cont|log|s1": 0.001,
-     "multivariate|2d|cont|log|s1": 0.138,
-     "pam_ffi|1d|cont|log|s1": 0.054,
-     "pam_ffi|none|cont|log|s1": 0.054,
-     "pam_pybind|1d|cont|log|s1": 0.112,
-     "pam_pybind|none|cont|log|s1": 0.146,
-     "pfg|none|cont|log|s1": 0.071,
-     "rvp|1d|cont|log|s1": 0.116
+     "multivariate|2d|cont|log|s1": 0.104,
+     "pam_ffi|1d|cont|log|s1": 0.05,
+     "pam_ffi|none|cont|log|s1": 0.046,
+     "pam_pybind|1d|cont|log|s1": 0.087,
+     "pam_pybind|none|cont|log|s1": 0.098,
+     "pfg|none|cont|log|s1": 0.081,
+     "rvp|1d|cont|log|s1": 0.112
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.41,
+    "seconds": 2.94,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5648,31 +5648,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:36Z"
+    "time_utc": "2026-12-18T17:47:53Z"
    },
    "g1_dph_callback_lin": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|callback_lin|s1": 0.114,
+     "cdf_zero|1d|dph|callback_lin|s1": 0.079,
      "direct_density|none|dph|callback_lin|s1": 0.001,
-     "direct_expectation|none|dph|callback_lin|s1": 0.002,
+     "direct_expectation|none|dph|callback_lin|s1": 0.001,
      "direct_moments2|none|dph|callback_lin|s1": 0.001,
      "direct_sojourn|none|dph|callback_lin|s1": 0.001,
      "direct_variance|none|dph|callback_lin|s1": 0.001,
-     "multivariate|2d|dph|callback_lin|s1": 0.134,
-     "pam_ffi|1d|dph|callback_lin|s1": 0.104,
-     "pam_ffi|none|dph|callback_lin|s1": 0.103,
-     "pam_pybind|1d|dph|callback_lin|s1": 0.115,
-     "pam_pybind|none|dph|callback_lin|s1": 0.124,
-     "pfg|none|dph|callback_lin|s1": 0.111,
-     "rvp|1d|dph|callback_lin|s1": 0.12
+     "multivariate|2d|dph|callback_lin|s1": 0.094,
+     "pam_ffi|1d|dph|callback_lin|s1": 0.074,
+     "pam_ffi|none|dph|callback_lin|s1": 0.074,
+     "pam_pybind|1d|dph|callback_lin|s1": 0.08,
+     "pam_pybind|none|dph|callback_lin|s1": 0.084,
+     "pfg|none|dph|callback_lin|s1": 0.078,
+     "rvp|1d|dph|callback_lin|s1": 0.083
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.54,
+    "seconds": 2.63,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5681,31 +5681,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:14Z"
+    "time_utc": "2026-12-18T17:48:22Z"
    },
    "g1_dph_callback_sqrt": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|callback_sqrt|s1": 0.116,
+     "cdf_zero|1d|dph|callback_sqrt|s1": 0.081,
      "direct_density|none|dph|callback_sqrt|s1": 0.001,
      "direct_expectation|none|dph|callback_sqrt|s1": 0.001,
      "direct_moments2|none|dph|callback_sqrt|s1": 0.001,
      "direct_sojourn|none|dph|callback_sqrt|s1": 0.001,
      "direct_variance|none|dph|callback_sqrt|s1": 0.001,
-     "multivariate|2d|dph|callback_sqrt|s1": 0.135,
-     "pam_ffi|1d|dph|callback_sqrt|s1": 0.104,
-     "pam_ffi|none|dph|callback_sqrt|s1": 0.108,
-     "pam_pybind|1d|dph|callback_sqrt|s1": 0.114,
-     "pam_pybind|none|dph|callback_sqrt|s1": 0.121,
-     "pfg|none|dph|callback_sqrt|s1": 0.145,
-     "rvp|1d|dph|callback_sqrt|s1": 0.12
+     "multivariate|2d|dph|callback_sqrt|s1": 0.096,
+     "pam_ffi|1d|dph|callback_sqrt|s1": 0.077,
+     "pam_ffi|none|dph|callback_sqrt|s1": 0.076,
+     "pam_pybind|1d|dph|callback_sqrt|s1": 0.083,
+     "pam_pybind|none|dph|callback_sqrt|s1": 0.086,
+     "pfg|none|dph|callback_sqrt|s1": 0.099,
+     "rvp|1d|dph|callback_sqrt|s1": 0.085
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.57,
+    "seconds": 2.67,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5714,31 +5714,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:18Z"
+    "time_utc": "2026-12-18T17:48:25Z"
    },
    "g1_dph_formula_div": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|formula_div|s1": 0.098,
+     "cdf_zero|1d|dph|formula_div|s1": 0.073,
      "direct_density|none|dph|formula_div|s1": 0.001,
-     "direct_expectation|none|dph|formula_div|s1": 0.002,
+     "direct_expectation|none|dph|formula_div|s1": 0.001,
      "direct_moments2|none|dph|formula_div|s1": 0.001,
      "direct_sojourn|none|dph|formula_div|s1": 0.001,
      "direct_variance|none|dph|formula_div|s1": 0.001,
-     "multivariate|2d|dph|formula_div|s1": 0.134,
-     "pam_ffi|1d|dph|formula_div|s1": 0.054,
-     "pam_ffi|none|dph|formula_div|s1": 0.055,
-     "pam_pybind|1d|dph|formula_div|s1": 0.114,
-     "pam_pybind|none|dph|formula_div|s1": 0.147,
-     "pfg|none|dph|formula_div|s1": 0.07,
-     "rvp|1d|dph|formula_div|s1": 0.117
+     "multivariate|2d|dph|formula_div|s1": 0.094,
+     "pam_ffi|1d|dph|formula_div|s1": 0.045,
+     "pam_ffi|none|dph|formula_div|s1": 0.046,
+     "pam_pybind|1d|dph|formula_div|s1": 0.08,
+     "pam_pybind|none|dph|formula_div|s1": 0.096,
+     "pfg|none|dph|formula_div|s1": 0.057,
+     "rvp|1d|dph|formula_div|s1": 0.083
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.39,
+    "seconds": 2.66,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5747,31 +5747,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:07Z"
+    "time_utc": "2026-12-18T17:48:17Z"
    },
    "g1_dph_formula_lin": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|formula_lin|s1": 0.101,
+     "cdf_zero|1d|dph|formula_lin|s1": 0.072,
      "direct_density|none|dph|formula_lin|s1": 0.001,
      "direct_expectation|none|dph|formula_lin|s1": 0.001,
      "direct_moments2|none|dph|formula_lin|s1": 0.001,
      "direct_sojourn|none|dph|formula_lin|s1": 0.001,
      "direct_variance|none|dph|formula_lin|s1": 0.001,
-     "multivariate|2d|dph|formula_lin|s1": 0.139,
-     "pam_ffi|1d|dph|formula_lin|s1": 0.055,
-     "pam_ffi|none|dph|formula_lin|s1": 0.054,
-     "pam_pybind|1d|dph|formula_lin|s1": 0.115,
-     "pam_pybind|none|dph|formula_lin|s1": 0.145,
-     "pfg|none|dph|formula_lin|s1": 0.063,
-     "rvp|1d|dph|formula_lin|s1": 0.108
+     "multivariate|2d|dph|formula_lin|s1": 0.094,
+     "pam_ffi|1d|dph|formula_lin|s1": 0.045,
+     "pam_ffi|none|dph|formula_lin|s1": 0.046,
+     "pam_pybind|1d|dph|formula_lin|s1": 0.08,
+     "pam_pybind|none|dph|formula_lin|s1": 0.097,
+     "pfg|none|dph|formula_lin|s1": 0.051,
+     "rvp|1d|dph|formula_lin|s1": 0.075
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.4,
+    "seconds": 2.56,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5780,31 +5780,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:04Z"
+    "time_utc": "2026-12-18T17:48:15Z"
    },
    "g1_dph_formula_sqrt": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|formula_sqrt|s1": 0.102,
+     "cdf_zero|1d|dph|formula_sqrt|s1": 0.072,
      "direct_density|none|dph|formula_sqrt|s1": 0.001,
      "direct_expectation|none|dph|formula_sqrt|s1": 0.001,
      "direct_moments2|none|dph|formula_sqrt|s1": 0.001,
      "direct_sojourn|none|dph|formula_sqrt|s1": 0.001,
      "direct_variance|none|dph|formula_sqrt|s1": 0.001,
-     "multivariate|2d|dph|formula_sqrt|s1": 0.133,
-     "pam_ffi|1d|dph|formula_sqrt|s1": 0.054,
-     "pam_ffi|none|dph|formula_sqrt|s1": 0.054,
-     "pam_pybind|1d|dph|formula_sqrt|s1": 0.114,
-     "pam_pybind|none|dph|formula_sqrt|s1": 0.138,
-     "pfg|none|dph|formula_sqrt|s1": 0.067,
-     "rvp|1d|dph|formula_sqrt|s1": 0.106
+     "multivariate|2d|dph|formula_sqrt|s1": 0.094,
+     "pam_ffi|1d|dph|formula_sqrt|s1": 0.045,
+     "pam_ffi|none|dph|formula_sqrt|s1": 0.046,
+     "pam_pybind|1d|dph|formula_sqrt|s1": 0.08,
+     "pam_pybind|none|dph|formula_sqrt|s1": 0.096,
+     "pfg|none|dph|formula_sqrt|s1": 0.05,
+     "rvp|1d|dph|formula_sqrt|s1": 0.075
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.37,
+    "seconds": 2.54,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5813,31 +5813,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:11Z"
+    "time_utc": "2026-12-18T17:48:20Z"
    },
    "g1_dph_linear": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|linear|s1": 0.083,
+     "cdf_zero|1d|dph|linear|s1": 0.059,
      "direct_density|none|dph|linear|s1": 0.001,
      "direct_expectation|none|dph|linear|s1": 0.001,
      "direct_moments2|none|dph|linear|s1": 0.001,
      "direct_sojourn|none|dph|linear|s1": 0.001,
      "direct_variance|none|dph|linear|s1": 0.001,
-     "multivariate|2d|dph|linear|s1": 0.138,
-     "pam_ffi|1d|dph|linear|s1": 0.052,
-     "pam_ffi|none|dph|linear|s1": 0.053,
-     "pam_pybind|1d|dph|linear|s1": 0.115,
-     "pam_pybind|none|dph|linear|s1": 0.145,
-     "pfg|none|dph|linear|s1": 0.064,
-     "rvp|1d|dph|linear|s1": 0.075
+     "multivariate|2d|dph|linear|s1": 0.094,
+     "pam_ffi|1d|dph|linear|s1": 0.045,
+     "pam_ffi|none|dph|linear|s1": 0.046,
+     "pam_pybind|1d|dph|linear|s1": 0.08,
+     "pam_pybind|none|dph|linear|s1": 0.097,
+     "pfg|none|dph|linear|s1": 0.051,
+     "rvp|1d|dph|linear|s1": 0.045
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.31,
+    "seconds": 2.61,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5846,31 +5846,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:57Z"
+    "time_utc": "2026-12-18T17:48:09Z"
    },
    "g1_dph_log": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|log|s1": 0.102,
+     "cdf_zero|1d|dph|log|s1": 0.084,
      "direct_density|none|dph|log|s1": 0.001,
      "direct_expectation|none|dph|log|s1": 0.001,
      "direct_moments2|none|dph|log|s1": 0.001,
      "direct_sojourn|none|dph|log|s1": 0.001,
      "direct_variance|none|dph|log|s1": 0.001,
-     "multivariate|2d|dph|log|s1": 0.134,
-     "pam_ffi|1d|dph|log|s1": 0.055,
-     "pam_ffi|none|dph|log|s1": 0.055,
-     "pam_pybind|1d|dph|log|s1": 0.116,
-     "pam_pybind|none|dph|log|s1": 0.138,
-     "pfg|none|dph|log|s1": 0.071,
-     "rvp|1d|dph|log|s1": 0.117
+     "multivariate|2d|dph|log|s1": 0.111,
+     "pam_ffi|1d|dph|log|s1": 0.05,
+     "pam_ffi|none|dph|log|s1": 0.054,
+     "pam_pybind|1d|dph|log|s1": 0.105,
+     "pam_pybind|none|dph|log|s1": 0.137,
+     "pfg|none|dph|log|s1": 0.068,
+     "rvp|1d|dph|log|s1": 0.092
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.41,
+    "seconds": 2.77,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5879,7 +5879,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:00Z"
+    "time_utc": "2026-12-18T17:48:12Z"
    },
    "g1_wasdph_callback_lin": {
     "cell_seconds": {
@@ -5912,11 +5912,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.47,
+    "seconds": 1.91,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5925,7 +5925,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:35Z"
+    "time_utc": "2026-12-18T17:48:39Z"
    },
    "g1_wasdph_callback_sqrt": {
     "cell_seconds": {
@@ -5958,11 +5958,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.43,
+    "seconds": 1.88,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5971,7 +5971,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:37Z"
+    "time_utc": "2026-12-18T17:48:41Z"
    },
    "g1_wasdph_formula_div": {
     "cell_seconds": {
@@ -6004,11 +6004,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.43,
+    "seconds": 2.03,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6017,7 +6017,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:30Z"
+    "time_utc": "2026-12-18T17:48:35Z"
    },
    "g1_wasdph_formula_lin": {
     "cell_seconds": {
@@ -6050,11 +6050,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.44,
+    "seconds": 1.9,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6063,7 +6063,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:28Z"
+    "time_utc": "2026-12-18T17:48:33Z"
    },
    "g1_wasdph_formula_sqrt": {
     "cell_seconds": {
@@ -6096,11 +6096,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.45,
+    "seconds": 1.94,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6109,15 +6109,15 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:32Z"
+    "time_utc": "2026-12-18T17:48:37Z"
    },
    "g1_wasdph_linear": {
     "cell_seconds": {
-     "cdf_zero|1d|wasdph|linear|s1": 0.089,
-     "cdf_zero|1d|wasdph|linear|s2": 0.087,
+     "cdf_zero|1d|wasdph|linear|s1": 0.059,
+     "cdf_zero|1d|wasdph|linear|s2": 0.059,
      "direct_density|none|wasdph|linear|s1": 0.001,
      "direct_density|none|wasdph|linear|s2": 0.001,
-     "direct_expectation|none|wasdph|linear|s1": 0.002,
+     "direct_expectation|none|wasdph|linear|s1": 0.001,
      "direct_expectation|none|wasdph|linear|s2": 0.001,
      "direct_moments2|none|wasdph|linear|s1": 0.001,
      "direct_moments2|none|wasdph|linear|s2": 0.001,
@@ -6125,28 +6125,28 @@
      "direct_sojourn|none|wasdph|linear|s2": 0.001,
      "direct_variance|none|wasdph|linear|s1": 0.001,
      "direct_variance|none|wasdph|linear|s2": 0.001,
-     "multivariate|2d|wasdph|linear|s1": 0.132,
-     "multivariate|2d|wasdph|linear|s2": 0.162,
-     "pam_ffi|1d|wasdph|linear|s1": 0.055,
-     "pam_ffi|1d|wasdph|linear|s2": 0.035,
-     "pam_ffi|none|wasdph|linear|s1": 0.055,
-     "pam_ffi|none|wasdph|linear|s2": 0.035,
-     "pam_pybind|1d|wasdph|linear|s1": 0.112,
-     "pam_pybind|1d|wasdph|linear|s2": 0.093,
-     "pam_pybind|none|wasdph|linear|s1": 0.128,
-     "pam_pybind|none|wasdph|linear|s2": 0.099,
-     "pfg|none|wasdph|linear|s1": 0.054,
-     "pfg|none|wasdph|linear|s2": 0.034,
-     "rvp|1d|wasdph|linear|s1": 0.092,
-     "rvp|1d|wasdph|linear|s2": 0.072
+     "multivariate|2d|wasdph|linear|s1": 0.095,
+     "multivariate|2d|wasdph|linear|s2": 0.111,
+     "pam_ffi|1d|wasdph|linear|s1": 0.046,
+     "pam_ffi|1d|wasdph|linear|s2": 0.032,
+     "pam_ffi|none|wasdph|linear|s1": 0.047,
+     "pam_ffi|none|wasdph|linear|s2": 0.032,
+     "pam_pybind|1d|wasdph|linear|s1": 0.082,
+     "pam_pybind|1d|wasdph|linear|s2": 0.068,
+     "pam_pybind|none|wasdph|linear|s1": 0.092,
+     "pam_pybind|none|wasdph|linear|s2": 0.069,
+     "pfg|none|wasdph|linear|s1": 0.045,
+     "pfg|none|wasdph|linear|s2": 0.032,
+     "rvp|1d|wasdph|linear|s1": 0.047,
+     "rvp|1d|wasdph|linear|s2": 0.041
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 3.97,
+    "seconds": 2.96,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6155,7 +6155,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:21Z"
+    "time_utc": "2026-12-18T17:48:28Z"
    },
    "g1_wasdph_log": {
     "cell_seconds": {
@@ -6188,11 +6188,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.47,
+    "seconds": 2.11,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6201,30 +6201,30 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:25Z"
+    "time_utc": "2026-12-18T17:48:31Z"
    },
    "g2_jpg_cont": {
     "cell_seconds": {
-     "dc_efg|none|jpg_cont|linear|s1": 0.088,
-     "dc_efg|none|jpg_cont|linear|s3": 0.098,
-     "dc_exp|none|jpg_cont|linear|s1": 0.6,
-     "dc_exp|none|jpg_cont|linear|s3": 0.22,
-     "dc_gran|none|jpg_cont|linear|s1": 0.105,
-     "dc_gran|none|jpg_cont|linear|s3": 0.084,
-     "dc_noexp|none|jpg_cont|linear|s1": 0.259,
-     "dc_noexp|none|jpg_cont|linear|s3": 0.092,
-     "dcjp|none|jpg_cont|linear|s1": 0.117,
-     "dcjp|none|jpg_cont|linear|s3": 0.094,
-     "jix_fd|none|jpg_cont|linear|s1": 0.175,
+     "dc_efg|none|jpg_cont|linear|s1": 0.079,
+     "dc_efg|none|jpg_cont|linear|s3": 0.089,
+     "dc_exp|none|jpg_cont|linear|s1": 0.424,
+     "dc_exp|none|jpg_cont|linear|s3": 0.209,
+     "dc_gran|none|jpg_cont|linear|s1": 0.083,
+     "dc_gran|none|jpg_cont|linear|s3": 0.074,
+     "dc_noexp|none|jpg_cont|linear|s1": 0.191,
+     "dc_noexp|none|jpg_cont|linear|s3": 0.086,
+     "dcjp|none|jpg_cont|linear|s1": 0.094,
+     "dcjp|none|jpg_cont|linear|s3": 0.08,
+     "jix_fd|none|jpg_cont|linear|s1": 0.11,
      "jix_hostfwd|none|jpg_cont|linear|s1": 0.001
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 4.53,
+    "seconds": 3.76,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6233,20 +6233,20 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:02:32Z"
+    "time_utc": "2026-12-18T17:49:27Z"
    },
    "g2_jpg_disc": {
     "cell_seconds": {
-     "jix_fd|none|jpg_disc|linear|s1": 0.176,
+     "jix_fd|none|jpg_disc|linear|s1": 0.112,
      "jix_hostfwd|none|jpg_disc|linear|s1": 0.001
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.67,
+    "seconds": 2.07,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6255,19 +6255,19 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:02:37Z"
+    "time_utc": "2026-12-18T17:49:30Z"
    },
    "load_cpp_builder": {
     "cell_seconds": {
-     "load_cpp_builder|none|cont|cpp|s0": 0.001
+     "load_cpp_builder|none|cont|cpp|s0": 0.0
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.43,
+    "seconds": 1.92,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6276,7 +6276,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:02:39Z"
+    "time_utc": "2026-12-18T17:49:32Z"
    },
    "mfg_callback_lin": {
     "cell_seconds": {
@@ -6284,11 +6284,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.44,
+    "seconds": 1.91,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6297,7 +6297,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:02:03Z"
+    "time_utc": "2026-12-18T17:49:02Z"
    },
    "mfg_callback_sqrt": {
     "cell_seconds": {
@@ -6305,11 +6305,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.44,
+    "seconds": 1.9,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6318,7 +6318,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:02:05Z"
+    "time_utc": "2026-12-18T17:49:03Z"
    },
    "mfg_formula_div": {
     "cell_seconds": {
@@ -6326,11 +6326,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.48,
+    "seconds": 1.91,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6339,7 +6339,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:58Z"
+    "time_utc": "2026-12-18T17:48:58Z"
    },
    "mfg_formula_lin": {
     "cell_seconds": {
@@ -6347,11 +6347,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.43,
+    "seconds": 1.9,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6360,7 +6360,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:55Z"
+    "time_utc": "2026-12-18T17:48:56Z"
    },
    "mfg_formula_sqrt": {
     "cell_seconds": {
@@ -6368,11 +6368,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.43,
+    "seconds": 1.92,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6381,19 +6381,19 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:02:00Z"
+    "time_utc": "2026-12-18T17:49:00Z"
    },
    "mfg_linear": {
     "cell_seconds": {
-     "moments_from_graph|none|cont|linear|s1": 10.522
+     "moments_from_graph|none|cont|linear|s1": 9.412
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 13.01,
+    "seconds": 11.32,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6402,7 +6402,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:40Z"
+    "time_utc": "2026-12-18T17:48:42Z"
    },
    "mfg_log": {
     "cell_seconds": {
@@ -6410,11 +6410,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 148,
+    "pinned_cpu": 159,
     "reference_host": true,
-    "seconds": 2.45,
+    "seconds": 2.05,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6423,10 +6423,10 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:53Z"
+    "time_utc": "2026-12-18T17:48:54Z"
    }
   },
-  "time_utc": "2026-12-15T00:02:40Z"
+  "time_utc": "2026-12-18T17:49:33Z"
  },
  "reference": {
   "extension_compiler": [
@@ -7072,10 +7072,10 @@
     "build": "ok",
     "predicted": null,
     "probes": {
-     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
      "0": "ok-finite"
     }
    },
@@ -7083,10 +7083,10 @@
     "build": "ok",
     "predicted": null,
     "probes": {
-     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
      "0": "raise:RuntimeError:Computation produced NaN at vertex 2 (command 4) - numerical catastrophe"
     }
    },
@@ -7094,10 +7094,10 @@
     "build": "ok",
     "predicted": null,
     "probes": {
-     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
      "0": "raise:RuntimeError:Computation produced NaN at vertex 2 (command 4) - numerical catastrophe"
     }
    },
@@ -7105,10 +7105,10 @@
     "build": "ok",
     "predicted": null,
     "probes": {
-     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
      "0": "ok-nan"
     }
    },
@@ -7116,10 +7116,10 @@
     "build": "ok",
     "predicted": null,
     "probes": {
-     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
      "0": "raise:RuntimeError:Computation produced NaN at vertex 2 (command 4) - numerical catastrophe"
     }
    },
@@ -7500,7 +7500,7 @@
      "-1e-7": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
      "-1e-9": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
      "-5e-8": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution?"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution?"
     }
    },
    "direct_density|none|dph|callback_lin|s1": {
@@ -7566,7 +7566,7 @@
      "-1e-7": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
      "-1e-9": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
      "-5e-8": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_ffi|1d|dph|callback_lin|s1": {
@@ -7577,7 +7577,7 @@
      "-1e-7": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
      "-1e-9": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
      "-5e-8": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_ffi|none|dph|callback_lin|s1": {
@@ -7599,7 +7599,7 @@
      "-1e-7": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
      "-1e-9": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
      "-5e-8": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_pybind|none|dph|callback_lin|s1": {
@@ -7645,7 +7645,7 @@
      "-1e-7": "raise:XlaRuntimeError:ValueError: weight_callback returned a non-finite value (<num>) for edge 1 -> 2.",
      "-1e-9": "raise:XlaRuntimeError:ValueError: weight_callback returned a non-finite value (<num>) for edge 1 -> 2.",
      "-5e-8": "raise:XlaRuntimeError:ValueError: weight_callback returned a non-finite value (<num>) for edge 1 -> 2.",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 1 (state 3) to have finite, non-negative outgoing weights. The edge to vertex 2 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution?"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 1 (state 3) to have finite, non-negative outgoing weights. The edge to vertex 2 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution?"
     }
    },
    "direct_density|none|dph|callback_sqrt|s1": {
@@ -7711,7 +7711,7 @@
      "-1e-7": "raise:XlaRuntimeError:ValueError: weight_callback returned a non-finite value (<num>) for edge 1 -> 2.",
      "-1e-9": "raise:XlaRuntimeError:ValueError: weight_callback returned a non-finite value (<num>) for edge 1 -> 2.",
      "-5e-8": "raise:XlaRuntimeError:ValueError: weight_callback returned a non-finite value (<num>) for edge 1 -> 2.",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_ffi|1d|dph|callback_sqrt|s1": {
@@ -7722,7 +7722,7 @@
      "-1e-7": "raise:XlaRuntimeError:ValueError: weight_callback returned a non-finite value (<num>) for edge 1 -> 2.",
      "-1e-9": "raise:XlaRuntimeError:ValueError: weight_callback returned a non-finite value (<num>) for edge 1 -> 2.",
      "-5e-8": "raise:XlaRuntimeError:ValueError: weight_callback returned a non-finite value (<num>) for edge 1 -> 2.",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_ffi|none|dph|callback_sqrt|s1": {
@@ -7744,7 +7744,7 @@
      "-1e-7": "raise:XlaRuntimeError:ValueError: weight_callback returned a non-finite value (<num>) for edge 1 -> 2.",
      "-1e-9": "raise:XlaRuntimeError:ValueError: weight_callback returned a non-finite value (<num>) for edge 1 -> 2.",
      "-5e-8": "raise:XlaRuntimeError:ValueError: weight_callback returned a non-finite value (<num>) for edge 1 -> 2.",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_pybind|none|dph|callback_sqrt|s1": {
@@ -7935,7 +7935,7 @@
      "-1e-7": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
      "-1e-9": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
      "-5e-8": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution?"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution?"
     }
    },
    "direct_density|none|dph|formula_lin|s1": {
@@ -8001,7 +8001,7 @@
      "-1e-7": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
      "-1e-9": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
      "-5e-8": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_ffi|1d|dph|formula_lin|s1": {
@@ -8012,7 +8012,7 @@
      "-1e-7": "raise:XlaRuntimeError:INTERNAL: weight_formula produced a non-finite or negative edge weight",
      "-1e-9": "raise:XlaRuntimeError:INTERNAL: weight_formula produced a non-finite or negative edge weight",
      "-5e-8": "raise:XlaRuntimeError:INTERNAL: weight_formula produced a non-finite or negative edge weight",
-     "0": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_ffi|none|dph|formula_lin|s1": {
@@ -8034,7 +8034,7 @@
      "-1e-7": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
      "-1e-9": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
      "-5e-8": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_pybind|none|dph|formula_lin|s1": {
@@ -8080,17 +8080,17 @@
      "-1e-7": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
      "-1e-9": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
      "-5e-8": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 1 (state 3) to have finite, non-negative outgoing weights. The edge to vertex 2 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution?"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 1 (state 3) to have finite, non-negative outgoing weights. The edge to vertex 2 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution?"
     }
    },
    "direct_density|none|dph|formula_sqrt|s1": {
     "build": "ok",
     "predicted": null,
     "probes": {
-     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
      "0": "ok-finite"
     }
    },
@@ -8098,10 +8098,10 @@
     "build": "ok",
     "predicted": null,
     "probes": {
-     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
      "0": "raise:RuntimeError:Computation produced NaN at vertex 2 (command 4) - numerical catastrophe"
     }
    },
@@ -8109,10 +8109,10 @@
     "build": "ok",
     "predicted": null,
     "probes": {
-     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
      "0": "raise:RuntimeError:Computation produced NaN at vertex 2 (command 4) - numerical catastrophe"
     }
    },
@@ -8120,10 +8120,10 @@
     "build": "ok",
     "predicted": null,
     "probes": {
-     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
      "0": "ok-nan"
     }
    },
@@ -8131,10 +8131,10 @@
     "build": "ok",
     "predicted": null,
     "probes": {
-     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
-     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (-<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-12": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-7": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-1e-9": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
+     "-5e-8": "raise:RuntimeError:weight_formula produced a non-finite edge weight (<num>) at vertex 1, edge 0. Phase-type edge weights must be finite and non-negative; check the formula for log/sqrt of a non-positive value, division by zero, or pow with a negative base.",
      "0": "raise:RuntimeError:Computation produced NaN at vertex 2 (command 4) - numerical catastrophe"
     }
    },
@@ -8146,7 +8146,7 @@
      "-1e-7": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
      "-1e-9": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
      "-5e-8": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_ffi|1d|dph|formula_sqrt|s1": {
@@ -8157,7 +8157,7 @@
      "-1e-7": "raise:XlaRuntimeError:INTERNAL: weight_formula produced a non-finite or negative edge weight",
      "-1e-9": "raise:XlaRuntimeError:INTERNAL: weight_formula produced a non-finite or negative edge weight",
      "-5e-8": "raise:XlaRuntimeError:INTERNAL: weight_formula produced a non-finite or negative edge weight",
-     "0": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_ffi|none|dph|formula_sqrt|s1": {
@@ -8179,7 +8179,7 @@
      "-1e-7": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
      "-1e-9": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
      "-5e-8": "raise:XlaRuntimeError:ValueError: weight_formula produced a non-finite or negative edge weight",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_pybind|none|dph|formula_sqrt|s1": {
@@ -8225,7 +8225,7 @@
      "-1e-7": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
      "-1e-9": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
      "-5e-8": "ok-finite",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution?"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution?"
     }
    },
    "direct_density|none|dph|linear|s1": {
@@ -8291,7 +8291,7 @@
      "-1e-7": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
      "-1e-9": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
      "-5e-8": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_ffi|1d|dph|linear|s1": {
@@ -8302,7 +8302,7 @@
      "-1e-7": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
      "-1e-9": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
      "-5e-8": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
-     "0": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_ffi|none|dph|linear|s1": {
@@ -8324,7 +8324,7 @@
      "-1e-7": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
      "-1e-9": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
      "-5e-8": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_pybind|none|dph|linear|s1": {
@@ -9175,7 +9175,7 @@
      "-1e-7": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
      "-1e-9": "raise:XlaRuntimeError:RuntimeError: Edge weight evaluates to non-positive value '<num>'. Vertex index 2 (state 2). Weight must be strictly larger than 0.",
      "-5e-8": "ok-finite",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution?"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution?"
     }
    },
    "cdf_zero|1d|wasdph|linear|s2": {
@@ -9307,7 +9307,7 @@
      "-1e-7": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
      "-1e-9": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
      "-5e-8": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "multivariate|2d|wasdph|linear|s2": {
@@ -9329,7 +9329,7 @@
      "-1e-7": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
      "-1e-9": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
      "-5e-8": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
-     "0": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:INTERNAL: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_ffi|1d|wasdph|linear|s2": {
@@ -9373,7 +9373,7 @@
      "-1e-7": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
      "-1e-9": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
      "-5e-8": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has negative weight <num>. Are you sure this is a discrete phase-type distribution?",
-     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight -<num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
+     "0": "raise:XlaRuntimeError:RuntimeError: Expected vertex with index 2 (state 2) to have finite, non-negative outgoing weights. The edge to vertex 3 has non-finite weight <num>. Are you sure this is a discrete phase-type distribution? (That index is in the reward-transformed graph, after zero-reward vertices were eliminated; it is vertex 2 of the input graph.)"
     }
    },
    "pam_pybind|1d|wasdph|linear|s2": {

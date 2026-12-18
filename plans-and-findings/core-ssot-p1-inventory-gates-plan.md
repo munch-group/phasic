@@ -1649,6 +1649,36 @@ keys equal on ubuntu (`test_graph_cache_keys` passed). Gate-test time on
 the runner: 636 s total (p4 221 s, fd 168 s, elimination 118 s, p3
 exceptions 79 s, rest under 21 s each); peak RSS 3.0 GB.
 
+### Batch 1: macOS spread on the user's laptop (`spread_local.sh`, head `248febfd`)
+
+GitHub's macOS arm64 runners did not start in any of the three dispatches
+(capacity), so the macOS spread was measured on the user's M1 Pro (macOS
+27.2, Apple clang 21, libomp) with the new `scripts/fixtures/spread_local.sh`
+(artifact `.p1_artifacts/laptop-spread`, `SHA256SUMS` and commit checked).
+98 test ids, 652 s, peak RSS 2.6 GB.
+
+- **Refusal matrix: 34 cells differed, all one cause.** glibc prints a NaN
+  as "-nan", macOS as "nan"; the message normaliser kept the sign
+  ("-<num>" vs "<num>"). Fixed in `NORMALISE_RULES` (the sign of a NaN is
+  dropped; the sign of inf is kept), with unit cases. All ten fixtures were
+  regenerated on gen5 (array 13945425): only `refusal_matrix.json`
+  changed, in exactly 64 strings, all NaN signs; the other nine differed in
+  provenance only and were kept as committed. Mutation check 11 of 11,
+  refusal matrix / API pins / p3 exceptions 36 passed (job 13945426).
+- **Spreads** (largest relative difference against gen5; "covered" = within
+  the class's absolute term s x the array's largest magnitude):
+
+| class | macOS | ubuntu (GCC 15) | notes |
+|---|---|---|---|
+| elim | 1.46e-13 (`golden_p4` two_island_dph covariance_2d) | 1.46e-13 (same cells) | discretize C++ group 1.0 relative on a structural zero, covered |
+| mpfr | 3.96e-15 | 3.96e-15 | same cells on both |
+| libm | 9.8e-15 (FFI pmf of formula graphs) | none measured | three was_dph pmf tail values (7e-20, 3e-10) differ up to 100% relative but by under 1e-19 absolute, covered by s = 1e-15 |
+| fd | 1.09e-5 (`jix`; agrees with the darwin D-7 comparison, 1.1e-5) | at least 2.67e-6 (`jix`) | 105 values over 1e-8 on macOS |
+
+- **Proposed D-4 bounds (largest measured x 10, not below the floor), for
+  the user's decision:** elim r = 1.5e-12; mpfr r = 4e-14; libm r = 1e-13;
+  fd r = 1.1e-4; s = 1e-15 everywhere (unchanged).
+
 ### Batch 1: A/B dispatch 2, ubuntu-latest (run 50175850711, head `8e8cc9b9`)
 
 Artifact checked (`SHA256SUMS`, both commits `8e8cc9b9`); again only the

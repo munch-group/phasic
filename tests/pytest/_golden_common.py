@@ -159,7 +159,9 @@ NORMALISE_RULES = (
     (r"(?<![\w.])[-+]?(?:\d+\.\d+|\.\d+)(?:[eE][-+]?\d+)?(?!\w|\.\d)", "<num>",
      "non-integer numbers (probe values, rates, platform-dependent digits)"),
     (r"(?<![\w.])[-+]?\d+[eE][-+]?\d+(?!\w|\.\d)", "<num>", "integers in exponent form"),
-    (r"\b(?:inf|nan)\b", "<num>", "non-finite numbers"),
+    (r"[-+]?\bnan\b", "<num>",
+     "NaN with its sign: glibc prints -nan where macOS prints nan (Batch 1 macOS spread)"),
+    (r"\b(?:inf|nan)\b", "<num>", "non-finite numbers (the sign of inf is kept: it is meaningful)"),
 )
 
 
