@@ -36,10 +36,10 @@ WAIVERS = [
      "svgd rule R21: callback is rejected under epoch_starts"),
     (lambda c: c["kind"] == "epoch" and c["rewards"] != "none", "n/a",
      "svgd rule R3: rewards are rejected on joint_prob graphs, and epochs require one"),
-    (lambda c: c["kind"] == "joint" and c["rewards"] != "none", "gap",
-     "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind "
-     "'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records "
-     "validate 'ok'); no value fixture covers them"),
+    # joint x rewards: covered since the Batch 1 gate by golden_p4 groups joint /
+    # joint_scc (svgd refuses rewards on joint_prob graphs by rule R3 and refuses
+    # joint_stop_prob graphs whatever the rewards; the reward read-outs raise or
+    # return inf), so no waiver.
     (lambda c: c["kind"] == "joint" and c["exposure"] == "yes", "n/a",
      "svgd rule R9: exposure on a joint-probability graph requires epoch_starts (the epoch kind)"),
     (lambda c: c["route"] == "scc" and c["kind"] in ("joint", "epoch"), "gap",
@@ -47,9 +47,9 @@ WAIVERS = [
     (lambda c: c["route"] == "scc" and c["exposure"] == "yes", "gap",
      "SCC route with exposure: exposure is an inference-layer input; the SCC cells record "
      "elimination read-outs, which have no exposure"),
-    (lambda c: c["route"] == "scc", "gap",
-     "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log "
-     "/ formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"),
+    # SCC route without exposure on continuous / native DPH / was_dph: covered
+    # since the Batch 1 gate (golden_elimination groups scc and scc_extra), so
+    # no waiver.
     (lambda c: c["exposure"] == "yes", "gap",
      "exposure: recorded only as svgd routing (routing_gate) and the epoch refusal (dc_exp); "
      "no value fixture for this kind/mode"),

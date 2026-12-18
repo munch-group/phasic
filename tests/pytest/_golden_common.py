@@ -65,23 +65,29 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "data")
 SCHEMA = 1
 
-# D-4 starting proposals (floors). Bounds are set at Batch 1's gate from the
-# measured cross-host spread (largest measured spread x 10, not below the
-# floor). A class with r None has no bound yet: off the reference host its
-# values are reported, and the comparison fails until the bound is set.
+# D-4 bounds, set at Batch 1's gate (user decision) from the measured
+# cross-host spread: largest measured spread x 10, not below the floor.
+# Measured against the gen5 reference fixtures on ubuntu-latest (GCC 15, two
+# runs, Intel and AMD) and macOS arm64 (Apple clang 21, the user's M1 Pro);
+# record in plan §9, "Batch 1: macOS spread". A class with r None has no
+# bound: off the reference host its values are reported, and the comparison
+# fails until a bound is set.
 DEFAULT_CLASSES = {
-    "elim": {"r": 1e-13, "s": 1e-15,
-             "source": "elimination read-out: summation order and FMA "
-                       "contraction across compilers/ISAs (D-4 floor)"},
-    "fd": {"r": 1e-8, "s": 1e-15,
-           "source": "finite-difference gradient: a one-ulp forward change "
-                     "becomes ~1e-16/eps relative after division by 2 eps"},
-    "libm": {"r": None, "s": None,
-             "source": "cells dominated by libm (exp/log/pow); set from the "
-                       "measured spread"},
-    "mpfr": {"r": None, "s": None,
-             "source": "cells at or near the MPFR switch; set from the "
-                       "measured spread"},
+    "elim": {"r": 1.5e-12, "s": 1e-15,
+             "source": "elimination read-out: summation order and FMA contraction "
+                       "across compilers/ISAs; measured 1.46e-13 (two_island_dph "
+                       "covariance, ubuntu and macOS) x 10"},
+    "fd": {"r": 1.1e-4, "s": 1e-15,
+           "source": "finite-difference gradient: a forward change of a few ulp "
+                     "becomes ~ulp/eps relative after division by 2 eps; measured "
+                     "1.09e-5 (jix, macOS; 1.1e-5 against the darwin records) x 10"},
+    "libm": {"r": 1e-13, "s": 1e-15,
+             "source": "cells dominated by libm (exp/log/pow, uniformization); "
+                       "measured 9.8e-15 (formula FFI pmf, macOS) x 10; tail values "
+                       "near underflow are covered by s"},
+    "mpfr": {"r": 4e-14, "s": 1e-15,
+             "source": "cells at or near the MPFR switch; measured 3.96e-15 "
+                       "(golden_elimination, ubuntu and macOS) x 10"},
     "exact": {"r": 0.0, "s": 0.0,
               "source": "integers, counts, outcomes: equal on every host"},
 }

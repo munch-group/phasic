@@ -1,9 +1,9 @@
 {
  "classes": {
   "elim": {
-   "r": 1e-13,
+   "r": 1.5e-12,
    "s": 1e-15,
-   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs (D-4 floor)"
+   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs; measured 1.46e-13 (two_island_dph covariance, ubuntu and macOS) x 10"
   },
   "exact": {
    "r": 0.0,
@@ -11,19 +11,19 @@
    "source": "integers, counts, outcomes: equal on every host"
   },
   "fd": {
-   "r": 1e-08,
+   "r": 0.00011,
    "s": 1e-15,
-   "source": "finite-difference gradient: a one-ulp forward change becomes ~1e-16/eps relative after division by 2 eps"
+   "source": "finite-difference gradient: a forward change of a few ulp becomes ~ulp/eps relative after division by 2 eps; measured 1.09e-5 (jix, macOS; 1.1e-5 against the darwin records) x 10"
   },
   "libm": {
-   "r": null,
-   "s": null,
-   "source": "cells dominated by libm (exp/log/pow); set from the measured spread"
+   "r": 1e-13,
+   "s": 1e-15,
+   "source": "cells dominated by libm (exp/log/pow, uniformization); measured 9.8e-15 (formula FFI pmf, macOS) x 10; tail values near underflow are covered by s"
   },
   "mpfr": {
-   "r": null,
-   "s": null,
-   "source": "cells at or near the MPFR switch; set from the measured spread"
+   "r": 4e-14,
+   "s": 1e-15,
+   "source": "cells at or near the MPFR switch; measured 3.96e-15 (golden_elimination, ubuntu and macOS) x 10"
   }
  },
  "generator": "refusal_matrix",
@@ -5373,21 +5373,21 @@
   }
  },
  "provenance": {
-  "children_peak_rss_mb": 395.5,
-  "commit": "248febfd8b2a49c006a59a892367290e7bfe78a5",
+  "children_peak_rss_mb": 395.4,
+  "commit": "e4a9cfabe540635e309247018743263061b185bd",
   "dirty": true,
   "groups": {
    "cpp_cont": {
     "cell_seconds": {
-     "pmf_from_cpp|none|cont|cpp|s1": 8.704
+     "pmf_from_cpp|none|cont|cpp|s1": 9.234
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 10.65,
+    "seconds": 11.44,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5396,19 +5396,19 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:49:05Z"
+    "time_utc": "2026-12-18T18:15:05Z"
    },
    "cpp_dph": {
     "cell_seconds": {
-     "pmf_from_cpp|none|dph|cpp|s1": 8.684
+     "pmf_from_cpp|none|dph|cpp|s1": 9.168
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 10.61,
+    "seconds": 11.39,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5417,31 +5417,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:49:16Z"
+    "time_utc": "2026-12-18T18:15:16Z"
    },
    "g1_cont_callback_lin": {
     "cell_seconds": {
-     "cdf_zero|1d|cont|callback_lin|s1": 0.1,
+     "cdf_zero|1d|cont|callback_lin|s1": 0.122,
      "direct_density|none|cont|callback_lin|s1": 0.001,
      "direct_expectation|none|cont|callback_lin|s1": 0.001,
      "direct_moments2|none|cont|callback_lin|s1": 0.001,
      "direct_sojourn|none|cont|callback_lin|s1": 0.001,
      "direct_variance|none|cont|callback_lin|s1": 0.001,
-     "multivariate|2d|cont|callback_lin|s1": 0.115,
-     "pam_ffi|1d|cont|callback_lin|s1": 0.096,
-     "pam_ffi|none|cont|callback_lin|s1": 0.097,
-     "pam_pybind|1d|cont|callback_lin|s1": 0.104,
-     "pam_pybind|none|cont|callback_lin|s1": 0.117,
-     "pfg|none|cont|callback_lin|s1": 0.079,
-     "rvp|1d|cont|callback_lin|s1": 0.084
+     "multivariate|2d|cont|callback_lin|s1": 0.141,
+     "pam_ffi|1d|cont|callback_lin|s1": 0.116,
+     "pam_ffi|none|cont|callback_lin|s1": 0.116,
+     "pam_pybind|1d|cont|callback_lin|s1": 0.124,
+     "pam_pybind|none|cont|callback_lin|s1": 0.142,
+     "pfg|none|cont|callback_lin|s1": 0.096,
+     "rvp|1d|cont|callback_lin|s1": 0.103
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.79,
+    "seconds": 3.28,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5450,31 +5450,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:04Z"
+    "time_utc": "2026-12-18T18:13:56Z"
    },
    "g1_cont_callback_sqrt": {
     "cell_seconds": {
-     "cdf_zero|1d|cont|callback_sqrt|s1": 0.104,
+     "cdf_zero|1d|cont|callback_sqrt|s1": 0.127,
      "direct_density|none|cont|callback_sqrt|s1": 0.001,
      "direct_expectation|none|cont|callback_sqrt|s1": 0.001,
      "direct_moments2|none|cont|callback_sqrt|s1": 0.001,
      "direct_sojourn|none|cont|callback_sqrt|s1": 0.001,
      "direct_variance|none|cont|callback_sqrt|s1": 0.001,
-     "multivariate|2d|cont|callback_sqrt|s1": 0.118,
-     "pam_ffi|1d|cont|callback_sqrt|s1": 0.1,
-     "pam_ffi|none|cont|callback_sqrt|s1": 0.1,
-     "pam_pybind|1d|cont|callback_sqrt|s1": 0.106,
-     "pam_pybind|none|cont|callback_sqrt|s1": 0.122,
-     "pfg|none|cont|callback_sqrt|s1": 0.098,
-     "rvp|1d|cont|callback_sqrt|s1": 0.084
+     "multivariate|2d|cont|callback_sqrt|s1": 0.145,
+     "pam_ffi|1d|cont|callback_sqrt|s1": 0.121,
+     "pam_ffi|none|cont|callback_sqrt|s1": 0.12,
+     "pam_pybind|1d|cont|callback_sqrt|s1": 0.129,
+     "pam_pybind|none|cont|callback_sqrt|s1": 0.147,
+     "pfg|none|cont|callback_sqrt|s1": 0.12,
+     "rvp|1d|cont|callback_sqrt|s1": 0.103
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.85,
+    "seconds": 3.33,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5483,31 +5483,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:06Z"
+    "time_utc": "2026-12-18T18:13:59Z"
    },
    "g1_cont_formula_div": {
     "cell_seconds": {
-     "cdf_zero|1d|cont|formula_div|s1": 0.073,
+     "cdf_zero|1d|cont|formula_div|s1": 0.088,
      "direct_density|none|cont|formula_div|s1": 0.001,
      "direct_expectation|none|cont|formula_div|s1": 0.001,
      "direct_moments2|none|cont|formula_div|s1": 0.001,
      "direct_sojourn|none|cont|formula_div|s1": 0.001,
      "direct_variance|none|cont|formula_div|s1": 0.001,
-     "multivariate|2d|cont|formula_div|s1": 0.094,
-     "pam_ffi|1d|cont|formula_div|s1": 0.046,
-     "pam_ffi|none|cont|formula_div|s1": 0.046,
-     "pam_pybind|1d|cont|formula_div|s1": 0.08,
-     "pam_pybind|none|cont|formula_div|s1": 0.097,
-     "pfg|none|cont|formula_div|s1": 0.058,
-     "rvp|1d|cont|formula_div|s1": 0.082
+     "multivariate|2d|cont|formula_div|s1": 0.115,
+     "pam_ffi|1d|cont|formula_div|s1": 0.05,
+     "pam_ffi|none|cont|formula_div|s1": 0.051,
+     "pam_pybind|1d|cont|formula_div|s1": 0.099,
+     "pam_pybind|none|cont|formula_div|s1": 0.118,
+     "pfg|none|cont|formula_div|s1": 0.065,
+     "rvp|1d|cont|formula_div|s1": 0.102
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.54,
+    "seconds": 2.97,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5516,128 +5516,29 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:47:59Z"
+    "time_utc": "2026-12-18T18:13:50Z"
    },
    "g1_cont_formula_lin": {
     "cell_seconds": {
-     "cdf_zero|1d|cont|formula_lin|s1": 0.073,
+     "cdf_zero|1d|cont|formula_lin|s1": 0.088,
      "direct_density|none|cont|formula_lin|s1": 0.001,
      "direct_expectation|none|cont|formula_lin|s1": 0.001,
      "direct_moments2|none|cont|formula_lin|s1": 0.001,
      "direct_sojourn|none|cont|formula_lin|s1": 0.001,
      "direct_variance|none|cont|formula_lin|s1": 0.001,
-     "multivariate|2d|cont|formula_lin|s1": 0.094,
-     "pam_ffi|1d|cont|formula_lin|s1": 0.045,
-     "pam_ffi|none|cont|formula_lin|s1": 0.046,
-     "pam_pybind|1d|cont|formula_lin|s1": 0.081,
-     "pam_pybind|none|cont|formula_lin|s1": 0.1,
-     "pfg|none|cont|formula_lin|s1": 0.051,
-     "rvp|1d|cont|formula_lin|s1": 0.075
+     "multivariate|2d|cont|formula_lin|s1": 0.116,
+     "pam_ffi|1d|cont|formula_lin|s1": 0.05,
+     "pam_ffi|none|cont|formula_lin|s1": 0.048,
+     "pam_pybind|1d|cont|formula_lin|s1": 0.096,
+     "pam_pybind|none|cont|formula_lin|s1": 0.115,
+     "pfg|none|cont|formula_lin|s1": 0.056,
+     "rvp|1d|cont|formula_lin|s1": 0.094
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
-    "reference_host": true,
-    "seconds": 2.54,
-    "slurm": {
-     "SLURM_CPUS_ON_NODE": "4",
-     "SLURM_CPUS_PER_TASK": "4"
-    },
-    "threads": {
-     "llvm-worker-": 1,
-     "python": 5
-    },
-    "time_utc": "2026-12-18T17:47:56Z"
-   },
-   "g1_cont_formula_sqrt": {
-    "cell_seconds": {
-     "cdf_zero|1d|cont|formula_sqrt|s1": 0.073,
-     "direct_density|none|cont|formula_sqrt|s1": 0.001,
-     "direct_expectation|none|cont|formula_sqrt|s1": 0.001,
-     "direct_moments2|none|cont|formula_sqrt|s1": 0.001,
-     "direct_sojourn|none|cont|formula_sqrt|s1": 0.001,
-     "direct_variance|none|cont|formula_sqrt|s1": 0.001,
-     "multivariate|2d|cont|formula_sqrt|s1": 0.094,
-     "pam_ffi|1d|cont|formula_sqrt|s1": 0.045,
-     "pam_ffi|none|cont|formula_sqrt|s1": 0.046,
-     "pam_pybind|1d|cont|formula_sqrt|s1": 0.081,
-     "pam_pybind|none|cont|formula_sqrt|s1": 0.097,
-     "pfg|none|cont|formula_sqrt|s1": 0.053,
-     "rvp|1d|cont|formula_sqrt|s1": 0.076
-    },
-    "cluster": "genomedk",
-    "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
-    "perturb_rounds": 0,
-    "pinned_cpu": 159,
-    "reference_host": true,
-    "seconds": 2.57,
-    "slurm": {
-     "SLURM_CPUS_ON_NODE": "4",
-     "SLURM_CPUS_PER_TASK": "4"
-    },
-    "threads": {
-     "llvm-worker-": 1,
-     "python": 5
-    },
-    "time_utc": "2026-12-18T17:48:01Z"
-   },
-   "g1_cont_linear": {
-    "cell_seconds": {
-     "cdf_zero|1d|cont|linear|s1": 0.061,
-     "direct_density|none|cont|linear|s1": 0.001,
-     "direct_expectation|none|cont|linear|s1": 0.001,
-     "direct_moments2|none|cont|linear|s1": 0.001,
-     "direct_sojourn|none|cont|linear|s1": 0.001,
-     "direct_variance|none|cont|linear|s1": 0.001,
-     "multivariate|2d|cont|linear|s1": 0.129,
-     "pam_ffi|1d|cont|linear|s1": 0.027,
-     "pam_ffi|none|cont|linear|s1": 0.021,
-     "pam_pybind|1d|cont|linear|s1": 0.069,
-     "pam_pybind|none|cont|linear|s1": 0.176,
-     "pfg|none|cont|linear|s1": 0.019,
-     "rvp|1d|cont|linear|s1": 0.046
-    },
-    "cluster": "genomedk",
-    "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
-    "perturb_rounds": 0,
-    "pinned_cpu": 159,
-    "reference_host": true,
-    "seconds": 2.62,
-    "slurm": {
-     "SLURM_CPUS_ON_NODE": "4",
-     "SLURM_CPUS_PER_TASK": "4"
-    },
-    "threads": {
-     "llvm-worker-": 1,
-     "python": 5
-    },
-    "time_utc": "2026-12-18T17:47:50Z"
-   },
-   "g1_cont_log": {
-    "cell_seconds": {
-     "cdf_zero|1d|cont|log|s1": 0.089,
-     "direct_density|none|cont|log|s1": 0.001,
-     "direct_expectation|none|cont|log|s1": 0.001,
-     "direct_moments2|none|cont|log|s1": 0.001,
-     "direct_sojourn|none|cont|log|s1": 0.001,
-     "direct_variance|none|cont|log|s1": 0.001,
-     "multivariate|2d|cont|log|s1": 0.104,
-     "pam_ffi|1d|cont|log|s1": 0.05,
-     "pam_ffi|none|cont|log|s1": 0.046,
-     "pam_pybind|1d|cont|log|s1": 0.087,
-     "pam_pybind|none|cont|log|s1": 0.098,
-     "pfg|none|cont|log|s1": 0.081,
-     "rvp|1d|cont|log|s1": 0.112
-    },
-    "cluster": "genomedk",
-    "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
-    "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
     "seconds": 2.94,
     "slurm": {
@@ -5648,31 +5549,130 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:47:53Z"
+    "time_utc": "2026-12-18T18:13:47Z"
+   },
+   "g1_cont_formula_sqrt": {
+    "cell_seconds": {
+     "cdf_zero|1d|cont|formula_sqrt|s1": 0.089,
+     "direct_density|none|cont|formula_sqrt|s1": 0.001,
+     "direct_expectation|none|cont|formula_sqrt|s1": 0.002,
+     "direct_moments2|none|cont|formula_sqrt|s1": 0.001,
+     "direct_sojourn|none|cont|formula_sqrt|s1": 0.001,
+     "direct_variance|none|cont|formula_sqrt|s1": 0.001,
+     "multivariate|2d|cont|formula_sqrt|s1": 0.117,
+     "pam_ffi|1d|cont|formula_sqrt|s1": 0.05,
+     "pam_ffi|none|cont|formula_sqrt|s1": 0.052,
+     "pam_pybind|1d|cont|formula_sqrt|s1": 0.1,
+     "pam_pybind|none|cont|formula_sqrt|s1": 0.122,
+     "pfg|none|cont|formula_sqrt|s1": 0.058,
+     "rvp|1d|cont|formula_sqrt|s1": 0.093
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1050",
+    "perturb_rounds": 0,
+    "pinned_cpu": 174,
+    "reference_host": true,
+    "seconds": 2.96,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-18T18:13:53Z"
+   },
+   "g1_cont_linear": {
+    "cell_seconds": {
+     "cdf_zero|1d|cont|linear|s1": 0.075,
+     "direct_density|none|cont|linear|s1": 0.001,
+     "direct_expectation|none|cont|linear|s1": 0.001,
+     "direct_moments2|none|cont|linear|s1": 0.001,
+     "direct_sojourn|none|cont|linear|s1": 0.001,
+     "direct_variance|none|cont|linear|s1": 0.001,
+     "multivariate|2d|cont|linear|s1": 0.165,
+     "pam_ffi|1d|cont|linear|s1": 0.03,
+     "pam_ffi|none|cont|linear|s1": 0.025,
+     "pam_pybind|1d|cont|linear|s1": 0.083,
+     "pam_pybind|none|cont|linear|s1": 0.09,
+     "pfg|none|cont|linear|s1": 0.023,
+     "rvp|1d|cont|linear|s1": 0.061
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1050",
+    "perturb_rounds": 0,
+    "pinned_cpu": 174,
+    "reference_host": true,
+    "seconds": 2.93,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-18T18:13:41Z"
+   },
+   "g1_cont_log": {
+    "cell_seconds": {
+     "cdf_zero|1d|cont|log|s1": 0.085,
+     "direct_density|none|cont|log|s1": 0.001,
+     "direct_expectation|none|cont|log|s1": 0.001,
+     "direct_moments2|none|cont|log|s1": 0.001,
+     "direct_sojourn|none|cont|log|s1": 0.001,
+     "direct_variance|none|cont|log|s1": 0.001,
+     "multivariate|2d|cont|log|s1": 0.113,
+     "pam_ffi|1d|cont|log|s1": 0.048,
+     "pam_ffi|none|cont|log|s1": 0.049,
+     "pam_pybind|1d|cont|log|s1": 0.098,
+     "pam_pybind|none|cont|log|s1": 0.119,
+     "pfg|none|cont|log|s1": 0.062,
+     "rvp|1d|cont|log|s1": 0.101
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1050",
+    "perturb_rounds": 0,
+    "pinned_cpu": 174,
+    "reference_host": true,
+    "seconds": 2.95,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-18T18:13:44Z"
    },
    "g1_dph_callback_lin": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|callback_lin|s1": 0.079,
+     "cdf_zero|1d|dph|callback_lin|s1": 0.096,
      "direct_density|none|dph|callback_lin|s1": 0.001,
      "direct_expectation|none|dph|callback_lin|s1": 0.001,
      "direct_moments2|none|dph|callback_lin|s1": 0.001,
      "direct_sojourn|none|dph|callback_lin|s1": 0.001,
      "direct_variance|none|dph|callback_lin|s1": 0.001,
-     "multivariate|2d|dph|callback_lin|s1": 0.094,
-     "pam_ffi|1d|dph|callback_lin|s1": 0.074,
-     "pam_ffi|none|dph|callback_lin|s1": 0.074,
-     "pam_pybind|1d|dph|callback_lin|s1": 0.08,
-     "pam_pybind|none|dph|callback_lin|s1": 0.084,
-     "pfg|none|dph|callback_lin|s1": 0.078,
-     "rvp|1d|dph|callback_lin|s1": 0.083
+     "multivariate|2d|dph|callback_lin|s1": 0.112,
+     "pam_ffi|1d|dph|callback_lin|s1": 0.091,
+     "pam_ffi|none|dph|callback_lin|s1": 0.091,
+     "pam_pybind|1d|dph|callback_lin|s1": 0.097,
+     "pam_pybind|none|dph|callback_lin|s1": 0.102,
+     "pfg|none|dph|callback_lin|s1": 0.094,
+     "rvp|1d|dph|callback_lin|s1": 0.1
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.63,
+    "seconds": 3.06,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5681,31 +5681,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:22Z"
+    "time_utc": "2026-12-18T18:14:17Z"
    },
    "g1_dph_callback_sqrt": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|callback_sqrt|s1": 0.081,
+     "cdf_zero|1d|dph|callback_sqrt|s1": 0.096,
      "direct_density|none|dph|callback_sqrt|s1": 0.001,
      "direct_expectation|none|dph|callback_sqrt|s1": 0.001,
      "direct_moments2|none|dph|callback_sqrt|s1": 0.001,
      "direct_sojourn|none|dph|callback_sqrt|s1": 0.001,
      "direct_variance|none|dph|callback_sqrt|s1": 0.001,
-     "multivariate|2d|dph|callback_sqrt|s1": 0.096,
-     "pam_ffi|1d|dph|callback_sqrt|s1": 0.077,
-     "pam_ffi|none|dph|callback_sqrt|s1": 0.076,
-     "pam_pybind|1d|dph|callback_sqrt|s1": 0.083,
-     "pam_pybind|none|dph|callback_sqrt|s1": 0.086,
-     "pfg|none|dph|callback_sqrt|s1": 0.099,
-     "rvp|1d|dph|callback_sqrt|s1": 0.085
+     "multivariate|2d|dph|callback_sqrt|s1": 0.114,
+     "pam_ffi|1d|dph|callback_sqrt|s1": 0.09,
+     "pam_ffi|none|dph|callback_sqrt|s1": 0.092,
+     "pam_pybind|1d|dph|callback_sqrt|s1": 0.098,
+     "pam_pybind|none|dph|callback_sqrt|s1": 0.105,
+     "pfg|none|dph|callback_sqrt|s1": 0.118,
+     "rvp|1d|dph|callback_sqrt|s1": 0.1
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.67,
+    "seconds": 3.08,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5714,31 +5714,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:25Z"
+    "time_utc": "2026-12-18T18:14:20Z"
    },
    "g1_dph_formula_div": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|formula_div|s1": 0.073,
+     "cdf_zero|1d|dph|formula_div|s1": 0.089,
      "direct_density|none|dph|formula_div|s1": 0.001,
      "direct_expectation|none|dph|formula_div|s1": 0.001,
      "direct_moments2|none|dph|formula_div|s1": 0.001,
      "direct_sojourn|none|dph|formula_div|s1": 0.001,
      "direct_variance|none|dph|formula_div|s1": 0.001,
-     "multivariate|2d|dph|formula_div|s1": 0.094,
-     "pam_ffi|1d|dph|formula_div|s1": 0.045,
-     "pam_ffi|none|dph|formula_div|s1": 0.046,
-     "pam_pybind|1d|dph|formula_div|s1": 0.08,
-     "pam_pybind|none|dph|formula_div|s1": 0.096,
-     "pfg|none|dph|formula_div|s1": 0.057,
-     "rvp|1d|dph|formula_div|s1": 0.083
+     "multivariate|2d|dph|formula_div|s1": 0.115,
+     "pam_ffi|1d|dph|formula_div|s1": 0.05,
+     "pam_ffi|none|dph|formula_div|s1": 0.052,
+     "pam_pybind|1d|dph|formula_div|s1": 0.101,
+     "pam_pybind|none|dph|formula_div|s1": 0.12,
+     "pfg|none|dph|formula_div|s1": 0.063,
+     "rvp|1d|dph|formula_div|s1": 0.099
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.66,
+    "seconds": 3.02,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5747,31 +5747,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:17Z"
+    "time_utc": "2026-12-18T18:14:11Z"
    },
    "g1_dph_formula_lin": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|formula_lin|s1": 0.072,
+     "cdf_zero|1d|dph|formula_lin|s1": 0.088,
      "direct_density|none|dph|formula_lin|s1": 0.001,
      "direct_expectation|none|dph|formula_lin|s1": 0.001,
      "direct_moments2|none|dph|formula_lin|s1": 0.001,
      "direct_sojourn|none|dph|formula_lin|s1": 0.001,
      "direct_variance|none|dph|formula_lin|s1": 0.001,
-     "multivariate|2d|dph|formula_lin|s1": 0.094,
-     "pam_ffi|1d|dph|formula_lin|s1": 0.045,
-     "pam_ffi|none|dph|formula_lin|s1": 0.046,
-     "pam_pybind|1d|dph|formula_lin|s1": 0.08,
-     "pam_pybind|none|dph|formula_lin|s1": 0.097,
-     "pfg|none|dph|formula_lin|s1": 0.051,
-     "rvp|1d|dph|formula_lin|s1": 0.075
+     "multivariate|2d|dph|formula_lin|s1": 0.114,
+     "pam_ffi|1d|dph|formula_lin|s1": 0.049,
+     "pam_ffi|none|dph|formula_lin|s1": 0.051,
+     "pam_pybind|1d|dph|formula_lin|s1": 0.099,
+     "pam_pybind|none|dph|formula_lin|s1": 0.12,
+     "pfg|none|dph|formula_lin|s1": 0.057,
+     "rvp|1d|dph|formula_lin|s1": 0.091
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.56,
+    "seconds": 2.99,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5780,31 +5780,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:15Z"
+    "time_utc": "2026-12-18T18:14:08Z"
    },
    "g1_dph_formula_sqrt": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|formula_sqrt|s1": 0.072,
+     "cdf_zero|1d|dph|formula_sqrt|s1": 0.087,
      "direct_density|none|dph|formula_sqrt|s1": 0.001,
-     "direct_expectation|none|dph|formula_sqrt|s1": 0.001,
+     "direct_expectation|none|dph|formula_sqrt|s1": 0.002,
      "direct_moments2|none|dph|formula_sqrt|s1": 0.001,
      "direct_sojourn|none|dph|formula_sqrt|s1": 0.001,
      "direct_variance|none|dph|formula_sqrt|s1": 0.001,
-     "multivariate|2d|dph|formula_sqrt|s1": 0.094,
-     "pam_ffi|1d|dph|formula_sqrt|s1": 0.045,
-     "pam_ffi|none|dph|formula_sqrt|s1": 0.046,
-     "pam_pybind|1d|dph|formula_sqrt|s1": 0.08,
-     "pam_pybind|none|dph|formula_sqrt|s1": 0.096,
-     "pfg|none|dph|formula_sqrt|s1": 0.05,
-     "rvp|1d|dph|formula_sqrt|s1": 0.075
+     "multivariate|2d|dph|formula_sqrt|s1": 0.113,
+     "pam_ffi|1d|dph|formula_sqrt|s1": 0.05,
+     "pam_ffi|none|dph|formula_sqrt|s1": 0.05,
+     "pam_pybind|1d|dph|formula_sqrt|s1": 0.099,
+     "pam_pybind|none|dph|formula_sqrt|s1": 0.12,
+     "pfg|none|dph|formula_sqrt|s1": 0.056,
+     "rvp|1d|dph|formula_sqrt|s1": 0.093
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.54,
+    "seconds": 2.94,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5813,31 +5813,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:20Z"
+    "time_utc": "2026-12-18T18:14:14Z"
    },
    "g1_dph_linear": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|linear|s1": 0.059,
+     "cdf_zero|1d|dph|linear|s1": 0.072,
      "direct_density|none|dph|linear|s1": 0.001,
      "direct_expectation|none|dph|linear|s1": 0.001,
      "direct_moments2|none|dph|linear|s1": 0.001,
      "direct_sojourn|none|dph|linear|s1": 0.001,
      "direct_variance|none|dph|linear|s1": 0.001,
-     "multivariate|2d|dph|linear|s1": 0.094,
-     "pam_ffi|1d|dph|linear|s1": 0.045,
-     "pam_ffi|none|dph|linear|s1": 0.046,
-     "pam_pybind|1d|dph|linear|s1": 0.08,
-     "pam_pybind|none|dph|linear|s1": 0.097,
-     "pfg|none|dph|linear|s1": 0.051,
-     "rvp|1d|dph|linear|s1": 0.045
+     "multivariate|2d|dph|linear|s1": 0.115,
+     "pam_ffi|1d|dph|linear|s1": 0.05,
+     "pam_ffi|none|dph|linear|s1": 0.05,
+     "pam_pybind|1d|dph|linear|s1": 0.099,
+     "pam_pybind|none|dph|linear|s1": 0.119,
+     "pfg|none|dph|linear|s1": 0.057,
+     "rvp|1d|dph|linear|s1": 0.061
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.61,
+    "seconds": 2.92,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5846,31 +5846,31 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:09Z"
+    "time_utc": "2026-12-18T18:14:02Z"
    },
    "g1_dph_log": {
     "cell_seconds": {
-     "cdf_zero|1d|dph|log|s1": 0.084,
+     "cdf_zero|1d|dph|log|s1": 0.089,
      "direct_density|none|dph|log|s1": 0.001,
      "direct_expectation|none|dph|log|s1": 0.001,
      "direct_moments2|none|dph|log|s1": 0.001,
      "direct_sojourn|none|dph|log|s1": 0.001,
      "direct_variance|none|dph|log|s1": 0.001,
-     "multivariate|2d|dph|log|s1": 0.111,
-     "pam_ffi|1d|dph|log|s1": 0.05,
-     "pam_ffi|none|dph|log|s1": 0.054,
-     "pam_pybind|1d|dph|log|s1": 0.105,
-     "pam_pybind|none|dph|log|s1": 0.137,
-     "pfg|none|dph|log|s1": 0.068,
-     "rvp|1d|dph|log|s1": 0.092
+     "multivariate|2d|dph|log|s1": 0.116,
+     "pam_ffi|1d|dph|log|s1": 0.051,
+     "pam_ffi|none|dph|log|s1": 0.05,
+     "pam_pybind|1d|dph|log|s1": 0.099,
+     "pam_pybind|none|dph|log|s1": 0.117,
+     "pfg|none|dph|log|s1": 0.063,
+     "rvp|1d|dph|log|s1": 0.102
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.77,
+    "seconds": 2.96,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5879,7 +5879,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:12Z"
+    "time_utc": "2026-12-18T18:14:05Z"
    },
    "g1_wasdph_callback_lin": {
     "cell_seconds": {
@@ -5912,11 +5912,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 1.91,
+    "seconds": 2.19,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5925,7 +5925,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:39Z"
+    "time_utc": "2026-12-18T18:14:35Z"
    },
    "g1_wasdph_callback_sqrt": {
     "cell_seconds": {
@@ -5958,11 +5958,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 1.88,
+    "seconds": 2.16,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -5971,7 +5971,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:41Z"
+    "time_utc": "2026-12-18T18:14:37Z"
    },
    "g1_wasdph_formula_div": {
     "cell_seconds": {
@@ -6004,11 +6004,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.03,
+    "seconds": 2.15,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6017,7 +6017,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:35Z"
+    "time_utc": "2026-12-18T18:14:31Z"
    },
    "g1_wasdph_formula_lin": {
     "cell_seconds": {
@@ -6050,11 +6050,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 1.9,
+    "seconds": 2.16,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6063,7 +6063,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:33Z"
+    "time_utc": "2026-12-18T18:14:29Z"
    },
    "g1_wasdph_formula_sqrt": {
     "cell_seconds": {
@@ -6096,11 +6096,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 1.94,
+    "seconds": 2.17,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6109,12 +6109,12 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:37Z"
+    "time_utc": "2026-12-18T18:14:33Z"
    },
    "g1_wasdph_linear": {
     "cell_seconds": {
-     "cdf_zero|1d|wasdph|linear|s1": 0.059,
-     "cdf_zero|1d|wasdph|linear|s2": 0.059,
+     "cdf_zero|1d|wasdph|linear|s1": 0.071,
+     "cdf_zero|1d|wasdph|linear|s2": 0.072,
      "direct_density|none|wasdph|linear|s1": 0.001,
      "direct_density|none|wasdph|linear|s2": 0.001,
      "direct_expectation|none|wasdph|linear|s1": 0.001,
@@ -6125,28 +6125,28 @@
      "direct_sojourn|none|wasdph|linear|s2": 0.001,
      "direct_variance|none|wasdph|linear|s1": 0.001,
      "direct_variance|none|wasdph|linear|s2": 0.001,
-     "multivariate|2d|wasdph|linear|s1": 0.095,
-     "multivariate|2d|wasdph|linear|s2": 0.111,
-     "pam_ffi|1d|wasdph|linear|s1": 0.046,
+     "multivariate|2d|wasdph|linear|s1": 0.114,
+     "multivariate|2d|wasdph|linear|s2": 0.137,
+     "pam_ffi|1d|wasdph|linear|s1": 0.049,
      "pam_ffi|1d|wasdph|linear|s2": 0.032,
-     "pam_ffi|none|wasdph|linear|s1": 0.047,
-     "pam_ffi|none|wasdph|linear|s2": 0.032,
-     "pam_pybind|1d|wasdph|linear|s1": 0.082,
-     "pam_pybind|1d|wasdph|linear|s2": 0.068,
-     "pam_pybind|none|wasdph|linear|s1": 0.092,
-     "pam_pybind|none|wasdph|linear|s2": 0.069,
-     "pfg|none|wasdph|linear|s1": 0.045,
-     "pfg|none|wasdph|linear|s2": 0.032,
-     "rvp|1d|wasdph|linear|s1": 0.047,
-     "rvp|1d|wasdph|linear|s2": 0.041
+     "pam_ffi|none|wasdph|linear|s1": 0.049,
+     "pam_ffi|none|wasdph|linear|s2": 0.033,
+     "pam_pybind|1d|wasdph|linear|s1": 0.097,
+     "pam_pybind|1d|wasdph|linear|s2": 0.081,
+     "pam_pybind|none|wasdph|linear|s1": 0.11,
+     "pam_pybind|none|wasdph|linear|s2": 0.081,
+     "pfg|none|wasdph|linear|s1": 0.048,
+     "pfg|none|wasdph|linear|s2": 0.033,
+     "rvp|1d|wasdph|linear|s1": 0.06,
+     "rvp|1d|wasdph|linear|s2": 0.053
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.96,
+    "seconds": 3.5,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6155,7 +6155,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:28Z"
+    "time_utc": "2026-12-18T18:14:23Z"
    },
    "g1_wasdph_log": {
     "cell_seconds": {
@@ -6188,9 +6188,9 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
     "seconds": 2.11,
     "slurm": {
@@ -6201,30 +6201,30 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:31Z"
+    "time_utc": "2026-12-18T18:14:27Z"
    },
    "g2_jpg_cont": {
     "cell_seconds": {
-     "dc_efg|none|jpg_cont|linear|s1": 0.079,
-     "dc_efg|none|jpg_cont|linear|s3": 0.089,
-     "dc_exp|none|jpg_cont|linear|s1": 0.424,
-     "dc_exp|none|jpg_cont|linear|s3": 0.209,
-     "dc_gran|none|jpg_cont|linear|s1": 0.083,
-     "dc_gran|none|jpg_cont|linear|s3": 0.074,
-     "dc_noexp|none|jpg_cont|linear|s1": 0.191,
-     "dc_noexp|none|jpg_cont|linear|s3": 0.086,
-     "dcjp|none|jpg_cont|linear|s1": 0.094,
-     "dcjp|none|jpg_cont|linear|s3": 0.08,
-     "jix_fd|none|jpg_cont|linear|s1": 0.11,
+     "dc_efg|none|jpg_cont|linear|s1": 0.083,
+     "dc_efg|none|jpg_cont|linear|s3": 0.094,
+     "dc_exp|none|jpg_cont|linear|s1": 0.503,
+     "dc_exp|none|jpg_cont|linear|s3": 0.217,
+     "dc_gran|none|jpg_cont|linear|s1": 0.088,
+     "dc_gran|none|jpg_cont|linear|s3": 0.078,
+     "dc_noexp|none|jpg_cont|linear|s1": 0.225,
+     "dc_noexp|none|jpg_cont|linear|s3": 0.089,
+     "dcjp|none|jpg_cont|linear|s1": 0.105,
+     "dcjp|none|jpg_cont|linear|s3": 0.093,
+     "jix_fd|none|jpg_cont|linear|s1": 0.137,
      "jix_hostfwd|none|jpg_cont|linear|s1": 0.001
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 3.76,
+    "seconds": 4.02,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6233,20 +6233,20 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:49:27Z"
+    "time_utc": "2026-12-18T18:15:28Z"
    },
    "g2_jpg_disc": {
     "cell_seconds": {
-     "jix_fd|none|jpg_disc|linear|s1": 0.112,
+     "jix_fd|none|jpg_disc|linear|s1": 0.139,
      "jix_hostfwd|none|jpg_disc|linear|s1": 0.001
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.07,
+    "seconds": 2.36,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6255,19 +6255,19 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:49:30Z"
+    "time_utc": "2026-12-18T18:15:32Z"
    },
    "load_cpp_builder": {
     "cell_seconds": {
-     "load_cpp_builder|none|cont|cpp|s0": 0.0
+     "load_cpp_builder|none|cont|cpp|s0": 0.001
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 1.92,
+    "seconds": 2.17,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6276,7 +6276,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:49:32Z"
+    "time_utc": "2026-12-18T18:15:34Z"
    },
    "mfg_callback_lin": {
     "cell_seconds": {
@@ -6284,11 +6284,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 1.91,
+    "seconds": 2.24,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6297,7 +6297,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:49:02Z"
+    "time_utc": "2026-12-18T18:15:00Z"
    },
    "mfg_callback_sqrt": {
     "cell_seconds": {
@@ -6305,11 +6305,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 1.9,
+    "seconds": 2.3,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6318,7 +6318,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:49:03Z"
+    "time_utc": "2026-12-18T18:15:03Z"
    },
    "mfg_formula_div": {
     "cell_seconds": {
@@ -6326,11 +6326,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 1.91,
+    "seconds": 2.16,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6339,7 +6339,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:58Z"
+    "time_utc": "2026-12-18T18:14:56Z"
    },
    "mfg_formula_lin": {
     "cell_seconds": {
@@ -6347,11 +6347,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 1.9,
+    "seconds": 2.13,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6360,7 +6360,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:56Z"
+    "time_utc": "2026-12-18T18:14:54Z"
    },
    "mfg_formula_sqrt": {
     "cell_seconds": {
@@ -6368,11 +6368,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 1.92,
+    "seconds": 2.18,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6381,19 +6381,19 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:49:00Z"
+    "time_utc": "2026-12-18T18:14:58Z"
    },
    "mfg_linear": {
     "cell_seconds": {
-     "moments_from_graph|none|cont|linear|s1": 9.412
+     "moments_from_graph|none|cont|linear|s1": 9.833
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 11.32,
+    "seconds": 12.25,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6402,7 +6402,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:42Z"
+    "time_utc": "2026-12-18T18:14:40Z"
    },
    "mfg_log": {
     "cell_seconds": {
@@ -6410,11 +6410,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1054",
+    "host": "cn-1050",
     "perturb_rounds": 0,
-    "pinned_cpu": 159,
+    "pinned_cpu": 174,
     "reference_host": true,
-    "seconds": 2.05,
+    "seconds": 2.15,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -6423,10 +6423,10 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T17:48:54Z"
+    "time_utc": "2026-12-18T18:14:52Z"
    }
   },
-  "time_utc": "2026-12-18T17:49:33Z"
+  "time_utc": "2026-12-18T18:15:35Z"
  },
  "reference": {
   "extension_compiler": [

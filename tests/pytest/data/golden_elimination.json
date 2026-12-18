@@ -1,9 +1,9 @@
 {
  "classes": {
   "elim": {
-   "r": 1e-13,
+   "r": 1.5e-12,
    "s": 1e-15,
-   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs (D-4 floor)"
+   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs; measured 1.46e-13 (two_island_dph covariance, ubuntu and macOS) x 10"
   },
   "exact": {
    "r": 0.0,
@@ -11,19 +11,19 @@
    "source": "integers, counts, outcomes: equal on every host"
   },
   "fd": {
-   "r": 1e-08,
+   "r": 0.00011,
    "s": 1e-15,
-   "source": "finite-difference gradient: a one-ulp forward change becomes ~1e-16/eps relative after division by 2 eps"
+   "source": "finite-difference gradient: a forward change of a few ulp becomes ~ulp/eps relative after division by 2 eps; measured 1.09e-5 (jix, macOS; 1.1e-5 against the darwin records) x 10"
   },
   "libm": {
-   "r": null,
-   "s": null,
-   "source": "cells dominated by libm (exp/log/pow); set from the measured spread"
+   "r": 1e-13,
+   "s": 1e-15,
+   "source": "cells dominated by libm (exp/log/pow, uniformization); measured 9.8e-15 (formula FFI pmf, macOS) x 10; tail values near underflow are covered by s"
   },
   "mpfr": {
-   "r": null,
-   "s": null,
-   "source": "cells at or near the MPFR switch; set from the measured spread"
+   "r": 4e-14,
+   "s": 1e-15,
+   "source": "cells at or near the MPFR switch; measured 3.96e-15 (golden_elimination, ubuntu and macOS) x 10"
   }
  },
  "generator": "golden_elimination",
@@ -43,6 +43,15 @@
    "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
   },
   "scc": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {
+    "PHASIC_HIERAR_ELIMINATION": "1"
+   },
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  },
+  "scc_extra": {
    "device_count": 1,
    "force_mpfr": false,
    "kept": {
@@ -1101,25 +1110,243 @@
     "mpfr": false,
     "oi": null
    }
+  },
+  "scc_extra": {
+   "two_island_s_callback_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "two_island",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "callback"
+    },
+    "class": {
+     "*": "elim",
+     "ffi_pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "two_island_s_callback_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "two_island",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "callback"
+    },
+    "class": {
+     "*": "elim",
+     "ffi_pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "two_island_s_callback_wasdph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "was_dph",
+     "model": "two_island",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "callback"
+    },
+    "class": {
+     "*": "mpfr",
+     "ffi_pmf": "libm"
+    },
+    "mpfr": true,
+    "oi": null
+   },
+   "two_island_s_formula_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "two_island",
+     "rewards": "2d",
+     "route": "scc",
+     "weight_mode": "formula"
+    },
+    "class": {
+     "*": "elim",
+     "ffi_pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "two_island_s_formula_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "two_island",
+     "rewards": "2d",
+     "route": "scc",
+     "weight_mode": "formula"
+    },
+    "class": {
+     "*": "elim",
+     "ffi_pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "two_island_s_formula_wasdph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "was_dph",
+     "model": "two_island",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "formula"
+    },
+    "class": {
+     "*": "mpfr",
+     "ffi_pmf": "libm"
+    },
+    "mpfr": true,
+    "oi": null
+   },
+   "two_island_s_linear_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "two_island",
+     "rewards": "2d",
+     "route": "scc",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "ffi_pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "two_island_s_linear_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "two_island",
+     "rewards": "2d",
+     "route": "scc",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "ffi_pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "two_island_s_linear_wasdph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "was_dph",
+     "model": "two_island",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "mpfr",
+     "ffi_pmf": "libm"
+    },
+    "mpfr": true,
+    "oi": null
+   },
+   "two_island_s_log_cont": {
+    "axes": {
+     "exposure": "no",
+     "kind": "continuous",
+     "model": "two_island",
+     "rewards": "2d",
+     "route": "scc",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "ffi_pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "two_island_s_log_dph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "native_dph",
+     "model": "two_island",
+     "rewards": "2d",
+     "route": "scc",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "ffi_pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "two_island_s_log_wasdph": {
+    "axes": {
+     "exposure": "no",
+     "kind": "was_dph",
+     "model": "two_island",
+     "rewards": [
+      "none",
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "ffi_pmf": "libm"
+    },
+    "mpfr": false,
+    "oi": null
+   }
   }
  },
  "provenance": {
-  "children_peak_rss_mb": 3501.6,
-  "commit": "3a6bfc71a789a2acabed17b7fad63d60f6b6479c",
+  "children_peak_rss_mb": 3493.9,
+  "commit": "e4a9cfabe540635e309247018743263061b185bd",
   "dirty": true,
   "groups": {
    "mpfr_forced": {
     "cell_seconds": {
      "chain_condition_1e8_forced": 0.004,
-     "two_island_s_linear_cont_forced": 0.085
+     "two_island_s_linear_cont_forced": 0.081
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1011",
+    "host": "cn-1059",
     "perturb_rounds": 2,
-    "pinned_cpu": 75,
+    "pinned_cpu": 126,
     "reference_host": true,
-    "seconds": 2.52,
+    "seconds": 2.54,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -1128,48 +1355,48 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:02:17Z"
+    "time_utc": "2026-12-18T18:15:36Z"
    },
    "plain": {
     "cell_seconds": {
      "chain_condition_1e13": 0.004,
      "chain_condition_1e8": 0.003,
-     "coalescent_formula_cont": 0.058,
-     "coalescent_formula_dph": 0.029,
-     "two_island_l_formula_cont": 5.329,
-     "two_island_l_formula_dph": 4.472,
-     "two_island_l_linear_cont": 5.305,
-     "two_island_l_linear_dph": 4.694,
-     "two_island_l_log_cont": 5.302,
-     "two_island_l_log_dph": 4.581,
+     "coalescent_formula_cont": 0.057,
+     "coalescent_formula_dph": 0.028,
+     "two_island_l_formula_cont": 5.307,
+     "two_island_l_formula_dph": 4.451,
+     "two_island_l_linear_cont": 5.295,
+     "two_island_l_linear_dph": 4.69,
+     "two_island_l_log_cont": 5.338,
+     "two_island_l_log_dph": 4.559,
      "two_island_log_attr_only": 0.011,
-     "two_island_reward_transformed": 0.011,
-     "two_island_s_formula_cont": 0.05,
-     "two_island_s_formula_dph": 0.038,
-     "two_island_s_linear_cont": 0.086,
-     "two_island_s_linear_dph": 0.036,
-     "two_island_s_log_cont": 0.041,
-     "two_island_s_log_dph": 0.035,
-     "two_locus_l_formula_cont": 3.422,
-     "two_locus_l_formula_dph": 2.625,
-     "two_locus_l_linear_cont": 3.383,
-     "two_locus_l_linear_dph": 2.704,
-     "two_locus_l_log_cont": 3.4,
-     "two_locus_l_log_dph": 2.648,
-     "two_locus_s_formula_cont": 0.058,
-     "two_locus_s_formula_dph": 0.056,
-     "two_locus_s_linear_cont": 0.06,
+     "two_island_reward_transformed": 0.012,
+     "two_island_s_formula_cont": 0.046,
+     "two_island_s_formula_dph": 0.035,
+     "two_island_s_linear_cont": 0.079,
+     "two_island_s_linear_dph": 0.035,
+     "two_island_s_log_cont": 0.04,
+     "two_island_s_log_dph": 0.034,
+     "two_locus_l_formula_cont": 3.406,
+     "two_locus_l_formula_dph": 2.669,
+     "two_locus_l_linear_cont": 3.468,
+     "two_locus_l_linear_dph": 2.717,
+     "two_locus_l_log_cont": 3.39,
+     "two_locus_l_log_dph": 2.59,
+     "two_locus_s_formula_cont": 0.059,
+     "two_locus_s_formula_dph": 0.046,
+     "two_locus_s_linear_cont": 0.061,
      "two_locus_s_linear_dph": 0.047,
-     "two_locus_s_log_cont": 0.059,
+     "two_locus_s_log_cont": 0.06,
      "two_locus_s_log_dph": 0.046
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1011",
+    "host": "cn-1059",
     "perturb_rounds": 2,
-    "pinned_cpu": 75,
+    "pinned_cpu": 126,
     "reference_host": true,
-    "seconds": 51.27,
+    "seconds": 51.19,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -1178,42 +1405,42 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:28Z"
+    "time_utc": "2026-12-18T18:13:47Z"
    },
    "scc": {
     "cell_seconds": {
-     "two_island_l_formula_cont": 5.807,
-     "two_island_l_formula_dph": 5.047,
-     "two_island_l_linear_cont": 5.83,
-     "two_island_l_linear_dph": 5.316,
-     "two_island_l_log_cont": 5.853,
-     "two_island_l_log_dph": 5.255,
-     "two_island_s_formula_cont": 0.051,
+     "two_island_l_formula_cont": 5.801,
+     "two_island_l_formula_dph": 4.978,
+     "two_island_l_linear_cont": 5.814,
+     "two_island_l_linear_dph": 5.244,
+     "two_island_l_log_cont": 5.787,
+     "two_island_l_log_dph": 5.36,
+     "two_island_s_formula_cont": 0.052,
      "two_island_s_formula_dph": 0.041,
-     "two_island_s_linear_cont": 0.083,
-     "two_island_s_linear_dph": 0.041,
-     "two_island_s_log_cont": 0.049,
-     "two_island_s_log_dph": 0.041,
-     "two_locus_l_formula_cont": 3.911,
-     "two_locus_l_formula_dph": 3.297,
-     "two_locus_l_linear_cont": 3.845,
-     "two_locus_l_linear_dph": 3.386,
-     "two_locus_l_log_cont": 3.869,
-     "two_locus_l_log_dph": 3.282,
-     "two_locus_s_formula_cont": 0.072,
-     "two_locus_s_formula_dph": 0.061,
-     "two_locus_s_linear_cont": 0.07,
+     "two_island_s_linear_cont": 0.087,
+     "two_island_s_linear_dph": 0.042,
+     "two_island_s_log_cont": 0.048,
+     "two_island_s_log_dph": 0.04,
+     "two_locus_l_formula_cont": 3.872,
+     "two_locus_l_formula_dph": 3.26,
+     "two_locus_l_linear_cont": 3.913,
+     "two_locus_l_linear_dph": 3.371,
+     "two_locus_l_log_cont": 3.849,
+     "two_locus_l_log_dph": 3.281,
+     "two_locus_s_formula_cont": 0.071,
+     "two_locus_s_formula_dph": 0.058,
+     "two_locus_s_linear_cont": 0.071,
      "two_locus_s_linear_dph": 0.06,
-     "two_locus_s_log_cont": 0.069,
+     "two_locus_s_log_cont": 0.068,
      "two_locus_s_log_dph": 0.058
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1011",
+    "host": "cn-1059",
     "perturb_rounds": 2,
-    "pinned_cpu": 75,
+    "pinned_cpu": 126,
     "reference_host": true,
-    "seconds": 58.09,
+    "seconds": 57.9,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -1222,10 +1449,42 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:01:19Z"
+    "time_utc": "2026-12-18T18:14:38Z"
+   },
+   "scc_extra": {
+    "cell_seconds": {
+     "two_island_s_callback_cont": 0.016,
+     "two_island_s_callback_dph": 0.018,
+     "two_island_s_callback_wasdph": 0.021,
+     "two_island_s_formula_cont": 0.018,
+     "two_island_s_formula_dph": 0.018,
+     "two_island_s_formula_wasdph": 0.022,
+     "two_island_s_linear_cont": 0.019,
+     "two_island_s_linear_dph": 0.019,
+     "two_island_s_linear_wasdph": 0.022,
+     "two_island_s_log_cont": 0.017,
+     "two_island_s_log_dph": 0.018,
+     "two_island_s_log_wasdph": 0.011
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1059",
+    "perturb_rounds": 2,
+    "pinned_cpu": 126,
+    "reference_host": true,
+    "seconds": 2.29,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-18T18:15:38Z"
    }
   },
-  "time_utc": "2026-12-15T00:02:18Z"
+  "time_utc": "2026-12-18T18:15:39Z"
  },
  "reference": {
   "extension_compiler": [
@@ -115749,6 +116008,2110 @@
      "ok": 213864
     },
     "vertices": 32
+   }
+  },
+  "scc_extra": {
+   "two_island_s_callback_cont": {
+    "param_length": 2,
+    "t1": {
+     "covariance_2d": {
+      "ok": "0x1.b00f74337d544p+2"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.9364d9364d934p+1",
+       "0x1.9364d9364d934p+1",
+       "0x1.5fffffffffffep+1",
+       "0x1.ed9364d9364d8p+1",
+       "0x1.fffffffffffffp+0",
+       "0x1.ffffffffffffep+0",
+       "0x1.caaaaaaaaaaa8p+1",
+       "0x1.caaaaaaaaaaaap+1",
+       "0x1.fc1f07c1f07c1p+1",
+       "0x0.0p+0",
+       "0x1.7ffffffffffffp+1",
+       "0x1.7ffffffffffffp+1",
+       "0x1.7ffffffffffffp+1",
+       "0x1.caaaaaaaaaaaap+1",
+       "0x1.caaaaaaaaaaa8p+1",
+       "0x1.ed9364d9364d8p+1",
+       "0x1.ffffffffffffep+0",
+       "0x1.ffffffffffffep+0",
+       "0x1.5fffffffffffep+1",
+       "0x1.9364d9364d934p+1",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.9364d9364d934p+1",
+       "0x1.16a052bf5a814p+4",
+       "0x1.16c559183689ap+7",
+       "0x1.6f415f0cc5c72p+10"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.a397222c5150ap+1",
+       "0x1.8123f09fcc114p+4"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.07292cc157b86p-3",
+       "0x1.96421e5070aa0p-3",
+       "0x1.ca4b3055ee18fp-5",
+       "0x1.a9835263b1ddfp-3",
+       "0x1.b907335befed6p-2",
+       "0x1.70dcdf42513c6p-3",
+       "0x1.0310310310311p-4",
+       "0x1.745d1745d1747p-6",
+       "0x0.0p+0",
+       "0x1.bcc48676f311fp-2",
+       "0x1.0977dd4f4951ap-1",
+       "0x1.a4a8d6304bbedp-2",
+       "0x1.8818818818818p-5",
+       "0x1.289e2ccb86e71p-4",
+       "0x1.3187758e9ebb7p-8",
+       "0x1.d8ef034d4c1a7p-4",
+       "0x1.f7f6c53dc8398p-3",
+       "0x1.c2a7cd6590878p-7",
+       "0x1.3187758e9ebb8p-12",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.deda9f62070dap+2"
+     }
+    },
+    "t2": {
+     "covariance_2d": {
+      "ok": "0x1.4b017f7d27d1ap+3"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.17ae13c18036cp+2",
+       "0x1.17ae13c18036cp+2",
+       "0x1.ee156cf9b855ap+1",
+       "0x1.25bbdf167ade0p+2",
+       "0x1.6db6db6db6db8p+1",
+       "0x1.6db6db6db6db8p+1",
+       "0x1.09314d435fd8dp+2",
+       "0x1.09314d435fd8ep+2",
+       "0x1.29606ad26d60cp+2",
+       "0x0.0p+0",
+       "0x1.9ef1ef1ef1ef2p+1",
+       "0x1.9ef1ef1ef1ef4p+1",
+       "0x1.9ef1ef1ef1ef4p+1",
+       "0x1.09314d435fd8dp+2",
+       "0x1.09314d435fd8dp+2",
+       "0x1.25bbdf167ade0p+2",
+       "0x1.6db6db6db6db7p+1",
+       "0x1.6db6db6db6db9p+1",
+       "0x1.ee156cf9b855ap+1",
+       "0x1.17ae13c18036dp+2",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.17ae13c18036cp+2",
+       "0x1.dc6dcb95c25afp+4",
+       "0x1.1b475d5db9240p+8",
+       "0x1.b6ce800638d78p+11"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.1d8848c1aef44p+2",
+       "0x1.3eedb5be09beep+5"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.f83763aed4d02p-4",
+       "0x1.5dc7c8dd8f994p-3",
+       "0x1.ef1a5aa16541bp-4",
+       "0x1.f930fd8781984p-3",
+       "0x1.ff497bcc02480p-2",
+       "0x1.15c8b37e9e2ffp-2",
+       "0x1.e8997ce18f12ap-4",
+       "0x1.7da9fc05065dap-4",
+       "0x0.0p+0",
+       "0x1.11843229664c2p-1",
+       "0x1.1a382f1531c67p-1",
+       "0x1.108cd580dbb0cp-1",
+       "0x1.c67eb76b0c873p-4",
+       "0x1.9be8c66161f83p-3",
+       "0x1.2d9478580ff4ap-5",
+       "0x1.cdeb4dec651c0p-3",
+       "0x1.d403cc30e5cbbp-2",
+       "0x1.2390d0e0129d9p-4",
+       "0x1.4da9b62af66b8p-8",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.55c1cc4e40a60p+3"
+     }
+    },
+    "vertices": 21
+   },
+   "two_island_s_callback_dph": {
+    "param_length": 2,
+    "t1": {
+     "covariance_2d": {
+      "ok": "-0x1.23032eb862b58p+14"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.3b26c9b26c9b2p+8",
+       "0x1.3b26c9b26c9b2p+8",
+       "0x1.12fffffffffffp+8",
+       "0x1.819b26c9b26cap+8",
+       "0x1.8ffffffffffffp+7",
+       "0x1.8ffffffffffffp+7",
+       "0x1.6655555555555p+8",
+       "0x1.6655555555555p+8",
+       "0x1.8cf83e0f83e0ep+8",
+       "0x0.0p+0",
+       "0x1.2bfffffffffffp+8",
+       "0x1.2c00000000000p+8",
+       "0x1.2c00000000000p+8",
+       "0x1.6655555555555p+8",
+       "0x1.6655555555555p+8",
+       "0x1.819b26c9b26cap+8",
+       "0x1.8fffffffffffep+7",
+       "0x1.8ffffffffffffp+7",
+       "0x1.12fffffffffffp+8",
+       "0x1.3b26c9b26c9b2p+8",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.3b26c9b26c9b2p+8",
+       "0x1.5381219dbcc47p+17",
+       "0x1.08dc5d08b2a8cp+27",
+       "0x1.10123246089e7p+37"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.3b26c9b26c9b2p+8",
+       "0x1.541eb50295facp+17",
+       "0x1.09db4cab9b62ep+27",
+       "0x1.11a06675740cbp+37"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.47ce12b29f870p+8",
+       "0x1.d5807831b74b4p+17"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.9b3055ee19101p+3",
+       "0x1.3d63a7aed804dp+4",
+       "0x1.660abdc32203ap+2",
+       "0x1.4c6e985de2f55p+4",
+       "0x1.588da01fd3717p+5",
+       "0x1.202c8e6bcf772p+4",
+       "0x1.94c94c94c94cap+2",
+       "0x1.22e8ba2e8ba2ep+1",
+       "0x0.0p+0",
+       "0x1.5b79890cede61p+5",
+       "0x1.9ecb49cbe28fap+5",
+       "0x1.48a3e755bb2d1p+5",
+       "0x1.3253253253253p+2",
+       "0x1.cf7725fe02c90p+2",
+       "0x1.dd63a7aed804cp-2",
+       "0x1.717aba946374ap+3",
+       "0x1.89b8ca18446cep+4",
+       "0x1.6013187758e9ep+0",
+       "0x1.dd63a7aed804cp-6",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.2309c8fde2613p+16"
+     }
+    },
+    "t2": {
+     "covariance_2d": {
+      "ok": "-0x1.72421e2d27ad4p+15"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.b4fffede5855ap+8",
+       "0x1.b4fffede5855ap+8",
+       "0x1.8200bd231802ep+8",
+       "0x1.caf58c931ffb0p+8",
+       "0x1.1db6db6db6db4p+8",
+       "0x1.1db6db6db6db6p+8",
+       "0x1.9e5d08b945c2cp+8",
+       "0x1.9e5d08b945c2ep+8",
+       "0x1.d0a6a6e8cae75p+8",
+       "0x0.0p+0",
+       "0x1.442d02d02d02ap+8",
+       "0x1.442d02d02d02bp+8",
+       "0x1.442d02d02d02cp+8",
+       "0x1.9e5d08b945c2cp+8",
+       "0x1.9e5d08b945c2ep+8",
+       "0x1.caf58c931ffafp+8",
+       "0x1.1db6db6db6db3p+8",
+       "0x1.1db6db6db6db6p+8",
+       "0x1.8200bd231802dp+8",
+       "0x1.b4fffede58559p+8",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.b4fffede5855ap+8",
+       "0x1.225cc3827049ap+18",
+       "0x1.0d4dded3d3f3dp+28",
+       "0x1.455afced769a2p+38"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.b4fffede5855ap+8",
+       "0x1.22ca038227dfcp+18",
+       "0x1.0e27db0675a3dp+28",
+       "0x1.46efb98472c1ap+38"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.be24f1aea15d7p+8",
+       "0x1.84e1a31e0f3ccp+18"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.89eb45e096427p+3",
+       "0x1.114414ed182f9p+4",
+       "0x1.82cc96ce171b5p+3",
+       "0x1.8aae4611dd3eep+4",
+       "0x1.8f7168b761c82p+5",
+       "0x1.b2099875d72aap+4",
+       "0x1.7db7e99037c63p+3",
+       "0x1.2a2ccce3ecf92p+3",
+       "0x0.0p+0",
+       "0x1.ab5e8e60afd6ap+5",
+       "0x1.b8f7c9911dc5cp+5",
+       "0x1.a9dc0d995743ep+5",
+       "0x1.6312ff4ba1c98p+3",
+       "0x1.41cddafc14898p+4",
+       "0x1.d737fc0998edep+1",
+       "0x1.68dfd4e0aefdap+4",
+       "0x1.6da2f7863386ep+5",
+       "0x1.c792465e1d15bp+2",
+       "0x1.04ac965190839p-1",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.9f7a11e6a7912p+16"
+     }
+    },
+    "vertices": 21
+   },
+   "two_island_s_callback_wasdph": {
+    "param_length": 3,
+    "t1": {
+     "covariance_2d": {
+      "ok": "-0x1.ebdff0be14550p+15"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x1.158000000000dp+9",
+       "0x1.8568ba2e8ba3ap+9",
+       "0x1.930000000001ep+8",
+       "0x1.930000000001dp+8",
+       "0x1.6955555555561p+9",
+       "0x1.6955555555561p+9",
+       "0x1.90df07c1f07cep+9",
+       "0x0.0p+0",
+       "0x1.2e0000000000dp+9",
+       "0x1.2e0000000000dp+9",
+       "0x1.2e0000000000dp+9",
+       "0x1.6955555555561p+9",
+       "0x1.6955555555561p+9",
+       "0x1.8568ba2e8ba3ap+9",
+       "0x1.930000000001dp+8",
+       "0x1.930000000001dp+8",
+       "0x1.158000000000ep+9",
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x0.0p+0",
+       "0x1.3efa2e8ba2e99p+9",
+       "0x1.160000000000dp+9",
+       "0x1.85e8ba2e8ba3ap+9",
+       "0x1.940000000001ep+8",
+       "0x1.940000000001dp+8",
+       "0x1.69d5555555561p+9",
+       "0x1.69d5555555561p+9",
+       "0x1.915f07c1f07cep+9",
+       "0x1.2e8000000000dp+9",
+       "0x1.2e8000000000dp+9",
+       "0x1.2e8000000000dp+9",
+       "0x1.69d5555555561p+9",
+       "0x1.69d5555555561p+9",
+       "0x1.85e8ba2e8ba3ap+9",
+       "0x1.940000000001dp+8",
+       "0x1.940000000001dp+8",
+       "0x1.160000000000ep+9",
+       "0x1.3efa2e8ba2e99p+9"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x1.5a62da66f6d59p+19",
+       "0x1.10a1405ec4ebbp+30",
+       "0x1.1a72cd60ee1e8p+41"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x1.5ab278f299be4p+19",
+       "0x1.112339584e710p+30",
+       "0x1.1b3f81e1a9990p+41"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.331dc467e966ep+9",
+       "0x1.3f99abfca7739p+19"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (39 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.bc157b8644072p+3",
+       "0x1.4babfabfabfacp+4",
+       "0x1.77f1ada67d502p+2",
+       "0x1.5314a5a771bc2p+4",
+       "0x1.5f71bced43307p+5",
+       "0x1.2760dec81b0d2p+4",
+       "0x1.9ee7ee7ee7ee1p+2",
+       "0x1.2e8ba2e8ba2ecp+1",
+       "0x0.0p+0",
+       "0x1.5ef31219dbcbep+5",
+       "0x1.a2f129411fb48p+5",
+       "0x1.4bed39021bc44p+5",
+       "0x1.39fb9fb9fb9f8p+2",
+       "0x1.db0d53bdf60d7p+2",
+       "0x1.f5423cddfc6adp-2",
+       "0x1.78de76a198a43p+3",
+       "0x1.9198a52d3b8d0p+4",
+       "0x1.6feafeafeafebp+0",
+       "0x1.01ca4b3055ee3p-5",
+       "0x0.0p+0",
+       "0x1.9b3055ee19101p+3",
+       "0x1.3d63a7aed804dp+4",
+       "0x1.660abdc322032p+2",
+       "0x1.4c6e985de2f4ap+4",
+       "0x1.588da01fd370bp+5",
+       "0x1.202c8e6bcf76ep+4",
+       "0x1.94c94c94c94c2p+2",
+       "0x1.22e8ba2e8ba32p+1",
+       "0x1.5b79890cede5cp+5",
+       "0x1.9ecb49cbe28f4p+5",
+       "0x1.48a3e755bb2ccp+5",
+       "0x1.325325325324fp+2",
+       "0x1.cf7725fe02c86p+2",
+       "0x1.dd63a7aed8043p-2",
+       "0x1.717aba946373dp+3",
+       "0x1.89b8ca18446c0p+4",
+       "0x1.6013187758e9ep+0",
+       "0x1.dd63a7aed804dp-6"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.2891eeda9f610p+18"
+     }
+    },
+    "t2": {
+     "covariance_2d": {
+      "ok": "-0x1.826dd43925c3cp+17"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.bd49aaf1255e6p+9",
+       "0x1.bd49aaf1255e5p+9",
+       "0x1.88930647aa4c9p+9",
+       "0x1.d3bab9c8cdb1ap+9",
+       "0x1.21edb6db6db75p+9",
+       "0x1.21edb6db6db77p+9",
+       "0x1.a56f51ddd80cap+9",
+       "0x1.a56f51ddd80cap+9",
+       "0x1.d98f9439df67ep+9",
+       "0x0.0p+0",
+       "0x1.48e3de3de3decp+9",
+       "0x1.48e3de3de3deep+9",
+       "0x1.48e3de3de3defp+9",
+       "0x1.a56f51ddd80cap+9",
+       "0x1.a56f51ddd80cap+9",
+       "0x1.d3bab9c8cdb1ap+9",
+       "0x1.21edb6db6db75p+9",
+       "0x1.21edb6db6db77p+9",
+       "0x1.88930647aa4c9p+9",
+       "0x1.bd49aaf1255e5p+9",
+       "0x0.0p+0",
+       "0x1.bdc9aaf1255e5p+9",
+       "0x1.89130647aa4c9p+9",
+       "0x1.d43ab9c8cdb1ap+9",
+       "0x1.226db6db6db75p+9",
+       "0x1.226db6db6db77p+9",
+       "0x1.a5ef51ddd80cap+9",
+       "0x1.a5ef51ddd80cap+9",
+       "0x1.da0f9439df67ep+9",
+       "0x1.4963de3de3decp+9",
+       "0x1.4963de3de3deep+9",
+       "0x1.4963de3de3defp+9",
+       "0x1.a5ef51ddd80cap+9",
+       "0x1.a5ef51ddd80cap+9",
+       "0x1.d43ab9c8cdb1ap+9",
+       "0x1.226db6db6db75p+9",
+       "0x1.226db6db6db77p+9",
+       "0x1.89130647aa4c9p+9",
+       "0x1.bdc9aaf1255e5p+9"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.bd49aaf1255e6p+9",
+       "0x1.2d472b96ec9b6p+20",
+       "0x1.1c43b43ef5a34p+31",
+       "0x1.5d2a53bd1c98cp+42"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.bd49aaf1255e6p+9",
+       "0x1.2d7ed4cc4ac00p+20",
+       "0x1.1cb4bcd99b939p+31",
+       "0x1.5dffba51bf2bep+42"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.b40bc118b6530p+9",
+       "0x1.1daebb1bc12e4p+20"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (39 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.aef28a65d37dap+3",
+       "0x1.21a972577aeadp+4",
+       "0x1.9f091792e5154p+3",
+       "0x1.97b48967f5301p+4",
+       "0x1.9c9fe74ed7712p+5",
+       "0x1.c600d2295756dp+4",
+       "0x1.8f47074052eb3p+3",
+       "0x1.3ddac3e295b3dp+3",
+       "0x0.0p+0",
+       "0x1.b67b206a5e667p+5",
+       "0x1.c46edeadfa336p+5",
+       "0x1.b4ee931293654p+5",
+       "0x1.736859e3143d5p+3",
+       "0x1.509b6bb6c7a92p+4",
+       "0x1.f99e1e907126fp+1",
+       "0x1.74c87f7c93ffdp+4",
+       "0x1.79b3dd637640bp+5",
+       "0x1.e2e7d9f31ed4cp+2",
+       "0x1.1d2d734beb69cp-1",
+       "0x0.0p+0",
+       "0x1.89eb45e096431p+3",
+       "0x1.114414ed182fap+4",
+       "0x1.82cc96ce171bap+3",
+       "0x1.8aae4611dd3f2p+4",
+       "0x1.8f7168b761c88p+5",
+       "0x1.b2099875d72b6p+4",
+       "0x1.7db7e99037c6ep+3",
+       "0x1.2a2ccce3ecf95p+3",
+       "0x1.ab5e8e60afd84p+5",
+       "0x1.b8f7c9911dc73p+5",
+       "0x1.a9dc0d9957456p+5",
+       "0x1.6312ff4ba1ca0p+3",
+       "0x1.41cddafc148a3p+4",
+       "0x1.d737fc0998ee9p+1",
+       "0x1.68dfd4e0aefe2p+4",
+       "0x1.6da2f78633874p+5",
+       "0x1.c792465e1d162p+2",
+       "0x1.04ac965190843p-1"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.ae937cde66d6ap+18"
+     }
+    },
+    "vertices": 39
+   },
+   "two_island_s_formula_cont": {
+    "param_length": 2,
+    "t1": {
+     "covariance_2d": {
+      "ok": "0x1.b00f74337d544p+2"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.9364d9364d934p+1",
+       "0x1.9364d9364d934p+1",
+       "0x1.5fffffffffffep+1",
+       "0x1.ed9364d9364d8p+1",
+       "0x1.fffffffffffffp+0",
+       "0x1.ffffffffffffep+0",
+       "0x1.caaaaaaaaaaa8p+1",
+       "0x1.caaaaaaaaaaaap+1",
+       "0x1.fc1f07c1f07c1p+1",
+       "0x0.0p+0",
+       "0x1.7ffffffffffffp+1",
+       "0x1.7ffffffffffffp+1",
+       "0x1.7ffffffffffffp+1",
+       "0x1.caaaaaaaaaaaap+1",
+       "0x1.caaaaaaaaaaa8p+1",
+       "0x1.ed9364d9364d8p+1",
+       "0x1.ffffffffffffep+0",
+       "0x1.ffffffffffffep+0",
+       "0x1.5fffffffffffep+1",
+       "0x1.9364d9364d934p+1",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.9364d9364d934p+1",
+       "0x1.16a052bf5a814p+4",
+       "0x1.16c559183689ap+7",
+       "0x1.6f415f0cc5c72p+10"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.a397222c5150ap+1",
+       "0x1.8123f09fcc114p+4"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.07292cc157b86p-3",
+       "0x1.96421e5070aa0p-3",
+       "0x1.ca4b3055ee18fp-5",
+       "0x1.a9835263b1ddfp-3",
+       "0x1.b907335befed6p-2",
+       "0x1.70dcdf42513c6p-3",
+       "0x1.0310310310311p-4",
+       "0x1.745d1745d1747p-6",
+       "0x0.0p+0",
+       "0x1.bcc48676f311fp-2",
+       "0x1.0977dd4f4951ap-1",
+       "0x1.a4a8d6304bbedp-2",
+       "0x1.8818818818818p-5",
+       "0x1.289e2ccb86e71p-4",
+       "0x1.3187758e9ebb7p-8",
+       "0x1.d8ef034d4c1a7p-4",
+       "0x1.f7f6c53dc8398p-3",
+       "0x1.c2a7cd6590878p-7",
+       "0x1.3187758e9ebb8p-12",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.deda9f62070dap+2"
+     }
+    },
+    "t2": {
+     "covariance_2d": {
+      "ok": "0x1.47e73b6ff1342p+4"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.8d79345e05ab0p+2",
+       "0x1.8d79345e05ab0p+2",
+       "0x1.5fc05634f75f4p+2",
+       "0x1.9b0430010cc42p+2",
+       "0x1.05397829cbc18p+2",
+       "0x1.05397829cbc16p+2",
+       "0x1.717674131ad92p+2",
+       "0x1.717674131ad91p+2",
+       "0x1.9ec86e2a05e2dp+2",
+       "0x0.0p+0",
+       "0x1.1dd70202694b5p+2",
+       "0x1.1dd70202694b4p+2",
+       "0x1.1dd70202694b4p+2",
+       "0x1.717674131ad91p+2",
+       "0x1.717674131ad91p+2",
+       "0x1.9b0430010cc42p+2",
+       "0x1.05397829cbc18p+2",
+       "0x1.05397829cbc16p+2",
+       "0x1.5fc05634f75f4p+2",
+       "0x1.8d79345e05aafp+2",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.8d79345e05ab0p+2",
+       "0x1.dbba10d95ab24p+5",
+       "0x1.8c3e24626d1e7p+9",
+       "0x1.ad78ac766d90cp+13"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.96af14f5e792cp+2",
+       "0x1.3ed2e9599381cp+6"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.36542f6c4df64p-3",
+       "0x1.bb76bf3430a23p-3",
+       "0x1.6fc05c242f0d3p-3",
+       "0x1.6249968fafe98p-2",
+       "0x1.64e818cb65894p-1",
+       "0x1.834db07d03760p-2",
+       "0x1.636b55689f71ap-3",
+       "0x1.42c41f41432e9p-3",
+       "0x0.0p+0",
+       "0x1.7b44e1e7535fcp-1",
+       "0x1.81ab148bec8aap-1",
+       "0x1.7b186ea9447fap-1",
+       "0x1.52f55676b3c89p-3",
+       "0x1.3d8d045126448p-2",
+       "0x1.1f6addf8adf2ap-4",
+       "0x1.52d1a6e57d454p-2",
+       "0x1.5570292132e52p-1",
+       "0x1.f0be1fadad014p-4",
+       "0x1.6f3765d22a59ep-7",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.4e52fbe48c388p+4"
+     }
+    },
+    "vertices": 21
+   },
+   "two_island_s_formula_dph": {
+    "param_length": 2,
+    "t1": {
+     "covariance_2d": {
+      "ok": "-0x1.e4af8b458c3bcp+27"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.d523a7cbd6744p+14",
+       "0x1.d523a7cbd6744p+14",
+       "0x1.a0ecac5b3f5e7p+14",
+       "0x1.d5ecaa382ce81p+14",
+       "0x1.3880000000034p+14",
+       "0x1.387fffffffff7p+14",
+       "0x1.a1f8a8fa15f82p+14",
+       "0x1.a1f8a8fa15f81p+14",
+       "0x1.d62f0062a657cp+14",
+       "0x0.0p+0",
+       "0x1.3a10000000034p+14",
+       "0x1.3a0fffffffff7p+14",
+       "0x1.3a0fffffffff7p+14",
+       "0x1.a1f8a8fa15f84p+14",
+       "0x1.a1f8a8fa15f82p+14",
+       "0x1.d5ecaa382ce81p+14",
+       "0x1.3880000000034p+14",
+       "0x1.387fffffffff7p+14",
+       "0x1.a0ecac5b3f5e8p+14",
+       "0x1.d523a7cbd6742p+14",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.d523a7cbd6744p+14",
+       "0x1.44158a0228353p+30",
+       "0x1.35935dec89a98p+46",
+       "0x1.7ff31554dde75p+62"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.d523a7cbd6744p+14",
+       "0x1.44175f25d0011p+30",
+       "0x1.35972a30d1f74p+46",
+       "0x1.7ffa56d6fe6a7p+62"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.e7db2296f72c5p+14",
+       "0x1.b7c92e5fd5e3fp+30"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.fcf64a60b893fp+7",
+       "0x1.9f993dc5f5e6bp+9",
+       "0x1.a83b1e87766fep+9",
+       "0x1.a0a92c34ed14ap+10",
+       "0x1.a0ad094a939f0p+11",
+       "0x1.a2e8a77a6c807p+10",
+       "0x1.a2a52e66028dep+9",
+       "0x1.2f5a97e9a2638p+10",
+       "0x0.0p+0",
+       "0x1.a2bfdbb32f808p+11",
+       "0x1.a2c428661f503p+11",
+       "0x1.a2c35cf3a9b44p+11",
+       "0x1.a27dbacc5a7b6p+9",
+       "0x1.a249b60e8ac75p+10",
+       "0x1.88cd5be6f73ffp+9",
+       "0x1.a0a70258df89ap+10",
+       "0x1.a0aadf6e86143p+11",
+       "0x1.9de43623463d3p+9",
+       "0x1.7d5c80fe105bfp+7",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.b49a7e407156ep+28"
+     }
+    },
+    "t2": {
+     "covariance_2d": {
+      "ok": "-0x1.faf544f875ae4p+29"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.de6432bd4eda8p+15",
+       "0x1.de6432bd4eda9p+15",
+       "0x1.a9385574ababep+15",
+       "0x1.de8ab230516e4p+15",
+       "0x1.3ee0a72f05397p+15",
+       "0x1.3ee0a72f05436p+15",
+       "0x1.a96baa0227399p+15",
+       "0x1.a96baa0227397p+15",
+       "0x1.de978127331c9p+15",
+       "0x0.0p+0",
+       "0x1.3f2d937dca25cp+15",
+       "0x1.3f2d937dca2fap+15",
+       "0x1.3f2d937dca2fbp+15",
+       "0x1.a96baa0227399p+15",
+       "0x1.a96baa0227397p+15",
+       "0x1.de8ab230516e4p+15",
+       "0x1.3ee0a72f05397p+15",
+       "0x1.3ee0a72f05437p+15",
+       "0x1.a9385574abac0p+15",
+       "0x1.de6432bd4eda8p+15",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.de6432bd4eda8p+15",
+       "0x1.50b053f1e43dcp+32",
+       "0x1.47916a3e54909p+49",
+       "0x1.9dbdd4e677495p+66"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.de6432bd4eda8p+15",
+       "0x1.50b14323fd9c7p+32",
+       "0x1.47936347c1ad8p+49",
+       "0x1.9dc1ab9e53eaap+66"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.f228e01fb7356p+15",
+       "0x1.c9649c9b1e4b7p+32"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.bb778b46a6852p+8",
+       "0x1.a8cee67e8afdfp+10",
+       "0x1.aabe559ab672bp+10",
+       "0x1.a92b7304debdcp+11",
+       "0x1.a92b97e34b1f2p+12",
+       "0x1.a993b6003ae7ep+11",
+       "0x1.a99122387cf2ep+10",
+       "0x1.3d15478466e28p+11",
+       "0x0.0p+0",
+       "0x1.a99219bbd1d87p+12",
+       "0x1.a9923f68702f3p+12",
+       "0x1.a9923def9f9e9p+12",
+       "0x1.a98f9c41493b6p+10",
+       "0x1.a98d9bf33c96bp+11",
+       "0x1.a467b1119e6fbp+10",
+       "0x1.a92b6efa9ec09p+11",
+       "0x1.a92b93d90b220p+12",
+       "0x1.a8be1f06a9c70p+10",
+       "0x1.a20a9ff52a6a4p+8",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.c4c6fb14f08b4p+30"
+     }
+    },
+    "vertices": 21
+   },
+   "two_island_s_formula_wasdph": {
+    "param_length": 3,
+    "t1": {
+     "covariance_2d": {
+      "ok": "-0x1.ebdff0be14550p+15"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x1.158000000000dp+9",
+       "0x1.8568ba2e8ba3ap+9",
+       "0x1.930000000001ep+8",
+       "0x1.930000000001dp+8",
+       "0x1.6955555555561p+9",
+       "0x1.6955555555561p+9",
+       "0x1.90df07c1f07cep+9",
+       "0x0.0p+0",
+       "0x1.2e0000000000dp+9",
+       "0x1.2e0000000000dp+9",
+       "0x1.2e0000000000dp+9",
+       "0x1.6955555555561p+9",
+       "0x1.6955555555561p+9",
+       "0x1.8568ba2e8ba3ap+9",
+       "0x1.930000000001dp+8",
+       "0x1.930000000001dp+8",
+       "0x1.158000000000ep+9",
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x0.0p+0",
+       "0x1.3efa2e8ba2e99p+9",
+       "0x1.160000000000dp+9",
+       "0x1.85e8ba2e8ba3ap+9",
+       "0x1.940000000001ep+8",
+       "0x1.940000000001dp+8",
+       "0x1.69d5555555561p+9",
+       "0x1.69d5555555561p+9",
+       "0x1.915f07c1f07cep+9",
+       "0x1.2e8000000000dp+9",
+       "0x1.2e8000000000dp+9",
+       "0x1.2e8000000000dp+9",
+       "0x1.69d5555555561p+9",
+       "0x1.69d5555555561p+9",
+       "0x1.85e8ba2e8ba3ap+9",
+       "0x1.940000000001dp+8",
+       "0x1.940000000001dp+8",
+       "0x1.160000000000ep+9",
+       "0x1.3efa2e8ba2e99p+9"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x1.5a62da66f6d59p+19",
+       "0x1.10a1405ec4ebbp+30",
+       "0x1.1a72cd60ee1e8p+41"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x1.5ab278f299be4p+19",
+       "0x1.112339584e710p+30",
+       "0x1.1b3f81e1a9990p+41"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.331dc467e966ep+9",
+       "0x1.3f99abfca7739p+19"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (39 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.bc157b8644072p+3",
+       "0x1.4babfabfabfacp+4",
+       "0x1.77f1ada67d502p+2",
+       "0x1.5314a5a771bc2p+4",
+       "0x1.5f71bced43307p+5",
+       "0x1.2760dec81b0d2p+4",
+       "0x1.9ee7ee7ee7ee1p+2",
+       "0x1.2e8ba2e8ba2ecp+1",
+       "0x0.0p+0",
+       "0x1.5ef31219dbcbep+5",
+       "0x1.a2f129411fb48p+5",
+       "0x1.4bed39021bc44p+5",
+       "0x1.39fb9fb9fb9f8p+2",
+       "0x1.db0d53bdf60d7p+2",
+       "0x1.f5423cddfc6adp-2",
+       "0x1.78de76a198a43p+3",
+       "0x1.9198a52d3b8d0p+4",
+       "0x1.6feafeafeafebp+0",
+       "0x1.01ca4b3055ee3p-5",
+       "0x0.0p+0",
+       "0x1.9b3055ee19101p+3",
+       "0x1.3d63a7aed804dp+4",
+       "0x1.660abdc322032p+2",
+       "0x1.4c6e985de2f4ap+4",
+       "0x1.588da01fd370bp+5",
+       "0x1.202c8e6bcf76ep+4",
+       "0x1.94c94c94c94c2p+2",
+       "0x1.22e8ba2e8ba32p+1",
+       "0x1.5b79890cede5cp+5",
+       "0x1.9ecb49cbe28f4p+5",
+       "0x1.48a3e755bb2ccp+5",
+       "0x1.325325325324fp+2",
+       "0x1.cf7725fe02c86p+2",
+       "0x1.dd63a7aed8043p-2",
+       "0x1.717aba946373dp+3",
+       "0x1.89b8ca18446c0p+4",
+       "0x1.6013187758e9ep+0",
+       "0x1.dd63a7aed804dp-6"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.2891eeda9f610p+18"
+     }
+    },
+    "t2": {
+     "covariance_2d": {
+      "ok": "-0x1.931213673cac8p+18"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.3c2090f43511bp+10",
+       "0x1.3c2090f43511bp+10",
+       "0x1.174909e137769p+10",
+       "0x1.46f348a558255p+10",
+       "0x1.9df829cbc14e5p+9",
+       "0x1.9df829cbc14e6p+9",
+       "0x1.255f5136c32dcp+10",
+       "0x1.255f5136c32dcp+10",
+       "0x1.49f75de357b87p+10",
+       "0x0.0p+0",
+       "0x1.c4ee512e3775cp+9",
+       "0x1.c4ee512e3775ep+9",
+       "0x1.c4ee512e3775ep+9",
+       "0x1.255f5136c32dbp+10",
+       "0x1.255f5136c32dcp+10",
+       "0x1.46f348a558255p+10",
+       "0x1.9df829cbc14e4p+9",
+       "0x1.9df829cbc14e6p+9",
+       "0x1.174909e137769p+10",
+       "0x1.3c2090f43511ap+10",
+       "0x0.0p+0",
+       "0x1.3c6090f43511bp+10",
+       "0x1.178909e137769p+10",
+       "0x1.473348a558255p+10",
+       "0x1.9e7829cbc14e5p+9",
+       "0x1.9e7829cbc14e6p+9",
+       "0x1.259f5136c32dcp+10",
+       "0x1.259f5136c32dcp+10",
+       "0x1.4a375de357b87p+10",
+       "0x1.c56e512e3775cp+9",
+       "0x1.c56e512e3775ep+9",
+       "0x1.c56e512e3775ep+9",
+       "0x1.259f5136c32dbp+10",
+       "0x1.259f5136c32dcp+10",
+       "0x1.473348a558255p+10",
+       "0x1.9e7829cbc14e4p+9",
+       "0x1.9e7829cbc14e6p+9",
+       "0x1.178909e137769p+10",
+       "0x1.3c6090f43511ap+10"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.3c2090f43511bp+10",
+       "0x1.2c61c6aa40dcep+21",
+       "0x1.8cd5aa7f2527fp+32",
+       "0x1.54ea2c8cd9d34p+44"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.3c2090f43511bp+10",
+       "0x1.2c894abc5f638p+21",
+       "0x1.8d46590aa987fp+32",
+       "0x1.557f167f0ac4bp+44"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.35f8eef87df2ep+10",
+       "0x1.1d30b8958b814p+21"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (39 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.062dec629495bp+4",
+       "0x1.6d0f92a3be320p+4",
+       "0x1.327815bf31b08p+4",
+       "0x1.1d56fcb87bfbbp+5",
+       "0x1.1f73023592e1fp+6",
+       "0x1.3bdd38278debcp+5",
+       "0x1.21dc6f83c8e9ap+4",
+       "0x1.0bbe9c01c6f8cp+4",
+       "0x0.0p+0",
+       "0x1.30020379d26e7p+6",
+       "0x1.352321ab5b9b1p+6",
+       "0x1.2fde624d474f2p+6",
+       "0x1.146fb97486fb0p+4",
+       "0x1.02fa440f8a8c4p+5",
+       "0x1.df0b4700ffae0p+2",
+       "0x1.10e1b113ab282p+5",
+       "0x1.12fdb690c20e6p+6",
+       "0x1.98eb8ceaf3516p+3",
+       "0x1.363d8ffb98d1ap+0",
+       "0x0.0p+0",
+       "0x1.e4e38a1939d06p+3",
+       "0x1.5a74c560c5fecp+4",
+       "0x1.1f4e47fc44c1fp+4",
+       "0x1.14c97da0416fbp+5",
+       "0x1.16d5535ee754dp+6",
+       "0x1.2e94b1e1aab3dp+5",
+       "0x1.15abdab9bc907p+4",
+       "0x1.f85270d5f8f9bp+3",
+       "0x1.284dd07cb9235p+6",
+       "0x1.2d4da80d50cd2p+6",
+       "0x1.282b16743d847p+6",
+       "0x1.08cfab8cbc746p+4",
+       "0x1.f02c56becbca7p+4",
+       "0x1.c116fad48fca8p+2",
+       "0x1.08b3ca6349df6p+5",
+       "0x1.0abfa021efc48p+6",
+       "0x1.841488bfaf28dp+3",
+       "0x1.1ee3478c3115ep+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.a4c646aa1f2a6p+19"
+     }
+    },
+    "vertices": 39
+   },
+   "two_island_s_linear_cont": {
+    "param_length": 2,
+    "t1": {
+     "covariance_2d": {
+      "ok": "0x1.b00f74337d544p+2"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.9364d9364d934p+1",
+       "0x1.9364d9364d934p+1",
+       "0x1.5fffffffffffep+1",
+       "0x1.ed9364d9364d8p+1",
+       "0x1.fffffffffffffp+0",
+       "0x1.ffffffffffffep+0",
+       "0x1.caaaaaaaaaaa8p+1",
+       "0x1.caaaaaaaaaaaap+1",
+       "0x1.fc1f07c1f07c1p+1",
+       "0x0.0p+0",
+       "0x1.7ffffffffffffp+1",
+       "0x1.7ffffffffffffp+1",
+       "0x1.7ffffffffffffp+1",
+       "0x1.caaaaaaaaaaaap+1",
+       "0x1.caaaaaaaaaaa8p+1",
+       "0x1.ed9364d9364d8p+1",
+       "0x1.ffffffffffffep+0",
+       "0x1.ffffffffffffep+0",
+       "0x1.5fffffffffffep+1",
+       "0x1.9364d9364d934p+1",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.9364d9364d934p+1",
+       "0x1.16a052bf5a814p+4",
+       "0x1.16c559183689ap+7",
+       "0x1.6f415f0cc5c72p+10"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.a397222c5150ap+1",
+       "0x1.8123f09fcc114p+4"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.07292cc157b86p-3",
+       "0x1.96421e5070aa0p-3",
+       "0x1.ca4b3055ee18fp-5",
+       "0x1.a9835263b1ddfp-3",
+       "0x1.b907335befed6p-2",
+       "0x1.70dcdf42513c6p-3",
+       "0x1.0310310310311p-4",
+       "0x1.745d1745d1747p-6",
+       "0x0.0p+0",
+       "0x1.bcc48676f311fp-2",
+       "0x1.0977dd4f4951ap-1",
+       "0x1.a4a8d6304bbedp-2",
+       "0x1.8818818818818p-5",
+       "0x1.289e2ccb86e71p-4",
+       "0x1.3187758e9ebb7p-8",
+       "0x1.d8ef034d4c1a7p-4",
+       "0x1.f7f6c53dc8398p-3",
+       "0x1.c2a7cd6590878p-7",
+       "0x1.3187758e9ebb8p-12",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.deda9f62070dap+2"
+     }
+    },
+    "t2": {
+     "covariance_2d": {
+      "ok": "0x1.4b017f7d27d1ap+3"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.17ae13c18036cp+2",
+       "0x1.17ae13c18036cp+2",
+       "0x1.ee156cf9b855ap+1",
+       "0x1.25bbdf167ade0p+2",
+       "0x1.6db6db6db6db8p+1",
+       "0x1.6db6db6db6db8p+1",
+       "0x1.09314d435fd8dp+2",
+       "0x1.09314d435fd8ep+2",
+       "0x1.29606ad26d60cp+2",
+       "0x0.0p+0",
+       "0x1.9ef1ef1ef1ef2p+1",
+       "0x1.9ef1ef1ef1ef4p+1",
+       "0x1.9ef1ef1ef1ef4p+1",
+       "0x1.09314d435fd8dp+2",
+       "0x1.09314d435fd8dp+2",
+       "0x1.25bbdf167ade0p+2",
+       "0x1.6db6db6db6db7p+1",
+       "0x1.6db6db6db6db9p+1",
+       "0x1.ee156cf9b855ap+1",
+       "0x1.17ae13c18036dp+2",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.17ae13c18036cp+2",
+       "0x1.dc6dcb95c25afp+4",
+       "0x1.1b475d5db9240p+8",
+       "0x1.b6ce800638d78p+11"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.1d8848c1aef44p+2",
+       "0x1.3eedb5be09beep+5"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.f83763aed4d02p-4",
+       "0x1.5dc7c8dd8f994p-3",
+       "0x1.ef1a5aa16541bp-4",
+       "0x1.f930fd8781984p-3",
+       "0x1.ff497bcc02480p-2",
+       "0x1.15c8b37e9e2ffp-2",
+       "0x1.e8997ce18f12ap-4",
+       "0x1.7da9fc05065dap-4",
+       "0x0.0p+0",
+       "0x1.11843229664c2p-1",
+       "0x1.1a382f1531c67p-1",
+       "0x1.108cd580dbb0cp-1",
+       "0x1.c67eb76b0c873p-4",
+       "0x1.9be8c66161f83p-3",
+       "0x1.2d9478580ff4ap-5",
+       "0x1.cdeb4dec651c0p-3",
+       "0x1.d403cc30e5cbbp-2",
+       "0x1.2390d0e0129d9p-4",
+       "0x1.4da9b62af66b8p-8",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.55c1cc4e40a60p+3"
+     }
+    },
+    "vertices": 21
+   },
+   "two_island_s_linear_dph": {
+    "param_length": 2,
+    "t1": {
+     "covariance_2d": {
+      "ok": "-0x1.23032eb862b58p+14"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.3b26c9b26c9b2p+8",
+       "0x1.3b26c9b26c9b2p+8",
+       "0x1.12fffffffffffp+8",
+       "0x1.819b26c9b26cap+8",
+       "0x1.8ffffffffffffp+7",
+       "0x1.8ffffffffffffp+7",
+       "0x1.6655555555555p+8",
+       "0x1.6655555555555p+8",
+       "0x1.8cf83e0f83e0ep+8",
+       "0x0.0p+0",
+       "0x1.2bfffffffffffp+8",
+       "0x1.2c00000000000p+8",
+       "0x1.2c00000000000p+8",
+       "0x1.6655555555555p+8",
+       "0x1.6655555555555p+8",
+       "0x1.819b26c9b26cap+8",
+       "0x1.8fffffffffffep+7",
+       "0x1.8ffffffffffffp+7",
+       "0x1.12fffffffffffp+8",
+       "0x1.3b26c9b26c9b2p+8",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.3b26c9b26c9b2p+8",
+       "0x1.5381219dbcc47p+17",
+       "0x1.08dc5d08b2a8cp+27",
+       "0x1.10123246089e7p+37"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.3b26c9b26c9b2p+8",
+       "0x1.541eb50295facp+17",
+       "0x1.09db4cab9b62ep+27",
+       "0x1.11a06675740cbp+37"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.47ce12b29f870p+8",
+       "0x1.d5807831b74b4p+17"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.9b3055ee19101p+3",
+       "0x1.3d63a7aed804dp+4",
+       "0x1.660abdc32203ap+2",
+       "0x1.4c6e985de2f55p+4",
+       "0x1.588da01fd3717p+5",
+       "0x1.202c8e6bcf772p+4",
+       "0x1.94c94c94c94cap+2",
+       "0x1.22e8ba2e8ba2ep+1",
+       "0x0.0p+0",
+       "0x1.5b79890cede61p+5",
+       "0x1.9ecb49cbe28fap+5",
+       "0x1.48a3e755bb2d1p+5",
+       "0x1.3253253253253p+2",
+       "0x1.cf7725fe02c90p+2",
+       "0x1.dd63a7aed804cp-2",
+       "0x1.717aba946374ap+3",
+       "0x1.89b8ca18446cep+4",
+       "0x1.6013187758e9ep+0",
+       "0x1.dd63a7aed804cp-6",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.2309c8fde2613p+16"
+     }
+    },
+    "t2": {
+     "covariance_2d": {
+      "ok": "-0x1.72421e2d27ad4p+15"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.b4fffede5855ap+8",
+       "0x1.b4fffede5855ap+8",
+       "0x1.8200bd231802ep+8",
+       "0x1.caf58c931ffb0p+8",
+       "0x1.1db6db6db6db4p+8",
+       "0x1.1db6db6db6db6p+8",
+       "0x1.9e5d08b945c2cp+8",
+       "0x1.9e5d08b945c2ep+8",
+       "0x1.d0a6a6e8cae75p+8",
+       "0x0.0p+0",
+       "0x1.442d02d02d02ap+8",
+       "0x1.442d02d02d02bp+8",
+       "0x1.442d02d02d02cp+8",
+       "0x1.9e5d08b945c2cp+8",
+       "0x1.9e5d08b945c2ep+8",
+       "0x1.caf58c931ffafp+8",
+       "0x1.1db6db6db6db3p+8",
+       "0x1.1db6db6db6db6p+8",
+       "0x1.8200bd231802dp+8",
+       "0x1.b4fffede58559p+8",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.b4fffede5855ap+8",
+       "0x1.225cc3827049ap+18",
+       "0x1.0d4dded3d3f3dp+28",
+       "0x1.455afced769a2p+38"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.b4fffede5855ap+8",
+       "0x1.22ca038227dfcp+18",
+       "0x1.0e27db0675a3dp+28",
+       "0x1.46efb98472c1ap+38"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.be24f1aea15d7p+8",
+       "0x1.84e1a31e0f3ccp+18"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.89eb45e096427p+3",
+       "0x1.114414ed182f9p+4",
+       "0x1.82cc96ce171b5p+3",
+       "0x1.8aae4611dd3eep+4",
+       "0x1.8f7168b761c82p+5",
+       "0x1.b2099875d72aap+4",
+       "0x1.7db7e99037c63p+3",
+       "0x1.2a2ccce3ecf92p+3",
+       "0x0.0p+0",
+       "0x1.ab5e8e60afd6ap+5",
+       "0x1.b8f7c9911dc5cp+5",
+       "0x1.a9dc0d995743ep+5",
+       "0x1.6312ff4ba1c98p+3",
+       "0x1.41cddafc14898p+4",
+       "0x1.d737fc0998edep+1",
+       "0x1.68dfd4e0aefdap+4",
+       "0x1.6da2f7863386ep+5",
+       "0x1.c792465e1d15bp+2",
+       "0x1.04ac965190839p-1",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.9f7a11e6a7912p+16"
+     }
+    },
+    "vertices": 21
+   },
+   "two_island_s_linear_wasdph": {
+    "param_length": 3,
+    "t1": {
+     "covariance_2d": {
+      "ok": "-0x1.ebdff0be14550p+15"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x1.158000000000dp+9",
+       "0x1.8568ba2e8ba3ap+9",
+       "0x1.930000000001ep+8",
+       "0x1.930000000001dp+8",
+       "0x1.6955555555561p+9",
+       "0x1.6955555555561p+9",
+       "0x1.90df07c1f07cep+9",
+       "0x0.0p+0",
+       "0x1.2e0000000000dp+9",
+       "0x1.2e0000000000dp+9",
+       "0x1.2e0000000000dp+9",
+       "0x1.6955555555561p+9",
+       "0x1.6955555555561p+9",
+       "0x1.8568ba2e8ba3ap+9",
+       "0x1.930000000001dp+8",
+       "0x1.930000000001dp+8",
+       "0x1.158000000000ep+9",
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x0.0p+0",
+       "0x1.3efa2e8ba2e99p+9",
+       "0x1.160000000000dp+9",
+       "0x1.85e8ba2e8ba3ap+9",
+       "0x1.940000000001ep+8",
+       "0x1.940000000001dp+8",
+       "0x1.69d5555555561p+9",
+       "0x1.69d5555555561p+9",
+       "0x1.915f07c1f07cep+9",
+       "0x1.2e8000000000dp+9",
+       "0x1.2e8000000000dp+9",
+       "0x1.2e8000000000dp+9",
+       "0x1.69d5555555561p+9",
+       "0x1.69d5555555561p+9",
+       "0x1.85e8ba2e8ba3ap+9",
+       "0x1.940000000001dp+8",
+       "0x1.940000000001dp+8",
+       "0x1.160000000000ep+9",
+       "0x1.3efa2e8ba2e99p+9"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x1.5a62da66f6d59p+19",
+       "0x1.10a1405ec4ebbp+30",
+       "0x1.1a72cd60ee1e8p+41"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.3e7a2e8ba2e99p+9",
+       "0x1.5ab278f299be4p+19",
+       "0x1.112339584e710p+30",
+       "0x1.1b3f81e1a9990p+41"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.331dc467e966ep+9",
+       "0x1.3f99abfca7739p+19"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (39 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.bc157b8644072p+3",
+       "0x1.4babfabfabfacp+4",
+       "0x1.77f1ada67d502p+2",
+       "0x1.5314a5a771bc2p+4",
+       "0x1.5f71bced43307p+5",
+       "0x1.2760dec81b0d2p+4",
+       "0x1.9ee7ee7ee7ee1p+2",
+       "0x1.2e8ba2e8ba2ecp+1",
+       "0x0.0p+0",
+       "0x1.5ef31219dbcbep+5",
+       "0x1.a2f129411fb48p+5",
+       "0x1.4bed39021bc44p+5",
+       "0x1.39fb9fb9fb9f8p+2",
+       "0x1.db0d53bdf60d7p+2",
+       "0x1.f5423cddfc6adp-2",
+       "0x1.78de76a198a43p+3",
+       "0x1.9198a52d3b8d0p+4",
+       "0x1.6feafeafeafebp+0",
+       "0x1.01ca4b3055ee3p-5",
+       "0x0.0p+0",
+       "0x1.9b3055ee19101p+3",
+       "0x1.3d63a7aed804dp+4",
+       "0x1.660abdc322032p+2",
+       "0x1.4c6e985de2f4ap+4",
+       "0x1.588da01fd370bp+5",
+       "0x1.202c8e6bcf76ep+4",
+       "0x1.94c94c94c94c2p+2",
+       "0x1.22e8ba2e8ba32p+1",
+       "0x1.5b79890cede5cp+5",
+       "0x1.9ecb49cbe28f4p+5",
+       "0x1.48a3e755bb2ccp+5",
+       "0x1.325325325324fp+2",
+       "0x1.cf7725fe02c86p+2",
+       "0x1.dd63a7aed8043p-2",
+       "0x1.717aba946373dp+3",
+       "0x1.89b8ca18446c0p+4",
+       "0x1.6013187758e9ep+0",
+       "0x1.dd63a7aed804dp-6"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.2891eeda9f610p+18"
+     }
+    },
+    "t2": {
+     "covariance_2d": {
+      "ok": "-0x1.826dd43925c3cp+17"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.bd49aaf1255e6p+9",
+       "0x1.bd49aaf1255e5p+9",
+       "0x1.88930647aa4c9p+9",
+       "0x1.d3bab9c8cdb1ap+9",
+       "0x1.21edb6db6db75p+9",
+       "0x1.21edb6db6db77p+9",
+       "0x1.a56f51ddd80cap+9",
+       "0x1.a56f51ddd80cap+9",
+       "0x1.d98f9439df67ep+9",
+       "0x0.0p+0",
+       "0x1.48e3de3de3decp+9",
+       "0x1.48e3de3de3deep+9",
+       "0x1.48e3de3de3defp+9",
+       "0x1.a56f51ddd80cap+9",
+       "0x1.a56f51ddd80cap+9",
+       "0x1.d3bab9c8cdb1ap+9",
+       "0x1.21edb6db6db75p+9",
+       "0x1.21edb6db6db77p+9",
+       "0x1.88930647aa4c9p+9",
+       "0x1.bd49aaf1255e5p+9",
+       "0x0.0p+0",
+       "0x1.bdc9aaf1255e5p+9",
+       "0x1.89130647aa4c9p+9",
+       "0x1.d43ab9c8cdb1ap+9",
+       "0x1.226db6db6db75p+9",
+       "0x1.226db6db6db77p+9",
+       "0x1.a5ef51ddd80cap+9",
+       "0x1.a5ef51ddd80cap+9",
+       "0x1.da0f9439df67ep+9",
+       "0x1.4963de3de3decp+9",
+       "0x1.4963de3de3deep+9",
+       "0x1.4963de3de3defp+9",
+       "0x1.a5ef51ddd80cap+9",
+       "0x1.a5ef51ddd80cap+9",
+       "0x1.d43ab9c8cdb1ap+9",
+       "0x1.226db6db6db75p+9",
+       "0x1.226db6db6db77p+9",
+       "0x1.89130647aa4c9p+9",
+       "0x1.bdc9aaf1255e5p+9"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.bd49aaf1255e6p+9",
+       "0x1.2d472b96ec9b6p+20",
+       "0x1.1c43b43ef5a34p+31",
+       "0x1.5d2a53bd1c98cp+42"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.bd49aaf1255e6p+9",
+       "0x1.2d7ed4cc4ac00p+20",
+       "0x1.1cb4bcd99b939p+31",
+       "0x1.5dffba51bf2bep+42"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.b40bc118b6530p+9",
+       "0x1.1daebb1bc12e4p+20"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (39 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.aef28a65d37dap+3",
+       "0x1.21a972577aeadp+4",
+       "0x1.9f091792e5154p+3",
+       "0x1.97b48967f5301p+4",
+       "0x1.9c9fe74ed7712p+5",
+       "0x1.c600d2295756dp+4",
+       "0x1.8f47074052eb3p+3",
+       "0x1.3ddac3e295b3dp+3",
+       "0x0.0p+0",
+       "0x1.b67b206a5e667p+5",
+       "0x1.c46edeadfa336p+5",
+       "0x1.b4ee931293654p+5",
+       "0x1.736859e3143d5p+3",
+       "0x1.509b6bb6c7a92p+4",
+       "0x1.f99e1e907126fp+1",
+       "0x1.74c87f7c93ffdp+4",
+       "0x1.79b3dd637640bp+5",
+       "0x1.e2e7d9f31ed4cp+2",
+       "0x1.1d2d734beb69cp-1",
+       "0x0.0p+0",
+       "0x1.89eb45e096431p+3",
+       "0x1.114414ed182fap+4",
+       "0x1.82cc96ce171bap+3",
+       "0x1.8aae4611dd3f2p+4",
+       "0x1.8f7168b761c88p+5",
+       "0x1.b2099875d72b6p+4",
+       "0x1.7db7e99037c6ep+3",
+       "0x1.2a2ccce3ecf95p+3",
+       "0x1.ab5e8e60afd84p+5",
+       "0x1.b8f7c9911dc73p+5",
+       "0x1.a9dc0d9957456p+5",
+       "0x1.6312ff4ba1ca0p+3",
+       "0x1.41cddafc148a3p+4",
+       "0x1.d737fc0998ee9p+1",
+       "0x1.68dfd4e0aefe2p+4",
+       "0x1.6da2f78633874p+5",
+       "0x1.c792465e1d162p+2",
+       "0x1.04ac965190843p-1"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.ae937cde66d6ap+18"
+     }
+    },
+    "vertices": 39
+   },
+   "two_island_s_log_cont": {
+    "param_length": 2,
+    "t1": {
+     "covariance_2d": {
+      "ok": "0x1.62344d96adebap+4"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.8c5dfd86cd4b7p+2",
+       "0x1.8c5dfd86cd4b7p+2",
+       "0x1.5c71c71c71c71p+2",
+       "0x1.b4404f265691ep+2",
+       "0x1.ffffffffffffdp+1",
+       "0x1.0000000000000p+2",
+       "0x1.8e38e38e38e38p+2",
+       "0x1.8e38e38e38e3ap+2",
+       "0x1.bce8809e4cad2p+2",
+       "0x0.0p+0",
+       "0x1.3fffffffffffep+2",
+       "0x1.4000000000000p+2",
+       "0x1.4000000000000p+2",
+       "0x1.8e38e38e38e38p+2",
+       "0x1.8e38e38e38e38p+2",
+       "0x1.b4404f265691ep+2",
+       "0x1.ffffffffffffep+1",
+       "0x1.0000000000000p+2",
+       "0x1.5c71c71c71c72p+2",
+       "0x1.8c5dfd86cd4b7p+2",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.8c5dfd86cd4b7p+2",
+       "0x1.ef8fc68cacc1ep+5",
+       "0x1.b4d9b17f98fb5p+9",
+       "0x1.f7289279f8c94p+13"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.9549d2158a944p+2",
+       "0x1.4d3a35f40ffb2p+6"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.b7d2210dd4270p-3",
+       "0x1.381a155c875d3p-2",
+       "0x1.2e354a8a49873p-3",
+       "0x1.78c555b16f53ap-2",
+       "0x1.81acd90840942p-1",
+       "0x1.8b6396db53666p-2",
+       "0x1.3b850c4cb8a72p-3",
+       "0x1.642c8590b2162p-4",
+       "0x0.0p+0",
+       "0x1.991af5dbe34ecp-1",
+       "0x1.bb26117e6feefp-1",
+       "0x1.91c6643dca704p-1",
+       "0x1.12255f0c13286p-3",
+       "0x1.cbc9c3b17ad6ep-3",
+       "0x1.afb9d8334477fp-6",
+       "0x1.2605fb3024562p-2",
+       "0x1.2eed7e86f596bp-1",
+       "0x1.fee02ec533278p-5",
+       "0x1.596179c29d2ccp-9",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.796ca23e1f5d8p+4"
+     }
+    },
+    "t2": {
+     "covariance_2d": {
+      "ok": "0x1.abbb3802a7eb8p+2"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.b3917be0170cap+1",
+       "0x1.b3917be0170cap+1",
+       "0x1.7ee7ee7ee7ee8p+1",
+       "0x1.df659d4eb3872p+1",
+       "0x1.1951951951952p+1",
+       "0x1.1951951951952p+1",
+       "0x1.b59b59b59b59cp+1",
+       "0x1.b59b59b59b59dp+1",
+       "0x1.e8e8fdddc799cp+1",
+       "0x0.0p+0",
+       "0x1.5fa5fa5fa5fa6p+1",
+       "0x1.5fa5fa5fa5fa7p+1",
+       "0x1.5fa5fa5fa5fa6p+1",
+       "0x1.b59b59b59b59cp+1",
+       "0x1.b59b59b59b59bp+1",
+       "0x1.df659d4eb3870p+1",
+       "0x1.1951951951952p+1",
+       "0x1.1951951951953p+1",
+       "0x1.7ee7ee7ee7ee8p+1",
+       "0x1.b3917be0170cap+1",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.b3917be0170cap+1",
+       "0x1.2b374f1b5863ap+4",
+       "0x1.21da7e25f3a33p+7",
+       "0x1.6ede143d39e72p+10"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.bd5f30012a922p+1",
+       "0x1.9266621b90d76p+4"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.e351cfed702b4p-4",
+       "0x1.56f817795f4d2p-3",
+       "0x1.4c18cdb1485c8p-4",
+       "0x1.9e08aceffe8e9p-3",
+       "0x1.a7d1a28a799a6p-2",
+       "0x1.b27e51618b78cp-3",
+       "0x1.5ab9975cbfa98p-4",
+       "0x1.8766602339daep-5",
+       "0x0.0p+0",
+       "0x1.c190f7ab4e2f7p-2",
+       "0x1.e6fa02584dfe2p-2",
+       "0x1.b982cdcdbf83ep-2",
+       "0x1.2d4262d2312f2p-4",
+       "0x1.f942fe6ea31eap-4",
+       "0x1.da6c938f8bf21p-7",
+       "0x1.431a43dae199fp-3",
+       "0x1.4ce339755ca5bp-2",
+       "0x1.18b370e821bbbp-5",
+       "0x1.7b8a0fa6098e9p-10",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.c7c57ec4436e6p+2"
+     }
+    },
+    "vertices": 21
+   },
+   "two_island_s_log_dph": {
+    "param_length": 2,
+    "t1": {
+     "covariance_2d": {
+      "ok": "-0x1.a965d7e39be0cp+29"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.e3d8bbfb0d9a4p+15",
+       "0x1.e3d8bbfb0d9a3p+15",
+       "0x1.a958e38e38e33p+15",
+       "0x1.0a44404f26565p+16",
+       "0x1.387fffffffffcp+15",
+       "0x1.387fffffffffcp+15",
+       "0x1.e61c71c71c714p+15",
+       "0x1.e61c71c71c716p+15",
+       "0x1.0f8ce8809e4c7p+16",
+       "0x0.0p+0",
+       "0x1.869fffffffffap+15",
+       "0x1.869fffffffffcp+15",
+       "0x1.869fffffffffbp+15",
+       "0x1.e61c71c71c714p+15",
+       "0x1.e61c71c71c714p+15",
+       "0x1.0a44404f26565p+16",
+       "0x1.387fffffffffcp+15",
+       "0x1.387fffffffffdp+15",
+       "0x1.a958e38e38e32p+15",
+       "0x1.e3d8bbfb0d9a3p+15",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.e3d8bbfb0d9a4p+15",
+       "0x1.7137eef7d25a3p+32",
+       "0x1.8d4dfcf964f00p+49",
+       "0x1.174ccb166ddc3p+67"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.e3d8bbfb0d9a4p+15",
+       "0x1.7138e0e43057cp+32",
+       "0x1.8d5026ce3d500p+49",
+       "0x1.174f1f0d64ffep+67"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.eebc9cf34ba9ap+15",
+       "0x1.f08b3185c532bp+32"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.0c7200acb0bccp+11",
+       "0x1.7cfbd713733cfp+11",
+       "0x1.70e80d7dcec1bp+10",
+       "0x1.cbece31b18654p+11",
+       "0x1.d6cb7eee92d48p+12",
+       "0x1.e2a711a6bb4dep+11",
+       "0x1.8127e983a767ap+10",
+       "0x1.b2c8590b21643p+9",
+       "0x0.0p+0",
+       "0x1.f365691eeaf95p+12",
+       "0x1.0e79fc2d6bd16p+13",
+       "0x1.ea72ad5d6d9ddp+12",
+       "0x1.4ea69e863d629p+10",
+       "0x1.18a1e5b113396p+11",
+       "0x1.07812e354a8a6p+8",
+       "0x1.66ea4d20445b2p+11",
+       "0x1.71c8e8f3beca4p+12",
+       "0x1.37d0548bdc78cp+9",
+       "0x1.a59b7d2210dd8p+4",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.193217861932ap+31"
+     }
+    },
+    "t2": {
+     "covariance_2d": {
+      "ok": "-0x1.00d636cbad354p+28"
+     },
+     "ewt": {
+      "ok": [
+       "0x1.09d98bdb86116p+15",
+       "0x1.09d98bdb86116p+15",
+       "0x1.d36a1ea1ea1e9p+14",
+       "0x1.2499c54349132p+15",
+       "0x1.5768168168167p+14",
+       "0x1.5768168168169p+14",
+       "0x1.0b18118118117p+15",
+       "0x1.0b18118118118p+15",
+       "0x1.2a6834f29d139p+15",
+       "0x0.0p+0",
+       "0x1.ad421c21c21bfp+14",
+       "0x1.ad421c21c21c2p+14",
+       "0x1.ad421c21c21c2p+14",
+       "0x1.0b18118118117p+15",
+       "0x1.0b18118118117p+15",
+       "0x1.2499c54349133p+15",
+       "0x1.5768168168166p+14",
+       "0x1.5768168168169p+14",
+       "0x1.d36a1ea1ea1e9p+14",
+       "0x1.09d98bdb86116p+15",
+       "0x0.0p+0"
+      ]
+     },
+     "moments": {
+      "ok": [
+       "0x1.09d98bdb86116p+15",
+       "0x1.bddbc9c3836d5p+30",
+       "0x1.079c295b0ad79p+47",
+       "0x1.9747d5d5db662p+63"
+      ]
+     },
+     "moments_plain_call": {
+      "ok": [
+       "0x1.09d98bdb86116p+15",
+       "0x1.bddddd769b246p+30",
+       "0x1.079ec626cd2fep+47",
+       "0x1.974e038867c78p+63"
+      ]
+     },
+     "moments_rewards": {
+      "ok": [
+       "0x1.0fd5590cb63bap+15",
+       "0x1.2bcea277f4f4cp+31"
+      ]
+     },
+     "moments_rewards_2d": {
+      "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (21 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 2., 0., 1., 2., 1., 0., 2., 0., 1., 2., "
+     },
+     "sojourn": {
+      "ok": [
+       "0x0.0p+0",
+       "0x1.26feaf28abb64p+10",
+       "0x1.a2a9d8a7a8d58p+10",
+       "0x1.95644716e8d50p+9",
+       "0x1.f969971af63d0p+10",
+       "0x1.02adb37504b88p+12",
+       "0x1.0931992bc9608p+11",
+       "0x1.a73f8d44b7f68p+9",
+       "0x1.ddc8785b001f4p+8",
+       "0x0.0p+0",
+       "0x1.1264bb2a4e786p+12",
+       "0x1.293a17ee659a6p+12",
+       "0x1.0d7a161cd4245p+12",
+       "0x1.6fbf89a1950a2p+9",
+       "0x1.346323cb070f9p+10",
+       "0x1.2190c5105d2a8p+7",
+       "0x1.8a698fd4b0644p+10",
+       "0x1.965b5fa3c3986p+11",
+       "0x1.56a70b535d2dap+8",
+       "0x1.cf4e081a2eaa9p+3",
+       "0x0.0p+0"
+      ]
+     },
+     "update_weights": {
+      "ok": null
+     },
+     "variance": {
+      "ok": "0x1.538f5ab14297ep+29"
+     }
+    },
+    "vertices": 21
+   },
+   "two_island_s_log_wasdph": {
+    "param_length": 3,
+    "t1": {
+     "update_weights": {
+      "raise": "RuntimeError: log=True requires all (coefficient * parameter) products to be positive. Got <num> at coefficient index 2 (coefficient=<num>, parameter=<num>). Check that all coefficients and parameters are positive."
+     }
+    },
+    "t2": {
+     "update_weights": {
+      "raise": "RuntimeError: log=True requires all (coefficient * parameter) products to be positive. Got <num> at coefficient index 2 (coefficient=<num>, parameter=<num>). Check that all coefficients and parameters are positive."
+     }
+    },
+    "vertices": 39
    }
   }
  }

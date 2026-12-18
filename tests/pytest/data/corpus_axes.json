@@ -156,10 +156,9 @@
     "route": "scc",
     "weight_mode": "linear"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -313,21 +312,8 @@
     "route": "scc",
     "weight_mode": "linear"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
-  },
-  {
-   "cell": {
-    "exposure": "yes",
-    "kind": "native_dph",
-    "rewards": "2d",
-    "route": "plain",
-    "weight_mode": "linear"
-   },
    "fixtures": [
-    "routing_gate"
+    "golden_elimination"
    ]
   },
   {
@@ -335,6 +321,18 @@
     "exposure": "yes",
     "kind": "native_dph",
     "rewards": "2d",
+    "route": "plain",
+    "weight_mode": "linear"
+   },
+   "fixtures": [
+    "routing_gate"
+   ]
+  },
+  {
+   "cell": {
+    "exposure": "yes",
+    "kind": "native_dph",
+    "rewards": "2d",
     "route": "scc",
     "weight_mode": "linear"
    },
@@ -365,10 +363,9 @@
     "route": "scc",
     "weight_mode": "linear"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -417,10 +414,9 @@
     "route": "scc",
     "weight_mode": "linear"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -469,10 +465,9 @@
     "route": "scc",
     "weight_mode": "linear"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -559,6 +554,7 @@
     "weight_mode": "linear"
    },
    "fixtures": [
+    "golden_p4",
     "routing_gate"
    ]
   },
@@ -570,10 +566,9 @@
     "route": "scc",
     "weight_mode": "linear"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -584,6 +579,7 @@
     "weight_mode": "linear"
    },
    "fixtures": [
+    "golden_p4",
     "routing_gate"
    ]
   },
@@ -595,10 +591,9 @@
     "route": "scc",
     "weight_mode": "linear"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -609,6 +604,7 @@
     "weight_mode": "linear"
    },
    "fixtures": [
+    "golden_p4",
     "routing_gate"
    ]
   },
@@ -620,10 +616,9 @@
     "route": "scc",
     "weight_mode": "linear"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -634,6 +629,7 @@
     "weight_mode": "linear"
    },
    "fixtures": [
+    "golden_p4",
     "routing_gate"
    ]
   },
@@ -645,10 +641,9 @@
     "route": "scc",
     "weight_mode": "linear"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -926,10 +921,9 @@
     "route": "scc",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -1079,10 +1073,9 @@
     "route": "scc",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -1130,10 +1123,9 @@
     "route": "scc",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -1181,10 +1173,9 @@
     "route": "scc",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -1232,10 +1223,9 @@
     "route": "scc",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -1323,10 +1313,9 @@
     "route": "plain",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -1336,10 +1325,9 @@
     "route": "scc",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -1349,10 +1337,9 @@
     "route": "plain",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -1362,10 +1349,9 @@
     "route": "scc",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -1375,10 +1361,9 @@
     "route": "plain",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -1388,10 +1373,9 @@
     "route": "scc",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -1401,10 +1385,9 @@
     "route": "plain",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -1414,10 +1397,9 @@
     "route": "scc",
     "weight_mode": "log"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -1698,10 +1680,9 @@
     "route": "scc",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -1850,10 +1831,9 @@
     "route": "scc",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -1901,10 +1881,9 @@
     "route": "scc",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -1952,10 +1931,9 @@
     "route": "scc",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -2003,10 +1981,9 @@
     "route": "scc",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -2094,10 +2071,9 @@
     "route": "plain",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2107,10 +2083,9 @@
     "route": "scc",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2120,10 +2095,9 @@
     "route": "plain",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2133,10 +2107,9 @@
     "route": "scc",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2146,10 +2119,9 @@
     "route": "plain",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2159,10 +2131,9 @@
     "route": "scc",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2172,10 +2143,9 @@
     "route": "plain",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2185,10 +2155,9 @@
     "route": "scc",
     "weight_mode": "formula"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2367,10 +2336,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -2418,10 +2386,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -2469,10 +2436,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -2519,10 +2485,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -2570,10 +2535,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -2621,10 +2585,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -2672,10 +2635,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -2723,10 +2685,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -2774,10 +2735,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "SCC route: recorded for the elimination read-outs (continuous / native DPH, linear / log / formula, rewards none / 1-D); not for was_dph, callback or 2-D rewards"
-   }
+   "fixtures": [
+    "golden_elimination"
+   ]
   },
   {
    "cell": {
@@ -2865,10 +2825,9 @@
     "route": "plain",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2878,10 +2837,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2891,10 +2849,9 @@
     "route": "plain",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2904,10 +2861,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2917,10 +2873,9 @@
     "route": "plain",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2930,10 +2885,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2943,10 +2897,9 @@
     "route": "plain",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {
@@ -2956,10 +2909,9 @@
     "route": "scc",
     "weight_mode": "callback"
    },
-   "waiver": {
-    "category": "gap",
-    "reason": "rewards are rejected on joint_prob graphs (svgd rule R3, which checks graph_kind 'joint_prob' only) but accepted on joint_stop_prob graphs (routing_gate records validate 'ok'); no value fixture covers them"
-   }
+   "fixtures": [
+    "golden_p4"
+   ]
   },
   {
    "cell": {

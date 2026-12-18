@@ -1,9 +1,9 @@
 {
  "classes": {
   "elim": {
-   "r": 1e-13,
+   "r": 1.5e-12,
    "s": 1e-15,
-   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs (D-4 floor)"
+   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs; measured 1.46e-13 (two_island_dph covariance, ubuntu and macOS) x 10"
   },
   "exact": {
    "r": 0.0,
@@ -11,19 +11,19 @@
    "source": "integers, counts, outcomes: equal on every host"
   },
   "fd": {
-   "r": 1e-08,
+   "r": 0.00011,
    "s": 1e-15,
-   "source": "finite-difference gradient: a one-ulp forward change becomes ~1e-16/eps relative after division by 2 eps"
+   "source": "finite-difference gradient: a forward change of a few ulp becomes ~ulp/eps relative after division by 2 eps; measured 1.09e-5 (jix, macOS; 1.1e-5 against the darwin records) x 10"
   },
   "libm": {
-   "r": null,
-   "s": null,
-   "source": "cells dominated by libm (exp/log/pow); set from the measured spread"
+   "r": 1e-13,
+   "s": 1e-15,
+   "source": "cells dominated by libm (exp/log/pow, uniformization); measured 9.8e-15 (formula FFI pmf, macOS) x 10; tail values near underflow are covered by s"
   },
   "mpfr": {
-   "r": null,
-   "s": null,
-   "source": "cells at or near the MPFR switch; set from the measured spread"
+   "r": 4e-14,
+   "s": 1e-15,
+   "source": "cells at or near the MPFR switch; measured 3.96e-15 (golden_elimination, ubuntu and macOS) x 10"
   }
  },
  "generator": "discretize_pins",
@@ -572,44 +572,44 @@
   }
  },
  "provenance": {
-  "children_peak_rss_mb": 309.4,
-  "commit": "3a6bfc71a789a2acabed17b7fad63d60f6b6479c",
+  "children_peak_rss_mb": 308.4,
+  "commit": "e4a9cfabe540635e309247018743263061b185bd",
   "dirty": true,
   "groups": {
    "cpp": {
     "cell_seconds": {
-     "callback_arg": 0.003,
-     "case:constant_callback": 0.006,
+     "callback_arg": 0.004,
+     "case:constant_callback": 0.005,
      "case:constant_callback_zeros": 0.005,
      "case:constant_fixed": 0.004,
      "case:constant_skip_existing": 0.005,
      "case:epoch_then_discretize": 0.007,
      "case:indexed_constant": 0.006,
      "case:indexed_param": 0.006,
-     "case:native_dph_input": 0.003,
-     "case:param_callback": 0.004,
-     "case:param_callback_0d_array": 0.004,
-     "case:param_callback_kwargs": 0.004,
+     "case:native_dph_input": 0.004,
+     "case:param_callback": 0.005,
+     "case:param_callback_0d_array": 0.005,
+     "case:param_callback_kwargs": 0.005,
      "case:param_callback_np_int": 0.005,
-     "case:param_callback_py_int": 0.004,
-     "case:param_callback_slicing": 0.004,
-     "case:param_callback_zeros": 0.004,
-     "case:param_fixed": 0.004,
-     "case:param_fixed_theta2": 0.004,
-     "case:param_int_rate": 0.004,
-     "case:param_skip_existing": 0.004,
-     "case:param_skip_existing_fresh": 0.004,
-     "case:param_two_thetas": 0.004,
-     "case:two_param_chain": 0.004,
+     "case:param_callback_py_int": 0.005,
+     "case:param_callback_slicing": 0.005,
+     "case:param_callback_zeros": 0.005,
+     "case:param_fixed": 0.005,
+     "case:param_fixed_theta2": 0.005,
+     "case:param_int_rate": 0.005,
+     "case:param_skip_existing": 0.005,
+     "case:param_skip_existing_fresh": 0.005,
+     "case:param_two_thetas": 0.005,
+     "case:two_param_chain": 0.005,
      "errors": 0.01
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1050",
     "perturb_rounds": 2,
-    "pinned_cpu": 185,
+    "pinned_cpu": 0,
     "reference_host": true,
-    "seconds": 2.25,
+    "seconds": 2.0,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -618,12 +618,12 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:34Z"
+    "time_utc": "2026-12-18T18:13:53Z"
    },
    "python": {
     "cell_seconds": {
      "callback_arg": 0.003,
-     "case:constant_callback": 0.006,
+     "case:constant_callback": 0.005,
      "case:constant_callback_zeros": 0.005,
      "case:constant_fixed": 0.005,
      "case:constant_skip_existing": 0.005,
@@ -631,19 +631,19 @@
      "case:indexed_constant": 0.006,
      "case:indexed_param": 0.006,
      "case:native_dph_input": 0.004,
-     "case:param_callback": 0.004,
+     "case:param_callback": 0.005,
      "case:param_callback_0d_array": 0.005,
      "case:param_callback_kwargs": 0.005,
      "case:param_callback_np_int": 0.005,
-     "case:param_callback_py_int": 0.004,
-     "case:param_callback_slicing": 0.004,
-     "case:param_callback_zeros": 0.004,
+     "case:param_callback_py_int": 0.005,
+     "case:param_callback_slicing": 0.005,
+     "case:param_callback_zeros": 0.005,
      "case:param_fixed": 0.004,
      "case:param_fixed_theta2": 0.004,
      "case:param_int_rate": 0.004,
      "case:param_skip_existing": 0.004,
      "case:param_skip_existing_fresh": 0.004,
-     "case:param_two_thetas": 0.005,
+     "case:param_two_thetas": 0.004,
      "case:two_param_chain": 0.004,
      "epoch_output": 0.005,
      "errors": 0.01,
@@ -654,11 +654,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1013",
+    "host": "cn-1050",
     "perturb_rounds": 2,
-    "pinned_cpu": 185,
+    "pinned_cpu": 0,
     "reference_host": true,
-    "seconds": 2.17,
+    "seconds": 2.21,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -667,10 +667,10 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:32Z"
+    "time_utc": "2026-12-18T18:13:51Z"
    }
   },
-  "time_utc": "2026-12-15T00:00:35Z"
+  "time_utc": "2026-12-18T18:13:54Z"
  },
  "reference": {
   "extension_compiler": [

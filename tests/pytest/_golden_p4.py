@@ -17,7 +17,10 @@ read-out an outcome (value or refusal):
 - the generated C++ of ``moments_from_graph``; the constant
   ``pmf_from_graph`` (its ``pmf_from_cpp`` route);
 - ``expectation`` on a discretized graph (OI-078); matrix export
-  (``as_matrices``); the discrete refusals' types and messages.
+  (``as_matrices``); the discrete refusals' types and messages;
+- joint graphs (joint_prob, joint_stop_prob) x weight mode with 1-D / 2-D
+  rewards: the reward read-outs and the svgd entry, with and without
+  exposure, on the plain and SCC routes (groups joint, joint_scc).
 
 usage: python -E -s tests/pytest/_golden_p4.py --out FILE
 """
@@ -224,6 +227,118 @@ def constant_cells():
                   "exposure": "no", "route": "plain"}, fn)]
 
 
+# --- joint graphs with rewards (Batch 1 gate, user decision: close the D-9
+# joint-with-rewards gap). svgd rule R3 refuses rewards on joint_prob graphs
+# only; a joint_stop_prob graph passes the validator and is then refused in
+# Graph.svgd's joint-index branch (NotImplementedError). Per joint kind
+# (joint_prob_graph continuous, joint_stop_prob_graph) and weight mode, the
+# cell records the read-outs that take rewards (moments, expectation,
+# variance, covariance) and the svgd entry with 1-D / 2-D rewards, with and
+# without exposure. The svgd model builders are spied (a call is recorded and
+# stopped), so an accepted configuration records its route, not an SVGD run.
+# Run on the plain route and, as group joint_scc, with
+# PHASIC_HIERAR_ELIMINATION=1.
+
+JOINT_FORMULA = "c0*t0 + c1*t1"
+
+
+def _joint_callback(t, c):
+    return sum(ci * ti for ci, ti in zip(c, t))
+
+
+def _joint(jkind, mode):
+    from _golden_routing import MUTATION, _coal_indexed
+    g, idx = _coal_indexed(3)
+    j = g.joint_prob_graph(idx, reward_limit=2, event_rate_coefficient=MUTATION, discrete=False)
+    if jkind == "stop":
+        j = j.joint_stop_prob_graph()
+    if mode == "log":
+        j.weight_mode = "log"
+    elif mode == "formula":
+        j.weight_formula = JOINT_FORMULA
+    elif mode == "callback":
+        j.weight_callback = _joint_callback
+    return j
+
+
+def _svgd_route(build, kw, mode):
+    """The svgd entry: its refusal, or the model builder it reached (spied)."""
+    import numpy as np
+    import phasic
+    from _golden_routing import MUTATION, Spies, _Stop, _describe, _observations
+    from phasic.svgd import GaussPrior
+    G = phasic.Graph
+    spies = Spies()
+    orig = G.__dict__["pmf_from_graph_joint_index"]
+
+    def jix_spy(klass, graph, *a, **k):
+        spies.log.append({"call": "Graph.pmf_from_graph_joint_index", "kwargs": _describe(k)})
+        raise _Stop()
+    G.pmf_from_graph_joint_index = classmethod(jix_spy)
+    try:
+        g = build()
+        obs = _observations(g, "joint")
+        if kw.get("exposure") == "ones":
+            kw = {**kw, "exposure": np.ones(len(obs))}
+        if mode == "callback":
+            # callback mode needs theta_dim (its own refusal otherwise, which
+            # would hide the reward and graph-kind checks behind it)
+            kw = {**kw, "theta_dim": 2}
+        try:
+            g.svgd(obs, prior=GaussPrior(mean=1.0, std=1.0, lower=0.0), fixed=[(1, MUTATION)],
+                   n_particles=4, n_iterations=1, progress=False, seed=1, **kw)
+            res = {"returned": True}
+        except _Stop:
+            res = {"stopped_by_spy": True}
+        except Exception as e:  # noqa: BLE001 -- the refusal is the record
+            from _golden_common import normalise_message
+            res = {"raise": f"{type(e).__name__}: {normalise_message(e)}"}
+        return {**res, "calls": spies.take()}
+    finally:
+        G.pmf_from_graph_joint_index = orig
+        spies.restore()
+
+
+def joint_cell(jkind, mode):
+    def fn():
+        from _golden_routing import MUTATION
+        g = _joint(jkind, mode)
+        th = [1.0, MUTATION][: int(g.param_length())]
+        r1, r2 = _rewards(g.vertices_length())
+        out = {"vertices": g.vertices_length(), "param_length": int(g.param_length()),
+               "update_weights": outcome(lambda: g.update_weights(th, log=(mode == "log")))}
+        b = lambda: _joint(jkind, mode)  # noqa: E731
+        # the svgd entry without rewards: on a joint_stop_prob graph it is
+        # refused whatever the rewards (its table cannot map observations)
+        svgd = {"no_rewards": _svgd_route(b, {}, mode),
+                "rewards_1d": _svgd_route(b, {"rewards": r1}, mode),
+                "rewards_2d": _svgd_route(b, {"rewards": r2}, mode),
+                "exposure_rewards_1d": _svgd_route(b, {"rewards": r1, "exposure": "ones",
+                                                       "exposure_param_index": 0}, mode),
+                "exposure_rewards_2d": _svgd_route(b, {"rewards": r2, "exposure": "ones",
+                                                       "exposure_param_index": 0}, mode)}
+        if "raise" in out["update_weights"]:
+            # no read-outs on weights the refused update left behind
+            out["svgd"] = svgd
+            return out
+        out["moments_1d"] = outcome(lambda: g.moments(2, rewards=r1))
+        out["expectation_1d"] = outcome(lambda: g.expectation(rewards=r1))
+        out["variance_1d"] = outcome(lambda: g.variance(rewards=r1))
+        out["moments_2d"] = outcome(lambda: g.moments(2, rewards=r2))
+        out["covariance_2d"] = outcome(lambda: g.covariance(r2[0], r2[1]))
+        out["svgd"] = svgd
+        return out
+    return fn
+
+
+def joint_cells(route):
+    return [Cell(f"{jkind}_{mode}", {"svgd": "exact", "*": "elim"},
+                 {"weight_mode": mode, "kind": "joint", "rewards": ["1d", "2d"],
+                  "exposure": ["no", "yes"], "route": route, "joint": jkind},
+                 joint_cell(jkind, mode))
+            for jkind in ("prob", "stop") for mode in ("linear", "log", "formula", "callback")]
+
+
 def _axes(name, kind, rewards="none"):
     return {"weight_mode": "linear",
             "kind": {"cont": "continuous", "dph": "native_dph", "wasdph": "was_dph"}[kind],
@@ -239,6 +354,9 @@ GROUPS = [
     Group("cpp", lambda: [Cell(f"{n}_{k}", CLS, _axes(n, k, ["none", "1d", "2d"]), jit_cell(n, k))
                           for n, k in CORPUS]),
     Group("constant", constant_cells),
+    Group("joint", lambda: joint_cells("plain")),
+    Group("joint_scc", lambda: joint_cells("scc"), keep={"PHASIC_HIERAR_ELIMINATION": "1"},
+          min_omp=2),
 ]
 
 if __name__ == "__main__":

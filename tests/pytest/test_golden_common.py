@@ -77,7 +77,9 @@ def test_decide_mode():
 # ---- comparison and its mutation checks ------------------------------------
 
 def _doc(vals, cls="elim"):
-    return {"classes": gc.DEFAULT_CLASSES,
+    classes = {**gc.DEFAULT_CLASSES,
+               "unbounded": {"r": None, "s": None, "source": "test: a class with no bound"}}
+    return {"classes": classes,
             "launch": {"g": {"xla_flags": "f", "device_count": 1, "kept": {}, "force_mpfr": False}},
             "meta": {"g": {c: {"class": cls} for c in vals}},
             "values": {"g": gc.encode(vals)}}
@@ -145,10 +147,10 @@ def test_structure_and_launch_changes_fail():
 
 
 def test_unbounded_class_reports_and_fails_off_reference():
-    exp, act = _doc(BASE, "libm"), _doc(BASE, "libm")
+    exp, act = _doc(BASE, "unbounded"), _doc(BASE, "unbounded")
     act["values"]["g"]["c1"]["mean"] = _bump(act["values"]["g"]["c1"]["mean"], 1)
     fails, spread = gc.compare_docs(exp, act, "tolerance")
-    assert fails and "no bound yet" in fails[0] and spread["libm"] > 0
+    assert fails and "no bound yet" in fails[0] and spread["unbounded"] > 0
 
 
 def test_ulp_distance():
@@ -162,12 +164,17 @@ def test_per_quantity_class():
     m = {"pmf": "libm", "*": "elim"}
     assert gc.class_of(m, "/t1/pmf[2]") == "libm"
     assert gc.class_of(m, "/t1/moments[0]") == "elim"
+    # the quantity's class decides: pmf in a class with no bound fails,
+    # the same change under the elim default would pass
     exp = _doc({"c1": {"pmf": [1.0], "m": [1.0]}})
-    exp["meta"]["g"]["c1"]["class"] = m
+    exp["meta"]["g"]["c1"]["class"] = {"pmf": "unbounded", "*": "elim"}
     act = copy.deepcopy(exp)
     act["values"]["g"]["c1"]["pmf"][0] = (1.0 + 1e-12).hex()
     fails, spread = gc.compare_docs(exp, act, "tolerance")
-    assert fails and "no bound yet" in fails[0] and "libm" in spread
+    assert fails and "no bound yet" in fails[0] and "unbounded" in spread
+    act = copy.deepcopy(exp)
+    act["values"]["g"]["c1"]["m"][0] = (1.0 + 1e-12).hex()
+    assert gc.compare_docs(exp, act, "tolerance")[0] == []
 
 
 def test_refusal_text():

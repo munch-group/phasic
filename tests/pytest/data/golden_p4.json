@@ -1,9 +1,9 @@
 {
  "classes": {
   "elim": {
-   "r": 1e-13,
+   "r": 1.5e-12,
    "s": 1e-15,
-   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs (D-4 floor)"
+   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs; measured 1.46e-13 (two_island_dph covariance, ubuntu and macOS) x 10"
   },
   "exact": {
    "r": 0.0,
@@ -11,19 +11,19 @@
    "source": "integers, counts, outcomes: equal on every host"
   },
   "fd": {
-   "r": 1e-08,
+   "r": 0.00011,
    "s": 1e-15,
-   "source": "finite-difference gradient: a one-ulp forward change becomes ~1e-16/eps relative after division by 2 eps"
+   "source": "finite-difference gradient: a forward change of a few ulp becomes ~ulp/eps relative after division by 2 eps; measured 1.09e-5 (jix, macOS; 1.1e-5 against the darwin records) x 10"
   },
   "libm": {
-   "r": null,
-   "s": null,
-   "source": "cells dominated by libm (exp/log/pow); set from the measured spread"
+   "r": 1e-13,
+   "s": 1e-15,
+   "source": "cells dominated by libm (exp/log/pow, uniformization); measured 9.8e-15 (formula FFI pmf, macOS) x 10; tail values near underflow are covered by s"
   },
   "mpfr": {
-   "r": null,
-   "s": null,
-   "source": "cells at or near the MPFR switch; set from the measured spread"
+   "r": 4e-14,
+   "s": 1e-15,
+   "source": "cells at or near the MPFR switch; measured 3.96e-15 (golden_elimination, ubuntu and macOS) x 10"
   }
  },
  "generator": "golden_p4",
@@ -46,6 +46,22 @@
    "device_count": 1,
    "force_mpfr": false,
    "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  },
+  "joint": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {},
+   "omp_num_threads": "4",
+   "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
+  },
+  "joint_scc": {
+   "device_count": 1,
+   "force_mpfr": false,
+   "kept": {
+    "PHASIC_HIERAR_ELIMINATION": "1"
+   },
    "omp_num_threads": "4",
    "xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false"
   }
@@ -432,24 +448,380 @@
     "mpfr": false,
     "oi": null
    }
+  },
+  "joint": {
+   "prob_callback": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "prob",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "callback"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "prob_formula": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "prob",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "formula"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "prob_linear": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "prob",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "prob_log": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "prob",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "stop_callback": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "stop",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "callback"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "stop_formula": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "stop",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "formula"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "stop_linear": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "stop",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "stop_log": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "stop",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "plain",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   }
+  },
+  "joint_scc": {
+   "prob_callback": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "prob",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "callback"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "prob_formula": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "prob",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "formula"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "prob_linear": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "prob",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "prob_log": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "prob",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "stop_callback": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "stop",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "callback"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "stop_formula": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "stop",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "formula"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "stop_linear": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "stop",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "linear"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   },
+   "stop_log": {
+    "axes": {
+     "exposure": [
+      "no",
+      "yes"
+     ],
+     "joint": "stop",
+     "kind": "joint",
+     "rewards": [
+      "1d",
+      "2d"
+     ],
+     "route": "scc",
+     "weight_mode": "log"
+    },
+    "class": {
+     "*": "elim",
+     "svgd": "exact"
+    },
+    "mpfr": false,
+    "oi": null
+   }
   }
  },
  "provenance": {
-  "children_peak_rss_mb": 493.5,
-  "commit": "3a6bfc71a789a2acabed17b7fad63d60f6b6479c",
+  "children_peak_rss_mb": 493.9,
+  "commit": "e4a9cfabe540635e309247018743263061b185bd",
   "dirty": true,
   "groups": {
    "constant": {
     "cell_seconds": {
-     "constant_graphs": 17.912
+     "constant_graphs": 18.024
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1039",
+    "host": "cn-1059",
     "perturb_rounds": 2,
-    "pinned_cpu": 14,
+    "pinned_cpu": 180,
     "reference_host": true,
-    "seconds": 20.25,
+    "seconds": 20.1,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -458,27 +830,27 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:05:02Z"
+    "time_utc": "2026-12-18T18:18:10Z"
    },
    "core": {
     "cell_seconds": {
-     "chain_cont": 0.162,
-     "chain_dph": 40.482,
-     "chain_wasdph": 40.131,
-     "coalescent_cont": 0.26,
-     "coalescent_dph": 39.563,
-     "coalescent_wasdph": 38.527,
-     "two_island_cont": 0.193,
-     "two_island_dph": 39.634,
-     "two_island_wasdph": 38.445
+     "chain_cont": 0.176,
+     "chain_dph": 36.488,
+     "chain_wasdph": 38.919,
+     "coalescent_cont": 0.307,
+     "coalescent_dph": 38.01,
+     "coalescent_wasdph": 37.795,
+     "two_island_cont": 0.235,
+     "two_island_dph": 39.427,
+     "two_island_wasdph": 39.486
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1039",
+    "host": "cn-1059",
     "perturb_rounds": 2,
-    "pinned_cpu": 14,
+    "pinned_cpu": 180,
     "reference_host": true,
-    "seconds": 239.65,
+    "seconds": 233.63,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -487,27 +859,27 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:00:31Z"
+    "time_utc": "2026-12-18T18:13:46Z"
    },
    "cpp": {
     "cell_seconds": {
-     "chain_cont": 9.014,
+     "chain_cont": 8.807,
      "chain_dph": 0.006,
      "chain_wasdph": 0.006,
-     "coalescent_cont": 9.93,
-     "coalescent_dph": 0.008,
-     "coalescent_wasdph": 0.009,
-     "two_island_cont": 9.068,
+     "coalescent_cont": 9.701,
+     "coalescent_dph": 0.007,
+     "coalescent_wasdph": 0.008,
+     "two_island_cont": 8.958,
      "two_island_dph": 0.011,
      "two_island_wasdph": 0.011
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1039",
+    "host": "cn-1059",
     "perturb_rounds": 2,
-    "pinned_cpu": 14,
+    "pinned_cpu": 180,
     "reference_host": true,
-    "seconds": 30.87,
+    "seconds": 30.18,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -516,10 +888,66 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-15T00:04:31Z"
+    "time_utc": "2026-12-18T18:17:40Z"
+   },
+   "joint": {
+    "cell_seconds": {
+     "prob_callback": 0.12,
+     "prob_formula": 0.122,
+     "prob_linear": 0.378,
+     "prob_log": 0.118,
+     "stop_callback": 0.13,
+     "stop_formula": 0.13,
+     "stop_linear": 0.131,
+     "stop_log": 0.129
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1059",
+    "perturb_rounds": 2,
+    "pinned_cpu": 180,
+    "reference_host": true,
+    "seconds": 3.35,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-18T18:18:30Z"
+   },
+   "joint_scc": {
+    "cell_seconds": {
+     "prob_callback": 0.123,
+     "prob_formula": 0.124,
+     "prob_linear": 0.365,
+     "prob_log": 0.121,
+     "stop_callback": 0.131,
+     "stop_formula": 0.132,
+     "stop_linear": 0.132,
+     "stop_log": 0.131
+    },
+    "cluster": "genomedk",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "host": "cn-1059",
+    "perturb_rounds": 2,
+    "pinned_cpu": 180,
+    "reference_host": true,
+    "seconds": 3.3,
+    "slurm": {
+     "SLURM_CPUS_ON_NODE": "4",
+     "SLURM_CPUS_PER_TASK": "4"
+    },
+    "threads": {
+     "llvm-worker-": 1,
+     "python": 5
+    },
+    "time_utc": "2026-12-18T18:18:33Z"
    }
   },
-  "time_utc": "2026-12-15T00:05:20Z"
+  "time_utc": "2026-12-18T18:18:35Z"
  },
  "reference": {
   "extension_compiler": [
@@ -4752,6 +5180,846 @@
       "ok": "0x1.19ff6fffffff1p+18"
      }
     }
+   }
+  },
+  "joint": {
+   "prob_callback": {
+    "covariance_2d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "expectation_1d": {
+     "ok": "inf"
+    },
+    "moments_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "moments_2d": {
+     "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (25 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+    },
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "no_rewards": {
+      "calls": [
+       {
+        "call": "Graph.pmf_from_graph_joint_index",
+        "count": 1,
+        "kwargs": {
+         "fixed_mask": {
+          "array": [
+           2
+          ],
+          "dtype": "float64"
+         },
+         "observed_indices": [
+          4,
+          8,
+          11,
+          13
+         ],
+         "param_domains": [
+          "positive",
+          "fixed"
+         ],
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "variance_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "vertices": 25
+   },
+   "prob_formula": {
+    "covariance_2d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "expectation_1d": {
+     "ok": "inf"
+    },
+    "moments_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "moments_2d": {
+     "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (25 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+    },
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "no_rewards": {
+      "calls": [
+       {
+        "call": "Graph.pmf_from_graph_joint_index",
+        "count": 1,
+        "kwargs": {
+         "fixed_mask": {
+          "array": [
+           2
+          ],
+          "dtype": "float64"
+         },
+         "observed_indices": [
+          4,
+          8,
+          11,
+          13
+         ],
+         "param_domains": [
+          "positive",
+          "fixed"
+         ],
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "variance_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "vertices": 25
+   },
+   "prob_linear": {
+    "covariance_2d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "expectation_1d": {
+     "ok": "inf"
+    },
+    "moments_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "moments_2d": {
+     "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (25 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+    },
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "no_rewards": {
+      "calls": [
+       {
+        "call": "Graph.pmf_from_graph_joint_index",
+        "count": 1,
+        "kwargs": {
+         "fixed_mask": {
+          "array": [
+           2
+          ],
+          "dtype": "float64"
+         },
+         "observed_indices": [
+          4,
+          8,
+          11,
+          13
+         ],
+         "param_domains": [
+          "positive",
+          "fixed"
+         ],
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "variance_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "vertices": 25
+   },
+   "prob_log": {
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "no_rewards": {
+      "calls": [
+       {
+        "call": "Graph.pmf_from_graph_joint_index",
+        "count": 1,
+        "kwargs": {
+         "fixed_mask": {
+          "array": [
+           2
+          ],
+          "dtype": "float64"
+         },
+         "observed_indices": [
+          4,
+          8,
+          11,
+          13
+         ],
+         "param_domains": [
+          "positive",
+          "fixed"
+         ],
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     }
+    },
+    "update_weights": {
+     "raise": "RuntimeError: log=True requires all (coefficient * parameter) products to be positive. Got <num> at coefficient index 1 (coefficient=<num>, parameter=<num>). Check that all coefficients and parameters are positive."
+    },
+    "vertices": 25
+   },
+   "stop_callback": {
+    "covariance_2d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "expectation_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "moments_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "moments_2d": {
+     "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (34 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+    },
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "no_rewards": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "variance_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "vertices": 34
+   },
+   "stop_formula": {
+    "covariance_2d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "expectation_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "moments_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "moments_2d": {
+     "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (34 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+    },
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "no_rewards": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "variance_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "vertices": 34
+   },
+   "stop_linear": {
+    "covariance_2d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "expectation_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "moments_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "moments_2d": {
+     "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (34 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+    },
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "no_rewards": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "variance_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "vertices": 34
+   },
+   "stop_log": {
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "no_rewards": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     }
+    },
+    "update_weights": {
+     "raise": "RuntimeError: log=True requires all (coefficient * parameter) products to be positive. Got <num> at coefficient index 1 (coefficient=<num>, parameter=<num>). Check that all coefficients and parameters are positive."
+    },
+    "vertices": 34
+   }
+  },
+  "joint_scc": {
+   "prob_callback": {
+    "covariance_2d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "expectation_1d": {
+     "ok": "inf"
+    },
+    "moments_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "moments_2d": {
+     "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (25 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+    },
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "no_rewards": {
+      "calls": [
+       {
+        "call": "Graph.pmf_from_graph_joint_index",
+        "count": 1,
+        "kwargs": {
+         "fixed_mask": {
+          "array": [
+           2
+          ],
+          "dtype": "float64"
+         },
+         "observed_indices": [
+          4,
+          8,
+          11,
+          13
+         ],
+         "param_domains": [
+          "positive",
+          "fixed"
+         ],
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "variance_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "vertices": 25
+   },
+   "prob_formula": {
+    "covariance_2d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "expectation_1d": {
+     "ok": "inf"
+    },
+    "moments_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "moments_2d": {
+     "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (25 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+    },
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "no_rewards": {
+      "calls": [
+       {
+        "call": "Graph.pmf_from_graph_joint_index",
+        "count": 1,
+        "kwargs": {
+         "fixed_mask": {
+          "array": [
+           2
+          ],
+          "dtype": "float64"
+         },
+         "observed_indices": [
+          4,
+          8,
+          11,
+          13
+         ],
+         "param_domains": [
+          "positive",
+          "fixed"
+         ],
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "variance_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "vertices": 25
+   },
+   "prob_linear": {
+    "covariance_2d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "expectation_1d": {
+     "ok": "inf"
+    },
+    "moments_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "moments_2d": {
+     "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (25 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+    },
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "no_rewards": {
+      "calls": [
+       {
+        "call": "Graph.pmf_from_graph_joint_index",
+        "count": 1,
+        "kwargs": {
+         "fixed_mask": {
+          "array": [
+           2
+          ],
+          "dtype": "float64"
+         },
+         "observed_indices": [
+          4,
+          8,
+          11,
+          13
+         ],
+         "param_domains": [
+          "positive",
+          "fixed"
+         ],
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "variance_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 0) - numerical catastrophe"
+    },
+    "vertices": 25
+   },
+   "prob_log": {
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "no_rewards": {
+      "calls": [
+       {
+        "call": "Graph.pmf_from_graph_joint_index",
+        "count": 1,
+        "kwargs": {
+         "fixed_mask": {
+          "array": [
+           2
+          ],
+          "dtype": "float64"
+         },
+         "observed_indices": [
+          4,
+          8,
+          11,
+          13
+         ],
+         "param_domains": [
+          "positive",
+          "fixed"
+         ],
+         "theta_dim": 2
+        }
+       }
+      ],
+      "stopped_by_spy": true
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: Reward transformation is not supported with joint-probability graphs. Pass rewards=None when calling svgd() on a graph built via joint_prob_graph(...)."
+     }
+    },
+    "update_weights": {
+     "raise": "RuntimeError: log=True requires all (coefficient * parameter) products to be positive. Got <num> at coefficient index 1 (coefficient=<num>, parameter=<num>). Check that all coefficients and parameters are positive."
+    },
+    "vertices": 25
+   },
+   "stop_callback": {
+    "covariance_2d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "expectation_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "moments_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "moments_2d": {
+     "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (34 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+    },
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "no_rewards": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "variance_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "vertices": 34
+   },
+   "stop_formula": {
+    "covariance_2d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "expectation_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "moments_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "moments_2d": {
+     "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (34 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+    },
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "no_rewards": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "variance_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "vertices": 34
+   },
+   "stop_linear": {
+    "covariance_2d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "expectation_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "moments_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "moments_2d": {
+     "raise": "TypeError: moments(): incompatible function arguments. The following argument types are supported: 1. (self: phasic.phasic_pybind.Graph, power: typing.SupportsInt | typing.SupportsIndex, rewards: collections.abc.Sequence[typing.SupportsFloat | typing.SupportsIndex] = []) -> list[float] Invoked with: <Graph (34 vertices)>, 2; kwargs: rewards=array([[0., 1., 2., 1., 0., 3., 0., 1., 2., 1., 0., 3., 0., 1., 2., "
+    },
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "no_rewards": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     }
+    },
+    "update_weights": {
+     "ok": null
+    },
+    "variance_1d": {
+     "raise": "RuntimeError: Computation produced NaN at vertex 0 (command 93) - numerical catastrophe"
+    },
+    "vertices": 34
+   },
+   "stop_log": {
+    "param_length": 2,
+    "svgd": {
+     "exposure_rewards_1d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "exposure_rewards_2d": {
+      "calls": [],
+      "raise": "SvgdConfigError: exposure on a joint-stop-probability graph is not supported -- no route exists (epoch_starts is not available for this graph kind). Fix: call svgd() on the source joint-prob graph (graph.joint_prob_graph(..., discrete=False)) with epoch_starts=[<num>, ...] and exposure there."
+     },
+     "no_rewards": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_1d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     },
+     "rewards_2d": {
+      "calls": [],
+      "raise": "ValueError: This graph was built by joint_stop_prob_graph(); its vertices ending in absorption are not the joint-probability outcomes, so joint_prob_table() (and svgd / probability_matching, which map observations through it) cannot be used on it. Use the source joint-probability graph (graph.joint_prob_graph(...)), or epoch_context() for probabilities at finite times."
+     }
+    },
+    "update_weights": {
+     "raise": "RuntimeError: log=True requires all (coefficient * parameter) products to be positive. Got <num> at coefficient index 1 (coefficient=<num>, parameter=<num>). Check that all coefficients and parameters are positive."
+    },
+    "vertices": 34
    }
   }
  }

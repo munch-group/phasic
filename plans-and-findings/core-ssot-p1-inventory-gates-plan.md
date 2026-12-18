@@ -1811,6 +1811,15 @@ Defects (OPEN-ITEMS §2):
   accepts 1-D and 2-D rewards (`validate` ok). The corpus-axes waiver for
   joint x rewards is therefore a gap, not "n/a"; epoch x rewards stays
   "n/a" (epochs require a `joint_prob` graph).
+  *Corrected at the gate (golden_p4 groups `joint` / `joint_scc`):* the
+  validator passes rewards on a `joint_stop_prob` graph, but `Graph.svgd`
+  refuses that graph whatever the rewards (ValueError: its table cannot
+  map observations; with exposure, SvgdConfigError: no route). So no svgd
+  route accepts rewards on any joint graph; R3's narrowness is a validator
+  inconsistency only. The reward read-outs on joint graphs give no finite
+  value: `moments` / `variance` / `covariance` raise "Computation produced
+  NaN", and `expectation(rewards=)` returns inf on `joint_prob` graphs
+  without raising.
 
 Divergences and smaller points (OPEN-ITEMS §5, OI-173):
 - C++ `from_callback` refuses an initial-probability entry of 0; Python
@@ -1868,6 +1877,39 @@ Counts and deviations from the plan text:
   `prefix-dev/setup-pixi@v0.8.10` target Node.js 20, which GitHub now runs
   on Node 24 with a deprecation annotation; bump them in all workflows
   (versions cannot be checked from the box).
+
+### Batch 1 gate: PASSED, signed off by the user 2026-12-18
+
+User decisions at the gate: the D-4 bounds as proposed (elim r 1.5e-12,
+mpfr 4e-14, libm 1e-13, fd 1.1e-4, s 1e-15 everywhere; `DEFAULT_CLASSES`
+in `_golden_common.py`); the suite gate accepted with its one failure
+listed (`test_scc_parallelism_smoke`, load-dependent, fails on master
+too: OI-176); and the D-9 waivers accepted after two gap groups were
+closed first (user: "add fixtures for the joint-with-rewards and SCC gaps
+first"):
+
+- **SCC (24 cells):** `golden_elimination` group `scc_extra`
+  (`PHASIC_HIERAR_ELIMINATION=1`): two_island (21 vertices) x {linear,
+  log, formula, callback} x {continuous, native DPH, was_dph}, the grid's
+  read-outs plus `covariance` of two reward vectors and `moments` with a
+  2-D reward array (refused by pybind with a TypeError, as in golden_p4).
+  `update_weights(log=True)` refuses the was_dph log graph (discretize's
+  rate slot has a zero coefficient); that cell records the refusal only.
+- **Joint with rewards (28 cells):** `golden_p4` groups `joint` and
+  `joint_scc`: joint_prob and joint_stop_prob graphs x four weight modes,
+  the reward read-outs and the svgd entry (no rewards, 1-D, 2-D, with and
+  without exposure; model builders spied). Findings in the correction to
+  the R3 finding above.
+
+All ten fixtures regenerated on gen5 (array 13945504; the class table
+changes in every file): every existing group's values and metadata equal
+to the committed ones, only the new groups added (job 13945505). Corpus
+axes now 130 covered, 39 n/a, 71 gaps (36 SCC with exposure, 20 exposure
+on non-linear native DPH / was_dph / epoch, 10 SCC on joint/epoch, 5
+non-linear joint/epoch), the remaining waivers as accepted. Mutation
+check 11 of 11; test_golden_common 28, corpus axes 4, elimination,
+p4, refusal matrix 27 passed. OI-128 closed by the D-7 conversion
+(commit `56ca24a1`).
 
 ### Batch 0 gate: PASSED, signed off by the user 2026-12-14
 

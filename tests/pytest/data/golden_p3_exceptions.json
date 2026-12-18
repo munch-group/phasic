@@ -1,9 +1,9 @@
 {
  "classes": {
   "elim": {
-   "r": 1e-13,
+   "r": 1.5e-12,
    "s": 1e-15,
-   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs (D-4 floor)"
+   "source": "elimination read-out: summation order and FMA contraction across compilers/ISAs; measured 1.46e-13 (two_island_dph covariance, ubuntu and macOS) x 10"
   },
   "exact": {
    "r": 0.0,
@@ -11,19 +11,19 @@
    "source": "integers, counts, outcomes: equal on every host"
   },
   "fd": {
-   "r": 1e-08,
+   "r": 0.00011,
    "s": 1e-15,
-   "source": "finite-difference gradient: a one-ulp forward change becomes ~1e-16/eps relative after division by 2 eps"
+   "source": "finite-difference gradient: a forward change of a few ulp becomes ~ulp/eps relative after division by 2 eps; measured 1.09e-5 (jix, macOS; 1.1e-5 against the darwin records) x 10"
   },
   "libm": {
-   "r": null,
-   "s": null,
-   "source": "cells dominated by libm (exp/log/pow); set from the measured spread"
+   "r": 1e-13,
+   "s": 1e-15,
+   "source": "cells dominated by libm (exp/log/pow, uniformization); measured 9.8e-15 (formula FFI pmf, macOS) x 10; tail values near underflow are covered by s"
   },
   "mpfr": {
-   "r": null,
-   "s": null,
-   "source": "cells at or near the MPFR switch; set from the measured spread"
+   "r": 4e-14,
+   "s": 1e-15,
+   "source": "cells at or near the MPFR switch; measured 3.96e-15 (golden_elimination, ubuntu and macOS) x 10"
   }
  },
  "generator": "golden_p3_exceptions",
@@ -1226,21 +1226,21 @@
   }
  },
  "provenance": {
-  "children_peak_rss_mb": 323.3,
-  "commit": "bdec1eb0d917ad1c809b8d2190cbba1e2a727635",
+  "children_peak_rss_mb": 322.6,
+  "commit": "e4a9cfabe540635e309247018743263061b185bd",
   "dirty": true,
   "groups": {
    "census": {
     "cell_seconds": {
-     "census": 31.449
+     "census": 33.111
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1052",
+    "host": "cn-1059",
     "perturb_rounds": 0,
-    "pinned_cpu": 27,
+    "pinned_cpu": 151,
     "reference_host": true,
-    "seconds": 74.46,
+    "seconds": 36.39,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -1249,7 +1249,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-17T22:26:10Z"
+    "time_utc": "2026-12-18T18:13:43Z"
    },
    "triggers": {
     "cell_seconds": {
@@ -1270,11 +1270,11 @@
      "append_theta_block_overlap": 0.0,
      "base_context_methods": 0.0,
      "builder_bad_json": 0.0,
-     "builder_cdf_zero_rewards_3d": 0.02,
+     "builder_cdf_zero_rewards_3d": 0.001,
      "builder_dph_pmf_rowsum": 0.0,
      "builder_dph_rewards_fraction": 0.0,
      "builder_dph_rewards_negative": 0.0,
-     "builder_formula_c_error": 0.009,
+     "builder_formula_c_error": 0.001,
      "builder_formula_negative": 0.0,
      "builder_formula_no_tape": 0.0,
      "builder_log_negative": 0.0,
@@ -1294,13 +1294,13 @@
      "callback_tuples_ndim_ipv": 0.0,
      "callback_tuples_param_ndim_child": 0.0,
      "callback_tuples_param_ndim_ipv": 0.0,
-     "cpp_add_epoch_constant": 0.727,
+     "cpp_add_epoch_constant": 0.084,
      "cpp_add_epoch_formula": 0.001,
      "cpp_add_epoch_no_callback": 0.001,
      "cpp_add_epoch_ragged": 0.001,
      "cpp_add_epoch_wasdph": 0.001,
      "cpp_coefficient_at_range": 0.001,
-     "cpp_covariance_discrete_one_reward": 0.047,
+     "cpp_covariance_discrete_one_reward": 0.004,
      "cpp_covariance_len": 0.001,
      "cpp_extend_no_stored_callback": 0.001,
      "cpp_find_vertex_p_missing": 0.001,
@@ -1343,8 +1343,8 @@
      "extend_param_bad_child": 0.0,
      "extend_param_list_len3": 0.0,
      "extend_param_ndim_child": 0.0,
-     "ffi_dph_rowsum": 0.184,
-     "ffi_memory_env_invalid": 0.568,
+     "ffi_dph_rowsum": 0.056,
+     "ffi_memory_env_invalid": 0.697,
      "find_vertex_missing": 0.0,
      "from_matrices_ipv_sum": 0.0,
      "from_matrices_sim_shape": 0.0,
@@ -1402,11 +1402,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1052",
+    "host": "cn-1059",
     "perturb_rounds": 0,
-    "pinned_cpu": 27,
+    "pinned_cpu": 151,
     "reference_host": true,
-    "seconds": 3.92,
+    "seconds": 3.5,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -1415,10 +1415,10 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-17T22:26:44Z"
+    "time_utc": "2026-12-18T18:14:19Z"
    }
   },
-  "time_utc": "2026-12-17T22:26:46Z"
+  "time_utc": "2026-12-18T18:14:20Z"
  },
  "reference": {
   "extension_compiler": [

@@ -4,7 +4,9 @@
 Cells: cyclic graphs (two_island at 21 and 1,016 vertices, two-locus ARG at
 32 and 1,044, a reward-transformed cyclic graph) x weight mode {linear, log,
 formula} x {continuous, native DPH} x route {plain, SCC/hierarchical
-(PHASIC_HIERAR_ELIMINATION=1)}; acyclic formula-mode graphs (the Python
+(PHASIC_HIERAR_ELIMINATION=1)}; on the SCC route also callback mode,
+was_dph graphs and 2-D rewards (group scc_extra, Batch 1 gate); acyclic
+formula-mode graphs (the Python
 oracle refuses formula mode); one cell crossing condition 1e12 naturally
 and one with MPFR forced (``configure(high_precision_mode='always')``,
 OI-163).
@@ -203,6 +205,88 @@ def scc_cells():
     return _grid("scc")
 
 
+# --- SCC route beyond the grid (Batch 1 gate, user decision: close the D-9
+# SCC gaps). The grid above covers continuous / native DPH x linear / log /
+# formula x rewards none / 1-D. These cells add, on the SCC route, the
+# callback mode, was_dph graphs (discretize() of the linear graph, then the
+# mode set on the result, as discretize's refusal message advises) and 2-D
+# rewards (covariance of two reward vectors and moments with a 2-D reward
+# array), on the 21-vertex two-island model. Each read-out is an outcome:
+# a refusal is pinned like a value.
+
+WASDPH_RATE = 10.0
+EXTRA_FORMULA = {"cont": FORMULA["cyclic"], "dph": FORMULA["cyclic"],
+                 "wasdph": FORMULA["cyclic"] + " + c2*t2"}
+
+
+def _callback(t, c):
+    """Linear in theta over the shared slots: sum_k c_k t_k."""
+    return sum(ci * ti for ci, ti in zip(c, t))
+
+
+def _build_extra(mode, kind):
+    import _golden_models as M
+    g = M.two_island(SIZES["two_island"]["s"], fill=1 if mode == "log" else 0)
+    if kind == "wasdph":
+        g = g.discretize(WASDPH_RATE)
+    elif kind == "dph":
+        g.is_discrete = True
+    if mode == "log":
+        g.weight_mode = "log"
+    elif mode == "formula":
+        g.weight_formula = EXTRA_FORMULA[kind]
+    elif mode == "callback":
+        g.weight_callback = _callback
+    return g
+
+
+def _rewards_2d(n):
+    import numpy as np
+    r1 = _rewards(n)
+    r2 = np.ones(n)
+    r2[0] = 0.0
+    return np.stack([r1, r2])
+
+
+def scc_extra_cell(mode, kind):
+    def fn():
+        th1, th2 = THETAS["dph" if kind == "dph" else "cont"]
+        if kind == "wasdph":
+            th1, th2 = th1 + [WASDPH_RATE], th2 + [WASDPH_RATE]
+        g = _build_extra(mode, kind)
+        disc = kind != "cont"
+        v = {"vertices": g.vertices_length(), "param_length": int(g.param_length())}
+        for k, th in (("t1", th1), ("t2", th2)):
+            uw = outcome(lambda: g.update_weights(th, log=(mode == "log")))
+            if "raise" in uw:
+                # no read-outs on weights the refused update left behind
+                v[k] = {"update_weights": uw}
+                continue
+            r = _readouts(g, th, "dph" if disc else "cont", mode)
+            r2 = _rewards_2d(g.vertices_length())
+            r["moments_rewards_2d"] = outcome(lambda: g.moments(2, rewards=r2, discrete=disc))
+            r["covariance_2d"] = outcome(lambda: g.covariance(r2[0], r2[1]))
+            v[k] = r
+        return v
+    return fn
+
+
+def scc_extra_cells():
+    cells = []
+    for mode in ("linear", "log", "formula", "callback"):
+        for kind in ("cont", "dph", "wasdph"):
+            if kind != "wasdph" and mode != "callback":
+                # the grid has these modes and kinds; only 2-D rewards are new
+                rewards = "2d"
+            else:
+                rewards = ["none", "1d", "2d"]
+            ax = {"weight_mode": mode,
+                  "kind": {"cont": "continuous", "dph": "native_dph", "wasdph": "was_dph"}[kind],
+                  "rewards": rewards, "exposure": "no", "route": "scc", "model": "two_island"}
+            cells.append(Cell(f"two_island_s_{mode}_{kind}", CLS, ax, scc_extra_cell(mode, kind)))
+    return cells
+
+
 def mpfr_cells():
     return [Cell("two_island_s_linear_cont_forced", "mpfr",
                  _axes("two_island", "linear", "cont", "plain"),
@@ -215,6 +299,7 @@ GROUPS = [
     Group("plain", plain_cells),
     Group("scc", scc_cells, keep={"PHASIC_HIERAR_ELIMINATION": "1"}, min_omp=2),
     Group("mpfr_forced", mpfr_cells, force_mpfr=True),
+    Group("scc_extra", scc_extra_cells, keep={"PHASIC_HIERAR_ELIMINATION": "1"}, min_omp=2),
 ]
 
 if __name__ == "__main__":
