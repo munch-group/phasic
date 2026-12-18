@@ -46,7 +46,7 @@ cfg["include_dirs"] += [
     os.path.join(phasic_dir, "include", "cpp"),
 ]
 cfg["sources"] += [os.path.join(phasic_dir, "include", "cpp", "phasiccpp.cpp")]
-cfg["extra_compile_args"] += ["-std=c++17"]
+cfg["extra_compile_args"] += ["-std=c++17", "-ffp-contract=off"]
 if sys.platform == "darwin":
     cfg["extra_link_args"] += [
         "-Wl,-undefined,dynamic_lookup",

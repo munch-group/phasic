@@ -197,7 +197,7 @@ cfg["dependencies"] = [
     os.path.join(phasic_dir, "include", "cpp", "phasiccpp.cpp"),
     os.path.join(phasic_dir, "include", "cpp", "phasiccpp.h"),
 ]
-cfg["extra_compile_args"] += ["-std=c++17"]
+cfg["extra_compile_args"] += ["-std=c++17", "-ffp-contract=off"]
 if sys.platform == "darwin":
     cfg["extra_link_args"] += [
         "-Wl,-undefined,dynamic_lookup",

@@ -25,9 +25,36 @@ option(PHASIC_B3_VALIDATORS "Build B3 gradient de-risk validators (non-productio
 include(GNUInstallDirs)
 include(FetchContent)
 
+# Refactor phase 1, D15 (master plan core-engine-ssot-plan.md §2): no
+# floating-point contraction (FMA) anywhere in phasic's own code, so a value
+# does not depend on where the compiler chose to fuse a multiply and an add
+# (Apple clang contracts by default; GCC 15 on x86-64-v3 does too). Set
+# before the first target so it reaches libphasic, libphasiccpp, the pybind
+# extension and the native test executables. MSVC needs nothing: /fp:precise
+# (the default) does not contract on VS2022 (phase-1 plan §9, Batch 0 step 3).
+# The JIT (_jit_commands in src/phasic/__init__.py) and the cppimport test
+# modules add the same flag.
+add_compile_options(
+    $<$<COMPILE_LANG_AND_ID:C,GNU,Clang,AppleClang>:-ffp-contract=off>
+    $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-ffp-contract=off>)
+
+# Refactor phase 1, D-1 (a)+(c): the standalone libraries libphasic and
+# libphasiccpp are used only by the native CTest executables; the Python
+# package needs only the phasic_pybind extension and the source copies under
+# phasic/include/{c,cpp,jit}. They are installed (to lib/ and include/ of the
+# install prefix) only with PHASIC_INSTALL_C_LIBS=ON, and built only when
+# that or PHASIC_BUILD_TESTS is on.
+option(PHASIC_INSTALL_C_LIBS "Build and install libphasic/libphasiccpp and their headers" OFF)
+option(PHASIC_BUILD_TESTS "Build native C/C++ CTest executables" OFF)
+if(PHASIC_INSTALL_C_LIBS OR PHASIC_BUILD_TESTS)
+    set(_phasic_c_libs_exclude "")
+else()
+    set(_phasic_c_libs_exclude EXCLUDE_FROM_ALL)
+endif()
+
 # NOTE: phasic_symbolic.c commented out due to missing function implementations
 # Symbolic elimination is obsolete - use trace-based elimination instead
-add_library(libphasic SHARED api/c/phasic.h src/c/phasic.c src/c/phasic_hash.c src/c/phasic_log.c src/c/phasic_log.h src/c/scc_synthetic.c src/c/scc_compose.c)
+add_library(libphasic SHARED ${_phasic_c_libs_exclude} api/c/phasic.h src/c/phasic.c src/c/phasic_hash.c src/c/phasic_log.c src/c/phasic_log.h src/c/scc_synthetic.c src/c/scc_compose.c)
 
 set_target_properties(libphasic PROPERTIES
         VERSION ${PROJECT_VERSION}
@@ -45,17 +72,18 @@ endif()
 if(PHASIC_B3_VALIDATORS)
     target_compile_definitions(libphasic PRIVATE PHASIC_B3_VALIDATORS)
 endif()
-install(TARGETS libphasic
-        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-# Install Python-facing header copy
-install(FILES api/c/phasic.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+if(PHASIC_INSTALL_C_LIBS)
+    install(TARGETS libphasic
+            LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+    install(FILES api/c/phasic.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+endif()
 # install(FILES ${CMAKE_BINARY_DIR}/phasic.pc
 #         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/pkgconfig)
 
         
 # NOTE: phasic_symbolic.c commented out due to missing function implementations
-add_library(libphasiccpp SHARED api/c/phasic.h src/c/phasic.c src/c/phasic_hash.c src/c/phasic_log.c src/c/phasic.h src/c/phasic_log.h src/c/scc_synthetic.c src/c/scc_compose.c src/cpp/phasiccpp.cpp api/cpp/phasiccpp.h api/cpp/scc_graph.cpp api/cpp/scc_graph.h src/cpp/phasiccpp.h)
+add_library(libphasiccpp SHARED ${_phasic_c_libs_exclude} api/c/phasic.h src/c/phasic.c src/c/phasic_hash.c src/c/phasic_log.c src/c/phasic.h src/c/phasic_log.h src/c/scc_synthetic.c src/c/scc_compose.c src/cpp/phasiccpp.cpp api/cpp/phasiccpp.h api/cpp/scc_graph.cpp api/cpp/scc_graph.h src/cpp/phasiccpp.h)
 set_target_properties(libphasiccpp PROPERTIES
         VERSION ${PROJECT_VERSION}
         SOVERSION 1
@@ -71,11 +99,12 @@ endif()
 if(PHASIC_B3_VALIDATORS)
     target_compile_definitions(libphasiccpp PRIVATE PHASIC_B3_VALIDATORS)
 endif()
-install(TARGETS libphasiccpp
-        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-# Install Python-facing header copy
-install(FILES api/cpp/phasiccpp.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+if(PHASIC_INSTALL_C_LIBS)
+    install(TARGETS libphasiccpp
+            LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+    install(FILES api/cpp/phasiccpp.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+endif()
 
 # install(FILES ${CMAKE_BINARY_DIR}/phasiccpp.pc
 #         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/pkgconfig)
@@ -473,7 +502,8 @@ install(FILES src/cpp/phasiccpp.cpp src/cpp/phasiccpp.h
 #   ctest --test-dir build-tests --output-on-failure
 # The scikit-build/pip build directory is ephemeral, so CTest can NOT run from
 # the installed package — it needs this persistent standalone build dir.
-option(PHASIC_BUILD_TESTS "Build native C/C++ CTest executables"        OFF)
+# PHASIC_BUILD_TESTS is declared at the top (it also decides whether
+# libphasic/libphasiccpp are built, D-1).
 option(PHASIC_COVERAGE    "Instrument libphasic/libphasiccpp with gcov" OFF)
 
 if(PHASIC_COVERAGE)

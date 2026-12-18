@@ -9,6 +9,15 @@
 #include "./../../../phasic/api/c/phasic.h"
 #include <phasic/include/cpp/phasiccpp.h>
 
+/* No floating-point contraction (FMA) in phasic's code, as in phasic's own
+ * build (refactor phase 1, D15, -ffp-contract=off). R compiles this file
+ * with its own flags, so the pragmas carry it: clang honours the STDC one,
+ * GCC the optimize one. */
+#if defined(__clang__)
+#pragma STDC FP_CONTRACT OFF
+#elif defined(__GNUC__)
+#pragma GCC optimize("fp-contract=off")
+#endif
 #include "./../../../phasic/src/c/phasic.c"
 
 #include<stdio.h> 

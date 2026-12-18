@@ -745,12 +745,13 @@ def _jit_commands(root: pathlib.Path, extra_includes=None) -> tuple[list[str], l
     """(include flags, C flags, C++ flags) for the JIT. C in the compiler's
     default dialect, as CMake builds it (D-5 (a); -std=c11 hid clock_gettime
     on Linux, OI-127); C++ stays -std=c++14 because the user's model shares
-    the wrapper's translation unit."""
+    the wrapper's translation unit. -ffp-contract=off as in CMake (refactor
+    phase 1, D15): the JIT library shares graphs with the extension."""
     includes = [f'-I{root}', f'-I{root}/api/cpp', f'-I{root}/api/c',
                 f'-I{root}/src/cpp', f'-I{root}/src/c']
     if extra_includes:
         includes += [f'-I{inc}' for inc in extra_includes]
-    return includes, ['-O3', '-fPIC'], ['-O3', '-fPIC', '-std=c++14']
+    return includes, ['-O3', '-fPIC', '-ffp-contract=off'], ['-O3', '-fPIC', '-std=c++14', '-ffp-contract=off']
 
 
 def _jit_key(wrapper_code: str, user_file=None, extra_includes=None) -> str:
