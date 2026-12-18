@@ -71,6 +71,8 @@ def main():
     print("class    largest relative difference   over bound  no bound  where")
     for c, v in s["classes"].items():
         print(f"{c:8s} {v['max']:<29.3e} {v['over']:<11d} {v['no_bound']:<9d} {v['where']}")
+    if not s["classes"]:
+        print("(no tolerance-mode comparison: every report is bitwise, e.g. on the reference host)")
     print()
     for name, v in sorted(s["fixtures"].items()):
         print(f"{name}: {v['mode']}; differing {v['reference_fields_differing']}; "
