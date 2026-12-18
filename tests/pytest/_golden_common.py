@@ -558,6 +558,17 @@ def compare_docs(expected, actual, mode):
     return fails, spread
 
 
+def spread_file_name(generator, groups=None):
+    """File name of one check_fixture call's spread report. A test that checks
+    a fixture group by group (test_fd_domain_steps) makes one call per group,
+    so the groups go into the name; otherwise each call would overwrite the
+    last and only the last group's spread would be kept."""
+    if not groups:
+        return f"{generator}.json"
+    tag = "+".join(re.sub(r"[^A-Za-z0-9_.-]", "_", g) for g in groups)
+    return f"{generator}__{tag}.json"
+
+
 def check_fixture(module_file, fixture_path, omp=2, perturb=1, groups=None,
                   platform_independent=False):
     """Rerun the generator and compare with the committed fixture.
@@ -587,7 +598,7 @@ def check_fixture(module_file, fixture_path, omp=2, perturb=1, groups=None,
     sdir = os.environ.get("PHASIC_GOLDEN_SPREAD_DIR")
     if sdir:
         os.makedirs(sdir, exist_ok=True)
-        with open(os.path.join(sdir, f"{expected['generator']}.json"), "w") as f:
+        with open(os.path.join(sdir, spread_file_name(expected["generator"], groups)), "w") as f:
             json.dump({**report, "environment_differs": {k: [expected["reference"].get(k),
                                                              actual["reference"].get(k)]
                                                          for k in diff}}, f, indent=1)

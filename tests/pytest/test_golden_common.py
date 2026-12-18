@@ -182,3 +182,11 @@ def test_refusal_text():
         "at index 1, got <num>")
     assert gc.normalise_message('File "/a/b/c.py", line 12, in g') == "File <path>, in g"
     assert gc.normalise_message("loaded /opt/x/lib/y.so ok") == "loaded <path> ok"
+
+
+def test_spread_file_name_is_distinct_per_group():
+    f = gc.spread_file_name
+    assert f("g") == "g.json" and f("g", None) == "g.json"
+    names = {f("fd", ["jix"]), f("fd", ["dcjp"]), f("fd", ["a/b"]), f("fd")}
+    assert len(names) == 4
+    assert all("/" not in n for n in names)

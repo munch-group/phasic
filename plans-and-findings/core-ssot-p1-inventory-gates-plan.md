@@ -1634,7 +1634,7 @@ reference fixtures (largest relative difference per class):
 |---|---|---|---|
 | elim | 1.46e-13 (`golden_p4` two_island_dph covariance_2d, pybind and C++) | 1e-13 | 2 |
 | mpfr | 3.96e-15 (`golden_elimination`) | none yet | 25,392 (all "no bound") |
-| fd | 3.17e-7 (`dcjp`; also jix 2.7e-6, dc_exp, dc_noexp) | 1e-8 | 27 in 4 cells |
+| fd | at least 2.67e-6 (jix; dcjp 3.2e-7; see dispatch 2 on the report bug) | 1e-8 | 27 in 4 cells |
 | libm | no cell measured | none yet | 0 |
 
 Bitwise fixtures (`api_pins`, `golden_p3_exceptions`): api_pins equal.
@@ -1648,6 +1648,24 @@ Mutation check rerun: all 10 fixtures catch their mutant. Graph cache
 keys equal on ubuntu (`test_graph_cache_keys` passed). Gate-test time on
 the runner: 636 s total (p4 221 s, fd 168 s, elimination 118 s, p3
 exceptions 79 s, rest under 21 s each); peak RSS 3.0 GB.
+
+### Batch 1: A/B dispatch 2, ubuntu-latest (run 50175850711, head `8e8cc9b9`)
+
+Artifact checked (`SHA256SUMS`, both commits `8e8cc9b9`); again only the
+ubuntu-latest leg. Runner: AMD EPYC 9V45 (run 1 was Intel), same GCC 15.2.
+A vs B: no difference. Every spread equal to run 1 to the last digit, so
+the spread is set by the compiler, not the CPU. golden_p3_exceptions now
+equal bitwise (the fix above holds); 6 failures remain, all the class
+bounds above. Gate-test time 524 s, peak RSS 2.9 GB.
+
+Tooling bug found reading it: the spread report was one file per
+generator, but `test_fd_domain_steps` checks the FD fixture one group per
+call, so each call overwrote the last and the recorded FD spread (3.17e-7)
+was the last group's (dcjp) only. The real FD maximum on ubuntu is at least
+2.67e-6 (jix, from the failure lines). Fixed: `spread_file_name()` puts
+the groups in the name (unit test in `test_golden_common.py`, 25 passed,
+job 13809875). Runs 1 and 2 give the full FD spread only through the
+failure lines (values over 1e-8).
 
 ### Batch 1: cluster suite gate (setup A, `.gate_p1_b1`, head `44580520`)
 
