@@ -1976,6 +1976,56 @@ built, in the same directory (jobs 13967027, 13967028, gen5, 2 CPUs).
   arrays 13969162 (8 single-job pairs), 13969163 (`svgd_joint` [7,7], K=3)
   and 13969164 (`svgd_formula` 10, K=3).
 
+### Batch 2 step 5: x86 benchmark pairs (2026-12-19)
+
+Before = `.claude/worktrees/p1-pre` (`d4fea05e`), after = `.claude/worktrees/p1`
+(source as `6019eb1f`); jobs 2 CPUs, gen5, all ran on cn-1052. Ratio = B/A
+(after/before) of medians; >1 means after is slower. Records in
+`p1-batch2-records/bench/` (job script `jobs/bench.sh`).
+
+| family | size (vertices) | form | ratio |
+|---|---|---|---|
+| coal | 43 (63,262) | one job, N=5 | 0.9869 |
+| coal | 50 (204,227) | one job, N=5 | 0.9663 |
+| island_c | 20 (24,843) | one job, N=5 | 1.0179 |
+| twolocus_c | 10 (59,522) | one job, N=5 | 1.0032 |
+| jointprob | [6,6] (39,603) | one job, N=5 | 1.0014 |
+| jointprob | [7,7] (604,364) | one job, N=5 | 1.0025 |
+| svgd_epoch | [4,3] | split K=3 x 3/side | 1.0004 (1.0004, 0.9694, 1.0303) |
+| svgd_formula | 10 | split K=3 x 3/side | 1.0004 (0.9815, 1.0047, 1.0004) |
+| svgd_joint | [6,6] (39,603) | split K=3 x 3/side | **0.9057** (0.9493, 0.8076, 0.9057) FLAGGED |
+| svgd_joint | [7,7] (604,364) | split K=5 x 2/side | 1.0486 (1.0629, 1.0486, 0.9457, 0.9555, 1.0537) |
+
+- **Protocol slip, corrected.** The first submission ran `svgd_joint`
+  [6,6] and `svgd_epoch` as single jobs and the two split pairs at 2x3 per
+  side, against D-3 (SVGD: split form only, N = 9 per side). Those results
+  are kept in `bench/first/` and do not count; the four SVGD families were
+  rerun as in the table (arrays 13969827, 13969828, 13969833, 13969834).
+  The forward families come from the first submission (array 13969162;
+  either form is allowed for forward). [7,7] runs 5 jobs x 2 per side
+  (N = 10), since 3 per side does not fit 2 h.
+- **Within 5%:** every forward family, `svgd_epoch`, `svgd_formula`, and
+  `svgd_joint` [7,7] (1.049, just inside).
+- **Outside 5%: `svgd_joint` [6,6], 0.906, after FASTER.** Read as noise,
+  not an effect of D15, for three reasons: (1) the x86 extension `.text` is
+  byte-identical before and after (steps 1-3), and `svgd_joint` runs
+  through the extension, so the measured code is the same; (2) the same
+  family at [7,7] moves the other way (1.049), and its job ratios span
+  0.946-1.063, and the first, non-protocol [7,7] run gave 0.907; (3) the
+  per-iteration times scatter by up to 2x within a job (e.g. A 0.194-0.484
+  s in [6,6] job 0), with the first A block of each job inflated: the
+  pairs always open with A, and the warm-up fit (bench.py line 261) does
+  not absorb all of it. Dropping each job's first block gives [6,6]
+  0.998/0.906/0.916 (median 0.916) and [7,7] median 1.043: still noisy,
+  still in opposite directions. The 14 jobs shared one node, so load
+  between them adds to the scatter. `svgd_joint` at these sizes is not
+  resolvable to 5% on this node with this N; listed for the user (Batch 2
+  gate item).
+- **Side finding for the benchmark tool:** a pair always starts with A, so
+  any residual warm-up cost falls on the before side. Alternating the
+  starting side per job (or an untimed A and B block first) would remove
+  that bias; not changed here (the tool is fixed for phase 1, §4.9).
+
 ### Batch 1 gate: PASSED, signed off by the user 2026-12-18
 
 User decisions at the gate: the D-4 bounds as proposed (elim r 1.5e-12,

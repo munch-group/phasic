@@ -23,3 +23,8 @@ All jobs gen5, 1 CPU (the box's limit on 2026-12-18), worktree p1.
   record that counts: before/after builds (13967027, 13967028), the pre-D15
   benchmark tree (13967403), generator comparison (`valdiff_b2.txt`,
   IDENTICAL), checks (13967030).
+- `bench/`: step 5, x86 benchmark pairs (2026-12-19, 2 CPUs, cn-1052):
+  the split-form SVGD reruns per D-3 (arrays 13969827, 13969828, 13969833,
+  13969834). `bench/first/`: the first submission (arrays 13969162-4); its
+  forward families count, its SVGD files do not (wrong form). Compare with
+  `scripts/bench/compare.py FILES [--split]`. Job script `jobs/bench.sh`.
