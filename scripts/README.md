@@ -119,6 +119,21 @@ probability, two-island, two-locus), plus two strict xfails pinning known
 memory limits (OI-160). They need up to 31 GB, so they run only as the
 `--scale` jobs above.
 
+## GitHub workflow runs (`scripts/gate/gh_run.sh`)
+
+For the user, on the host where `gh` is logged in (a walls box has no
+GitHub access). Dispatches a workflow on a pushed branch, waits for the run
+and downloads its artifacts to `~/phasic/.p1_artifacts/<run-id>/`
+(`--out` to change); `--run ID` waits for and downloads an existing run.
+Refuses when the local branch is ahead of origin. Last line:
+`RUN <id> <conclusion> <dir>`.
+
+```bash
+scripts/gate/gh_run.sh golden-ab.yml refactor/p1-inventory-gates \
+  -f before_ref=<full sha> -f after_ref=<full sha> -f fma=report
+scripts/gate/gh_run.sh --run 1234567890
+```
+
 ## Test seeding
 
 `tests/pytest/_seeding_plugin.py` seeds Python `random` and `np.random` per
