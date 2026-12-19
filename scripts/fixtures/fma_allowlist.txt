@@ -10,4 +10,4 @@
 # (ubuntu-latest), in the extension, the JIT, cppimport or the Rcpp stubs,
 # and phasic's source has no explicit FMA intrinsic (grep of src/ and api/
 # for fma(, __builtin_fma, vfmaq, _mm*_fmadd, std::fma: none). So the list
-# is empty: every function may hold 0. Approval: PENDING (Batch 2 gate).
+# is empty: every function may hold 0. Approved by the user 2026-12-19.

@@ -2010,7 +2010,7 @@ ubuntu-latest: GCC 15.2.0-16ubuntu1, glibc 2.43, EPYC 7763.
   two platforms' ulps, and an entry absent on one leg would fail there as
   stale. Replayed locally on the downloaded outputs: both legs pass with
   it, and the macOS outputs fail against the ubuntu section. Tests:
-  `tests/pytest/test_ab_compare.py` (new file). `approved` is PENDING.
+  `tests/pytest/test_ab_compare.py` (new file). Approved by the user 2026-12-19 (`d15.json` and the empty allowlist).
 - **Informative: D15's purpose.** After D15, the ubuntu-latest values equal
   the cluster's committed fixtures (GCC 13.3) bitwise in all 10 fixtures.
   macOS equals them except for values that go through the platform libm
@@ -2019,7 +2019,7 @@ ubuntu-latest: GCC 15.2.0-16ubuntu1, glibc 2.43, EPYC 7763.
   112,208 equal, the rest all `ffi_pmf`); the linear-mode elimination
   read-outs (moments, expectations, sojourn) are bitwise equal between
   macOS and the cluster.
-- **Next:** the user approves `d15.json` and the empty allowlist; then the
+- **Next:** the
   re-run with `change=d15`, `fma=enforce`, `after_ref` = the branch head
   (which carries `d15.json`; the extra commits since `6019eb1f` change no
   compiled source).
