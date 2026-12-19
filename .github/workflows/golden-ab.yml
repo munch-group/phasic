@@ -154,7 +154,7 @@ jobs:
             if [ -n "$CHANGE" ]; then
               exc="--exceptions $GITHUB_WORKSPACE/b/tests/pytest/data/ab_exceptions/$CHANGE.json"
             fi
-            "$PY" -I "$T/fixtures/ab_compare.py" "$OUT/a" "$OUT/b" --report "$OUT/ab_report.json" $exc || rc=1
+            "$PY" -I "$T/fixtures/ab_compare.py" "$OUT/a" "$OUT/b" --report "$OUT/ab_report.json" --platform "${{ matrix.os }}" $exc || rc=1
           else
             echo "one-ref run: report only"
           fi

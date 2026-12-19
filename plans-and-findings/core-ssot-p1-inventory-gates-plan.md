@@ -1976,6 +1976,54 @@ built, in the same directory (jobs 13967027, 13967028, gen5, 2 CPUs).
   arrays 13969162 (8 single-job pairs), 13969163 (`svgd_joint` [7,7], K=3)
   and 13969164 (`svgd_formula` 10, K=3).
 
+### Batch 2 step 4: A/B dispatch, `fma=report` (run 50473260458, 2026-12-19)
+
+`before_ref` `d4fea05e`, `after_ref` `6019eb1f`, both legs; artifacts in
+`~/phasic/.p1_artifacts/50473260458/` (SHA256SUMS verified), small files in
+`p1-batch2-records/ab-50473260458/`. macos-latest: Apple clang 21, M1;
+ubuntu-latest: GCC 15.2.0-16ubuntu1, glibc 2.43, EPYC 7763.
+
+- **FMA listing.** Before: 567 (arm64) and 410 (x86_64) FMAs across the
+  extension, JIT and Rcpp stubs. After: 0 in every target on both legs.
+  The only nonzero after-count (195, macOS) sat in the Rcpp stubs'
+  `.dSYM` debug-info copies, which `fma_check.py` globbed as libraries;
+  fixed (it skips `.dSYM/`), else `fma=enforce` would fail on them. The
+  source has no explicit FMA intrinsic, so **the allowlist stays empty**
+  (header in `fma_allowlist.txt` records why), for the user's approval.
+- **Per-value diff.** Every difference is `changed` (no value added or
+  removed, no generator failure):
+  | generator | macOS n | median / max ulp | ubuntu n | median / max ulp |
+  |---|---|---|---|---|
+  | golden_elimination | 13,182 | 1 / 36 | 26,888 | 1 / 36 |
+  | golden_p4 | 1,628 | 2 / 1,021 | 1,594 | 2 / 1,024 |
+  | fd_domain_steps_golden | 86 | 8.8e6 / 2.0e10 | 88 | 1.1e7 / 2.0e10 |
+  | golden_p2 | 12 | 2 / 11 | 14 | 2 / 10 |
+  | discretize_pins | 10 | 1 / 1 | 10 | 1 / 1 |
+  FD gradients amplify the forward's last-bit change by about 1/step
+  (2e10 ulp is 4.5e-6 relative on a gradient of -2.1e-4).
+- **The ubuntu leg is not empty**, as Batch 0 decision 2 expected: its
+  GCC 15 contracted to FMA before D15 (410). Both legs' diffs go into
+  `tests/pytest/data/ab_exceptions/d15.json` as per-platform sections
+  (2.5 MB, exact ulp per value; written by `jobs/make_d15.py` from the two
+  `ab_report.json`). `ab_compare.py` gained that form and `--platform`
+  (the workflow passes `matrix.os`); one `entries` list could not hold
+  two platforms' ulps, and an entry absent on one leg would fail there as
+  stale. Replayed locally on the downloaded outputs: both legs pass with
+  it, and the macOS outputs fail against the ubuntu section. Tests:
+  `tests/pytest/test_ab_compare.py` (new file). `approved` is PENDING.
+- **Informative: D15's purpose.** After D15, the ubuntu-latest values equal
+  the cluster's committed fixtures (GCC 13.3) bitwise in all 10 fixtures.
+  macOS equals them except for values that go through the platform libm
+  (`exp`/`log`: PDFs, PMFs, densities, log-weight-mode and epoch cells)
+  and the FD gradients built on them (e.g. `golden_elimination` 112,034 of
+  112,208 equal, the rest all `ffi_pmf`); the linear-mode elimination
+  read-outs (moments, expectations, sojourn) are bitwise equal between
+  macOS and the cluster.
+- **Next:** the user approves `d15.json` and the empty allowlist; then the
+  re-run with `change=d15`, `fma=enforce`, `after_ref` = the branch head
+  (which carries `d15.json`; the extra commits since `6019eb1f` change no
+  compiled source).
+
 ### Batch 2 step 5: x86 benchmark pairs (2026-12-19)
 
 Before = `.claude/worktrees/p1-pre` (`d4fea05e`), after = `.claude/worktrees/p1`

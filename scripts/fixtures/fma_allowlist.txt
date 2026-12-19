@@ -4,4 +4,10 @@
 # and the number of explicit-intrinsic FMAs it may hold after D15
 # (-ffp-contract=off). A function matching no pattern may hold none.
 # Counts are set from the D15 head's listing in Batch 2, each justified
-# against the source, and approved by the user. Empty until then.
+# against the source, and approved by the user.
+# Batch 2 (golden-ab run 50473260458, fma=report, after_ref 6019eb1f): no
+# function holds an FMA after D15 on arm64 (macos-latest) or x86_64
+# (ubuntu-latest), in the extension, the JIT, cppimport or the Rcpp stubs,
+# and phasic's source has no explicit FMA intrinsic (grep of src/ and api/
+# for fma(, __builtin_fma, vfmaq, _mm*_fmadd, std::fma: none). So the list
+# is empty: every function may hold 0. Approval: PENDING (Batch 2 gate).

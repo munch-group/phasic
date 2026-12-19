@@ -1,0 +1,24 @@
+{
+ "build_options": {
+  "mpfr": true,
+  "openmp": [
+   "libgomp"
+  ],
+  "xla_ffi": true
+ },
+ "compiler_c++": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+ "compiler_cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+ "compiler_clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+ "compiler_g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+ "cpu": "AMD EPYC 7763 64-Core Processor",
+ "jax": "0.7.2",
+ "jaxlib": "0.7.2",
+ "libc": "glibc 2.43",
+ "machine": "x86_64",
+ "numpy": "2.4.3",
+ "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+ "packages_count": 228,
+ "packages_sha256": "4f8b7b9c8942e2b6be41de8b9610e0a5e8578b2fefc9629c0cffd3c7188ae9ff",
+ "phasic_file": "/home/runner/work/phasic/phasic/b/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py",
+ "python": "3.13.13"
+}

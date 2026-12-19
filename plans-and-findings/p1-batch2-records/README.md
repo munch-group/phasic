@@ -28,3 +28,8 @@ All jobs gen5, 1 CPU (the box's limit on 2026-12-18), worktree p1.
   13969834). `bench/first/`: the first submission (arrays 13969162-4); its
   forward families count, its SVGD files do not (wrong form). Compare with
   `scripts/bench/compare.py FILES [--split]`. Job script `jobs/bench.sh`.
+- `ab-50473260458/`: step 4, the golden-ab `fma=report` run (both legs):
+  FMA listings before/after, fingerprints, commits, spread summaries. The
+  full outputs and per-value diffs stay in `~/phasic/.p1_artifacts/50473260458/`.
+  `jobs/make_d15.py` writes `tests/pytest/data/ab_exceptions/d15.json` from
+  them.
