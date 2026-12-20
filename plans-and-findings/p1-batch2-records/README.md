@@ -33,3 +33,8 @@ All jobs gen5, 1 CPU (the box's limit on 2026-12-18), worktree p1.
   full outputs and per-value diffs stay in `~/phasic/.p1_artifacts/50473260458/`.
   `jobs/make_d15.py` writes `tests/pytest/data/ab_exceptions/d15.json` from
   them.
+- `ab-50486744684/`: step 4, the enforced re-run (`change=d15`,
+  `fma=enforce`, after_ref `325c4fda`): FMA listings, fingerprints, commits,
+  spread summaries, and `ab_result.json` (failures, listed count).
+- `gate_collect.txt`: the Batch 2 suite gate collected against the stored
+  base (GATE PASS); `jobs/gate_args.txt` the submit options.

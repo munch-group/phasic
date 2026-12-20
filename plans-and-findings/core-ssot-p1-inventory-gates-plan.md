@@ -2024,6 +2024,58 @@ ubuntu-latest: GCC 15.2.0-16ubuntu1, glibc 2.43, EPYC 7763.
   (which carries `d15.json`; the extra commits since `6019eb1f` change no
   compiled source).
 
+### Batch 2 step 4: A/B re-run, `change=d15`, `fma=enforce` (run 50486744684, 2026-12-20)
+
+`before_ref` `d4fea05e`, `after_ref` `325c4fda` (approved `d15.json`),
+dispatched by the user with `scripts/gate/gh_run.sh`; SHA256SUMS verified;
+small files in `p1-batch2-records/ab-50486744684/`.
+
+- **Values:** macOS 14,918 differing values, 14,918 listed, 0 failures;
+  ubuntu 28,594 / 28,594 / 0. Same sets and ulps as run 50473260458.
+- **FMA, enforced on `after_ref`** (allowlist empty, `--before`,
+  `--srcline`): 0 in every target on both legs (extension, JIT, cppimport,
+  the three Rcpp stubs). Before: 387 arm64 (the `.dSYM` copies no longer
+  counted; 567 with them in run 50473260458), 410 x86_64. The Rcpp stub
+  check (D-2) is the stubs' 0 on both legs.
+- **Spread tests:** 98 passed, 1 skipped on each leg; no class over bound.
+- The run's overall conclusion is the user's `gh_run.sh` RUN line (not in
+  the artifact).
+
+### Batch 2 gate: cluster suite gate (setup A), 2026-12-20
+
+`~/phasic/.gate_p1_b2`, side `cand` = worktree p1 at `325c4fda`, against the
+stored base `.gate_a2_base_cd3ffe72/base`, options as Batch 1's
+(`jobs/gate_args.txt`); every setting matched the base (tools
+`c9d0f0e7`, sizes, run_suite options, durations, gen5, 12 shards, wide at 4
+CPUs, both scale specs, lock). The box allows 4 CPUs since the user's
+`slurm.max_cpus = 4`. The tools came from a worktree
+`.claude/worktrees/gate-runner` re-created at `c9d0f0e7` (no environment;
+`gate_submit.sh` takes tools only from a clean checkout). Jobs: array
+14108247, wide 14108248, scale 14108249/14108250. Collected with the Batch
+1 `--new-file` set plus `test_install_tree.py` and `test_ab_compare.py`,
+and Batch 1's `expect_change.tsv`. Record: `p1-batch2-records/gate_collect.txt`.
+
+- **GATE PASS.** Expected changes 183 of 183 (as Batch 1). Candidate 3594
+  passed, 1 failed, 51 skipped, 39 xfailed, 235 files (Batch 1: 3571
+  passed, 2 failed, 233 files; the difference is the two new files' 22
+  tests and OI-176).
+- **No outcome change relative to Batch 1's gate,** apart from OI-176
+  (`test_scc_parallelism_smoke::test_cpu_time_exceeds_wall_time_on_warm_path`,
+  load-dependent): failed in Batch 1's gate, passed here.
+- Failing on both sides, as in Batch 1:
+  `test_fd_domain_steps_batch2::test_gradients_at_fixed_particles_match_master[epoch-1e-05]`.
+- Resources (report only): as Batch 1 (discretize pins +310/+301 MB,
+  `test_fd_domain_steps.py` 98 -> 224 s), plus one new note:
+  `test_weight_formula_theta_dim.py` peak RSS 3450 -> 3975 MB (+525 MB,
+  15%; not in Batch 1's notes). Not traced; listed for the user.
+- Total runcap time base 138.4 min, candidate 146.8 min.
+
+**Batch 2 gate items, for the user's sign-off:** suite gate PASS (above);
+A/B results (enforce run passes both legs); `d15.json` and the empty
+allowlist approved 2026-12-19; benchmark: x86 within 5% except
+`svgd_joint` [6,6] 0.906 (after faster, read as noise, step 5 below);
+arm64 benchmark pairs on the laptop still open (user).
+
 ### Batch 2 step 5: x86 benchmark pairs (2026-12-19)
 
 Before = `.claude/worktrees/p1-pre` (`d4fea05e`), after = `.claude/worktrees/p1`
