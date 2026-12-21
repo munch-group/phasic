@@ -2164,6 +2164,117 @@ about 110 min on 2 cluster CPUs). Ratio = B/A of medians, as printed by
 - The raw per-pair JSON lines were given in the conversation, not copied
   into the records; the table above is the `compare.py` output.
 
+### Batch 3 step 1: families already covered by Batch 2 (2026-12-21)
+
+§4.9: the after-side records of the D15 pairs ARE the Batch 3 baseline for
+their families. `src/`, `api/`, `CMakeLists.txt`, `pyproject.toml` and the
+lock are unchanged between the D15 commit `6019eb1f` and the Batch 3 head
+(`git diff --stat` empty), so those records stand for this head. Family
+list of §4.9 against them:
+
+| §4.9 family | record (side B) |
+|---|---|
+| coalescent ~60k, ~200k | coal 43 (63,262), coal 50 (204,227): elimination + read-out, build time |
+| two_island ~20k | island_c 20 (24,843, constant rates, OI-160) |
+| two-locus as large as the cap allows | twolocus_c 10 (59,522, constant rates, OI-160) |
+| joint_prob_graph construction ~45k, ~600k | jointprob [6,6] (39,603), [7,7] (604,364) |
+| joint_prob_graph SVGD iteration ~45k, ~600k | svgd_joint [6,6], [7,7] |
+| epoch (daisy) model with exposure | svgd_epoch [4,3] (3 epochs, 5 exposure values) |
+| formula-mode model | svgd_formula 10 |
+| construction at 60k and 600k states | coal 43 `build_s` (63,262), jointprob [7,7] (604,364) |
+
+x86: `p1-batch2-records/bench/` (split SVGD families) and
+`bench/first/` (forward families), records tagged `d15:B:*`; arm64: the
+user's laptop run (step 5b, `d15-arm64:B:*`, not copied). Nothing left to
+measure for item 1.
+
+### Batch 3 step 2a: `pmf_from_cpp` values (§4.11, D-8)
+
+Model: two-deme coalescent with migration (cyclic), `tests/pytest/_cpp_two_deme.py`,
+written once as a C++ file and once as a Python `Graph` with the same
+vertex and edge order; parameterized edges carry `w*s` in one slot and 0
+in the other so the linear weight is the same double as the C++
+`theta_k * (w*s)`. Sizes n=5 (21 vertices) and n=44 (1,035); constant and
+parameterized; continuous (`pdf`, times 0.05-5) and discrete (`dph_pmf`,
+jumps 1-100, rates scaled so every row sum is at most 1).
+
+- **Probe** (job 14246275, `p1-batch3-records/cpp_probe-14246275.jsonl`):
+  all 8 cases bitwise equal to the Python graph's `pdf` / `pdf_discrete`;
+  the 4 parameterized cases also bitwise equal to `pmf_from_graph` (FFI
+  route) in the forward and in the FD gradient of `sum(pmf)`.
+- **Test** `tests/pytest/test_pmf_from_cpp_values.py` (new file, declare
+  with `--new-file` at the Batch 5 gate): 15 tests, all bitwise, 15 passed
+  in 76 s (job 14246316). Each C++ file compiles in about 9.5 s.
+- **D-8 list:** no read-out needs a tolerance. Both routes run the same C
+  functions on the same graph, compiled from the same sources with
+  `-ffp-contract=off`; the JIT copy's missing MPFR and OpenMP are not on
+  these paths (`pdf`, `dph_pmf`). Proposed: bitwise for every read-out
+  tested (forward continuous and discrete, FD gradient); a future read-out
+  that differs comes to the user with its measured difference.
+
+### Batch 3 step 2b: `pmf_from_cpp` baseline (§4.11)
+
+`scripts/bench/cpp_latency.py`, job 14246361 (cn-1052, 2 CPUs, 5 cold
+processes per size and kind, 5 steady calls each);
+`p1-batch3-records/bench/cpp_two_deme-14246361.jsonl`. Every forward
+rebuilds the graph in C++ and evaluates continuous `pdf` at t = 0.001,
+0.01 or discrete `dph_pmf` at 1, 10, 100 jumps. The points are short on
+purpose: the continuous cost is uniformization steps = 2 * max rate * t
+times the edges, and at 60k vertices the largest rate is ~4e4, so a point
+in the bulk of the distribution (t ~ 1) would cost ~4 min per call. Most
+values at these points are 0 or underflow (pinned in the records; equal
+across all 5 processes).
+
+| vertices | kind | compile (s) | first call (s) | steady per call (s), median [range] | peak RSS (MB) |
+|---|---|---|---|---|---|
+| 1,035 | continuous | 9.77 | 0.0147 | 0.0121 [0.0096-0.0131] | 308 |
+| 1,035 | discrete | 9.49 | 0.0184 | 0.0160 [0.0157-0.0232] | 308 |
+| 20,100 | continuous | 9.64 | 0.254 | 0.240 [0.232-0.253] | 320 |
+| 20,100 | discrete | 9.52 | 0.137 | 0.127 [0.118-0.137] | 321 |
+| 60,031 | continuous | 9.46 | 2.86 | 2.95 [2.76-3.24] | 346 |
+| 60,031 | discrete | 9.54 | 0.480 | 0.470 [0.423-0.539] | 348 |
+
+Compile time does not depend on the model size (it is the JIT source set).
+
+### Batch 3 step 2c: codec latency baseline (§4.10)
+
+`scripts/bench/codec_latency.py`: the two-locus ARG built through a
+`StateIndexer` (`descendants` = {loc1, loc2}) and its Python callback
+(copied from `experiments/dr_d1_e0_scale.py` so the pin cannot move).
+Per repetition, three passes in one process: the build with nothing
+wrapped (total build time); the build with `index_to_props`,
+`props_to_index` and the `state_length` property wrapped by a counting
+`perf_counter_ns` timer (outermost calls only); and the same timer around
+a no-op called as many times (the wrapper's own overhead, recorded beside
+the numbers). Sizes: n=10 (59,522 vertices) and n=13 (927,623; n=12 gives
+379,694, so n=13 is the first size at or above 600k). Jobs 14246363 (n=10,
+5 repetitions in one process) and 14246364-6 (n=13, 1 repetition each,
+the three jobs at the same time on cn-1052); 1 CPU each.
+Records `p1-batch3-records/bench/codec_twolocus-*.jsonl`.
+
+| vertices | build, plain (s) | codec calls | time in codec, net of calibration (s) | share of build | us per call: index_to_props / props_to_index / state_length | calibration (s) |
+|---|---|---|---|---|---|---|
+| 59,522 | 29.4 [28.7-30.0] | 2,586,365 | 13.6 [13.3-14.1] | 0.47 | 6.78 / 5.53 / 0.13 | 0.26 |
+| 927,623 | 747 [739-753] | 52,325,124 | 295 [292-307] | 0.40 | 7.18 / 5.74 / 0.14 | 5.7 |
+
+(medians over repetitions, [range].) The calibration is ~0.11 us per
+call, so the `state_length` figure is mostly wrapper; the two codec
+functions cost 5.5-7.5 us per call at both sizes. Peak RSS 5.1 GB at
+927,623.
+
+- **Side note (not traced):** in the n=10 process the peak RSS rises by
+  about 220 MB per repetition (488, 712, 934, 1157, 1381 MB), each
+  repetition building two graphs and dropping them with `del`. Either the
+  graphs are not freed or the allocator keeps the memory; listed for the
+  user, not chased in this batch.
+
+**Batch 3 gate items, for the user's sign-off:** raw records and tables
+committed (steps 1, 2b, 2c; scripts `scripts/bench/codec_latency.py`,
+`scripts/bench/cpp_latency.py`); `pmf_from_cpp` value tests bitwise
+(step 2a, new test file for the Batch 5 gate); **D-8: no tolerance needed,
+bitwise for every read-out tested** (user decision); the RSS growth note
+above.
+
 ### Batch 2 gate: PASSED, signed off by the user 2026-12-21
 
 Signed off on the items listed under "Batch 2 gate" above: the cluster
