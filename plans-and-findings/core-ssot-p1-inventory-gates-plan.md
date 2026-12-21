@@ -2074,7 +2074,8 @@ and Batch 1's `expect_change.tsv`. Record: `p1-batch2-records/gate_collect.txt`.
 A/B results (enforce run passes both legs); `d15.json` and the empty
 allowlist approved 2026-12-19; benchmark: x86 within 5% except
 `svgd_joint` [6,6] 0.906 (after faster, read as noise, step 5 below);
-arm64 benchmark pairs on the laptop still open (user).
+arm64 benchmark pairs on the user's laptop within 5% on every family
+(step 5b below).
 
 ### Batch 2 step 5: x86 benchmark pairs (2026-12-19)
 
@@ -2125,6 +2126,43 @@ Before = `.claude/worktrees/p1-pre` (`d4fea05e`), after = `.claude/worktrees/p1`
   any residual warm-up cost falls on the before side. Alternating the
   starting side per job (or an untimed A and B block first) would remove
   that bias; not changed here (the tool is fixed for phase 1, §4.9).
+
+### Batch 2 step 5b: arm64 benchmark pairs (user's laptop, 2026-12-21)
+
+Run by the user with `jobs/bench_laptop.sh` on an Apple M1 Pro (10 CPUs,
+macOS; runcap applies no rlimit there, RSS watchdog only). Before =
+`d4fea05e`, after = `a27544c8`; same families, sizes and forms as the x86
+run (forward one job N=5; SVGD split, K=3 x 3/side, [7,7] K=5 x 2/side).
+Run 14:36-19:53 UTC, about 5.3 h (sj77 pairs about 12 min each against
+about 110 min on 2 cluster CPUs). Ratio = B/A of medians, as printed by
+`compare.py`; >1 means after is slower.
+
+| family | size | ratio |
+|---|---|---|
+| coal | 43 | 0.9919 |
+| coal | 50 | 0.9974 |
+| island_c | 20 | 1.0112 |
+| twolocus_c | 10 | 1.0054 |
+| jointprob | [6,6] | 0.9787 |
+| jointprob | [7,7] | 1.0009 |
+| svgd_joint | [6,6] | 0.9826 (0.9988, 0.9826, 0.9732) |
+| svgd_epoch | [4,3] | 0.9915 (0.9866, 0.9915, 1.0122) |
+| svgd_formula | 10 | 1.0162 (1.0370, 1.0162, 1.0147) |
+| svgd_joint | [7,7] | 1.0285 (0.9791, 1.0184, 1.0285, 1.0472, 1.0767) |
+
+- **Within 5% on every family.** One [7,7] job reaches 1.077; its
+  per-iteration times scatter 2.16-2.74 s within a side, and the job
+  ratios rise steadily over the run (0.979 -> 1.077), which reads as
+  drift on the laptop (thermal or background load), not a code effect.
+- **Read-out values:** coal 43, island_c 20 and twolocus_c 10 are
+  bitwise equal before and after. coal 50 changes on arm64 from
+  `0x1.f5c28f5c28f51p+0` (before) to `0x1.f5c28f5c28f54p+0` (after),
+  which is the x86 value before and after: D15 removes the arm64
+  contraction and the two platforms now agree, as the A/B fixtures showed
+  (step 4).
+- Peak RSS: sj77 5.9-7.5 GB (cluster 14 GB with 2 CPUs).
+- The raw per-pair JSON lines were given in the conversation, not copied
+  into the records; the table above is the `compare.py` output.
 
 ### Batch 1 gate: PASSED, signed off by the user 2026-12-18
 
