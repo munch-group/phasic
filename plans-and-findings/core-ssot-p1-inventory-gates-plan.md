@@ -2164,6 +2164,17 @@ about 110 min on 2 cluster CPUs). Ratio = B/A of medians, as printed by
 - The raw per-pair JSON lines were given in the conversation, not copied
   into the records; the table above is the `compare.py` output.
 
+### Batch 2 gate: PASSED, signed off by the user 2026-12-21
+
+Signed off on the items listed under "Batch 2 gate" above: the cluster
+suite gate (setup A, `.gate_p1_b2`), the A/B results (enforce run
+50486744684 passes both legs in its artifacts), `d15.json` and the empty
+FMA allowlist (approved 2026-12-19), the x86 benchmark (within 5% except
+`svgd_joint` [6,6] 0.906, after faster, read as noise) and the arm64
+benchmark (step 5b, within 5%). The workflow's own conclusion line for
+run 50486744684 was not reported back; the artifacts show 0 failures on
+both legs.
+
 ### Batch 1 gate: PASSED, signed off by the user 2026-12-18
 
 User decisions at the gate: the D-4 bounds as proposed (elim r 1.5e-12,
