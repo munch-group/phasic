@@ -2699,3 +2699,25 @@ the undefined read, and NaN if the stray word is inf or NaN. Report:
 
 No UBSan report. TSan cannot run on the cluster (no clang in the box);
 it runs on GitHub only.
+
+### Batch 4 step 2: OI-179 fixed on master; ASan job passes (2026-12-22)
+
+OI-179 was fixed on `fix/oi179-linear-start-edge` (`71dc8a28`): the linear
+contractions of the moment and sojourn gradient cores (and the validator)
+skip starting-vertex edges. Suite gate (setup A, `.gate_oi179`): PASS,
+3548 passed, the known `test_fd_domain_steps_batch2[epoch-1e-05]` failing
+on both sides. Merged into master `7eaf4650` on the user's word; master
+merged into this branch `02872184` (OI-178 and OI-179 rows dropped from §2).
+
+ASan job on the merged branch (cluster job 14287586, build and tests in one
+job): 202 passed, 6 xfailed, 0 reports; `known_findings.txt` stays empty.
+One intermediate rerun (build in one job, tests in a later job on another
+node) failed 4 graph-cache tests with "package files changed while phasic
+was being imported"; the stat tables agreed when re-read (job 14283565:
+54 files, 0 differing) and the same tests passed in the next rerun, so it
+was NFS attribute timing after a reinstall, not a defect. sanitizers.yml
+builds and tests in one job on one runner.
+
+Remaining for the Batch 4 gate: the user pushes this branch and dispatches
+`sanitizers.yml` (ASan and TSan; TSan's result decides D-10) and
+`arm64-gates.yml`.
