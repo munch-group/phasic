@@ -1,12 +1,15 @@
 name: sanitizers
 
 # Refactor phase 1 (plans-and-findings/core-ssot-p1-inventory-gates-plan.md
-# §4.12): ASan/UBSan and TSan builds of the extension. This file is the
-# dispatch-only skeleton merged early (D-11) so branches can dispatch it;
-# the jobs are filled in by phase 1's Batch 4 on the phase branch, and the
-# push-to-master trigger is added at the phase merge. Until then the job
-# fails on purpose, so a dispatch of the skeleton is never mistaken for a
-# sanitizer pass.
+# §4.12, D-5, D-10): ASan/UBSan and TSan builds of the extension, each running
+# a named subset of the pytest suite (scripts/sanitizers/run.sh). A job FAILS
+# when pytest fails or when any sanitizer report is not listed in
+# scripts/sanitizers/known_findings.txt (one entry per finding with its
+# OPEN-ITEMS row). No continue-on-error.
+#
+# Dispatch-only until the phase-1 merge (D-11), when the push-to-master
+# trigger is added. Its dispatch on a phase branch is a named gate step of
+# phases 3-14.
 #
 #   gh workflow run sanitizers.yml --ref <branch>
 
@@ -17,10 +20,62 @@ concurrency:
   group: sanitizers-${{ github.run_id }}
 
 jobs:
-  skeleton:
+  asan:
+    name: ASan + UBSan (ubuntu-latest, GCC)
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
-      - name: Not implemented on this ref
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.10
+        with:
+          cache: true
+      - name: Toolchain
         run: |
-          echo "sanitizers.yml on this ref is the skeleton; the jobs come with phase 1 Batch 4"
-          exit 1
+          cc --version | head -1; uname -a; cat /etc/os-release | grep PRETTY
+      - name: Build (PHASIC_SANITIZE=address,undefined)
+        run: |
+          .pixi/envs/default/bin/python scripts/gate/runcap.py --mb 12000 --timeout 3600 -- \
+            bash scripts/sanitizers/build.sh asan .
+      - name: Tests under ASan/UBSan, reports against the known findings
+        run: bash scripts/sanitizers/run.sh asan . "$RUNNER_TEMP/san" --mb 12000
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sanitizers-asan
+          path: ${{ runner.temp }}/san
+          if-no-files-found: warn
+
+  tsan:
+    name: TSan (ubuntu-latest, clang + libomp/Archer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.10
+        with:
+          cache: true
+      - name: clang, libomp (Archer)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang libomp-dev
+          clang --version | head -1
+          ls /usr/lib/llvm-*/lib/libarcher.so
+          # TSan on newer kernels needs fewer random mmap bits (the clang-18
+          # failure "FATAL: ThreadSanitizer: unexpected memory mapping")
+          sudo sysctl -w vm.mmap_rnd_bits=28
+      - name: Build (clang, PHASIC_SANITIZE=thread)
+        run: |
+          .pixi/envs/default/bin/python scripts/gate/runcap.py --mb 12000 --timeout 3600 -- \
+            bash scripts/sanitizers/build.sh tsan .
+      - name: Tests under TSan, reports against the known findings
+        # the launch record (XLA thread count) is printed on the
+        # SANITIZER_LAUNCH line; Archer's verbose line shows it loaded (D-10)
+        run: bash scripts/sanitizers/run.sh tsan . "$RUNNER_TEMP/san" --mb 12000
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sanitizers-tsan
+          path: ${{ runner.temp }}/san
+          if-no-files-found: warn

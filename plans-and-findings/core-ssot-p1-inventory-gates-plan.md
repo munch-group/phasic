@@ -2658,3 +2658,44 @@ cross-environment bitwise design (the source of most findings in rounds
   determinism on another node; waivers to the user (D-9); D-1 option (c);
   Windows confirmation; §6 commands; codec script and counting wrapper;
   CI allowed-to-fail as policy (D-5).
+
+### Batch 4 step 1: sanitizer build and ASan on the cluster (2026-12-22)
+
+Built (commit `66feed9d`): CMake option `PHASIC_SANITIZE` (empty by
+default, so the normal build is unchanged; a value goes to `-fsanitize=` on
+every compile and link, with `-fsanitize-recover=all` for ASan/UBSan and
+`-shared-libsan` under clang), and `scripts/sanitizers/`:
+`build.sh asan|tsan TREE` (symbols kept), `run.sh asan|tsan TREE OUT`
+(runtime preloaded, reports to `OUT/logs`, pytest through `run_pytest.py`
+under runcap `--no-rlimit` plus the RSS watchdog), `run_pytest.py` (golden
+launcher first; prints the launch record with thread counts),
+`check_reports.py` (signature = report kind + first frame in `src/` or
+`api/`; fails on any signature not in `known_findings.txt`) and an empty
+`known_findings.txt`. `sanitizers.yml` runs the same scripts (ASan job:
+GCC; TSan job: apt clang + libomp/Archer, `vm.mmap_rnd_bits=28`).
+
+Cluster ASan run (job 14283255, GCC 13, throwaway worktree `p1-asan`):
+build 105 s, peak 4.0 GB; the 13 files ran in 66 s, 202 passed, 6
+xfailed, peak RSS 2.3 GB. Launch record: one device, one llvm-worker
+thread, `OMP_NUM_THREADS=2`. One report, so the job FAILS as designed:
+
+    AddressSanitizer: heap-buffer-overflow | ptd_b3_moments_core
+    (src/c/phasic.c:11429; READ of 8 bytes just past an 8-byte array
+    allocated by ptd_graph_add_edge / ptd_clone_graph)
+
+Found by test (job 14283286):
+`test_ffi_explicit_batch.py::test_public_pmf_and_moments_grad_of_direct_2d_theta_refused`.
+Cause: the linear case of the moment-gradient contraction reads
+`coefficients[j]` for every j < `param_length` from every tape-input edge,
+including the starting vertex's edge, which carries one coefficient
+(`s.add_edge(a, 1.0)` on a 2-parameter graph). The log, discrete and formula
+cases skip starting-vertex edges; linear does not. Recorded as OI-179.
+Values: the exact Jacobian equals central FD to 1.3e-10 on that graph, on
+a start weight of 0.5 and on two start edges (probe
+`p1-batch4-records/oi179_probe.py`, job 14283340; identical on the plain
+and ASan builds), because the start edge's adjoint is 0. The defect is
+the undefined read, and NaN if the stray word is inf or NaN. Report:
+`p1-batch4-records/asan-14283255-report.txt`.
+
+No UBSan report. TSan cannot run on the cluster (no clang in the box);
+it runs on GitHub only.
