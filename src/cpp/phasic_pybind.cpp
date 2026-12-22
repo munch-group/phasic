@@ -29,6 +29,7 @@ extern "C" {
 #endif
 
 #include <deque>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <vector>
@@ -434,7 +435,11 @@ double _covariance_discrete(phasic::Graph &graph,
       // const std::function< std::vector<const std::tuple<const py::array_t<int>, long double> > (const py::array_t<int> &state)> &callback) { 
       const std::function<std::vector<py::object> (const py::array_t<int> &state)> &callback) { 
 
-      phasic::Graph *graph = nullptr;
+      // Owned by a unique_ptr and moved out at the end (OI-178): `new` plus
+      // `return *graph` copied the Graph, the copy shared the reference-counted
+      // rf_graph, and the heap object was never deleted, so every graph built
+      // from a callback (and every partial graph on an exception) leaked.
+      std::unique_ptr<phasic::Graph> graph;
 
       // IPV from callback with no state argument
       std::vector<py::object> children = callback(py::array_t<int>());
@@ -453,11 +458,15 @@ double _covariance_discrete(phasic::Graph &graph,
         long double weight = std::get<1>(tup);
 
         if (!graph) {
-          graph = new phasic::Graph(child_state.size());
+          graph.reset(new phasic::Graph(child_state.size()));
         }
         phasic::Vertex child_vertex = graph->find_or_create_vertex(child_state);
         graph->starting_vertex().add_edge(child_vertex, weight);
       }
+
+        if (!graph)
+          throw std::runtime_error(
+              "the state-space callback returned no starting states (called with an empty state)");
 
         int index = 1;
         while (index < graph->vertices_length()) {
@@ -491,7 +500,7 @@ double _covariance_discrete(phasic::Graph &graph,
           }
           ++index;
         }
-      return *graph;
+      return std::move(*graph);
   }
 
   // Parameterized version: callback returns tuples of (state, weight, edge_state)
@@ -499,7 +508,11 @@ double _covariance_discrete(phasic::Graph &graph,
       const std::function<std::vector<py::object> (const py::array_t<int> &state)> &callback,
       py::object param_length_obj = py::none()) {
 
-      phasic::Graph *graph = nullptr;
+      // Owned by a unique_ptr and moved out at the end (OI-178): `new` plus
+      // `return *graph` copied the Graph, the copy shared the reference-counted
+      // rf_graph, and the heap object was never deleted, so every graph built
+      // from a callback (and every partial graph on an exception) leaked.
+      std::unique_ptr<phasic::Graph> graph;
       size_t explicit_param_length = 0;
       bool has_explicit_param_length = false;
 
@@ -528,7 +541,7 @@ double _covariance_discrete(phasic::Graph &graph,
         std::vector<double> edge_state = std::get<2>(tup);
 
         if (!graph) {
-          graph = new phasic::Graph(child_state.size());
+          graph.reset(new phasic::Graph(child_state.size()));
 
           // Set explicit param_length if provided (before adding any edges)
           if (has_explicit_param_length) {
@@ -544,6 +557,10 @@ double _covariance_discrete(phasic::Graph &graph,
             graph->starting_vertex().add_edge_parameterized(child_vertex, weight, edge_state);
         }
       }
+
+        if (!graph)
+          throw std::runtime_error(
+              "the state-space callback returned no starting states (called with an empty state)");
 
         int index = 1;
         while (index < graph->vertices_length()) {
@@ -582,7 +599,7 @@ double _covariance_discrete(phasic::Graph &graph,
           }
           ++index;
         }
-      return *graph;
+      return std::move(*graph);
   }
 
   // Extend version: continues visiting vertices starting from current vertices_length()
