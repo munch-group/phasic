@@ -2293,6 +2293,15 @@ committed (steps 1, 2b, 2c; scripts `scripts/bench/codec_latency.py`,
 bitwise for every read-out tested** (user decision); OI-178 (the
 callback-build leak above): fix now or later (user decision).
 
+### Batch 3 gate: PASSED, signed off by the user 2026-12-22
+
+User decisions: **D-8: no tolerance; bitwise for every `pmf_from_cpp`
+read-out tested** (forward continuous and discrete, FD gradient); a
+future read-out that differs comes to the user with its measured
+difference. **OI-178** (the callback-build leak): fixed on a separate
+branch from master (`fix/oi178-callback-leak`), not on this branch, so
+phase 1's gates keep measuring the same `src/`.
+
 ### Batch 2 gate: PASSED, signed off by the user 2026-12-21
 
 Signed off on the items listed under "Batch 2 gate" above: the cluster
