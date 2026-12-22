@@ -11010,6 +11010,7 @@ int ptd_moment0_grad_theta(struct ptd_graph *graph,
          * have dw/dtheta = 0 and a NULL coefficient array: skip, do not deref
          * (successor pattern). */
         if (e->coefficients_length == 0) continue;
+        if (graph->vertices[sp.v] == graph->starting_vertex) continue;  /* OI-179 */
         for (size_t j=0;j<P;++j) dtheta_out[j] += ge[k] * e->coefficients[j];
     }
     if (ok) for (size_t j=0;j<P;++j) if (!isfinite(dtheta_out[j])) { ok = 0; break; }
@@ -11426,6 +11427,12 @@ static int ptd_b3_moments_core(
                      * with add_aux_vertex/add_aux_vertex_constant, not just discrete
                      * ones -- just never previously exercised). */
                     if (e->coefficients_length == 0) break;
+                    /* OI-179: a starting-vertex edge's weight is never
+                     * recomputed by update_weights (dw/dtheta = 0), and it
+                     * may carry fewer than P coefficients (one, the IPV
+                     * weight): reading coefficients[j] for j >= 1 read past
+                     * the array. Skip it, as the log/dph/formula cases do. */
+                    if (graph->vertices[sp.v] == graph->starting_vertex) break;
                     for (size_t j=0;j<P;++j) J_out[outk*P + j] += binp[k] * e->coefficients[j];
                     break;
                 case PTD_B3_LOG:
@@ -12061,7 +12068,11 @@ static int ptd_b3_sojourn_grad_core(struct ptd_graph *graph,
         if (sp.kind != PTD_PCG_PTR_EDGE || sp.byte != 0
                 || sp.v >= graph->vertices_length
                 || sp.e >= graph->vertices[sp.v]->edges_length) { ok = 0; break; }
-        edge_for_input[kk] = graph->vertices[sp.v]->edges[sp.e];
+        /* OI-179: a starting-vertex edge has dw/dtheta = 0 (update_weights
+         * never recomputes it) and may carry fewer than P coefficients;
+         * NULL here seeds a zero tangent instead of reading past them. */
+        edge_for_input[kk] = (graph->vertices[sp.v] == graph->starting_vertex)
+            ? NULL : graph->vertices[sp.v]->edges[sp.e];
     }
     if (!ok) {
         free(edge_for_input);
@@ -12131,7 +12142,7 @@ static int ptd_b3_sojourn_grad_core(struct ptd_graph *graph,
         for (size_t i=0;i<md;++i) mem_dot[i]=0.0;
         for (size_t kk=0; kk<ni; ++kk) {
             struct ptd_edge *e = edge_for_input[kk];
-            inv_dot[kk] = (e->coefficients_length == 0) ? 0.0 : e->coefficients[j];
+            inv_dot[kk] = (e == NULL || e->coefficients_length == 0) ? 0.0 : e->coefficients[j];
         }
         /* Stage-1: param-tape tangent, seeded via the coefficient column --
          * identical formulas to ptd_dbg_run_tape (P/PP/INV/OM/DIV/ZERO),
