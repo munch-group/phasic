@@ -2262,18 +2262,36 @@ call, so the `state_length` figure is mostly wrapper; the two codec
 functions cost 5.5-7.5 us per call at both sizes. Peak RSS 5.1 GB at
 927,623.
 
-- **Side note (not traced):** in the n=10 process the peak RSS rises by
+- **Memory leak found (OI-178):** in the n=10 process the peak RSS rises by
   about 220 MB per repetition (488, 712, 934, 1157, 1381 MB), each
-  repetition building two graphs and dropping them with `del`. Either the
-  graphs are not freed or the allocator keeps the memory; listed for the
-  user, not chased in this batch.
+  repetition building two graphs. Traced at the user's request (job
+  14282023, `p1-batch3-records/memprobe/`): two-locus n=9 (22,653
+  vertices), 5 builds per mode, current RSS after `del`, `gc.collect()`
+  and `malloc_trim(0)`:
+
+  | mode | RSS per build, after trim | Python object collected |
+  |---|---|---|
+  | `Graph(callback)` | +37 MB each time (302, 339, 376, 414, 451 MB) | yes |
+  | `Graph.from_serialized` of the same graph | 0 (back to 324 MB) | yes |
+  | `clone()` of the same graph (38 MB while alive) | 0 (back to 302 MB) | yes |
+
+  So the whole graph leaks on every callback build. Cause, from source:
+  `build_state_space_callback_tuples_parameterized` and
+  `build_state_space_callback_tuples` (`src/cpp/phasic_pybind.cpp`) do
+  `graph = new phasic::Graph(...)` and `return *graph;`. The copy shares
+  the reference-counted `rf_graph`; the heap object is never deleted, so
+  the count stays >= 1 and the `ptd_graph` and AVL tree are never freed.
+  Fix (not applied; a `src/` change, the user's decision): hold the graph
+  in a `std::unique_ptr` and `return std::move(*graph)`. Values do not
+  change; the codec baseline measures build time and codec calls, which
+  the fix does not touch, but its peak-RSS numbers include the leak.
 
 **Batch 3 gate items, for the user's sign-off:** raw records and tables
 committed (steps 1, 2b, 2c; scripts `scripts/bench/codec_latency.py`,
 `scripts/bench/cpp_latency.py`); `pmf_from_cpp` value tests bitwise
 (step 2a, new test file for the Batch 5 gate); **D-8: no tolerance needed,
-bitwise for every read-out tested** (user decision); the RSS growth note
-above.
+bitwise for every read-out tested** (user decision); OI-178 (the
+callback-build leak above): fix now or later (user decision).
 
 ### Batch 2 gate: PASSED, signed off by the user 2026-12-21
 

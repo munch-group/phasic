@@ -1,0 +1,21 @@
+{"mode": "callback", "size": 9, "start_rss": 14}
+{"rep": 0, "vertices": 22653, "built": 302, "after_del": 302, "alive_after_del": false, "after_gc": 302, "alive_after_gc": false, "after_trim": 302, "holders": []}
+{"rep": 1, "vertices": 22653, "built": 339, "after_del": 339, "alive_after_del": false, "after_gc": 339, "alive_after_gc": false, "after_trim": 339, "holders": []}
+{"rep": 2, "vertices": 22653, "built": 376, "after_del": 376, "alive_after_del": false, "after_gc": 376, "alive_after_gc": false, "after_trim": 376, "holders": []}
+{"rep": 3, "vertices": 22653, "built": 414, "after_del": 414, "alive_after_del": false, "after_gc": 414, "alive_after_gc": false, "after_trim": 414, "holders": []}
+{"rep": 4, "vertices": 22653, "built": 451, "after_del": 451, "alive_after_del": false, "after_gc": 451, "alive_after_gc": false, "after_trim": 451, "holders": []}
+[runcap] exit 0, peak RSS 452 MB, 77s, peak VSZ 857 MB
+{"mode": "manual", "size": 9, "start_rss": 324}
+{"rep": 0, "vertices": 22653, "built": 384, "after_del": 363, "alive_after_del": false, "after_gc": 363, "alive_after_gc": false, "after_trim": 324, "holders": []}
+{"rep": 1, "vertices": 22653, "built": 384, "after_del": 363, "alive_after_del": false, "after_gc": 363, "alive_after_gc": false, "after_trim": 324, "holders": []}
+{"rep": 2, "vertices": 22653, "built": 384, "after_del": 363, "alive_after_del": false, "after_gc": 363, "alive_after_gc": false, "after_trim": 324, "holders": []}
+{"rep": 3, "vertices": 22653, "built": 384, "after_del": 363, "alive_after_del": false, "after_gc": 363, "alive_after_gc": false, "after_trim": 324, "holders": []}
+{"rep": 4, "vertices": 22653, "built": 384, "after_del": 363, "alive_after_del": false, "after_gc": 363, "alive_after_gc": false, "after_trim": 324, "holders": []}
+[runcap] exit 0, peak RSS 402 MB, 17s, peak VSZ 806 MB
+{"mode": "clone", "size": 9, "start_rss": 302}
+{"rep": 0, "vertices": 22653, "built": 340, "after_del": 340, "alive_after_del": false, "after_gc": 340, "alive_after_gc": false, "after_trim": 302, "holders": []}
+{"rep": 1, "vertices": 22653, "built": 340, "after_del": 340, "alive_after_del": false, "after_gc": 340, "alive_after_gc": false, "after_trim": 302, "holders": []}
+{"rep": 2, "vertices": 22653, "built": 340, "after_del": 340, "alive_after_del": false, "after_gc": 340, "alive_after_gc": false, "after_trim": 302, "holders": []}
+{"rep": 3, "vertices": 22653, "built": 340, "after_del": 340, "alive_after_del": false, "after_gc": 340, "alive_after_gc": false, "after_trim": 302, "holders": []}
+{"rep": 4, "vertices": 22653, "built": 340, "after_del": 340, "alive_after_del": false, "after_gc": 340, "alive_after_gc": false, "after_trim": 302, "holders": []}
+[runcap] exit 0, peak RSS 320 MB, 13s, peak VSZ 744 MB
