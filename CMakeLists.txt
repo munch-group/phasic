@@ -38,6 +38,28 @@ add_compile_options(
     $<$<COMPILE_LANG_AND_ID:C,GNU,Clang,AppleClang>:-ffp-contract=off>
     $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-ffp-contract=off>)
 
+# Refactor phase 1, §4.12: sanitizer builds for .github/workflows/sanitizers.yml
+# (scripts/sanitizers/). Empty (the default) changes nothing. Otherwise the
+# value is passed to -fsanitize= on every compile and link, e.g.
+# "address,undefined" (with recovery, so a run collects every report) or
+# "thread". With clang the shared sanitizer runtime is linked
+# (-shared-libsan), which the Python process preloads.
+set(PHASIC_SANITIZE "" CACHE STRING "Sanitizers for -fsanitize= (empty: none)")
+if(PHASIC_SANITIZE)
+    if(MSVC)
+        message(FATAL_ERROR "PHASIC_SANITIZE is for GCC and clang")
+    endif()
+    message(STATUS "phasic: building with -fsanitize=${PHASIC_SANITIZE}")
+    add_compile_options(-fsanitize=${PHASIC_SANITIZE} -fno-omit-frame-pointer -g)
+    add_link_options(-fsanitize=${PHASIC_SANITIZE})
+    if(NOT PHASIC_SANITIZE MATCHES "thread")
+        add_compile_options(-fsanitize-recover=all)
+    endif()
+    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        add_link_options(-shared-libsan)
+    endif()
+endif()
+
 # Refactor phase 1, D-1 (a)+(c): the standalone libraries libphasic and
 # libphasiccpp are used only by the native CTest executables; the Python
 # package needs only the phasic_pybind extension and the source copies under

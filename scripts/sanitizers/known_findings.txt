@@ -1,0 +1,14 @@
+# Known sanitizer findings (refactor phase 1, §4.12). sanitizers.yml fails on
+# any report whose signature is not listed here. One finding per line:
+#
+#   <job> | <kind> | <function> | <OI row>   # optional comment
+#
+# job:      asan or tsan
+# kind:     the report's kind as check_reports.py prints it, e.g.
+#           "AddressSanitizer: heap-use-after-free",
+#           "UndefinedBehaviorSanitizer: signed-integer-overflow",
+#           "ThreadSanitizer: data race"
+# function: the first stack frame in phasic's own sources (src/, api/), as
+#           check_reports.py prints it; "-" when no frame is in phasic.
+# Every entry names its OPEN-ITEMS row. A listed finding that no longer
+# occurs is reported (stale) but does not fail the job.
