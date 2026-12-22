@@ -2692,7 +2692,7 @@ including the starting vertex's edge, which carries one coefficient
 cases skip starting-vertex edges; linear does not. Recorded as OI-179.
 Values: the exact Jacobian equals central FD to 1.3e-10 on that graph, on
 a start weight of 0.5 and on two start edges (probe
-`p1-batch4-records/oi179_probe.py`, job 14283340; identical on the plain
+`p1-batch4-records/oi179_probe.py`, job 14283375; identical on the plain
 and ASan builds), because the start edge's adjoint is 0. The defect is
 the undefined read, and NaN if the stray word is inf or NaN. Report:
 `p1-batch4-records/asan-14283255-report.txt`.
