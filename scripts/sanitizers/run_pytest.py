@@ -22,6 +22,25 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 
 
+def mapped_libs():
+    """Runtime libraries mapped into this process (Linux): which OpenMP
+    runtime ran, whether the sanitizer runtime and Archer were loaded."""
+    keys = ("libgomp", "libomp.so", "libomp5", "libiomp", "libarcher",
+            "libclang_rt.tsan", "libtsan", "libasan", "libubsan")
+    found = set()
+    try:
+        with open("/proc/self/maps") as fh:
+            for ln in fh:
+                path = ln.split()[-1] if ln.strip() else ""
+                base = os.path.basename(path)
+                for k in keys:
+                    if base.startswith(k):
+                        found.add(base)
+    except OSError:
+        return ["unavailable"]
+    return sorted(found)
+
+
 def main():
     argv = sys.argv[1:]
     if "--" not in argv:
@@ -39,6 +58,7 @@ def main():
     rc = pytest.main(argv[i + 1:])
     rec2 = _golden_env.thread_counts()
     print("SANITIZER_THREADS_AT_END " + json.dumps(rec2), flush=True)
+    print("SANITIZER_LIBS " + json.dumps(mapped_libs()), flush=True)
     return int(rc)
 
 

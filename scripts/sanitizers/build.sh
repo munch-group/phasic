@@ -25,8 +25,12 @@ $RUN python -m pip install --no-build-isolation --no-deps --force-reinstall \
 EXT="$("$PY" -c 'import importlib.util as u; print(u.find_spec("phasic.phasic_pybind").origin)' 2>/dev/null || true)"
 [ -n "$EXT" ] || EXT="$(ls "$T"/.pixi/envs/default/lib/python3*/site-packages/phasic/phasic_pybind*.so | head -1)"
 echo "extension: $EXT"
+echo "linked runtimes:"; ldd "$EXT" | grep -E "omp|asan|ubsan|tsan|clang_rt" || echo "  (no OpenMP or sanitizer runtime in ldd)"
 case "$MODE" in
   asan) ldd "$EXT" | grep -E "libasan|libubsan" || { echo "extension does not link libasan/libubsan"; exit 1; } ;;
-  tsan) nm -D "$EXT" | grep -q "__tsan_" || { echo "extension has no TSan instrumentation"; exit 1; } ;;
+  tsan) nm -D "$EXT" | grep -q "__tsan_" || { echo "extension has no TSan instrumentation"; exit 1; }
+        # D-10: Archer only annotates LLVM's libomp; a libgomp build gives TSan
+        # no OpenMP synchronisation and floods or hides reports
+        ldd "$EXT" | grep -q "libomp" || { echo "extension does not link LLVM libomp (D-10)"; exit 1; } ;;
 esac
 echo "BUILD OK ($MODE)"

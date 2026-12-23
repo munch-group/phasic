@@ -52,7 +52,14 @@ cd "$T"
   -p no:cacheprovider -q -o addopts="" --timeout=1200 "${EXTRA[@]}" $FILES 2>&1 | tee "$OUT/pytest.log"
 prc=${PIPESTATUS[0]}
 echo "pytest/runcap exit: $prc"
-[ "$MODE" = tsan ] && { grep -m1 "Archer" "$OUT/pytest.log" "$OUT"/logs/* 2>/dev/null || echo "NOTE: no Archer message seen (D-10)"; }
+grep -m1 "^SANITIZER_LIBS" "$OUT/pytest.log" || echo "NOTE: no SANITIZER_LIBS line"
+if [ "$MODE" = tsan ]; then
+  # D-10: the run counts only if LLVM libomp ran and Archer was loaded into it
+  libs="$(grep -m1 "^SANITIZER_LIBS" "$OUT/pytest.log")"
+  case "$libs" in *libomp*) ;; *) echo "D-10: LLVM libomp was not loaded"; prc=1 ;; esac
+  case "$libs" in *libarcher*) ;; *) echo "D-10: Archer (libarcher) was not loaded"; prc=1 ;; esac
+  case "$libs" in *libgomp*) echo "D-10: libgomp was loaded as well (two OpenMP runtimes)";; esac
+fi
 "$PY" -I "$HERE/check_reports.py" --job "$MODE" "$OUT/logs" "$HERE/known_findings.txt"
 crc=$?
 [ $prc -eq 0 ] && [ $crc -eq 0 ] && { echo "SANITIZER JOB PASS ($MODE)"; exit 0; }
