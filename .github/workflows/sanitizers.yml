@@ -7,13 +7,15 @@ name: sanitizers
 # scripts/sanitizers/known_findings.txt (one entry per finding with its
 # OPEN-ITEMS row). No continue-on-error.
 #
-# Dispatch-only until the phase-1 merge (D-11), when the push-to-master
-# trigger is added. Its dispatch on a phase branch is a named gate step of
-# phases 3-14.
+# Runs on pushes to master and on dispatch (push trigger added with the
+# phase-1 merge, D-11). Its dispatch on a phase branch is a named gate step
+# of phases 3-14.
 #
 #   gh workflow run sanitizers.yml --ref <branch>
 
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
 
 concurrency:

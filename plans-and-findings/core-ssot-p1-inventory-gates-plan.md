@@ -2829,3 +2829,26 @@ The user signed off the Batch 4 gate: sanitizers.yml green (run
 51283256606, ASan + UBSan and TSan), the arm64 gate green on the laptop
 (step 7), the platforms record in README.md. D-10 decided: the TSan job
 stays as built (see §5). Open, optional: a TSan positive control.
+
+### Batch 5 step 1: records (2026-12-23)
+
+- Master plan: §3 references re-checked at `ad8f10a1` (header says so;
+  every reference opened at that commit; the callback-builder leak row now
+  says OI-178 fixed it; the orphan-library row DONE by D-1). §4: the D-4
+  listed source (environment difference, cross-host classes only) and how
+  the fixtures, the A/B job and the arm64 gate work (D-5 as amended); the
+  named gate steps of every phase from 2 on (golden-ab A/B, refusal-matrix
+  CLI, arm64 gate, sanitizers dispatch for phases 3-14); the D-3 benchmark
+  protocol and where the baselines are; the sanitizer job in the native
+  checklist; supported platforms. §5 row 1: status.
+- Windows confirmation (§4.13): the last release run, v0.32.2 (run
+  27230368149, 2026-06-09), built and published Windows wheels (checked
+  with `gh`, read-only).
+- OPEN-ITEMS: OI-065 closed (D-9); OI-180 new (TSan positive control,
+  optional); a phase-1 status paragraph. OI-128 was closed in Batch 1.
+- CLAUDE.md: a section on the fixtures, how to regenerate them, the
+  baselines and the gate steps of later phases.
+- scripts/README.md: the stored-base rule amended (D-11); the box can read
+  GitHub runs.
+- Workflows: `arm64-gates.yml` gets push-to-master and pull_request
+  triggers, `sanitizers.yml` push-to-master (D-11, at the phase merge).

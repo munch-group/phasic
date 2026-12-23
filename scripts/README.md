@@ -109,8 +109,13 @@ bash $T/gate_collect.sh ~/phasic/.gate_<tag> [-- --expect-change EMPTY_FILE]
   it catches (`.jobs/b4/mutants.sh`, outside the repository).
 
 **Stored base (setup A).** Collect a one-side gate of a master commit and keep
-it as `~/phasic/.gate_a2_base_<commit>/base`; a new one is needed whenever
-master, pixi.lock, the tools or the gate options change.
+it as `~/phasic/.gate_a2_base_<commit>/base`. A new one is needed whenever
+master changes anything the suite runs (`src/`, `api/`, `tests/`,
+`CMakeLists.txt`, `pyproject.toml`), or pixi.lock, the tools or the gate
+options change. A master commit that touches only workflows, docs or plans
+keeps the base: `gate_match.py` compares the nine settings (tools hash,
+sizes, `run_suite`, durations, constraint, shards, wide, scale, lock), not
+the commit (phase 1, D-11).
 
 **Scale tier** (`tests/pytest/test_scale_*.py`, marker `scale`). These skip
 unless `PHASIC_SCALE_TESTS=1`. They check the likelihood and its gradient
@@ -121,8 +126,9 @@ memory limits (OI-160). They need up to 31 GB, so they run only as the
 
 ## GitHub workflow runs (`scripts/gate/gh_run.sh`)
 
-For the user, on the host where `gh` is logged in (a walls box has no
-GitHub access). Dispatches a workflow on a pushed branch, waits for the run
+For the user, on the host where `gh` is logged in (a walls box can read
+public runs and download their artifacts with `gh`, but cannot dispatch or
+push). Dispatches a workflow on a pushed branch, waits for the run
 and downloads its artifacts to `~/phasic/.p1_artifacts/<run-id>/`
 (`--out` to change); `--run ID` waits for and downloads an existing run.
 Refuses when the local branch is ahead of origin. Last line:

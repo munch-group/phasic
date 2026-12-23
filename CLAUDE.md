@@ -342,6 +342,57 @@ pixi run pytest tests/pytest/ -k "weight_formula"    # by name pattern
 
 Tests live in `tests/pytest/` (`test_*.py`). A global `--timeout=600` is set in `pyproject.toml` as a hang-safety net; the slow SVGD accuracy tests legitimately take ~150–300s. Output is captured with `--capture=tee-sys` (printed *and* captured). Native C/C++ tests are in `tests/cpp/`.
 
+## Refactor gates, fixtures and baselines (phase 1, 2026-12)
+
+Plan and findings: `plans-and-findings/core-ssot-p1-inventory-gates-plan.md`
+(rules §4.0, decisions §5, records §9).
+
+- **Frozen fixtures** in `tests/pytest/data/`: `golden_elimination`,
+  `golden_p2`, `golden_p3`, `golden_p3_exceptions` (the C++ throw-site
+  census), `golden_p4`, `routing_gate`, `refusal_matrix`, `api_pins`,
+  `fd_domain_steps_golden`, `discretize_pins` (generators listed in
+  `tests/pytest/_golden_registry.py`), plus `corpus_axes.json` (every weight
+  mode x graph kind x rewards x exposure x route cell covered or waived,
+  OI-065) and `graph_cache_keys.json`. Tests: `tests/pytest/test_gate_*.py`.
+  The tests compare bitwise on the reference host (a cluster gen5 node,
+  `_golden_env.is_reference_host()`) and fail there with "reference
+  environment changed ...; regenerate" when the OS, compilers, Python/numpy/jaxlib
+  or the pixi package list changed. On every other host they compare at a
+  per-class tolerance (`DEFAULT_CLASSES` in `_golden_common.py`).
+- **Regenerate** only as a gen5 cluster job (`--constraint gen5
+  --cpus-per-task 4`): `scripts/fixtures/golden.py NAME` (refuses off the
+  reference host), then `scripts/fixtures/mutation_check.py` and
+  `scripts/fixtures/corpus_axes.py`. Each regeneration is a deliberate
+  commit naming its cause, and any value that changes is listed for the
+  user. A new C++ `throw` needs a rule and a trigger in
+  `tests/pytest/_golden_p3_exceptions.py`, or the census test fails. After
+  merging master into a phase branch, rerun `test_gate_*.py` before any
+  dispatch.
+- **Baselines** (D-3: interleaved before/after pairs on gen5 in
+  non-exclusive jobs, median ratio, 5% rule; SVGD in the split form, N = 9
+  per side): `scripts/bench/bench.py` and `compare.py`; records in
+  `plans-and-findings/p1-batch2-records/bench/` (the families) and
+  `p1-batch3-records/bench/` (codec latency `codec_latency.py`,
+  `pmf_from_cpp` `cpp_latency.py`). A later phase rebuilds the phase-1 side
+  from phase 1's merge commit.
+- **Gate steps of every later phase** (master plan §4), besides the
+  cluster suite gate:
+  - `scripts/fixtures/refusal_matrix.py --compare`, as a cluster job;
+  - `golden-ab.yml` A/B of the phase's base and tip, with the phase's
+    `change` file under `tests/pytest/data/ab_exceptions/` (phases 2 on);
+  - a `sanitizers.yml` dispatch on the phase branch (phases 3-14). ASan/UBSan
+    and TSan fail on any report not in
+    `scripts/sanitizers/known_findings.txt`. ASan also runs on the cluster:
+    `scripts/sanitizers/build.sh asan TREE`, then `run.sh asan TREE OUT`;
+  - the arm64 gate: a green `arm64-gates.yml` run, or a green
+    `scripts/gate/arm64_laptop.sh` run of the same commit on the user's
+    Mac (D-5 as amended 2026-12-23);
+  - the memory-capped notebook execute-smoke (`scripts/nbsmoke.py`) on
+    read-only copies.
+- **Platforms** (README "Supported platforms"): Linux x86_64 and macOS
+  arm64 tested; Linux aarch64 wheels built, untested; Windows wheels built,
+  core API only.
+
 ## Architecture (layers, bottom to top)
 
 The stack is four layers; a change in the domain logic usually touches Python only, but performance-critical elimination/FFI lives in C/C++.
