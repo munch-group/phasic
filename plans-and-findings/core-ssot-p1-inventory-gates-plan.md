@@ -2740,3 +2740,22 @@ were both loaded. The second dispatch decides D-10.
 
 arm64-gates.yml (run 51062562233): its saved log was empty (saved before
 the run finished); to be re-saved.
+
+### Batch 4 step 4: second dispatch (sanitizers 51283256606, arm64 51281152968, 2026-12-23)
+
+sanitizers.yml, with the `8e2f699c` checks: both jobs PASS.
+- ASan + UBSan: links libgomp (GCC); mapped `libasan`, `libubsan`,
+  `libgomp`; 202 passed, 6 xfailed, 0 reports.
+- TSan: the extension links LLVM `libomp.so.5`; mapped at the end of the
+  run: `libclang_rt.tsan-x86_64.so`, `libomp.so.5`, `libarcher.so` (no
+  libgomp); 105 passed, 1 deselected (OI-176), 0 reports; one llvm-worker
+  thread. So TSan runs with OpenMP under Archer and no D-10 fallback
+  condition holds (Archer loads, the runtime preloads into CPython, no
+  reports from jaxlib or CPython frames). Not shown: a positive control
+  (that a deliberate race in an OpenMP region of the extension is
+  reported).
+
+arm64-gates.yml: cancelled again with no steps after 15 minutes
+(07:57:20 to 08:12:20), as run 51062562233. The workflow's runner and
+job settings equal golden-ab.yml's, whose macos-latest job ran on
+2026-12-18 to 12-21; the job never started on a runner.
