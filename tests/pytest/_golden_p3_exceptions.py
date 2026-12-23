@@ -50,6 +50,9 @@ RULES = [
     ("phasic_pybind.cpp", r"_validate_native_dph$", r"PTD", r"", ["pybind_variance_discrete_rowsum"]),
     ("phasic_pybind.cpp", r"build_state_space_callback_tuples$", r"", r"Number of dimensions", ["callback_tuples_ndim_ipv"]),
     ("phasic_pybind.cpp", r"build_state_space_callback_tuples_parameterized$", r"", r"Number of dimensions", ["callback_tuples_param_ndim_ipv"]),
+    # OI-178 (master 56f9b788): a callback that returns no starting states
+    ("phasic_pybind.cpp", r"build_state_space_callback_tuples$", r"runtime_error", r"no starting states", ["callback_tuples_no_start"]),
+    ("phasic_pybind.cpp", r"build_state_space_callback_tuples_parameterized$", r"runtime_error", r"no starting states", ["callback_tuples_param_no_start"]),
     # the py::capsule-attributed sites are the per-vertex loops of the four builders, in order
     ("phasic_pybind.cpp", r"py::capsule", r"", r"Number of dimensions", ["callback_tuples_ndim_child", "callback_tuples_param_ndim_child", "extend_ndim_child", "extend_param_ndim_child"]),
     ("phasic_pybind.cpp", r"py::capsule", r"", r"List format", ["extend_param_list_len3"]),
@@ -376,6 +379,8 @@ def triggers():
         "callback_tuples_ndim_ipv": lambda: pb.Graph(callback_tuples=cb_tuples(True, False)),
         "callback_tuples_param_ndim_ipv": lambda: pb.Graph(
             callback_tuples_parameterized=cb_tuples(True, True)),
+        "callback_tuples_no_start": lambda: pb.Graph(callback_tuples=lambda state: []),
+        "callback_tuples_param_no_start": lambda: pb.Graph(callback_tuples_parameterized=lambda state: []),
         "callback_tuples_ndim_child": lambda: pb.Graph(callback_tuples=cb_tuples(False, False)),
         "callback_tuples_param_ndim_child": lambda: pb.Graph(
             callback_tuples_parameterized=cb_tuples(False, True)),

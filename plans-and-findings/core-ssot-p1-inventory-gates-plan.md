@@ -2785,3 +2785,25 @@ assertion), each pytest step under runcap with a junit XML; the CTest
 build goes to a temporary folder outside the tree. OUTDIR holds meta.txt
 (commit, host, times), one log per step, fingerprint.json and
 summary.txt, whose last line is ARM64 GATE PASS or FAIL.
+
+### Batch 4 step 6: first laptop arm64 run (47c5faa9, 2026-12-23)
+
+`arm64_laptop.sh` on the user's M1 Pro (macOS 27.2, Apple clang 21.0.0),
+14 minutes: build, fingerprint, equivalence (88 passed), jit-cpp (57
+passed; `pmf_from_cpp` compiles on macOS) and ctest (9/9; test_c fails as
+OI-141 expects) PASS; gate-files FAIL: 216 passed, 2 failed, both in
+`test_gate_golden_p3_exceptions.py`. Fingerprint: MPFR on, XLA FFI on,
+OpenMP linked to libomp (the §4.12 question of whether macOS builds use
+OpenMP: they do).
+
+Cause, platform-independent: the OI-178 fix (master `56f9b788`, merged
+here in `02872184`) added a throw site to each pybind callback builder
+("the state-space callback returned no starting states"); no census rule
+claimed them. The OI-178 gate ran on master, which lacks this phase-1 test,
+and the gate files were not rerun after the merge. Fix: two rules and two
+triggers (`callback_tuples_no_start`, `callback_tuples_param_no_start`);
+fixture regenerated on the reference host (job 14349309, gen5 cn-1054):
+only the two new cells and provenance/timing metadata change. Same job:
+equivalence 88 passed, all `test_gate_*.py` 218 passed, mutation check
+PASS for every fixture. Lesson: after merging master into a phase branch,
+rerun the gate files before dispatching.

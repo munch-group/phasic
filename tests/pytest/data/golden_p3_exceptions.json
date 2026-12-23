@@ -367,6 +367,14 @@
     "mpfr": false,
     "oi": null
    },
+   "callback_tuples_no_start": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
    "callback_tuples_param_ndim_child": {
     "axes": {
      "route": "plain"
@@ -376,6 +384,14 @@
     "oi": null
    },
    "callback_tuples_param_ndim_ipv": {
+    "axes": {
+     "route": "plain"
+    },
+    "class": "exact",
+    "mpfr": false,
+    "oi": null
+   },
+   "callback_tuples_param_no_start": {
     "axes": {
      "route": "plain"
     },
@@ -1226,21 +1242,21 @@
   }
  },
  "provenance": {
-  "children_peak_rss_mb": 322.6,
-  "commit": "e4a9cfabe540635e309247018743263061b185bd",
+  "children_peak_rss_mb": 325.1,
+  "commit": "47c5faa914d048d52bb10bcdf87082c852a6e049",
   "dirty": true,
   "groups": {
    "census": {
     "cell_seconds": {
-     "census": 33.111
+     "census": 34.425
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1059",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 151,
+    "pinned_cpu": 155,
     "reference_host": true,
-    "seconds": 36.39,
+    "seconds": 42.02,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -1249,7 +1265,7 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T18:13:43Z"
+    "time_utc": "2026-12-23T09:04:49Z"
    },
    "triggers": {
     "cell_seconds": {
@@ -1270,11 +1286,11 @@
      "append_theta_block_overlap": 0.0,
      "base_context_methods": 0.0,
      "builder_bad_json": 0.0,
-     "builder_cdf_zero_rewards_3d": 0.001,
+     "builder_cdf_zero_rewards_3d": 0.013,
      "builder_dph_pmf_rowsum": 0.0,
      "builder_dph_rewards_fraction": 0.0,
      "builder_dph_rewards_negative": 0.0,
-     "builder_formula_c_error": 0.001,
+     "builder_formula_c_error": 0.01,
      "builder_formula_negative": 0.0,
      "builder_formula_no_tape": 0.0,
      "builder_log_negative": 0.0,
@@ -1292,15 +1308,17 @@
      "c_trace_op_index_null_pointer": 0.0,
      "callback_tuples_ndim_child": 0.0,
      "callback_tuples_ndim_ipv": 0.0,
+     "callback_tuples_no_start": 0.0,
      "callback_tuples_param_ndim_child": 0.0,
      "callback_tuples_param_ndim_ipv": 0.0,
-     "cpp_add_epoch_constant": 0.084,
+     "callback_tuples_param_no_start": 0.0,
+     "cpp_add_epoch_constant": 0.867,
      "cpp_add_epoch_formula": 0.001,
      "cpp_add_epoch_no_callback": 0.001,
      "cpp_add_epoch_ragged": 0.001,
      "cpp_add_epoch_wasdph": 0.001,
      "cpp_coefficient_at_range": 0.001,
-     "cpp_covariance_discrete_one_reward": 0.004,
+     "cpp_covariance_discrete_one_reward": 0.027,
      "cpp_covariance_len": 0.001,
      "cpp_extend_no_stored_callback": 0.001,
      "cpp_find_vertex_p_missing": 0.001,
@@ -1343,8 +1361,8 @@
      "extend_param_bad_child": 0.0,
      "extend_param_list_len3": 0.0,
      "extend_param_ndim_child": 0.0,
-     "ffi_dph_rowsum": 0.056,
-     "ffi_memory_env_invalid": 0.697,
+     "ffi_dph_rowsum": 0.299,
+     "ffi_memory_env_invalid": 0.793,
      "find_vertex_missing": 0.0,
      "from_matrices_ipv_sum": 0.0,
      "from_matrices_sim_shape": 0.0,
@@ -1402,11 +1420,11 @@
     },
     "cluster": "genomedk",
     "cpu": "AMD EPYC 9654 96-Core Processor",
-    "host": "cn-1059",
+    "host": "cn-1054",
     "perturb_rounds": 0,
-    "pinned_cpu": 151,
+    "pinned_cpu": 155,
     "reference_host": true,
-    "seconds": 3.5,
+    "seconds": 4.86,
     "slurm": {
      "SLURM_CPUS_ON_NODE": "4",
      "SLURM_CPUS_PER_TASK": "4"
@@ -1415,10 +1433,10 @@
      "llvm-worker-": 1,
      "python": 5
     },
-    "time_utc": "2026-12-18T18:14:19Z"
+    "time_utc": "2026-12-23T09:05:26Z"
    }
   },
-  "time_utc": "2026-12-18T18:14:20Z"
+  "time_utc": "2026-12-23T09:05:29Z"
  },
  "reference": {
   "extension_compiler": [
@@ -1486,6 +1504,12 @@
      },
      {
       "assigned": [
+       "callback_tuples_no_start"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::build_state_space_callback_tuples::std::runtime_error::the state-space callback returned no starting states (called with an empty state)#1"
+     },
+     {
+      "assigned": [
        "callback_tuples_ndim_child",
        "callback_tuples_param_ndim_child",
        "extend_ndim_child",
@@ -1498,6 +1522,12 @@
        "callback_tuples_param_ndim_ipv"
       ],
       "key": "src/cpp/phasic_pybind.cpp::build_state_space_callback_tuples_parameterized::std::runtime_error::Number of dimensions must be one#1"
+     },
+     {
+      "assigned": [
+       "callback_tuples_param_no_start"
+      ],
+      "key": "src/cpp/phasic_pybind.cpp::build_state_space_callback_tuples_parameterized::std::runtime_error::the state-space callback returned no starting states (called with an empty state)#1"
      },
      {
       "assigned": [
@@ -2872,11 +2902,17 @@
    "callback_tuples_ndim_ipv": {
     "raise": "RuntimeError: Number of dimensions must be one"
    },
+   "callback_tuples_no_start": {
+    "raise": "RuntimeError: the state-space callback returned no starting states (called with an empty state)"
+   },
    "callback_tuples_param_ndim_child": {
     "raise": "RuntimeError: Number of dimensions must be one"
    },
    "callback_tuples_param_ndim_ipv": {
     "raise": "RuntimeError: Number of dimensions must be one"
+   },
+   "callback_tuples_param_no_start": {
+    "raise": "RuntimeError: the state-space callback returned no starting states (called with an empty state)"
    },
    "cpp_add_epoch_constant": {
     "raise": "ValueError: add_epoch needs a parameterized model, but this graph has no parameterized edges (it must have parameterized edges to take theta). Give rates as coefficient vectors to make them parameters."
