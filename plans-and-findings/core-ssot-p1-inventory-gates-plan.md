@@ -1002,6 +1002,10 @@ release run that Windows wheels build and publish.
   launcher: keep the job with suppressions for reports whose stacks lie
   wholly in jaxlib, recording the XLA thread count. Decided when the first dispatch shows the
   outcome.
+  **Decided 2026-12-23 (user): none of the fallbacks; the TSan job stays
+  as built.** Run 51283256606 showed Archer, LLVM libomp and the TSan
+  runtime loaded and 0 reports, so no fallback condition holds. A
+  positive control (a deliberate OpenMP race reported) is not yet shown.
 
 - **D-11. How the new workflows reach GitHub** (a dispatch works only for
   a workflow already on master, fact 16). (a) A small early merge to
@@ -2818,3 +2822,10 @@ summary ends ARM64 GATE PASS. This is the arm64 gate under amended D-5.
 Record: `p1-batch4-records/laptop-arm64-c98df391/` (summary, meta,
 fingerprint). With the sanitizer jobs green (step 4), Batch 4's gate waits
 only on the user's sign-off and the D-10 decision.
+
+### Batch 4 gate: signed off (2026-12-23)
+
+The user signed off the Batch 4 gate: sanitizers.yml green (run
+51283256606, ASan + UBSan and TSan), the arm64 gate green on the laptop
+(step 7), the platforms record in README.md. D-10 decided: the TSan job
+stays as built (see §5). Open, optional: a TSan positive control.
