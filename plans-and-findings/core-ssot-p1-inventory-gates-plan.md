@@ -2909,3 +2909,21 @@ Fixed in `e4c9d16e` (pytest `-s`, stderr scanned). ASan job 14399395 on
 `e4c9d16e`: build OK, install check OK, 202 passed, 6 xfailed, 0 reports,
 control OK (both reports written and parsed): **PASS**. Record:
 `p1-batch5-records/asan-14399395.out`. The TSan control runs only on GitHub.
+
+### Batch 5: laptop arm64 gate on `72c8ed88` (D-5)
+
+`scripts/gate/arm64_laptop.sh` on the Apple M1 Pro, macOS 27.2, clean tree,
+13 minutes: **ARM64 GATE PASS**. It is the first arm64 run of the review
+fixes: the moment-like arrays compared purely relatively (D-4 amendment)
+pass in tolerance mode (`golden_elimination`, `golden_p2`, `golden_p3`,
+`golden_p4`, `discretize_pins`); `api_pins`, `golden_p3_exceptions` and
+`routing_gate` are compared bitwise (platform-independent); junit_check
+passes on every step (equivalence 11 modules, gate files 23, jit-cpp 6).
+Equivalence 88 passed, 11 xfailed; gate files 219 passed, 2 skipped, 11
+xfailed; jit-cpp 57 passed; ctest 9 of 9. Record:
+`p1-batch5-records/laptop-arm64-72c8ed88/`.
+
+GitHub on `72c8ed88`: `native-tests.yml` run 51428785457 failed in the
+Aggregate job only (all five shards, equivalence and CTest passed);
+`sanitizers.yml` run 51428756352: ASan + UBSan passed, the TSan build step
+failed. Both under investigation (the logs need a login the box lacks).
