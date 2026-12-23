@@ -18,6 +18,41 @@ FILES = ["src/cpp/phasic_pybind.cpp", "src/cpp/phasiccpp.cpp", "api/cpp/phasiccp
          "api/cpp/scc_graph.cpp"]
 
 
+# Files with "throw" that hold no site: api/c/phasic.h defines the
+# PTD_THROW_AND_CLEAR macro (its uses are the sites).
+NOT_SITES = {"api/c/phasic.h": "defines PTD_THROW_AND_CLEAR; each use is a site"}
+SCAN_DIRS = ["src", "api"]
+SCAN_EXT = (".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp")
+
+
+def coverage_gaps():
+    """Review finding F4: files under src/ and api/ whose code (comments and
+    strings stripped) has a throw or a PTD_THROW_AND_CLEAR use but are not in
+    FILES (a new file, e.g. from phase 3's register_*() split, would
+    otherwise be invisible to the census), and Python-error calls
+    (PyErr_SetString, PyErr_Format, pybind11_fail) not followed by a throw
+    within three lines. Empty when the census sees every site."""
+    gaps = []
+    for d in SCAN_DIRS:
+        for dp, _, fs in os.walk(os.path.join(ROOT, d)):
+            for f in sorted(fs):
+                if not f.endswith(SCAN_EXT):
+                    continue
+                rel = os.path.relpath(os.path.join(dp, f), ROOT)
+                code = strip(open(os.path.join(dp, f), errors="replace").read())
+                has = re.search(r"\bthrow\b|\bPTD_THROW_AND_CLEAR\b", code)
+                if has and rel not in FILES and rel not in NOT_SITES:
+                    gaps.append(f"{rel}: has a throw site but is not in throw_census.FILES")
+                lines = code.split("\n")
+                for i, ln in enumerate(lines):
+                    if re.search(r"\b(PyErr_SetString|PyErr_Format|pybind11_fail)\s*\(", ln):
+                        if "pybind11_fail" in ln:
+                            gaps.append(f"{rel}:{i + 1}: pybind11_fail raises without a throw site")
+                        elif not any(re.search(r"\bthrow\b", x) for x in lines[i:i + 4]):
+                            gaps.append(f"{rel}:{i + 1}: Python error set without a following throw")
+    return gaps
+
+
 def strip(src):
     """Blank comments and string/char contents, keeping offsets."""
     out = list(src)

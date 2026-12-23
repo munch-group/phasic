@@ -147,6 +147,14 @@ def launch(omp_threads: int, keep: dict[str, str] | None = None,
         raise ValueError(f"keep names variables outside fact 8: {unknown}")
     for v in ROUTE_VARS:
         os.environ.pop(v, None)
+    # review findings F3, F11: nothing that changes a compile or a JAX
+    # behaviour is inherited. CPPIMPORT_* (e.g. a release mode that skips
+    # cppimport's checksum, so a stale fixture module would load) and every
+    # JAX_* variable (JAX_DISABLE_JIT, JAX_TRACEBACK_FILTERING, which changes
+    # the messages the refusal records parse, ...) are cleared; the JAX
+    # variables the launcher needs are set below.
+    for v in [k for k in os.environ if k.startswith(("CPPIMPORT_", "JAX_"))]:
+        os.environ.pop(v, None)
     os.environ.update(keep)
     fresh = tempfile.mkdtemp(prefix="phasic_golden_")
     os.environ["PHASIC_CACHE_DIR"] = os.path.join(fresh, "phasic_cache")

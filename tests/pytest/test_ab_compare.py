@@ -85,3 +85,18 @@ def test_d15_file_is_well_formed():
         assert set(sec) <= {"changed", "added", "removed"}
         for paths in sec.get("changed", {}).values():
             assert all(isinstance(u, int) and not isinstance(u, bool) and u > 0 for u in paths.values())
+
+
+def test_nothing_compared_fails(tmp_path):
+    # review finding S5: two refs without a common generator, or a generator
+    # without values, must not pass as "no change"
+    a = tmp_path / "a"; a.mkdir()
+    (a / "status.json").write_text(json.dumps({"generators": {}}))
+    b = tmp_path / "b"; b.mkdir()
+    (b / "status.json").write_text(json.dumps({"generators": {}}))
+    rc, out = _run(tmp_path, a, b)
+    assert rc == 1 and "nothing was compared" in out
+    e1 = _side(tmp_path / "e1", {})
+    e2 = _side(tmp_path / "e2", {})
+    rc, out = _run(tmp_path, e1, e2)
+    assert rc == 1 and "recorded no values" in out

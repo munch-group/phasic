@@ -86,6 +86,10 @@ def mutate(doc):
     raise SystemExit("nothing to mutate")
 
 
+# records with one value for all platforms (compared exactly everywhere)
+PLATFORM_INDEPENDENT = {"routing_gate", "api_pins"}
+
+
 def check_one(name, module):
     import _golden_common as gc
     path = os.path.join(TESTS, "data", f"{name}.json")
@@ -95,10 +99,13 @@ def check_one(name, module):
         mp = os.path.join(td, f"{name}.json")
         json.dump(m, open(mp, "w"))
         try:
-            gc.check_fixture(os.path.join(TESTS, f"{module}.py"), mp, groups=[g], perturb=0)
+            gc.check_fixture(os.path.join(TESTS, f"{module}.py"), mp, groups=[g], perturb=0,
+                             platform_independent=name in PLATFORM_INDEPENDENT)
         except AssertionError as e:
             caught = str(e)
-            ok = where.split("/")[0] in caught or "difference" in caught
+            # review finding F7: the failure must name the mutated cell and
+            # show the mutated value, not merely be some failure
+            ok = f"{g}/{where.split('/')[0]}" in caught and new in caught
             return ok, f"{name}: group {g}, {where}: {old} -> {new}: caught ({caught.splitlines()[0][:100]})"
     return False, f"{name}: group {g}, {where}: {old} -> {new}: SURVIVED"
 

@@ -8,7 +8,9 @@
 #           "AddressSanitizer: heap-use-after-free",
 #           "UndefinedBehaviorSanitizer: signed-integer-overflow",
 #           "ThreadSanitizer: data race"
-# function: the first stack frame in phasic's own sources (src/, api/), as
-#           check_reports.py prints it; "-" when no frame is in phasic.
+# function: the first stack frame in phasic's own sources (src/, api/), else
+#           the first frame at all, as check_reports.py prints it. A name is
+#           required ("-" and "?" are refused: they would match any report of
+#           that kind).
 # Every entry names its OPEN-ITEMS row. A listed finding that no longer
 # occurs is reported (stale) but does not fail the job.

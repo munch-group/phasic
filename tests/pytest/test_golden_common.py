@@ -120,13 +120,52 @@ def test_mutation_twice_tolerance_fails():
 
 
 def test_absolute_term_uses_array_magnitude():
-    # 1e-20 next to 3.0: a change of 1e-16 is within s * m = 1e-15 * 3
-    exp = _doc(BASE)
+    # a distribution grid: 1e-20 next to 3.0, a change of 1e-16 is within
+    # s * m = 1e-15 * 3
+    base = {"c1": {"pdf": np.array([1.0, 3.0, 1e-20])}}
+    exp = _doc(base)
     act = copy.deepcopy(exp)
-    act["values"]["g"]["c1"]["moments"][2] = (1e-20 + 1e-16).hex()
+    act["values"]["g"]["c1"]["pdf"][2] = (1e-20 + 1e-16).hex()
     assert gc.compare_docs(exp, act, "tolerance")[0] == []
-    act["values"]["g"]["c1"]["moments"][2] = (1e-20 + 1e-14).hex()
+    act["values"]["g"]["c1"]["pdf"][2] = (1e-20 + 1e-14).hex()
     assert len(gc.compare_docs(exp, act, "tolerance")[0]) == 1
+
+
+@pytest.mark.parametrize("quantity", ["moments", "moments_plain_call", "sojourn", "ewt",
+                                      "ffi_moments", "python_continuous_to_discrete"])
+def test_wide_arrays_are_purely_relative(quantity):
+    # review finding F1: in a moment array spanning 1e-20..1e99 the small
+    # entries are checked too (no s * m slack from the 1e99 entry)
+    base = {"c1": {quantity: np.array([1e-20, 3.0, 4.2e99])}}
+    exp = _doc(base)
+    r = gc.DEFAULT_CLASSES["elim"]["r"]
+    act = copy.deepcopy(exp)
+    act["values"]["g"]["c1"][quantity][0] = (1e-20 * (1 + r / 2)).hex()
+    assert gc.compare_docs(exp, act, "tolerance")[0] == []
+    act["values"]["g"]["c1"][quantity][0] = (2e-20).hex()
+    assert len(gc.compare_docs(exp, act, "tolerance")[0]) == 1
+    assert not gc.s_applies(f"/{quantity}[0]") and gc.s_applies("/pdf[0]")
+
+
+def test_meta_mpfr_and_axes_compared():
+    # review finding F5
+    exp = _doc(BASE)
+    exp["meta"]["g"]["c1"].update({"mpfr": True, "axes": {"weight_mode": "linear"}})
+    for k, v in (("mpfr", False), ("axes", {"weight_mode": "log"})):
+        act = copy.deepcopy(exp)
+        act["meta"]["g"]["c1"][k] = v
+        for mode in ("bitwise", "tolerance"):
+            fails = gc.compare_docs(exp, act, mode)[0]
+            assert len(fails) == 1 and f"meta {k} differs" in fails[0]
+
+
+def test_signed_zero_off_reference_does_not_crash():
+    # review finding F8: 0.0 vs -0.0 compared at a tolerance
+    exp = _doc({"c1": {"pdf": np.array([0.0, 1.0])}})
+    act = copy.deepcopy(exp)
+    act["values"]["g"]["c1"]["pdf"][0] = (-0.0).hex()
+    assert gc.compare_docs(exp, act, "tolerance")[0] == []
+    assert len(gc.compare_docs(exp, act, "bitwise")[0]) == 1
 
 
 def test_non_float_changes_fail_in_every_mode():

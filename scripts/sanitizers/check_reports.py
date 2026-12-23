@@ -6,11 +6,20 @@ phase 1, §4.12).
 
 LOGDIR holds the sanitizer log files (``log_path=LOGDIR/<prefix>`` in
 ASAN_OPTIONS / UBSAN_OPTIONS / TSAN_OPTIONS writes ``<prefix>.<pid>``).
-Every report is reduced to a signature (kind, first stack frame in
-phasic's own sources); the signatures, with counts and one example
-location, are printed. Exit 1 if any signature is not in KNOWN_FINDINGS
-for this job, 0 otherwise. Listed findings that did not occur are printed
-as stale (not a failure).
+Every report is reduced to a signature (kind, function of the first stack
+frame in phasic's own sources, else of the first frame at all); the
+signatures, with counts and one example location, are printed. Exit 1 if
+any signature is not in KNOWN_FINDINGS for this job, or if a log file holds
+sanitizer output this parser did not turn into reports (a SUMMARY,
+"runtime error", "CHECK failed", "nested bug" or DEADLYSIGNAL line more than
+the reports parsed, or text and no report at all), 0 otherwise. Listed
+findings that did not occur are printed as stale (not a failure).
+
+  check_reports.py --job asan|tsan --expect-control LOGDIR
+
+The positive control (positive_control.c, run by run.sh): every signature
+in CONTROL[job] must occur, or exit 1. A green job therefore shows that a
+real report would have been written, parsed and counted.
 """
 import argparse
 import collections
@@ -23,10 +32,24 @@ KIND_RES = [
     (re.compile(r"WARNING: (ThreadSanitizer): ([\w ()-]+?)(?: \(pid=\d+\))?\s*$"), None),
     (re.compile(r"ERROR: (ThreadSanitizer): ([\w ()-]+?)(?: \(pid=\d+\))?\s*$"), None),
 ]
-UBSAN_RE = re.compile(r"^(\S+?):(\d+):(\d+): runtime error: (.*)$")
-FRAME_RE = re.compile(r"^\s*#\d+ 0x[0-9a-f]+ in (.+?) (/\S+?)(?::\d+)*(?: \(.*\))?\s*$")
-FRAME_MOD_RE = re.compile(r"^\s*#\d+ 0x[0-9a-f]+ +\((\S+)\+0x[0-9a-f]+\)")
+# UBSan: "file:line:col: runtime error: msg", or "<unknown>: runtime error"
+UBSAN_RE = re.compile(r"^(\S+?)(?::(\d+):(\d+))?: runtime error: (.*)$")
+# ASan/UBSan frames: "#0 0xADDR in func /path:L:C (mod+0x..)";
+# TSan frames:      "#0 func /path:L:C (mod+0x..)" (no address, no "in")
+FRAME_RE = re.compile(r"^\s*#\d+ (?:0x[0-9a-f]+ in )?(\S.*?) (/\S+?)(?::\d+)*(?: \(.*\))?\s*$")
+FRAME_MOD_RE = re.compile(r"^\s*#\d+ (?:0x[0-9a-f]+ +)?(?:(\S.*?) +)?\((\S+)\+0x[0-9a-f]+\)\s*$")
 OWN = re.compile(r"/(src|api)/(c|cpp)/")
+# lines that mean "a report (or a sanitizer failure) is here"
+MARK_RE = re.compile(r"SUMMARY: \w*Sanitizer|: runtime error: |Sanitizer CHECK failed|"
+                     r"CHECK failed: |nested bug in the same thread|Sanitizer:DEADLYSIGNAL")
+SUMMARY_RE = re.compile(r"SUMMARY: \w*Sanitizer")
+INTERNAL_RE = re.compile(r"(\w*Sanitizer)(?: CHECK failed|:DEADLYSIGNAL)|CHECK failed: |"
+                         r"nested bug in the same thread")
+CONTROL = {
+    "asan": [("AddressSanitizer: heap-use-after-free", "phasic_sanctl_uaf"),
+             ("UndefinedBehaviorSanitizer: signed-integer-overflow", "phasic_sanctl_overflow")],
+    "tsan": [("ThreadSanitizer: data race", "phasic_sanctl_race")],
+}
 
 UBSAN_KINDS = [
     ("signed integer overflow", "signed-integer-overflow"),
@@ -63,6 +86,8 @@ def split_reports(text):
             if m:
                 hit = f"{m.group(1)}: {m.group(2).strip()}"
                 break
+        if not hit and not m_ub and INTERNAL_RE.search(ln):
+            hit = "SanitizerInternal: " + INTERNAL_RE.search(ln).group(0).strip()
         if hit or m_ub:
             if cur:
                 yield cur
@@ -74,21 +99,53 @@ def split_reports(text):
 
 
 def own_frame(lines):
+    """(function, location) of the first frame in phasic's own sources, else
+    of the first frame at all ('?' for a frame without a function name)."""
     first = None
     for ln in lines:
         m = FRAME_RE.match(ln)
         if m:
-            func, path = m.group(1), m.group(2)
+            func, path = m.group(1).split("(")[0].strip(), m.group(2)
+            if OWN.search(path):
+                return func, path
             if first is None:
                 first = (func, path)
-            if OWN.search(path):
-                return func.split("(")[0].strip(), path
-        elif FRAME_MOD_RE.match(ln) and first is None:
-            first = ("?", FRAME_MOD_RE.match(ln).group(1))
+            continue
+        m = FRAME_MOD_RE.match(ln)
+        if m and first is None:
+            func = (m.group(1) or "?").replace("<null>", "").split("(")[0].strip()
+            first = ("?" if func in ("", "<null>") else func, m.group(2))
     m = UBSAN_RE.match(lines[0]) if lines else None
-    if m and OWN.search(m.group(1)):
-        return "-", f"{m.group(1)}:{m.group(2)}"
-    return "-", (first[1] if first else "?")
+    if m and m.group(2) and OWN.search(m.group(1)) and (first is None or not OWN.search(first[1])):
+        return (first[0] if first else "?"), f"{m.group(1)}:{m.group(2)}"
+    return first if first else ("?", "?")
+
+
+def scan(logdir):
+    """Per signature: count and one example; plus files with unparsed output."""
+    seen = collections.Counter()
+    where = {}
+    unparsed = []
+    texts = []
+    files = sorted(os.listdir(logdir)) if os.path.isdir(logdir) else []
+    for f in files:
+        with open(os.path.join(logdir, f), errors="replace") as fh:
+            text = fh.read()
+        reports = list(split_reports(text))
+        for kind, lines in reports:
+            func, loc = own_frame(lines)
+            sig = (kind, func)
+            seen[sig] += 1
+            where.setdefault(sig, (f, loc))
+            texts.append((kind, "\n".join(lines)))
+        marks = len(MARK_RE.findall(text))
+        summaries = len(SUMMARY_RE.findall(text))
+        if text.strip() and not reports:
+            unparsed.append(f"{f}: text but no report parsed (first line: {text.strip().splitlines()[0][:120]!r})")
+        elif summaries > len(reports) or marks > 2 * len(reports):
+            unparsed.append(f"{f}: {len(reports)} report(s) parsed but {summaries} SUMMARY "
+                            f"and {marks} report-marker line(s)")
+    return files, seen, where, unparsed, texts
 
 
 def load_known(path, job):
@@ -105,6 +162,9 @@ def load_known(path, job):
             raise SystemExit(f"{path}: entry without an OI row: {raw!r}")
         if j not in ("asan", "tsan"):
             raise SystemExit(f"{path}: job must be asan or tsan: {raw!r}")
+        if func in ("-", "?", ""):
+            raise SystemExit(f"{path}: entry without a function name (would match any report "
+                             f"of that kind): {raw!r}")
         if j == job:
             known[(kind, func)] = oi
     return known
@@ -113,21 +173,30 @@ def load_known(path, job):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--job", choices=("asan", "tsan"), required=True)
+    p.add_argument("--expect-control", action="store_true",
+                   help="LOGDIR holds the positive control's logs; require CONTROL[job]")
     p.add_argument("logdir")
-    p.add_argument("known")
+    p.add_argument("known", nargs="?")
     a = p.parse_args()
-    known = load_known(a.known, a.job)
-    seen = collections.Counter()
-    where = {}
-    files = sorted(os.listdir(a.logdir)) if os.path.isdir(a.logdir) else []
-    for f in files:
-        with open(os.path.join(a.logdir, f), errors="replace") as fh:
-            for kind, lines in split_reports(fh.read()):
-                func, loc = own_frame(lines)
-                sig = (kind, func)
-                seen[sig] += 1
-                where.setdefault(sig, (f, loc))
+    files, seen, where, unparsed, texts = scan(a.logdir)
     print(f"{len(files)} log file(s), {sum(seen.values())} report(s), {len(seen)} signature(s)")
+    if a.expect_control:
+        # a control report: its kind, and the control function anywhere in its
+        # frames (clang outlines an OpenMP region as e.g. ".omp_outlined.")
+        missing = [c for c in CONTROL[a.job]
+                   if not any(k == c[0] and c[1] in t for k, t in texts)]
+        for sig, n in sorted(seen.items()):
+            print(f"  {n:4d}x  {sig[0]} | {sig[1]}   ({where[sig][1]}; {where[sig][0]})")
+        for u in unparsed:
+            print(f"  UNPARSED {u}")
+        if missing or unparsed:
+            print(f"CONTROL FAIL: missing {missing}" + (f"; {len(unparsed)} unparsed file(s)" if unparsed else ""))
+            return 1
+        print("CONTROL OK: every expected report was written and parsed")
+        return 0
+    if not a.known:
+        p.error("KNOWN_FINDINGS is required without --expect-control")
+    known = load_known(a.known, a.job)
     unknown = []
     for sig, n in sorted(seen.items()):
         tag = known.get(sig)
@@ -137,9 +206,12 @@ def main():
     for sig, oi in sorted(known.items()):
         if sig not in seen:
             print(f"  stale {oi}: {sig[0]} | {sig[1]} (listed, not seen)")
-    if unknown:
-        print(f"FAIL: {len(unknown)} signature(s) not in {a.known}; add each with its OI row only "
-              "after it is understood (the user decides)")
+    for u in unparsed:
+        print(f"  UNPARSED {u}")
+    if unknown or unparsed:
+        print(f"FAIL: {len(unknown)} signature(s) not in {a.known}, {len(unparsed)} file(s) with "
+              "unparsed sanitizer output; add a finding with its OI row only after it is "
+              "understood (the user decides)")
         return 1
     print("OK: no report outside the known findings")
     return 0

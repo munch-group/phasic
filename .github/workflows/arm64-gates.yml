@@ -41,22 +41,27 @@ jobs:
         # has no RLIMIT_DATA), sized for the 7 GB runner.
         run: |
           RC="pixi run python scripts/gate/runcap.py --mb 6000 --timeout 3600 --"
-          $RC python -m pytest tests/pytest -m equivalence -v
-          $RC python -m pytest $(ls tests/pytest/test_gate_*.py) -v
+          JC=".pixi/envs/default/bin/python -I scripts/gate/junit_check.py"
+          # junit_check: fails a module whose every test skipped (pytest exits 0 then)
+          $RC python -m pytest tests/pytest -m equivalence -v --junitxml=equivalence.xml
+          $JC equivalence.xml
+          $RC python -m pytest $(ls tests/pytest/test_gate_*.py) -v --junitxml=gate-files.xml
+          $JC gate-files.xml
       - name: JIT source rule, pmf_from_cpp and cppimport modules
         # phase 3's G6 gate needs pmf_from_cpp to compile on macOS
         run: |
           pixi run python scripts/gate/runcap.py --mb 6000 --timeout 3600 -- \
             python -m pytest tests/pytest/test_jit_source_rule.py tests/pytest/test_pmf_from_cpp_values.py \
             tests/pytest/test_cpp_from_callback.py tests/pytest/test_cpp_add_epoch_lossless.py \
-            tests/pytest/test_cpp_api_assignment.py tests/pytest/test_g5_api_fingerprint.py -v
+            tests/pytest/test_cpp_api_assignment.py tests/pytest/test_g5_api_fingerprint.py -v --junitxml=jit-cpp.xml
+          .pixi/envs/default/bin/python -I scripts/gate/junit_check.py jit-cpp.xml
       - name: Native CTest (test_c expected to fail on macOS, OI-141)
         run: |
           pixi run cmake -S . -B build-tests -DPHASIC_BUILD_TESTS=ON
           pixi run cmake --build build-tests --target test_c test_cpp test_cpp_p0c_pins test_cpp_api_cases -j
           # by exit code: every test but test_c must pass (a crash, timeout or
           # not-run test fails it); test_c must still fail (OI-141), so a fix is noticed
-          pixi run ctest --test-dir build-tests --output-on-failure -E '^test_c$'
+          pixi run ctest --test-dir build-tests --output-on-failure --no-tests=error -E '^test_c$'
           if pixi run ctest --test-dir build-tests -R '^test_c$' > ctest_c.log 2>&1; then
             cat ctest_c.log; echo "test_c passed: OI-141 may be fixed; update this workflow"; exit 1
           fi

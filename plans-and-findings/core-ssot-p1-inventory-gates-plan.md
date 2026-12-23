@@ -917,6 +917,15 @@ release run that Windows wheels build and publish.
   from the measurement). (b) Two reference hosts (cluster and `macos-latest`),
   each with its own bitwise file, regenerated on every runner-image change.
   (c) Tolerance everywhere, no A/B job. **Recommended: (a).**
+  **Amended by the user 2026-12-23 (review finding F1):** the s*m term
+  (m = the largest magnitude in the same array) is dropped for arrays whose
+  entries span many decades by nature: moments, per-vertex sojourn and
+  waiting times, moment corrections (`PURE_RELATIVE_RE` in
+  `_golden_common.py`). There each entry is compared purely relatively at
+  its class's r, so moments 1-21 of a 25-moment array reaching 1e99 are no
+  longer unchecked off the reference host. Distribution grids and gradients
+  keep s*m. The bounds r are unchanged and no fixture is regenerated: the
+  Batch 1 spreads were measured as pure relative differences, so they pass.
 - **D-5. CI policy.** The arm64 gate job on pushes to master and pull
   requests, gates only (macOS minutes cost about 10x). The sanitizer
   workflow on pushes to master and on dispatch, failing on any report not

@@ -130,6 +130,9 @@ def main():
     A, B = load(a.out_a), load(a.out_b)
     exc = load_exceptions(a.exceptions, a.platform) if a.exceptions else {}
     used, fails, diff = set(), [], []
+    compared = 0
+    if not (set(A) & set(B)):
+        fails.append("no generator ran on both refs: nothing was compared")
     for g in sorted(set(A) | set(B)):
         if g not in A or g not in B:
             kind = "added" if g in B else "removed"
@@ -144,6 +147,10 @@ def main():
             fails.append(f"generator {g} failed (rc before={A[g]['rc']} after={B[g]['rc']})")
             continue
         va, vb = A[g]["values"], B[g]["values"]
+        if not va or not vb:
+            fails.append(f"generator {g} recorded no values (before {len(va)}, after {len(vb)})")
+            continue
+        compared += len(set(va) & set(vb))
         for path in sorted(set(va) | set(vb)):
             kind = None
             if path not in va:
@@ -167,7 +174,8 @@ def main():
         fails.append(f"stale exception: {g} {path}")
     with open(a.report, "w") as f:
         json.dump({"diff": diff, "failures": fails, "exceptions_used": len(used)}, f, indent=1)
-    print(f"{len(diff)} differing values, {len(used)} listed, {len(fails)} failures")
+    print(f"{compared} values compared, {len(diff)} differing, {len(used)} listed, "
+          f"{len(fails)} failures")
     for line in fails[:50]:
         print("  ", line)
     print("AB", "PASS" if not fails else "FAIL")

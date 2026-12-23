@@ -32,6 +32,20 @@ def test_every_site_assigned():
     assert not bad, "throw sites without exactly one rule:\n" + "\n".join(bad)
 
 
+def test_census_sees_every_file():
+    """Pure source check (review finding F4): every file under src/ and api/
+    with a throw site is scanned by the census, and no Python error is set
+    without a throw the census counts. A new file (phase 3 splits the
+    bindings) fails here until it is added to throw_census.FILES."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "throw_census", os.path.join(HERE, "..", "..", "scripts", "fixtures", "throw_census.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    gaps = m.coverage_gaps()
+    assert not gaps, "census gaps:\n" + "\n".join(gaps)
+
+
 def test_record_holds_no_non_integer_floats():
     """The fixture is compared bitwise on every platform, so it must hold no
     floating-point read-out (one did: the ubuntu A/B run 50162711979 differed

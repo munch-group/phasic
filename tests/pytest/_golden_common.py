@@ -92,6 +92,25 @@ DEFAULT_CLASSES = {
               "source": "integers, counts, outcomes: equal on every host"},
 }
 
+# Review finding F1 (user decision 2026-12-23, amending D-4): the s*m term
+# (m = largest magnitude in the same array) is dropped for arrays whose
+# entries span many decades by nature: moments (k = 1..25 reach 1e99),
+# per-vertex sojourn times and waiting times, and the moment corrections.
+# There an entry is compared purely relatively (|a-b| <= r max(|a|,|b|)),
+# so the small entries are checked too. Distribution grids (pdf, pmf, cdf)
+# and gradients keep the s*m term for their tails. The quantity is the path
+# component naming it; the bounds r are unchanged (they were measured as
+# pure relative spreads, so the measured spread still passes).
+PURE_RELATIVE_RE = re.compile(
+    r"moment|sojourn|ewt|expect|variance|covariance|continuous_to_discrete|"
+    r"graph_builder|waiting")
+
+
+def s_applies(path):
+    """False when the array at `path` is compared purely relatively (F1)."""
+    return not any(PURE_RELATIVE_RE.search(part)
+                   for part in re.split(r"[/\[\]]", path) if part)
+
 
 # --------------------------------------------------------------------------
 # Generator description
@@ -443,6 +462,33 @@ def run_generator(module_file, argv=None):
     if not a.out:
         p.error("--out is required")
     doc = generate(module_file, omp=a.omp, perturb=a.perturb, groups=a.groups)
+    old = None
+    if os.path.exists(a.out):
+        with open(a.out) as f:
+            old = json.load(f)
+    if a.groups and old is not None:
+        # review finding F10: --groups regenerates those groups INTO the
+        # existing file; the other groups stay as recorded. Mixing groups from
+        # two reference environments is refused (regenerate the whole file).
+        if old.get("reference") != doc["reference"]:
+            raise SystemExit("--groups: the reference environment differs from the file's; "
+                             "regenerate every group")
+        merged = json.loads(json.dumps(old))
+        for k in ("values", "launch", "meta"):
+            merged[k].update(doc[k])
+        merged["provenance"] = {**doc["provenance"],
+                                "groups": {**old["provenance"].get("groups", {}),
+                                           **doc["provenance"].get("groups", {})}}
+        merged["classes"] = doc["classes"]
+        doc = merged
+    if old is not None:
+        # §4.0: every value that changes is listed for the user
+        changes, _ = compare_docs(old, doc, "bitwise")
+        print(f"changes against the previous {os.path.basename(a.out)}: {len(changes)}")
+        for line in changes[:200]:
+            print("  " + line)
+        if len(changes) > 200:
+            print(f"  ... {len(changes) - 200} more")
     write_doc(doc, a.out)
     print(f"wrote {a.out}: {sum(len(v) for v in doc['values'].values())} cells")
     return 0
@@ -525,6 +571,12 @@ def compare_docs(expected, actual, mode):
                 fails.append(f"{g}/{c}: cell present in one side only")
                 continue
             meta_cls = expected["meta"][g][c]["class"]
+            # F5: the MPFR route and the corpus-axis tags are compared exactly,
+            # so a cell that stops taking the MPFR path fails by itself
+            em, am = expected["meta"][g][c], actual.get("meta", {}).get(g, {}).get(c, {})
+            for k in ("mpfr", "axes"):
+                if em.get(k) != am.get(k):
+                    fails.append(f"{g}/{c}: meta {k} differs: {em.get(k)!r} vs {am.get(k)!r}")
             ef, af = flat(ev[c]), flat(av[c])
             if set(ef) != set(af):
                 fails.append(f"{g}/{c}: value paths differ: "
@@ -553,14 +605,15 @@ def compare_docs(expected, actual, mode):
                     continue
                 cls_name = class_of(meta_cls, path)
                 cls = expected["classes"][cls_name]
-                rel = abs(x - y) / max(abs(x), abs(y))
+                den = max(abs(x), abs(y))
+                rel = abs(x - y) / den if den > 0 else 0.0   # F8: 0.0 vs -0.0
                 spread[cls_name] = max(spread.get(cls_name, 0.0), rel)
                 if cls["r"] is None:
                     fails.append(f"{where}: class {cls_name} has no bound yet "
                                  f"(relative difference {rel:.3e})")
                     continue
-                m = mags.get(_array_key(path), 0.0)
-                if abs(x - y) > cls["r"] * max(abs(x), abs(y)) + cls["s"] * m:
+                m = mags.get(_array_key(path), 0.0) if s_applies(path) else 0.0
+                if abs(x - y) > cls["r"] * den + cls["s"] * m:
                     fails.append(f"{where}: {x!r} vs {y!r}, relative {rel:.3e} > class "
                                  f"{cls_name} (r={cls['r']}, s={cls['s']})")
     return fails, spread
@@ -597,6 +650,22 @@ def check_fixture(module_file, fixture_path, omp=2, perturb=1, groups=None,
                                  _golden_env.is_reference_host())
     report = {"fixture": os.path.basename(fixture_path), "mode": mode,
               "reference_fields_differing": diff}
+    print(f"golden {os.path.basename(fixture_path)}: {mode} mode"
+          + (f" (environment differs: {diff})" if diff else ""), flush=True)
+    # F2: on the reference cluster a non-reference node must not silently
+    # turn a bitwise gate into a tolerance comparison (a job without
+    # --constraint gen5, or a gen5 node with another CPU string).
+    # PHASIC_GOLDEN_REQUIRE_REFERENCE=1 demands bitwise anywhere; =0 allows
+    # tolerance on the cluster (spread measurements).
+    req = os.environ.get("PHASIC_GOLDEN_REQUIRE_REFERENCE")
+    on_ref_cluster = _golden_env.cluster_name() == _golden_env.REFERENCE_HOST["cluster"]
+    if mode == "tolerance" and (req == "1" or (on_ref_cluster and req != "0")):
+        raise AssertionError(
+            f"{os.path.basename(fixture_path)}: tolerance mode where bitwise is required "
+            f"(cluster {_golden_env.cluster_name()!r}, CPU {_golden_env.cpu_model()!r}; the "
+            f"reference host is {_golden_env.REFERENCE_HOST}). Run on a gen5 node "
+            "(--constraint gen5), or set PHASIC_GOLDEN_REQUIRE_REFERENCE=0 to compare at "
+            "the tolerance classes on purpose.")
     if mode == "regenerate":
         raise AssertionError(f"reference environment changed: {diff}; regenerate "
                              f"{os.path.basename(fixture_path)} (a deliberate commit naming the cause)")

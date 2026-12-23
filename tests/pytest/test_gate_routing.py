@@ -16,5 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def test_routing_gate():
+    # routes are platform-independent: one record, compared exactly everywhere
+    # (review finding F9: no "regenerate" on a reference-environment change)
     gc.check_fixture(os.path.join(HERE, "_golden_routing.py"),
-                     os.path.join(HERE, "data", "routing_gate.json"))
+                     os.path.join(HERE, "data", "routing_gate.json"), platform_independent=True)

@@ -134,7 +134,8 @@ jobs:
             git -C "$co" rev-parse HEAD > "$OUT/commit_$s.txt"
             $RUN python "$RC" --mb 12000 --timeout 3600 -- python -m pip install --no-build-isolation --no-deps --force-reinstall --config-settings=install.strip=false --config-settings=cmake.define.CMAKE_STRIP="$(command -v true)" "$co" > "$OUT/install_$s.log" 2>&1 || { tail -40 "$OUT/install_$s.log"; exit 1; }
             (cd /tmp && "$PY" -I "$T/fixtures/ab_check_install.py" "$co") || exit 1
-            (cd /tmp && "$PY" -I "$T/fixtures/ab_fingerprint.py") > "$OUT/fingerprint_$s.json"
+            (cd /tmp && "$PY" -I "$T/fixtures/ab_fingerprint.py") > "$OUT/fingerprint_$s.json" \
+              || { echo "fingerprint of $s failed"; rc=1; }
             echo "::endgroup::"
             echo "::group::generators $s"
             (cd /tmp && "$PY" -I "$T/fixtures/ab_run.py" --checkout "$co" --python "$PY" --out "$OUT/$s" --mb 6000) || rc=1

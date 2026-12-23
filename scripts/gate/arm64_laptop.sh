@@ -72,20 +72,26 @@ step() {  # step NAME CMD...  (runs CMD with bash -c, logs to OUT/NAME.log)
     return $rc
 }
 
-step build "pixi install && pixi run install-dev" || {
+step build "pixi install --locked && pixi run install-dev" || {
     echo "ARM64 GATE FAIL (build)" | tee -a "$OUT/summary.txt"; exit 1; }
 step fingerprint ".pixi/envs/default/bin/python -I scripts/fixtures/ab_fingerprint.py > '$OUT/fingerprint.json'"
-step equivalence "$RC python -m pytest tests/pytest -m equivalence -v --junitxml='$OUT/equivalence.xml'"
-step gate-files "$RC python -m pytest \$(ls tests/pytest/test_gate_*.py) -v --junitxml='$OUT/gate-files.xml'"
+# each pytest step must also have tested something: junit_check.py fails a
+# step whose file ran no test or whose module had every test skipped
+JC=".pixi/envs/default/bin/python -I scripts/gate/junit_check.py"
+step equivalence "$RC python -m pytest tests/pytest -m equivalence -v --junitxml='$OUT/equivalence.xml' \
+    && $JC '$OUT/equivalence.xml'"
+step gate-files "$RC python -m pytest \$(ls tests/pytest/test_gate_*.py) -v --junitxml='$OUT/gate-files.xml' \
+    && $JC '$OUT/gate-files.xml'"
 step jit-cpp "$RC python -m pytest tests/pytest/test_jit_source_rule.py tests/pytest/test_pmf_from_cpp_values.py \
     tests/pytest/test_cpp_from_callback.py tests/pytest/test_cpp_add_epoch_lossless.py \
-    tests/pytest/test_cpp_api_assignment.py tests/pytest/test_g5_api_fingerprint.py -v --junitxml='$OUT/jit-cpp.xml'"
+    tests/pytest/test_cpp_api_assignment.py tests/pytest/test_g5_api_fingerprint.py -v --junitxml='$OUT/jit-cpp.xml' \
+    && $JC '$OUT/jit-cpp.xml'"
 CT=$(mktemp -d "${TMPDIR:-/tmp}/phasic-ctest.XXXXXX")   # outside the tree, removed at exit
 trap 'rm -rf "$CT"' EXIT
 step ctest "set -e
     pixi run cmake -S . -B '$CT' -DPHASIC_BUILD_TESTS=ON
     pixi run cmake --build '$CT' --target test_c test_cpp test_cpp_p0c_pins test_cpp_api_cases -j 4
-    pixi run ctest --test-dir '$CT' --output-on-failure -E '^test_c\$'
+    pixi run ctest --test-dir '$CT' --output-on-failure --no-tests=error -E '^test_c\$'
     if pixi run ctest --test-dir '$CT' -R '^test_c\$' > '$OUT/ctest_c.log' 2>&1; then
         cat '$OUT/ctest_c.log'; echo 'test_c passed: OI-141 may be fixed; update this script and arm64-gates.yml'; exit 1
     fi

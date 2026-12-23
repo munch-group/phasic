@@ -6,13 +6,17 @@
 # OUTDIR/logs; pytest runs through run_pytest.py (golden launcher: canonical
 # XLA flags, one CPU, OMP_NUM_THREADS set) under runcap with --no-rlimit
 # (ASan's shadow memory exceeds any RLIMIT_DATA) and its RSS watchdog.
-# Exit: 0 only if pytest passed AND every report is a known finding.
+# Then the positive control (positive_control.c, OI-180): a small library
+# built with the job's flags, run in the same launcher and preload, whose
+# reports (OUTDIR/control) must all be written and parsed.
+# Exit: 0 only if pytest passed, every report is a known finding AND the
+# control was reported.
 set -u
 MODE="${1:?asan|tsan}"; T="$(cd "${2:?TREE}" && pwd)"; OUT="${3:?OUTDIR}"; MB=6000
 [ "${4:-}" = "--mb" ] && MB="${5:?MB}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PY="$T/.pixi/envs/default/bin/python"
-mkdir -p "$OUT/logs"; rm -f "$OUT"/logs/*
+mkdir -p "$OUT/logs" "$OUT/control"; rm -f "$OUT"/logs/* "$OUT"/control/*
 P=tests/pytest
 case "$MODE" in
   asan)
@@ -25,8 +29,11 @@ case "$MODE" in
            $P/test_from_serialized_find_vertex.py $P/test_thread_local_teardown.py"
     OMP=2; EXTRA=()
     PRE="$(cc -print-file-name=libasan.so):$(cc -print-file-name=libubsan.so)"
-    export ASAN_OPTIONS="detect_leaks=0:halt_on_error=0:abort_on_error=0:symbolize=1:log_path=$OUT/logs/asan"
-    export UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=0:symbolize=1:log_path=$OUT/logs/ubsan"
+    CTL_CC=(cc -fsanitize=address,undefined -fsanitize-recover=all)
+    setlogs() {
+      export ASAN_OPTIONS="detect_leaks=0:halt_on_error=0:abort_on_error=0:symbolize=1:log_path=$1/asan"
+      export UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=0:symbolize=1:log_path=$1/ubsan"
+    }
     ;;
   tsan)
     # one batched FFI test file and the SCC parallelism smoke test; the
@@ -41,11 +48,15 @@ case "$MODE" in
     ARCHER="$(ls /usr/lib/llvm-*/lib/libarcher.so 2>/dev/null | head -1)"
     [ -n "$ARCHER" ] || { echo "libarcher.so not found (libomp-dev)"; exit 2; }
     export OMP_TOOL_LIBRARIES="$ARCHER" ARCHER_OPTIONS="verbose=1"
-    export TSAN_OPTIONS="halt_on_error=0:ignore_noninstrumented_modules=1:second_deadlock_stack=1:log_path=$OUT/logs/tsan"
+    CTL_CC=(clang -fsanitize=thread -shared-libsan -fopenmp)
+    setlogs() {
+      export TSAN_OPTIONS="halt_on_error=0:ignore_noninstrumented_modules=1:second_deadlock_stack=1:log_path=$1/tsan"
+    }
     ;;
   *) echo "mode must be asan or tsan"; exit 2 ;;
 esac
 echo "preload: $PRE"
+setlogs "$OUT/logs"
 cd "$T"
 "$PY" "$T/scripts/gate/runcap.py" --no-rlimit --mb "$MB" --timeout 3600 -- \
   env LD_PRELOAD="$PRE" "$PY" "$HERE/run_pytest.py" --omp "$OMP" -- \
@@ -62,5 +73,20 @@ if [ "$MODE" = tsan ]; then
 fi
 "$PY" -I "$HERE/check_reports.py" --job "$MODE" "$OUT/logs" "$HERE/known_findings.txt"
 crc=$?
-[ $prc -eq 0 ] && [ $crc -eq 0 ] && { echo "SANITIZER JOB PASS ($MODE)"; exit 0; }
-echo "SANITIZER JOB FAIL ($MODE): pytest $prc, reports $crc"; exit 1
+# positive control: built with the job's sanitizer flags, run like the tests
+echo "== positive control ($MODE)"
+CTL="$OUT/control/libsanctl.so"
+"${CTL_CC[@]}" -O1 -g -fno-omit-frame-pointer -shared -fPIC -o "$CTL" "$HERE/positive_control.c"
+brc=$?
+if [ $brc -eq 0 ]; then
+  setlogs "$OUT/control"
+  env LD_PRELOAD="$PRE" "$PY" "$HERE/positive_control.py" --omp "$OMP" --job "$MODE" "$CTL" \
+    2>&1 | tee "$OUT/control.log"
+  echo "control run exit: ${PIPESTATUS[0]} (a sanitizer may end it; the reports decide)"
+  "$PY" -I "$HERE/check_reports.py" --job "$MODE" --expect-control "$OUT/control"
+  krc=$?
+else
+  echo "control build failed"; krc=1
+fi
+[ $prc -eq 0 ] && [ $crc -eq 0 ] && [ $krc -eq 0 ] && { echo "SANITIZER JOB PASS ($MODE)"; exit 0; }
+echo "SANITIZER JOB FAIL ($MODE): pytest $prc, reports $crc, control $krc"; exit 1
