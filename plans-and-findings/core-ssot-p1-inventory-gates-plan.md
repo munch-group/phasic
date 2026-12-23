@@ -2721,3 +2721,22 @@ builds and tests in one job on one runner.
 Remaining for the Batch 4 gate: the user pushes this branch and dispatches
 `sanitizers.yml` (ASan and TSan; TSan's result decides D-10) and
 `arm64-gates.yml`.
+
+### Batch 4 step 3: first GitHub dispatch of sanitizers.yml (run 51062528735, 2026-12-22)
+
+ASan + UBSan (ubuntu-26.04, GCC 15): build OK, 202 passed, 6 xfailed,
+0 reports, PASS. One device, one llvm-worker thread, OMP 2.
+
+TSan (clang 21.1.8, libomp-21, `vm.mmap_rnd_bits=28`): build OK, the
+runtime preloaded into CPython, 105 passed (1 deselected, OI-176), 0
+reports, PASS; one llvm-worker thread, 28 Python-visible threads at the end.
+But no Archer message appeared, and the log cannot show which OpenMP
+runtime ran (the build output is filtered), so a green TSan job was not
+yet evidence of a usable signal (D-10). `8e2f699c` makes it decidable:
+build.sh prints the linked runtimes and refuses a TSan build without LLVM
+libomp; run_pytest.py prints the runtimes mapped into the process
+(`SANITIZER_LIBS`); run.sh fails the TSan job unless libomp and libarcher
+were both loaded. The second dispatch decides D-10.
+
+arm64-gates.yml (run 51062562233): its saved log was empty (saved before
+the run finished); to be re-saved.
