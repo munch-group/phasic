@@ -1,0 +1,19 @@
+== popgen/coalescent-selection.ipynb: ok
+== popgen/two-locus-island.ipynb: also-baseline
+   cell 16 [cc188dad] error NameError: name 'tons' is not defined  -> also with the baseline library
+   cell 20 [744705ed] error KeyError: 'count'  -> also with the baseline library
+   cell 22 [2f0eb440] error NameError: name 'pairs' is not defined  -> also with the baseline library
+   cell 24 [9ce78d94] error NameError: name 'filtered_pairs' is not defined  -> also with the baseline library
+   cell 40 [2ce05522] error ValueError: joint_prob_graph: the indexer has several properties ['loc1pop1', 'loc1pop2', 'loc2pop1', 'loc2pop2', 'in_pop']; pass reward_only=[...] naming the properties wh  -> also with the baseline library
+   unverified cells after the first failure: 27
+== tutorial/joint-probability.ipynb: ok
+== tutorial/mpfr.ipynb: ok
+== tutorial/scc-decomposition.ipynb: ok
+== tutorial/svgd-basics.ipynb: also-baseline
+   cell 42 [53e243aa] error ValueError: SVGD: prior is a GaussPrior N(10, 2.6²) with lower=None, but positive_params=True keeps every parameter positive, so a GaussPrior must be truncated at zero. Pas  -> also with the baseline library
+   cell 49 [151dae31] error ValueError: SVGD: prior is a GaussPrior N(12, 3.8²) with lower=None, but positive_params=True keeps every parameter positive, so a GaussPrior must be truncated at zero. Pas  -> also with the baseline library
+   unverified cells after the first failure: 13
+== vignettes/uranium_decay.ipynb: also-baseline
+   cell 17 [sha:818945ea0694] error RuntimeError: Expected vertex with index 11 (state 0 0 0 0 0 0 0 0 0 0 1 0 0 0) to have outgoing rate divided by granularity <= 1. Rate is '133134884864.000000' ('13314.68847  -> also with the baseline library
+   cell 18 [sha:e97b289752d3] error ValueError: rewards: 1D rewards must have shape (n_vertices=16,), got shape (14,).  -> also with the baseline library
+   unverified cells after the first failure: 7

@@ -1,0 +1,351 @@
+e4c9d16e Sanitizers: scan stderr for UBSan reports (found by the positive control)
+== build
+  -- phasic: building with -fsanitize=address,undefined
+Successfully installed phasic-0.32.2
+install check: /home/kmt/phasic/.claude/worktrees/p1-pre/.pixi/envs/default/lib/python3.13/site-packages/phasic: OK
+extension: /home/kmt/phasic/.claude/worktrees/p1-pre/.pixi/envs/default/lib/python3.13/site-packages/phasic/phasic_pybind.cpython-313-x86_64-linux-gnu.so
+linked runtimes:
+	libasan.so.8 => /lib/x86_64-linux-gnu/libasan.so.8 (0x0000153387800000)
+	libgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x0000153387726000)
+	libubsan.so.1 => /lib/x86_64-linux-gnu/libubsan.so.1 (0x0000153386c00000)
+	libasan.so.8 => /lib/x86_64-linux-gnu/libasan.so.8 (0x00001468b7400000)
+	libubsan.so.1 => /lib/x86_64-linux-gnu/libubsan.so.1 (0x00001468b6800000)
+BUILD OK (asan)
+[runcap] exit 0, peak RSS 4123 MB, 115s, peak VSZ 5778 MB
+== run
+preload: /usr/lib/gcc/x86_64-linux-gnu/13/libasan.so:/usr/lib/gcc/x86_64-linux-gnu/13/libubsan.so
+SANITIZER_LAUNCH {"xla_flags": "--xla_force_host_platform_device_count=1 --xla_cpu_multi_thread_eigen=false", "device_count": 1, "omp_num_threads": "2", "kept": {}, "force_mpfr": false, "provenance": {"host": "cn-1050", "cluster": "genomedk", "cpu": "AMD EPYC 9654 96-Core Processor", "reference_host": true, "pinned_cpu": 28, "threads": {"python": 5, "llvm-worker-": 1}, "slurm": {"SLURM_CPUS_ON_NODE": "4", "SLURM_CPUS_PER_TASK": "4"}, "time_utc": "2026-12-23T20:12:34Z"}}
+FFI is available
+FFI is available
+........xxx...xxx.........................................
+======================================================================
+TEST: FFI vs pybind11 comparison (length-1 vectors)
+======================================================================
+
+pybind11 PDF values: [1.05299054 0.47406531 0.1768194  0.06458183]
+FFI PDF values:      [1.05299054 0.47406531 0.1768194  0.06458183]
+Difference:          [0. 0. 0. 0.]
+
+Max absolute difference: 0.00e+00
+✓ PASS: FFI matches pybind11
+.
+======================================================================
+TEST: Multivariate FFI (length-1) vs existing compute_pmf_ffi
+======================================================================
+
+Existing FFI PDF:    [1.05299054 0.47406531 0.1768194  0.06458183]
+Multivariate FFI:    [1.05299054 0.47406531 0.1768194  0.06458183]
+Difference:          [0. 0. 0. 0.]
+
+Max absolute difference: 0.00e+00
+✓ PASS: Multivariate FFI matches existing compute_pmf_ffi
+.
+======================================================================
+TEST: Sparse observations (zeros produce zero PDF)
+======================================================================
+
+Times:
+[[1.  0. ]
+ [0.  2. ]
+ [1.5 0.5]
+ [0.  0. ]]
+
+PDF values:
+[[0.47406531 0.        ]
+ [0.         0.06458183]
+ [0.1768194  1.05299054]
+ [0.         0.        ]]
+
+Checking zero entries:
+  PDF[0,1] = 0.0 ✓ (times[0,1] = 0.0)
+  PDF[1,0] = 0.0 ✓ (times[1,0] = 0.0)
+  PDF[3,0] = 0.0 ✓ (times[3,0] = 0.0)
+  PDF[3,1] = 0.0 ✓ (times[3,1] = 0.0)
+
+Checking non-zero entries:
+  PDF[0,0] = 0.474065 ✓ (times[0,0] = 1.0)
+  PDF[1,1] = 0.064582 ✓ (times[1,1] = 2.0)
+  PDF[2,0] = 0.176819 ✓ (times[2,0] = 1.5)
+  PDF[2,1] = 1.052991 ✓ (times[2,1] = 0.5)
+
+✓ PASS: Sparse observations work correctly
+.
+======================================================================
+TEST: Independent feature computation with different rewards
+======================================================================
+
+Feature 0 (rewards=1.0):
+  Separate:  [0.47406531 0.06458183]
+  Combined:  [0.47406531 0.06458183]
+  Diff:      [0. 0.]
+
+Feature 1 (rewards=2.0):
+  Separate:  [0.52106698 0.23661127]
+  Combined:  [0.52106698 0.23661127]
+  Diff:      [0. 0.]
+
+Max difference feature 0: 0.00e+00
+Max difference feature 1: 0.00e+00
+
+✓ Different rewards produce different PDFs (as expected)
+✓ PASS: Features computed independently
+.
+======================================================================
+TEST: vmap batching over parameter values
+======================================================================
+
+Batch shape: (4, 1, 2)
+Expected shape: (4, 1, 2)
+
+Comparing batched vs individual computation:
+  theta=1.0: batch=[0.52106698 0.23661127], individual=[0.52106698 0.23661127], diff=0.00e+00
+  theta=2.0: batch=[0.47406531 0.06458183], individual=[0.47406531 0.06458183], diff=0.00e+00
+  theta=3.0: batch=[0.26393219 0.01258829], individual=[0.26393219 0.01258829], diff=0.00e+00
+  theta=4.0: batch=[0.12648912 0.00213456], individual=[0.12648912 0.00213456], diff=0.00e+00
+
+✓ PASS: vmap batching works correctly
+.
+======================================================================
+TEST: Correctness against analytical exponential PDF
+======================================================================
+
+Graph has 3 vertices
+
+Rate = 0.5:
+  Times:       [0.5 1.  2. ]
+  FFI PDF:     [0.38956684 0.30337643 0.18398464]
+  Analytical:  [0.38940039 0.30326533 0.18393972]
+  Abs error:   [1.66444054e-04 1.11103536e-04 4.49199533e-05]
+  Rel error:   [0.00042744 0.00036636 0.00024421]
+  ✓ Max relative error: 4.27e-04 < 1%
+
+Rate = 1.0:
+  Times:       [0.5 1.  2. ]
+  FFI PDF:     [0.60697525 0.36805917 0.13533526]
+  Analytical:  [0.60653066 0.36787944 0.13533528]
+  Abs error:   [4.44592117e-04 1.79731025e-04 2.15319875e-08]
+  Rel error:   [7.33008480e-04 4.88559580e-04 1.59101064e-07]
+  ✓ Max relative error: 7.33e-04 < 1%
+
+Rate = 2.0:
+  Times:       [0.5 1.  2. ]
+  FFI PDF:     [0.73647822 0.27067039 0.03655969]
+  Analytical:  [0.73575888 0.27067057 0.03663128]
+  Abs error:   [7.19334183e-04 1.72424357e-07 7.15920434e-05]
+  Rel error:   [9.77676519e-04 6.37026625e-07 1.95439656e-03]
+  ✓ Max relative error: 1.95e-03 < 1%
+
+Rate = 3.0:
+  Times:       [0.5 1.  2. ]
+  FFI PDF:     [0.66988094 0.14914193 0.00739272]
+  Analytical:  [0.66939048 0.14936121 0.00743626]
+  Abs error:   [4.90455115e-04 2.19272274e-04 4.35398091e-05]
+  Rel error:   [0.00073269 0.00146807 0.00585507]
+  ✓ Max relative error: 5.86e-03 < 1%
+.======================================================================
+TEST 1: Basic sojourn time FFI computation
+======================================================================
+✓ Created graph with 5 vertices
+✓ FFI sojourn times: [0.         0.16666667 0.33333333]
+  Shape: (3,)
+  Dtype: float64
+✓ Direct C++ sojourn times: [0.0, 0.16666666666666663, 0.33333333333333326]
+✓ Max difference: 0.00e+00
+✓ FFI matches direct computation
+
+.
+======================================================================
+TEST: vmap batching over parameter values
+======================================================================
+
+Batch shape: (4, 1, 2)
+Expected shape: (4, 1, 2)
+
+Comparing batched vs individual computation:
+  theta=1.0: batch=[0.52106698 0.23661127], individual=[0.52106698 0.23661127], diff=0.00e+00
+  theta=2.0: batch=[0.47406531 0.06458183], individual=[0.47406531 0.06458183], diff=0.00e+00
+  theta=3.0: batch=[0.26393219 0.01258829], individual=[0.26393219 0.01258829], diff=0.00e+00
+  theta=4.0: batch=[0.12648912 0.00213456], individual=[0.12648912 0.00213456], diff=0.00e+00
+
+✓ PASS: vmap batching works correctly
+.======================================================================
+TEST 3: JIT compilation
+======================================================================
+✓ JIT compiled result: [0.         0.16666667 0.33333333]
+✓ JIT vs non-JIT diff: 0.00e+00
+✓ JIT compilation works correctly
+
+.
+======================================================================
+TEST: FFI vs pybind11 comparison (length-1 vectors)
+======================================================================
+
+pybind11 PDF values: [1.05299054 0.47406531 0.1768194  0.06458183]
+FFI PDF values:      [1.05299054 0.47406531 0.1768194  0.06458183]
+Difference:          [0. 0. 0. 0.]
+
+Max absolute difference: 0.00e+00
+✓ PASS: FFI matches pybind11
+.
+======================================================================
+TEST: Multivariate FFI (length-1) vs existing compute_pmf_ffi
+======================================================================
+
+Existing FFI PDF:    [1.05299054 0.47406531 0.1768194  0.06458183]
+Multivariate FFI:    [1.05299054 0.47406531 0.1768194  0.06458183]
+Difference:          [0. 0. 0. 0.]
+
+Max absolute difference: 0.00e+00
+✓ PASS: Multivariate FFI matches existing compute_pmf_ffi
+.
+======================================================================
+TEST: Sparse observations (zeros produce zero PDF)
+======================================================================
+
+Times:
+[[1.  0. ]
+ [0.  2. ]
+ [1.5 0.5]
+ [0.  0. ]]
+
+PDF values:
+[[0.47406531 0.        ]
+ [0.         0.06458183]
+ [0.1768194  1.05299054]
+ [0.         0.        ]]
+
+Checking zero entries:
+  PDF[0,1] = 0.0 ✓ (times[0,1] = 0.0)
+  PDF[1,0] = 0.0 ✓ (times[1,0] = 0.0)
+  PDF[3,0] = 0.0 ✓ (times[3,0] = 0.0)
+  PDF[3,1] = 0.0 ✓ (times[3,1] = 0.0)
+
+Checking non-zero entries:
+  PDF[0,0] = 0.474065 ✓ (times[0,0] = 1.0)
+  PDF[1,1] = 0.064582 ✓ (times[1,1] = 2.0)
+  PDF[2,0] = 0.176819 ✓ (times[2,0] = 1.5)
+  PDF[2,1] = 1.052991 ✓ (times[2,1] = 0.5)
+
+✓ PASS: Sparse observations work correctly
+.
+======================================================================
+TEST: Independent feature computation with different rewards
+======================================================================
+
+Feature 0 (rewards=1.0):
+  Separate:  [0.47406531 0.06458183]
+  Combined:  [0.47406531 0.06458183]
+  Diff:      [0. 0.]
+
+Feature 1 (rewards=2.0):
+  Separate:  [0.52106698 0.23661127]
+  Combined:  [0.52106698 0.23661127]
+  Diff:      [0. 0.]
+
+Max difference feature 0: 0.00e+00
+Max difference feature 1: 0.00e+00
+
+✓ Different rewards produce different PDFs (as expected)
+✓ PASS: Features computed independently
+.
+======================================================================
+TEST: Correctness against analytical exponential PDF
+======================================================================
+
+Graph has 3 vertices
+
+Rate = 0.5:
+  Times:       [0.5 1.  2. ]
+  FFI PDF:     [0.38956684 0.30337643 0.18398464]
+  Analytical:  [0.38940039 0.30326533 0.18393972]
+  Abs error:   [1.66444054e-04 1.11103536e-04 4.49199533e-05]
+  Rel error:   [0.00042744 0.00036636 0.00024421]
+  ✓ Max relative error: 4.27e-04 < 1%
+
+Rate = 1.0:
+  Times:       [0.5 1.  2. ]
+  FFI PDF:     [0.60697525 0.36805917 0.13533526]
+  Analytical:  [0.60653066 0.36787944 0.13533528]
+  Abs error:   [4.44592117e-04 1.79731025e-04 2.15319875e-08]
+  Rel error:   [7.33008480e-04 4.88559580e-04 1.59101064e-07]
+  ✓ Max relative error: 7.33e-04 < 1%
+
+Rate = 2.0:
+  Times:       [0.5 1.  2. ]
+  FFI PDF:     [0.73647822 0.27067039 0.03655969]
+  Analytical:  [0.73575888 0.27067057 0.03663128]
+  Abs error:   [7.19334183e-04 1.72424357e-07 7.15920434e-05]
+  Rel error:   [9.77676519e-04 6.37026625e-07 1.95439656e-03]
+  ✓ Max relative error: 1.95e-03 < 1%
+
+Rate = 3.0:
+  Times:       [0.5 1.  2. ]
+  FFI PDF:     [0.66988094 0.14914193 0.00739272]
+  Analytical:  [0.66939048 0.14936121 0.00743626]
+  Abs error:   [4.90455115e-04 2.19272274e-04 4.35398091e-05]
+  Rel error:   [0.00073269 0.00146807 0.00585507]
+  ✓ Max relative error: 5.86e-03 < 1%
+
+✓ PASS: Results match analytical exponential distribution
+.........................................................................................................................................
+=============================== warnings summary ===============================
+tests/pytest/test_from_serialized_find_vertex.py::test_joint_prob_graph_on_reloaded_graph_matches_original
+  /home/kmt/phasic/.claude/worktrees/p1-pre/tests/pytest/test_from_serialized_find_vertex.py:127: DeprecationWarning: joint_prob_graph(mutation_rate=...) is deprecated; use event_rate_coefficient=... instead (same meaning: a fixed scale on the event-edge rates, effective rate = event_rate_coefficient * theta[-1]). The mutation_rate keyword will be removed in a future release.
+    jpg_orig = graph.joint_prob_graph(indexer, **kw)
+
+tests/pytest/test_from_serialized_find_vertex.py::test_joint_prob_graph_on_reloaded_graph_matches_original
+  /home/kmt/phasic/.claude/worktrees/p1-pre/tests/pytest/test_from_serialized_find_vertex.py:130: DeprecationWarning: joint_prob_graph(mutation_rate=...) is deprecated; use event_rate_coefficient=... instead (same meaning: a fixed scale on the event-edge rates, effective rate = event_rate_coefficient * theta[-1]). The mutation_rate keyword will be removed in a future release.
+    jpg_reload = reloaded.joint_prob_graph(indexer, **kw)   # was: "No such vertex"
+
+tests/pytest/test_from_serialized_find_vertex.py::test_joint_prob_graph_via_warm_graph_cache
+  /home/kmt/phasic/.claude/worktrees/p1-pre/tests/pytest/test_from_serialized_find_vertex.py:206: DeprecationWarning: joint_prob_graph(mutation_rate=...) is deprecated; use event_rate_coefficient=... instead (same meaning: a fixed scale on the event-edge rates, effective rate = event_rate_coefficient * theta[-1]). The mutation_rate keyword will be removed in a future release.
+    jpg_miss = g_miss.joint_prob_graph(idx_miss, **kw)
+
+tests/pytest/test_from_serialized_find_vertex.py::test_joint_prob_graph_via_warm_graph_cache
+  /home/kmt/phasic/.claude/worktrees/p1-pre/tests/pytest/test_from_serialized_find_vertex.py:215: DeprecationWarning: joint_prob_graph(mutation_rate=...) is deprecated; use event_rate_coefficient=... instead (same meaning: a fixed scale on the event-edge rates, effective rate = event_rate_coefficient * theta[-1]). The mutation_rate keyword will be removed in a future release.
+    jpg_hit = g_hit.joint_prob_graph(idx_hit, **kw)  # regression: crashed here
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+202 passed, 6 xfailed, 4 warnings in 75.55s (0:01:15)
+SANITIZER_THREADS_AT_END {"python": 6, "llvm-worker-": 1}
+SANITIZER_LIBS ["libasan.so.8.0.0", "libgomp.so.1.0.0", "libubsan.so.1.0.0"]
+[runcap] exit 0, peak RSS 2716 MB, 81s, peak VSZ 41944998 MB
+pytest/runcap exit: 0
+SANITIZER_LIBS ["libasan.so.8.0.0", "libgomp.so.1.0.0", "libubsan.so.1.0.0"]
+1 log file(s), 0 report(s), 0 signature(s)
+OK: no report outside the known findings
+== positive control (asan)
+/home/kmt/phasic/.claude/worktrees/p1-pre/scripts/sanitizers/positive_control.c:26:14: runtime error: signed integer overflow: 1 + 2147483647 cannot be represented in type 'int'
+    #0 0x14ce923f93c4 in phasic_sanctl_overflow /home/kmt/phasic/.claude/worktrees/p1-pre/scripts/sanitizers/positive_control.c:26
+    #1 0x14ce95a1d029 in ffi_call_unix64 (/home/kmt/phasic/.claude/worktrees/p1-pre/.pixi/envs/default/lib/python3.13/lib-dynload/../../libffi.so.8+0x7029)
+    #2 0x14ce95a1c4a8 in ffi_call_int (/home/kmt/phasic/.claude/worktrees/p1-pre/.pixi/envs/default/lib/python3.13/lib-dynload/../../libffi.so.8+0x64a8)
+    #3 0x14ce95a1cbbc in ffi_call (/home/kmt/phasic/.claude/worktrees/p1-pre/.pixi/envs/default/lib/python3.13/lib-dynload/../../libffi.so.8+0x6bbc)
+    #4 0x14ce95a37e8f in _call_function_pointer /usr/local/src/conda/python-3.13.13/Modules/_ctypes/callproc.c:950
+    #5 0x14ce95a37e8f in _ctypes_callproc /usr/local/src/conda/python-3.13.13/Modules/_ctypes/callproc.c:1301
+    #6 0x14ce95a35d65 in PyCFuncPtr_call /usr/local/src/conda/python-3.13.13/Modules/_ctypes/_ctypes.c:4399
+    #7 0x5564de3e713b in _PyObject_MakeTpCall /usr/local/src/conda/python-3.13.13/Objects/call.c:242
+    #8 0x5564de3fb171 in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:813
+    #9 0x5564de4bb95e in PyEval_EvalCode /usr/local/src/conda/python-3.13.13/Python/ceval.c:604
+    #10 0x5564de4fb1f2 in run_eval_code_obj /usr/local/src/conda/python-3.13.13/Python/pythonrun.c:1381
+    #11 0x5564de4f81ab in run_mod /usr/local/src/conda/python-3.13.13/Python/pythonrun.c:1489
+    #12 0x5564de4f4fc5 in pyrun_file /usr/local/src/conda/python-3.13.13/Python/pythonrun.c:1295
+    #13 0x5564de4f4c82 in _PyRun_SimpleFileObject /usr/local/src/conda/python-3.13.13/Python/pythonrun.c:517
+    #14 0x5564de4f4a4b in _PyRun_AnyFileObject /usr/local/src/conda/python-3.13.13/Python/pythonrun.c:77
+    #15 0x5564de4f33c3 in pymain_run_file_obj /usr/local/src/conda/python-3.13.13/Modules/main.c:410
+    #16 0x5564de4f33c3 in pymain_run_file /usr/local/src/conda/python-3.13.13/Modules/main.c:429
+    #17 0x5564de4f33c3 in pymain_run_python /usr/local/src/conda/python-3.13.13/Modules/main.c:696
+    #18 0x5564de4f33c3 in Py_RunMain /usr/local/src/conda/python-3.13.13/Modules/main.c:775
+    #19 0x5564de4a7586 in Py_BytesMain /usr/local/src/conda/python-3.13.13/Modules/main.c:829
+    #20 0x14ce9582a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #21 0x14ce9582a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #22 0x5564de4a6909  (/home/kmt/phasic/.claude/worktrees/p1-pre/.pixi/envs/default/bin/python3.13+0x269909)
+
+overflow: -2147483648
+uaf: 34700
+CONTROL_LIBS ["libasan.so.8.0.0", "libgomp.so.1.0.0", "libubsan.so.1.0.0"]
+control run exit: 0 (a sanitizer may end it; the reports decide)
+2 log file(s), 2 report(s), 2 signature(s)
+     1x  AddressSanitizer: heap-use-after-free | phasic_sanctl_uaf   (/home/kmt/phasic/.claude/worktrees/p1-pre/scripts/sanitizers/positive_control.c; ubsan.13544)
+     1x  UndefinedBehaviorSanitizer: signed-integer-overflow | phasic_sanctl_overflow   (/home/kmt/phasic/.claude/worktrees/p1-pre/scripts/sanitizers/positive_control.c; control.log)
+CONTROL OK: every expected report was written and parsed
+SANITIZER JOB PASS (asan)

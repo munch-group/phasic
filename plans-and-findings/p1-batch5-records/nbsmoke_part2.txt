@@ -1,0 +1,45 @@
+== popgen/coalescent-derived.ipynb: new
+   cell 6 [2c63b164] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 7 [99ccdccf] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 13 [eb9b8b90] error RuntimeError: Expected vertex with index 2 (state 1 0 0 2 0 0 2) to have outgoing rate <= 1. Is '1.3038940429687502'. Are you sure this is a discrete phase-type distribution?  -> NEW
+   cell 14 [1fdab541] error NameError: name 'sparse_observations' is not defined  -> also with the baseline library
+   cell 15 [3c9a5833] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 16 [ba0a4eac] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 17 [94dee8f7] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 18 [86e15b64] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 19 [1215cc36] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 26 [4dcd9857] error ValueError: joint_prob_graph() is not supported on a discretized graph (discretize() output or any graph with aux vertices): its duplicate all-zero aux states make the base  -> also with the baseline library
+   cell 28 [58d9f481] error NameError: name 'joint_graph' is not defined  -> also with the baseline library
+   cell 29 [4b84453e] error NameError: name 'joint_graph' is not defined  -> also with the baseline library
+   cell 30 [17d2fd55] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 31 [b2d3e457] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 32 [c9c44faf] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 33 [d477ab77] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 34 [418478a1] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 35 [0eb8eef5] error ValueError: joint_prob_graph() is not supported on a discretized graph (discretize() output or any graph with aux vertices): its duplicate all-zero aux states make the base  -> also with the baseline library
+   cell 36 [4bed1051] error ValueError: joint_prob_graph() is not supported on a discretized graph (discretize() output or any graph with aux vertices): its duplicate all-zero aux states make the base  -> also with the baseline library
+   cell 38 [43051593] error NameError: name 'jp_graph' is not defined  -> also with the baseline library
+   cell 39 [323a5934] error ValueError: rewards: 2D rewards not accepted here (this entry point requires 1D, shape (n_vertices=20,)).  -> also with the baseline library
+   cell 40 [2aaadf2b] error NameError: name 'joint_prob_graph' is not defined  -> also with the baseline library
+   unverified cells after the first failure: 34
+== popgen/smc.ipynb: ok
+== tutorial/finite-markov-chains.ipynb: ok
+== tutorial/model-hub.ipynb: skipped (skip list)
+== tutorial/python_trace-and-jax-caching.ipynb: also-baseline
+   cell 8 [graph-cache-example] error TypeError: Graph(graph_cache=...) was removed. Graphs are cached only when you name the entry: Graph(callback, ..., cache_key="<name>"); without cache_key nothing is cache  -> also with the baseline library
+   cell 10 [7aeb0877] error TypeError: Graph(graph_cache=...) was removed. Graphs are cached only when you name the entry: Graph(callback, ..., cache_key="<name>"); without cache_key nothing is cache  -> also with the baseline library
+   cell 12 [3d08379d] error TypeError: Graph(graph_cache=...) was removed. Graphs are cached only when you name the entry: Graph(callback, ..., cache_key="<name>"); without cache_key nothing is cache  -> also with the baseline library
+   cell 15 [prc-cache-first] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 17 [prc-cache-second] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 24 [scc-run] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 26 [scc-second] error NameError: name 'graph' is not defined  -> also with the baseline library
+   unverified cells after the first failure: 16
+== tutorial/state-space.ipynb: also-baseline
+   cell 36 [a2a4420a] error TypeError: Graph(graph_cache=...) was removed. Graphs are cached only when you name the entry: Graph(callback, ..., cache_key="<name>"); without cache_key nothing is cache  -> also with the baseline library
+   cell 38 [0487925b] error TypeError: Graph(graph_cache=...) was removed. Graphs are cached only when you name the entry: Graph(callback, ..., cache_key="<name>"); without cache_key nothing is cache  -> also with the baseline library
+   unverified cells after the first failure: 8
+== tutorial/trace-and-jax-caching-c-path.ipynb: also-baseline
+   cell 8 [graph-cache-example] error TypeError: Graph(graph_cache=...) was removed. Graphs are cached only when you name the entry: Graph(callback, ..., cache_key="<name>"); without cache_key nothing is cache  -> also with the baseline library
+   cell 10 [7aeb0877] error TypeError: Graph(graph_cache=...) was removed. Graphs are cached only when you name the entry: Graph(callback, ..., cache_key="<name>"); without cache_key nothing is cache  -> also with the baseline library
+   cell 12 [3d08379d] error TypeError: Graph(graph_cache=...) was removed. Graphs are cached only when you name the entry: Graph(callback, ..., cache_key="<name>"); without cache_key nothing is cache  -> also with the baseline library
+   unverified cells after the first failure: 19

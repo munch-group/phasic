@@ -2861,3 +2861,51 @@ stays as built (see §5). Open, optional: a TSan positive control.
   GitHub runs.
 - Workflows: `arm64-gates.yml` gets push-to-master and pull_request
   triggers, `sanitizers.yml` push-to-master (D-11, at the phase merge).
+
+### Batch 5 step 2: final gates on the merge candidate (2026-12-23)
+
+- **Cluster suite gate, setup B** (`.gate_p1_b5`): base master `7eaf4650`
+  (worktree p1-pre, rebuilt; the stored base `cd3ffe72` predates OI-178/179's
+  `src/` changes) against p1 `b05fd979`, 6 shards each, scale tier
+  included. `compare.py` with the 13 new files declared and Batch 1's
+  `expect_change.tsv`: **GATE PASS**; 183 of 183 expected changes; baseline
+  3548 passed, candidate 3615 passed, 135 new tests; the one failure is
+  `test_fd_domain_steps_batch2[epoch-1e-05]` on both sides. Note: the scale
+  test `test_coalescent_likelihood_and_gradient_at_scale[63262v]` took 654 s
+  (master 559 s in the same gate). Record: `p1-batch5-records/gate_compare.txt`.
+- **Refusal-matrix CLI** (job 14393402, gen5): unchanged, bitwise.
+- **Notebook execute-smoke** (`nbsmoke.py`, the 28 notebooks of the
+  Batch 0 scan, candidate p1 against master's library, jobs 14399294-97):
+  no failure due to phase 1. One notebook reported "new",
+  `popgen/coalescent-derived.ipynb` cell 13: both libraries raise the same
+  RuntimeError (a discrete row sum above 1) at a different vertex and value,
+  because the cell runs SVGD on unseeded sampled data. Every other failing
+  cell fails with master's library too. Records:
+  `p1-batch5-records/nbsmoke_part*.txt`.
+- **`native-tests.yml`**: the user dispatches it on the final commit.
+
+### Batch 5 step 3: adversarial implementation review (2026-12-23)
+
+Two read-only reviewers, independent of each other: the fixture framework,
+and build/CI/sanitizers/benchmarks. No blocker; no defect in `src/`. Every
+claim was checked against the code before a fix; one was wrong (F3: the
+installed `phasiccpp.cpp` ends with a fingerprint of every installed
+header, phase 0c's G5, so the cppimport fixtures do rebuild on a header
+change). The user chose to fix all listed findings and to amend D-4 for F1
+(§5). Fixed in `64570831`: S1-S7, S10, F1, F2, F4, F5, F7-F10, and the
+inherited-variable parts of F3 and F11. Recorded: OI-181 (S8), OI-182 (S9,
+a notebook edit for the user), OI-183 (F6), OI-184 (rest of F11).
+
+Verification on gen5 (`64570831`): every gate file passes in bitwise mode
+(the mode is now printed); unit tests 36 + 13 + 11; mutation check 11 of 11
+under the stricter rule (the failure must name the mutated cell and value).
+
+**Found by the new positive control** (ASan job 14399328): the use after
+free was reported, the signed overflow was not. Beside GCC's ASan, UBSan
+ignores `log_path` and writes to stderr, and pytest's fd capture discarded
+stderr of passing tests; so no ASan job before could have seen a UBSan
+report in a passing test (no old log shows one, which proves nothing).
+Fixed in `e4c9d16e` (pytest `-s`, stderr scanned). ASan job 14399395 on
+`e4c9d16e`: build OK, install check OK, 202 passed, 6 xfailed, 0 reports,
+control OK (both reports written and parsed): **PASS**. Record:
+`p1-batch5-records/asan-14399395.out`. The TSan control runs only on GitHub.
