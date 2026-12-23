@@ -121,15 +121,19 @@ def own_frame(lines):
     return first if first else ("?", "?")
 
 
-def scan(logdir):
-    """Per signature: count and one example; plus files with unparsed output."""
+def scan(logdir, stderr_files=()):
+    """Per signature: count and one example; plus files with unparsed output.
+    stderr_files: captured stderr of the run (UBSan beside GCC's ASan ignores
+    log_path and writes there); their reports count, their other text not."""
     seen = collections.Counter()
     where = {}
     unparsed = []
     texts = []
     files = sorted(os.listdir(logdir)) if os.path.isdir(logdir) else []
-    for f in files:
-        with open(os.path.join(logdir, f), errors="replace") as fh:
+    paths = [(f, os.path.join(logdir, f), False) for f in files]
+    paths += [(os.path.basename(p), p, True) for p in stderr_files if os.path.exists(p)]
+    for f, path, is_stderr in paths:
+        with open(path, errors="replace") as fh:
             text = fh.read()
         reports = list(split_reports(text))
         for kind, lines in reports:
@@ -140,12 +144,12 @@ def scan(logdir):
             texts.append((kind, "\n".join(lines)))
         marks = len(MARK_RE.findall(text))
         summaries = len(SUMMARY_RE.findall(text))
-        if text.strip() and not reports:
+        if text.strip() and not reports and not is_stderr:
             unparsed.append(f"{f}: text but no report parsed (first line: {text.strip().splitlines()[0][:120]!r})")
         elif summaries > len(reports) or marks > 2 * len(reports):
             unparsed.append(f"{f}: {len(reports)} report(s) parsed but {summaries} SUMMARY "
                             f"and {marks} report-marker line(s)")
-    return files, seen, where, unparsed, texts
+    return [p[0] for p in paths], seen, where, unparsed, texts
 
 
 def load_known(path, job):
@@ -175,10 +179,12 @@ def main():
     p.add_argument("--job", choices=("asan", "tsan"), required=True)
     p.add_argument("--expect-control", action="store_true",
                    help="LOGDIR holds the positive control's logs; require CONTROL[job]")
+    p.add_argument("--stderr", action="append", default=[],
+                   help="a captured stderr log to scan as well (repeatable)")
     p.add_argument("logdir")
     p.add_argument("known", nargs="?")
     a = p.parse_args()
-    files, seen, where, unparsed, texts = scan(a.logdir)
+    files, seen, where, unparsed, texts = scan(a.logdir, a.stderr)
     print(f"{len(files)} log file(s), {sum(seen.values())} report(s), {len(seen)} signature(s)")
     if a.expect_control:
         # a control report: its kind, and the control function anywhere in its

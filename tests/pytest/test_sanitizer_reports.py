@@ -154,3 +154,16 @@ def test_empty_logdir_passes(tmp_path):
 def test_positive_control(tmp_path, job, files, ok):
     rc, out = run(tmp_path, files, "--job", job, "--expect-control")
     assert (rc == 0) == ok, out
+
+
+def test_stderr_log_reports_count_and_other_text_does_not(tmp_path):
+    # UBSan beside GCC's ASan ignores log_path and reports on stderr (found by
+    # the positive control); the captured stderr is scanned, its ordinary
+    # output (pytest progress) is not an "unparsed" failure
+    err = tmp_path / "pytest.log"
+    err.write_text("....\n" + UBSAN_OWN + "202 passed in 75s\n")
+    rc, out = run(tmp_path, {}, "--job", "asan", "--stderr", str(err))
+    assert rc == 1 and "signed-integer-overflow | ptd_fac_int" in out and "UNPARSED" not in out
+    err.write_text("....\n202 passed in 75s\n")
+    rc, out = run(tmp_path, {}, "--job", "asan", "--stderr", str(err))
+    assert rc == 0, out

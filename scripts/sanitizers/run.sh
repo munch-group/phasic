@@ -16,7 +16,7 @@ MODE="${1:?asan|tsan}"; T="$(cd "${2:?TREE}" && pwd)"; OUT="${3:?OUTDIR}"; MB=60
 [ "${4:-}" = "--mb" ] && MB="${5:?MB}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PY="$T/.pixi/envs/default/bin/python"
-mkdir -p "$OUT/logs" "$OUT/control"; rm -f "$OUT"/logs/* "$OUT"/control/*
+mkdir -p "$OUT/logs" "$OUT/control"; rm -f "$OUT"/logs/* "$OUT"/control/* "$OUT/libsanctl.so"
 P=tests/pytest
 case "$MODE" in
   asan)
@@ -60,7 +60,7 @@ setlogs "$OUT/logs"
 cd "$T"
 "$PY" "$T/scripts/gate/runcap.py" --no-rlimit --mb "$MB" --timeout 3600 -- \
   env LD_PRELOAD="$PRE" "$PY" "$HERE/run_pytest.py" --omp "$OMP" -- \
-  -p no:cacheprovider -q -o addopts="" --timeout=1200 "${EXTRA[@]}" $FILES 2>&1 | tee "$OUT/pytest.log"
+  -p no:cacheprovider -q -s -o addopts="" --timeout=1200 "${EXTRA[@]}" $FILES 2>&1 | tee "$OUT/pytest.log"
 prc=${PIPESTATUS[0]}
 echo "pytest/runcap exit: $prc"
 grep -m1 "^SANITIZER_LIBS" "$OUT/pytest.log" || echo "NOTE: no SANITIZER_LIBS line"
@@ -71,11 +71,14 @@ if [ "$MODE" = tsan ]; then
   case "$libs" in *libarcher*) ;; *) echo "D-10: Archer (libarcher) was not loaded"; prc=1 ;; esac
   case "$libs" in *libgomp*) echo "D-10: libgomp was loaded as well (two OpenMP runtimes)";; esac
 fi
-"$PY" -I "$HERE/check_reports.py" --job "$MODE" "$OUT/logs" "$HERE/known_findings.txt"
+# -s above: pytest must not capture fd 2, because UBSan beside GCC's ASan
+# ignores log_path and reports on stderr (found by the positive control,
+# 2026-12-23); the captured stderr is scanned with the log files
+"$PY" -I "$HERE/check_reports.py" --job "$MODE" --stderr "$OUT/pytest.log" "$OUT/logs" "$HERE/known_findings.txt"
 crc=$?
 # positive control: built with the job's sanitizer flags, run like the tests
 echo "== positive control ($MODE)"
-CTL="$OUT/control/libsanctl.so"
+CTL="$OUT/libsanctl.so"
 "${CTL_CC[@]}" -O1 -g -fno-omit-frame-pointer -shared -fPIC -o "$CTL" "$HERE/positive_control.c"
 brc=$?
 if [ $brc -eq 0 ]; then
@@ -83,7 +86,7 @@ if [ $brc -eq 0 ]; then
   env LD_PRELOAD="$PRE" "$PY" "$HERE/positive_control.py" --omp "$OMP" --job "$MODE" "$CTL" \
     2>&1 | tee "$OUT/control.log"
   echo "control run exit: ${PIPESTATUS[0]} (a sanitizer may end it; the reports decide)"
-  "$PY" -I "$HERE/check_reports.py" --job "$MODE" --expect-control "$OUT/control"
+  "$PY" -I "$HERE/check_reports.py" --job "$MODE" --expect-control --stderr "$OUT/control.log" "$OUT/control"
   krc=$?
 else
   echo "control build failed"; krc=1
