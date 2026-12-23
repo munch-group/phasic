@@ -922,6 +922,17 @@ release run that Windows wheels build and publish.
   workflow on pushes to master and on dispatch, failing on any report not
   in the known-findings file. **Recommended** as stated; alternative: the
   sanitizers on every pull request too.
+  **Amended by the user 2026-12-23:** the `macos-latest` job twice never
+  got a runner (runs 51062562233 and 51281152968, cancelled after 15
+  minutes with no steps; a third waited). A green run of
+  `scripts/gate/arm64_laptop.sh` on the user's Apple-silicon laptop counts
+  as the arm64 gate, as does a green `arm64-gates.yml` run; the script runs
+  the workflow's steps in its order and records commit, host and the
+  fingerprint. The workflow stays in the repository (dispatch, and the
+  push/pull-request triggers at the phase merge as planned), but a red or
+  unstarted GitHub arm64 run no longer blocks a gate that has a green laptop
+  run of the same commit. Phase gates 3-14 that name the arm64 gate take
+  either.
 - **D-6. Windows.** (a) Record as core-only and keep building wheels.
   (b) Stop building Windows wheels. **Recommended: (a).**
 - **D-7. The existing bitwise records and OI-128.** (a) Port the fd golden
@@ -1138,7 +1149,8 @@ batch against 100 a day.
    from their first dispatches.
 2. Platforms record (§4.13).
 - **Gate:** the user dispatches; every job green against its rules; D-10
-  if TSan gives no signal.
+  if TSan gives no signal. The arm64 gate may be a green laptop run
+  (`scripts/gate/arm64_laptop.sh`, D-5 as amended 2026-12-23).
 
 ### Batch 5: records, final gates, review, merge
 
@@ -2759,3 +2771,17 @@ arm64-gates.yml: cancelled again with no steps after 15 minutes
 (07:57:20 to 08:12:20), as run 51062562233. The workflow's runner and
 job settings equal golden-ab.yml's, whose macos-latest job ran on
 2026-12-18 to 12-21; the job never started on a runner.
+
+### Batch 4 step 5: D-5 amended, laptop arm64 gate (2026-12-23)
+
+The GitHub arm64 job never got a runner (two runs cancelled after 15
+minutes with no steps, a third waiting). The user decided: a green run of
+`scripts/gate/arm64_laptop.sh` on the user's laptop counts as the arm64
+gate (D-5 amended, see §5). The script: `arm64_laptop.sh TREE OUTDIR [--mb
+MB] [--allow-dirty]`; refuses anything but an arm64 Mac and a dirty tree
+(unless told, then the diff is kept); steps build, fingerprint,
+equivalence, gate-files, jit-cpp, ctest (OI-141's test_c must fail by
+assertion), each pytest step under runcap with a junit XML; the CTest
+build goes to a temporary folder outside the tree. OUTDIR holds meta.txt
+(commit, host, times), one log per step, fingerprint.json and
+summary.txt, whose last line is ARM64 GATE PASS or FAIL.

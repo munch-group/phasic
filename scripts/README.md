@@ -134,6 +134,21 @@ scripts/gate/gh_run.sh golden-ab.yml refactor/p1-inventory-gates \
 scripts/gate/gh_run.sh --run 1234567890
 ```
 
+## arm64 gate on the laptop (`scripts/gate/arm64_laptop.sh`)
+
+For the user, on an Apple-silicon Mac (D-5 as amended 2026-12-23: a green
+run counts as the arm64 gate, as does a green `arm64-gates.yml` run). Runs
+the workflow's steps in its order (build, fingerprint, equivalence, gate
+files, JIT and cppimport tests, CTest) on a clean checkout, each test step
+under runcap, and writes one folder with a log per step and `summary.txt`
+(last line `ARM64 GATE PASS` or `FAIL`). Copy the folder into the box as
+`~/phasic/.p1_artifacts/laptop-arm64-<commit>/`.
+
+```bash
+git clone --branch <branch> <repo> /tmp/phasic-gate     # or a clean worktree
+scripts/gate/arm64_laptop.sh /tmp/phasic-gate ~/phasic-arm64-out
+```
+
 ## Test seeding
 
 `tests/pytest/_seeding_plugin.py` seeds Python `random` and `np.random` per

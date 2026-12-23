@@ -3,7 +3,8 @@ name: arm64-gates
 # Refactor phase 1 (plans-and-findings/core-ssot-p1-inventory-gates-plan.md
 # §4.12, D-5): the gate subset on macos-latest (arm64). Fixture comparisons run
 # at their tolerance classes there (§4.0); arm64 bit identity is the
-# golden-ab job's. Dispatch-only until the phase-1 merge (D-11), when the
+# golden-ab job's. A green scripts/gate/arm64_laptop.sh run counts as the
+# same gate (D-5 as amended 2026-12-23). Dispatch-only until the phase-1 merge (D-11), when the
 # push-to-master and pull_request triggers are added.
 #
 #   gh workflow run arm64-gates.yml --ref <branch>
