@@ -2807,3 +2807,14 @@ only the two new cells and provenance/timing metadata change. Same job:
 equivalence 88 passed, all `test_gate_*.py` 218 passed, mutation check
 PASS for every fixture. Lesson: after merging master into a phase branch,
 rerun the gate files before dispatching.
+
+### Batch 4 step 7: laptop arm64 gate PASS (c98df391, 2026-12-23)
+
+`arm64_laptop.sh` on the same M1 Pro, clean tree, 13 minutes
+(18:30-18:43 UTC): build, fingerprint, equivalence (88 passed, 11
+xfailed), gate-files (218 passed, 2 skipped, 11 xfailed), jit-cpp (57
+passed) and ctest (9/9; test_c fails as OI-141 expects) all PASS;
+summary ends ARM64 GATE PASS. This is the arm64 gate under amended D-5.
+Record: `p1-batch4-records/laptop-arm64-c98df391/` (summary, meta,
+fingerprint). With the sanitizer jobs green (step 4), Batch 4's gate waits
+only on the user's sign-off and the D-10 decision.
