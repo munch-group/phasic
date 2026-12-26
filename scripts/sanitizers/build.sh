@@ -50,9 +50,11 @@ echo "extension: $EXT"
 echo "linked runtimes:"; ldd "$EXT" | grep -E "omp|asan|ubsan|tsan|clang_rt" || echo "  (no OpenMP or sanitizer runtime in ldd)"
 case "$MODE" in
   asan) ldd "$EXT" | grep -E "libasan|libubsan" || { echo "extension does not link libasan/libubsan"; exit 1; } ;;
-  tsan) nm -D "$EXT" | grep -q "__tsan_" || { echo "extension has no TSan instrumentation"; exit 1; }
+  # no grep -q in these pipelines: under pipefail its early exit kills the
+  # writer with SIGPIPE (exit 141) and the check fails on a good build
+  tsan) nm -D "$EXT" | grep "__tsan_" > /dev/null || { echo "extension has no TSan instrumentation"; exit 1; }
         # D-10: Archer only annotates LLVM's libomp; a libgomp build gives TSan
         # no OpenMP synchronisation and floods or hides reports
-        ldd "$EXT" | grep -q "libomp" || { echo "extension does not link LLVM libomp (D-10)"; exit 1; } ;;
+        ldd "$EXT" | grep "libomp" > /dev/null || { echo "extension does not link LLVM libomp (D-10)"; exit 1; } ;;
 esac
 echo "BUILD OK ($MODE)"

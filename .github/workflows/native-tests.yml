@@ -152,6 +152,9 @@ jobs:
           cache: true
       - name: Build + install extension
         run: pixi run install-dev
+      - name: Runner CPU
+        # results that differ in the last bits by CPU (OI-157) need the model
+        run: lscpu | grep -E "^(Model name|Vendor ID|Flags)" | cut -c1-200
       - name: Run shard
         timeout-minutes: 330
         env:
@@ -161,6 +164,22 @@ jobs:
           bash scripts/gate/run_suite.sh --out "$RUNNER_TEMP/out" \
             --shard ${{ matrix.shard }}/${{ needs.setup.outputs.shards }} \
             --durations scripts/gate/durations.json --mb 12000 --file-timeout "$FTO"
+      - name: Failed testcases (names only; the full logs are in the artifact)
+        if: always()
+        run: |
+          python3 - "$RUNNER_TEMP/out" <<'PYEOF'
+          import glob, sys, xml.etree.ElementTree as ET
+          for f in sorted(glob.glob(sys.argv[1] + "/*.xml")):
+              try:
+                  root = ET.parse(f).getroot()
+              except ET.ParseError:
+                  print(f"unreadable: {f}"); continue
+              for tc in root.iter("testcase"):
+                  for k in ("failure", "error"):
+                      e = tc.find(k)
+                      if e is not None:
+                          print(f"{k}: {tc.get('classname')}::{tc.get('name')}: {(e.get('message') or '')[:300]}")
+          PYEOF
       - name: Collection lists (shard 1, seeded)
         if: always() && matrix.shard == 1 && matrix.seeding == 1
         run: |

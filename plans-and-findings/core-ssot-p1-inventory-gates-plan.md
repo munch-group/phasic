@@ -2926,4 +2926,24 @@ xfailed; jit-cpp 57 passed; ctest 9 of 9. Record:
 GitHub on `72c8ed88`: `native-tests.yml` run 51428785457 failed in the
 Aggregate job only (all five shards, equivalence and CTest passed);
 `sanitizers.yml` run 51428756352: ASan + UBSan passed, the TSan build step
-failed. Both under investigation (the logs need a login the box lacks).
+failed. Logs read 2026-12-26 (after the user gave the box a read token and
+the log host):
+
+- **TSan build**: the extension was built correctly (linked
+  `libclang_rt.tsan` and LLVM `libomp`), but the check
+  `nm -D | grep -q __tsan_` failed. The review fix added `set -o pipefail`
+  to `build.sh`; `grep -q` exits at the first match (line 378 of the
+  symbol list), `nm` dies with SIGPIPE (141) and the pipeline fails:
+  100 of 100 times on the cluster's ASan extension. The ASan branch has
+  no `-q`, so it passed. Fixed: the two checks read all input
+  (`> /dev/null`); 0 of 100 false negatives, a missing symbol still
+  fails. A defect of the review fix, caught by the dispatch.
+- **Aggregate**: one failed file, `test_fd_domain_steps_batch2.py`, every
+  shard job green. Master's push run on `7eaf4650` (51062521512, same
+  runner image `ubuntu-26.04`, provisioner 20261207.648) passed it. On the
+  cluster the test's `[epoch-1e-05]` case fails identically on master and
+  p1 (OI-157: 1.11e-6 against rtol 1e-6, deterministic on AMD EPYC); so
+  the likely cause is the runner's CPU, which GitHub varies. Not
+  confirmed: which case failed is only in the shard artifacts, which the
+  box cannot download. `native-tests.yml` now prints the runner's CPU and
+  every failed testcase's name and message in each shard's log.
