@@ -93,6 +93,9 @@ cfg["include_dirs"] += [
 # methods themselves just call into the ptd_* C API, which IS exported
 # from phasic_pybind.so.
 cfg["sources"] += [os.path.join(phasic_dir, "include", "cpp", "phasiccpp.cpp")]
+# No floating-point contraction, as in phasic's own build (D15): this module
+# shares graphs with the phasic_pybind extension.
+cfg["extra_compile_args"] += ["-ffp-contract=off"]
 
 # Resolve ptd_* symbols at runtime from whatever's already loaded in the
 # Python process. The phasic Python package loads phasic_pybind.so into
