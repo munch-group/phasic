@@ -1,0 +1,20 @@
+== after: 319e17bf node=cn-1059 20:58:35
+== git status at start (expect empty)
+e3b0c44298fc1c14
+== install-dev rc=0 s=37
+Successfully installed phasic-0.32.2
+[runcap] exit 0, peak RSS 1722 MB, 37s, peak VSZ 2885 MB
+✨ Pixi task (install-dev): XLA_FFI_INCLUDE_DIR=$(python -c 'from jax import ffi; print(ffi.include_dir())') pip install --no-build-isolation --force-reinstall --no-deps .: (Install phasic in development mode with FFI support)
+== git status at end (must equal start)
+e3b0c44298fc1c14
+version 0.32.2
+text_sha256=9215cc7ed824f55cca39d0691c185f6be2b2b190eef9dd8e3cb908b4e3cde7c6
+fma_count=0
+== installed files (lib/, include/phasic*)
+top-level entries: 0
+phasic/include/c: 3
+phasic/include/cpp: 5
+phasic/include/jit: 15
+== gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+== end 20:59:15

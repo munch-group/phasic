@@ -3,12 +3,16 @@ name: arm64-gates
 # Refactor phase 1 (plans-and-findings/core-ssot-p1-inventory-gates-plan.md
 # §4.12, D-5): the gate subset on macos-latest (arm64). Fixture comparisons run
 # at their tolerance classes there (§4.0); arm64 bit identity is the
-# golden-ab job's. Dispatch-only until the phase-1 merge (D-11), when the
-# push-to-master and pull_request triggers are added.
+# golden-ab job's. A green scripts/gate/arm64_laptop.sh run counts as the
+# same gate (D-5 as amended 2026-12-23). Runs on pushes to master, on pull
+# requests and on dispatch (triggers added with the phase-1 merge, D-11).
 #
 #   gh workflow run arm64-gates.yml --ref <branch>
 
 on:
+  push:
+    branches: [master]
+  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -26,24 +30,38 @@ jobs:
           cache: true
       - name: Build + install extension
         run: pixi run install-dev
+      - name: Fingerprint (toolchain, OpenMP, MPFR, XLA FFI)
+        # records whether the pixi build links an OpenMP runtime on macOS (no
+        # llvm-openmp dependency is declared; plan §4.12)
+        run: .pixi/envs/default/bin/python -I scripts/fixtures/ab_fingerprint.py
       - name: Gate files and equivalence gates
-        # discretize pins were recorded on the user's Mac: a red result here may be
-        # compiler drift, not a regression, until the tolerance comparison lands (plan §4.0)
+        # Off the reference host (a cluster gen5 node) the golden fixtures
+        # compare at their tolerance classes (§4.0, D-4); arm64 bit identity
+        # is golden-ab.yml's. Memory-capped by runcap's RSS watchdog (macOS
+        # has no RLIMIT_DATA), sized for the 7 GB runner.
         run: |
-          pixi run pytest tests/pytest -m equivalence -v
-          pixi run pytest $(ls tests/pytest/test_gate_*.py) -v
-      - name: JIT source rule and cppimport modules
+          RC="pixi run python scripts/gate/runcap.py --mb 6000 --timeout 3600 --"
+          JC=".pixi/envs/default/bin/python -I scripts/gate/junit_check.py"
+          # junit_check: fails a module whose every test skipped (pytest exits 0 then)
+          $RC python -m pytest tests/pytest -m equivalence -v --junitxml=equivalence.xml
+          $JC equivalence.xml
+          $RC python -m pytest $(ls tests/pytest/test_gate_*.py) -v --junitxml=gate-files.xml
+          $JC gate-files.xml
+      - name: JIT source rule, pmf_from_cpp and cppimport modules
+        # phase 3's G6 gate needs pmf_from_cpp to compile on macOS
         run: |
-          pixi run pytest tests/pytest/test_jit_source_rule.py tests/pytest/test_cpp_from_callback.py \
-            tests/pytest/test_cpp_add_epoch_lossless.py tests/pytest/test_cpp_api_assignment.py \
-            tests/pytest/test_g5_api_fingerprint.py -v
+          pixi run python scripts/gate/runcap.py --mb 6000 --timeout 3600 -- \
+            python -m pytest tests/pytest/test_jit_source_rule.py tests/pytest/test_pmf_from_cpp_values.py \
+            tests/pytest/test_cpp_from_callback.py tests/pytest/test_cpp_add_epoch_lossless.py \
+            tests/pytest/test_cpp_api_assignment.py tests/pytest/test_g5_api_fingerprint.py -v --junitxml=jit-cpp.xml
+          .pixi/envs/default/bin/python -I scripts/gate/junit_check.py jit-cpp.xml
       - name: Native CTest (test_c expected to fail on macOS, OI-141)
         run: |
           pixi run cmake -S . -B build-tests -DPHASIC_BUILD_TESTS=ON
           pixi run cmake --build build-tests --target test_c test_cpp test_cpp_p0c_pins test_cpp_api_cases -j
           # by exit code: every test but test_c must pass (a crash, timeout or
           # not-run test fails it); test_c must still fail (OI-141), so a fix is noticed
-          pixi run ctest --test-dir build-tests --output-on-failure -E '^test_c$'
+          pixi run ctest --test-dir build-tests --output-on-failure --no-tests=error -E '^test_c$'
           if pixi run ctest --test-dir build-tests -R '^test_c$' > ctest_c.log 2>&1; then
             cat ctest_c.log; echo "test_c passed: OI-141 may be fixed; update this workflow"; exit 1
           fi

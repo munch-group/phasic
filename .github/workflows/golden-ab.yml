@@ -134,7 +134,8 @@ jobs:
             git -C "$co" rev-parse HEAD > "$OUT/commit_$s.txt"
             $RUN python "$RC" --mb 12000 --timeout 3600 -- python -m pip install --no-build-isolation --no-deps --force-reinstall --config-settings=install.strip=false --config-settings=cmake.define.CMAKE_STRIP="$(command -v true)" "$co" > "$OUT/install_$s.log" 2>&1 || { tail -40 "$OUT/install_$s.log"; exit 1; }
             (cd /tmp && "$PY" -I "$T/fixtures/ab_check_install.py" "$co") || exit 1
-            (cd /tmp && "$PY" -I "$T/fixtures/ab_fingerprint.py") > "$OUT/fingerprint_$s.json"
+            (cd /tmp && "$PY" -I "$T/fixtures/ab_fingerprint.py") > "$OUT/fingerprint_$s.json" \
+              || { echo "fingerprint of $s failed"; rc=1; }
             echo "::endgroup::"
             echo "::group::generators $s"
             (cd /tmp && "$PY" -I "$T/fixtures/ab_run.py" --checkout "$co" --python "$PY" --out "$OUT/$s" --mb 6000) || rc=1
@@ -154,10 +155,26 @@ jobs:
             if [ -n "$CHANGE" ]; then
               exc="--exceptions $GITHUB_WORKSPACE/b/tests/pytest/data/ab_exceptions/$CHANGE.json"
             fi
-            "$PY" -I "$T/fixtures/ab_compare.py" "$OUT/a" "$OUT/b" --report "$OUT/ab_report.json" $exc || rc=1
+            "$PY" -I "$T/fixtures/ab_compare.py" "$OUT/a" "$OUT/b" --report "$OUT/ab_report.json" --platform "${{ matrix.os }}" $exc || rc=1
           else
             echo "one-ref run: report only"
           fi
+          # Spread against the committed reference fixtures (refactor phase 1,
+          # §4.0 / D-4): the gate tests of the last installed ref, each
+          # fixture's measured spread per tolerance class written by
+          # check_fixture to $OUT/spread, timings in the junit file. Report
+          # only: a class without a bound yet fails its test by design.
+          last="a"; [ -n "$AFTER" ] && last="b"
+          echo "::group::spread against the reference fixtures ($last)"
+          ids=$(grep -v -e '^#' -e '^$' "$GITHUB_WORKSPACE/$last/scripts/fixtures/spread_tests.txt")
+          # shellcheck disable=SC2086  # one id per word
+          (cd "$GITHUB_WORKSPACE/$last" && PHASIC_GOLDEN_SPREAD_DIR="$OUT/spread" \
+            "$PY" "$RC" --mb 12000 --timeout 3600 -- "$PY" -m pytest -p no:cacheprovider -q \
+            --junitxml="$OUT/spread_junit.xml" --durations=0 $ids \
+            > "$OUT/spread_pytest.log" 2>&1) || echo "spread step: some comparisons failed (report only; see spread_pytest.log)"
+          tail -30 "$OUT/spread_pytest.log"
+          [ -d "$OUT/spread" ] && "$PY" -I "$T/fixtures/spread_summary.py" "$OUT/spread" --json "$OUT/spread_summary.json" || true
+          echo "::endgroup::"
           (cd "$OUT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 shasum -a 256 > SHA256SUMS)
           exit $rc
 

@@ -1,0 +1,7 @@
+build        PASS  exit 0  36s
+fingerprint  PASS  exit 0  5s
+equivalence  PASS  exit 0  10s
+gate-files   PASS  exit 0  559s
+jit-cpp      PASS  exit 0  134s
+ctest        PASS  exit 0  11s
+ARM64 GATE PASS

@@ -1,0 +1,308 @@
+== tools: the gate's copy /home/kmt/phasic/.gate_p1_b1/tools (commit c9d0f0e74ce7f3e40807289e9d2b7ff05d5c8e97)
+== side cand (array 13070357, wide 13070358, scale 13070359,13070360): JobID|State|Elapsed|MaxRSS
+   13070357_1|COMPLETED|00:10:09|
+   13070357_1.batch|COMPLETED|00:10:09|649844K
+   13070357_2|COMPLETED|00:10:32|
+   13070357_2.batch|COMPLETED|00:10:32|2656572K
+   13070357_3|COMPLETED|00:11:05|
+   13070357_3.batch|COMPLETED|00:11:05|2298568K
+   13070357_4|COMPLETED|00:09:04|
+   13070357_4.batch|COMPLETED|00:09:04|2482488K
+   13070357_5|COMPLETED|00:11:05|
+   13070357_5.batch|COMPLETED|00:11:05|2069868K
+   13070357_6|COMPLETED|00:13:52|
+   13070357_6.batch|COMPLETED|00:13:52|2543176K
+   13070357_7|COMPLETED|00:10:19|
+   13070357_7.batch|COMPLETED|00:10:19|2213224K
+   13070357_8|COMPLETED|00:11:04|
+   13070357_8.batch|COMPLETED|00:11:04|2753760K
+   13070357_9|COMPLETED|00:11:28|
+   13070357_9.batch|COMPLETED|00:11:28|1375000K
+   13070357_10|COMPLETED|00:10:55|
+   13070357_10.batch|COMPLETED|00:10:55|4153444K
+   13070357_11|COMPLETED|00:10:16|
+   13070357_11.batch|COMPLETED|00:10:16|1442188K
+   13070357_12|COMPLETED|00:09:28|
+   13070357_12.batch|COMPLETED|00:09:28|2196220K
+   13070358_13|COMPLETED|00:01:05|
+   13070358_13.batch|COMPLETED|00:01:05|1470704K
+   13070359_14|COMPLETED|00:10:11|
+   13070359_14.batch|COMPLETED|00:10:11|2968056K
+   13070360_15|COMPLETED|00:08:41|
+   13070360_15.batch|COMPLETED|00:08:41|31597284K
+15 shards, 233 files -> /home/kmt/phasic/.gate_p1_b1/cand (1 joined from parts)
+== settings of side cand against the base /home/kmt/phasic/.gate_a2_base_cd3ffe72/base
+same  tools      base='00090c4d47701cd4...' cand='00090c4d47701cd4...'
+same  sizes      base='cpus=2 mem=14G time=00:40:00' cand='cpus=2 mem=14G time=00:40:00'
+same  run_suite  base='--mb 12000 --file-timeout 2400 --split tests/pytest/inference/test_model_selection.py=5' cand='--mb 12000 --file-timeout 2400 --split tests/pytest/inference/test_model_selection.py=5'
+same  durations  base='895c574656fe02fd...' cand='895c574656fe02fd...'
+same  constraint base='gen5' cand='gen5'
+same  shards     base='12' cand='12'
+same  wide       base='4 tests/pytest/test_daisy_chain_c_path.py tests/pytest/test_exposure_daisy_chain.py' cand='4 tests/pytest/test_daisy_chain_c_path.py tests/pytest/test_exposure_daisy_chain.py'
+same  scale      base='2 8G 6000 tests/pytest/test_scale_joint_prob.py tests/pytest/test_scale_coalescent.py | 2 40G 38000 tests/pytest/test_scale_limits.py tests/pytest/test_scale_two_locus.py tests/pytest/test_scale_two_island.py' cand='2 8G 6000 tests/pytest/test_scale_joint_prob.py tests/pytest/test_scale_coalescent.py | 2 40G 38000 tests/pytest/test_scale_limits.py tests/pytest/test_scale_two_locus.py tests/pytest/test_scale_two_island.py'
+same  lock       base='fe9c994dc6866853...' cand='fe9c994dc6866853...'
+      commits    base=cd3ffe727821 cand=44580520e653
+##### compare stored base /home/kmt/phasic/.gate_a2_base_cd3ffe72/base vs cand (candidate)
+source of baseline (/home/kmt/phasic/.gate_a2_base_cd3ffe72/base/source.txt):
+    record: start 2026-12-14T12:17:34Z
+    tree: /home/kmt/phasic
+    commit: cd3ffe727821fe1f0cfbc3ead3ef6ee13b25130c
+    branch: master
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /home/kmt/phasic/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:fe87ebb242da0440 (78 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    record: end 2026-12-14T12:27:13Z
+    tree: /home/kmt/phasic
+    commit: cd3ffe727821fe1f0cfbc3ead3ef6ee13b25130c
+    branch: master
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /home/kmt/phasic/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:fe87ebb242da0440 (78 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    unchanged since start
+source of candidate (/home/kmt/phasic/.gate_p1_b1/cand/source.txt):
+    record: start 2026-12-15T00:32:33Z
+    tree: /home/kmt/phasic/.claude/worktrees/p1
+    commit: 44580520e6534f00c0b68f9106d3527a3fd04ce3
+    branch: refactor/p1-inventory-gates
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /home/kmt/phasic/.claude/worktrees/p1/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:7f633950b5e896d3 (78 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    record: end 2026-12-15T00:42:34Z
+    tree: /home/kmt/phasic/.claude/worktrees/p1
+    commit: 44580520e6534f00c0b68f9106d3527a3fd04ce3
+    branch: refactor/p1-inventory-gates
+    tree-diff: sha256:e3b0c44298fc1c14 clean
+    installed: /home/kmt/phasic/.claude/worktrees/p1/.pixi/envs/default/lib/python3.13/site-packages/phasic sha256:7f633950b5e896d3 (78 files)
+    phasic-source-dir: unset
+    compilers: cc=/usr/bin/cc g++=/usr/bin/g++
+    unchanged since start
+FAIL: 1 outcome changes not in --expect-change
+    tests.pytest.test_scc_parallelism_smoke::test_cpu_time_exceeds_wall_time_on_warm_path	passed	failed
+expected changes that happened: 183 of 183 listed
+FAIL: 1 regressions (passed -> not passed)
+    tests.pytest.test_scc_parallelism_smoke::test_cpu_time_exceeds_wall_time_on_warm_path -> failed
+baseline : 3542 passed, 1 failed/error, 125 skipped, 80 xfailed, 3748 total, 223 files
+candidate: 3571 passed, 2 failed/error, 51 skipped, 39 xfailed, 3663 total, 233 files
+new tests: 98 (in files: ['tests/pytest/test_fd_domain_steps.py', 'tests/pytest/test_gate_api_pins.py', 'tests/pytest/test_gate_corpus_axes.py', 'tests/pytest/test_gate_discretize_cpp.py', 'tests/pytest/test_gate_discretize_pins.py', 'tests/pytest/test_gate_golden_elimination.py', 'tests/pytest/test_gate_golden_p2.py', 'tests/pytest/test_gate_golden_p3.py', 'tests/pytest/test_gate_golden_p3_exceptions.py', 'tests/pytest/test_gate_golden_p4.py', 'tests/pytest/test_gate_refusal_matrix.py', 'tests/pytest/test_gate_routing.py', 'tests/pytest/test_golden_common.py'])
+allowed changes (183):
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[cdf_zero-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[cdf_zero-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[cdf_zero-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[cpp-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[cpp-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dc_efg-1.0,0.5,1.5,0.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dc_efg-1.0,0.5,1.5,0.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dc_efg-1.0,0.5,1.5,0.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dc_exp-1.0,0.5,1.5,0.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dc_exp-1.0,0.5,1.5,0.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dc_exp-1.0,0.5,1.5,0.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dc_noexp-1.0,0.5,1.5,0.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dc_noexp-1.0,0.5,1.5,0.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dc_noexp-1.0,0.5,1.5,0.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dc_noexp-1.0,2e-07,1.5,3e-07-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dc_noexp-1.0,2e-07,1.5,3e-07-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dc_noexp-1.0,2e-07,1.5,3e-07-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dcjp-1.0,0.5,1.5,0.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dcjp-1.0,0.5,1.5,0.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[dcjp-1.0,0.5,1.5,0.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[jix-1.0,0.5-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[jix-1.0,0.5-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[jix-1.0,0.5-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[mfg-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[mfg-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[mfg-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[multivar-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[multivar-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[multivar-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_formula-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_formula-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_formula-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear-0.7,5e-08-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear-0.7,5e-08-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear-0.7,5e-08-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear_ffi-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear_ffi-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear_ffi-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear_rw-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear_rw-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear_rw-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear_rw-0.7,2e-07-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear_rw-0.7,2e-07-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_linear_rw-0.7,2e-07-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_log-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_log-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pam_log-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_callback-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_callback-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_callback-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_dph-0.3,0.4-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_dph-0.3,0.4-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_dph-0.3,0.4-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_dph-0.3,2e-07-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_dph-0.3,2e-07-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_dph-0.3,2e-07-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_formula-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_formula-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_formula-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_linear-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_linear-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_linear-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_log-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_log-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_log-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_wasdph-0.7,1.3,0.9-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_wasdph-0.7,1.3,0.9-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[pfg_wasdph-0.7,1.3,0.9-vmap] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[rvp_linear-0.7,1.3-eager] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[rvp_linear-0.7,1.3-jit] -> disappeared
+    tests.pytest.test_fd_domain_steps::test_undeclared_gradients_are_bit_identical_to_master[rvp_linear-0.7,1.3-vmap] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_callback_argument_through_cpp -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[constant_callback] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[constant_callback_zeros] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[constant_fixed] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[constant_skip_existing] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[epoch_then_discretize] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[indexed_constant] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[indexed_param] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[native_dph_input] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_callback] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_callback_0d_array] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_callback_kwargs] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_callback_np_int] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_callback_py_int] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_callback_slicing] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_callback_zeros] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_fixed] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_fixed_theta2] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_int_rate] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_skip_existing] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_skip_existing_fresh] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[param_two_thetas] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_case_through_cpp[two_param_chain] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[add_epoch_formula] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[add_epoch_on_constant] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[add_epoch_on_discrete] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[callback_bool] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[callback_inf] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[callback_nan] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[callback_negative] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[callback_own_exception] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[callback_string] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[callback_vector] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[constant_callback_vector] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[constant_edge] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[kwargs_with_fixed_rate] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[log_graph_constant_edge] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[log_graph_zero_rate] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[mode_callback] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[mode_formula] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[mode_log] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[ragged_coefficients] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[rate_bool] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[rate_inf] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[rate_nan] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[rate_negative] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[rate_negative_with_kwargs] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[rate_string] -> disappeared
+    tests.pytest.test_gate_discretize_cpp::test_error_through_cpp[rate_zero] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_callback_argument_matches_record -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[constant_callback] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[constant_callback_zeros] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[constant_fixed] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[constant_skip_existing] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[epoch_then_discretize] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[indexed_constant] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[indexed_param] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[native_dph_input] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_callback] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_callback_0d_array] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_callback_kwargs] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_callback_np_int] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_callback_py_int] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_callback_slicing] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_callback_zeros] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_fixed] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_fixed_theta2] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_int_rate] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_skip_existing] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_skip_existing_fresh] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[param_two_thetas] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_case_matches_record[two_param_chain] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_epoch_output_matches_record -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[add_epoch_formula] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[add_epoch_on_constant] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[add_epoch_on_discrete] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[callback_bool] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[callback_inf] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[callback_nan] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[callback_negative] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[callback_own_exception] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[callback_string] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[callback_vector] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[constant_callback_vector] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[constant_edge] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[kwargs_with_fixed_rate] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[log_graph_constant_edge] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[log_graph_zero_rate] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[mode_callback] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[mode_formula] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[mode_log] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[ragged_coefficients] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[rate_bool] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[rate_inf] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[rate_nan] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[rate_negative] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[rate_negative_with_kwargs] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[rate_string] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_error_matches_record[rate_zero] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_inplace_matches_record[inplace_callable] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_inplace_matches_record[inplace_fixed] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_intended_changes_have_their_new_values[constant_callback] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_intended_changes_have_their_new_values[constant_callback_zeros] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_intended_changes_have_their_new_values[constant_fixed] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_intended_changes_have_their_new_values[constant_skip_existing] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_intended_changes_have_their_new_values[indexed_constant] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_intended_changes_have_their_new_values[param_skip_existing] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_roundtrip_matches_record[constant_fixed-coal_constant] -> disappeared
+    tests.pytest.test_gate_discretize_pins::test_roundtrip_matches_record[param_fixed-coal_param] -> disappeared
+note: new test ids in files not declared --new-file (e.g. new parametrisations): ['tests/pytest/test_fd_domain_steps.py', 'tests/pytest/test_gate_discretize_cpp.py', 'tests/pytest/test_gate_discretize_pins.py']
+failing on both sides (1) -- rerun in isolation any that construct SVGD / call .fit:
+    tests.pytest.test_fd_domain_steps_batch2::test_gradients_at_fixed_particles_match_master[epoch-1e-05]
+skipped on both sides for lack of resources (10) -- not tested by this gate:
+    tests.pytest.inference.test_persistent_graph_cache::test_persistent_graph_pmap_matches_sequential: pmap needs >=2 devices; got 1
+    tests.pytest.inference.test_trace_jax_compat::test_named_sharding_matches_unsharded[acyclic_branching]: sharding test requires >=2 local devices; got 1
+    tests.pytest.inference.test_trace_jax_compat::test_named_sharding_matches_unsharded[acyclic_coalescent_n3]: sharding test requires >=2 local devices; got 1
+    tests.pytest.inference.test_trace_jax_compat::test_named_sharding_matches_unsharded[acyclic_erlang3]: sharding test requires >=2 local devices; got 1
+    tests.pytest.inference.test_trace_jax_compat::test_pmap_matches_sequential[acyclic_branching]: pmap requires >=2 local devices; got 1
+    tests.pytest.inference.test_trace_jax_compat::test_pmap_matches_sequential[acyclic_coalescent_n3]: pmap requires >=2 local devices; got 1
+    tests.pytest.inference.test_trace_jax_compat::test_pmap_matches_sequential[acyclic_erlang3]: pmap requires >=2 local devices; got 1
+    tests.pytest.inference.test_trace_jax_compat::test_svgd_parallel_pmap_smoke: pmap SVGD requires >=2 local devices; got 1
+    tests.pytest.test_concurrent_param_pmf::test_concurrent_jax_pmap_compute_pmf: pmap requires >=2 local devices; got 1
+    tests.pytest.test_daisy_chain_c_path.TestDaisyChainParticleVmapFusion::test_pmap_vmap_composition: needs >=2 local devices
+test time: baseline 121.8 min, candidate 131.8 min
+GATE FAIL
+##### base vs cand: compare exit 1
+resources (report only): 223 files in both runs; thresholds: memory max(300 MB, 0.05 x base), time max(60 s, 0.5 x base)
+  peak memory changes (2):
+    tests/pytest/test_gate_discretize_pins.py: peak RSS 340 -> 650 MB (+310 MB)
+    tests/pytest/test_gate_discretize_cpp.py: peak RSS 341 -> 648 MB (+307 MB)
+  time changes (1):
+    tests/pytest/test_fd_domain_steps.py: 98 -> 219 s (+121 s)
+  notes (10):
+    tests/pytest/test_gate_api_pins.py: only in candidate
+    tests/pytest/test_gate_corpus_axes.py: only in candidate
+    tests/pytest/test_gate_golden_elimination.py: only in candidate
+    tests/pytest/test_gate_golden_p2.py: only in candidate
+    tests/pytest/test_gate_golden_p3.py: only in candidate
+    tests/pytest/test_gate_golden_p3_exceptions.py: only in candidate
+    tests/pytest/test_gate_golden_p4.py: only in candidate
+    tests/pytest/test_gate_refusal_matrix.py: only in candidate
+    tests/pytest/test_gate_routing.py: only in candidate
+    tests/pytest/test_golden_common.py: only in candidate
+  total runcap time: base 138.4 min, candidate 148.1 min

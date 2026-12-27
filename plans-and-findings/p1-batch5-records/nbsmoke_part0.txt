@@ -1,0 +1,66 @@
+== benchmarks/python/test_hierarchical_caching.ipynb: also-baseline
+   cell 2 [sha:21bde1b3161b] error AttributeError: module 'phasic' has no attribute 'set_theme'  -> also with the baseline library
+   cell 6 [sha:1f63affaa673] error TypeError: Positional arguments must be slot names (str), got list  -> also with the baseline library
+   cell 8 [sha:d71a7ed20d5c] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 10 [sha:41e20747a1ee] error NameError: name 'trace' is not defined  -> also with the baseline library
+   cell 12 [sha:13b2bd0a7ebb] error NameError: name 'trace' is not defined  -> also with the baseline library
+   cell 14 [sha:e6becc79bb7c] error NameError: name 'trace' is not defined  -> also with the baseline library
+   cell 18 [sha:f5795d04f1c0] error TypeError: Positional arguments must be slot names (str), got list  -> also with the baseline library
+   cell 19 [sha:06c4acceb4a9] error ValueError: x and y must have same first dimension, but have shapes (4,) and (0,)  -> also with the baseline library
+   unverified cells after the first failure: 9
+== popgen/moran-coalescent-derived.ipynb: also-baseline
+   cell 1 [c2903362] error PTDConfigError: Unknown configuration option: graph_cache  -> also with the baseline library
+   cell 2 [14b1cfce] error NameError: name 'show_math' is not defined  -> also with the baseline library
+   cell 4 [c781982b] error AssertionError: invalid state: [2 0 0 1 0 0 0], n_der=1, freq=0, N=20  -> also with the baseline library
+   cell 5 [8c7dcddf] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 6 [e9feb9a5] error NameError: name 'plot_freq_profile' is not defined  -> also with the baseline library
+   cell 7 [e80d5f61] error NameError: name 'plot_freq_profile' is not defined  -> also with the baseline library
+   cell 9 [f114e34d] error NameError: name 'freq_matrix' is not defined  -> also with the baseline library
+   cell 12 [f99ca775] error NameError: name 'plot_loss_profile' is not defined  -> also with the baseline library
+   cell 13 [e5ae3349] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 14 [b5b8f54b] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 15 [e0822eec] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 16 [4db109ac] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 17 [93206d2b] error NameError: name 'rewards' is not defined  -> also with the baseline library
+   cell 18 [e69cfc7d] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 19 [15bd2df0] error NameError: name 'rewards' is not defined  -> also with the baseline library
+   cell 22 [c1264fae] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 23 [92362ca7] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 24 [3b353ad8] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 25 [b2c7b58a] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 26 [470fc9ce] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 28 [8f2e1383] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 30 [18c48b86] error TypeError: coalescent_with_derived() got an unexpected keyword argument 's'  -> also with the baseline library
+   cell 31 [8f2c003a] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 32 [02244869] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 33 [fb269832] error TypeError: coalescent_with_derived() got an unexpected keyword argument 's'  -> also with the baseline library
+   cell 34 [b69673f8] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 35 [b4567691] error AttributeError: 'numpy.ndarray' object has no attribute 'get_xticklabels'  -> also with the baseline library
+   cell 36 [43bd43a2] error SyntaxError: invalid syntax (2634389440.py, line 1)  -> also with the baseline library
+   cell 38 [5b442b1b] error NameError: name 'rewards' is not defined  -> also with the baseline library
+   cell 39 [dc490ebd] error NameError: name 'states' is not defined  -> also with the baseline library
+   cell 40 [d25de14d] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 41 [d23309a1] error TypeError: coalescent_with_derived() got an unexpected keyword argument 's'  -> also with the baseline library
+   unverified cells after the first failure: 39
+== tutorial/discrete.ipynb: ok
+== tutorial/laplace.ipynb: ok
+== tutorial/parametrization.ipynb: ok
+== tutorial/state-lumping.ipynb: ok
+== tutorial/svgd-multi-feature.ipynb: also-baseline
+   cell 5 [444c20ad] error ValueError: SVGD: prior is a GaussPrior N(12, 3.8²) with lower=None, but positive_params=True keeps every parameter positive, so a GaussPrior must be truncated at zero. Pas  -> also with the baseline library
+   cell 6 [4afc1e63] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 7 [4fc7f54f] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 8 [966f0192] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 9 [539e0360] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 15 [0dc32a22] error ValueError: SVGD: prior is a GaussPrior N(12, 3.8²) with lower=None, but positive_params=True keeps every parameter positive, so a GaussPrior must be truncated at zero. Pas  -> also with the baseline library
+   cell 16 [ca689ad0] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 17 [1d89c896] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 18 [fe155248] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 19 [73990d2d] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 20 [32272b29] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 30 [c5c07ffe] error ValueError: SVGD: prior is a GaussPrior N(12, 3.8²) with lower=None, but positive_params=True keeps every parameter positive, so a GaussPrior must be truncated at zero. Pas  -> also with the baseline library
+   cell 31 [680f075c] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 32 [c53358b6] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 33 [98c581c4] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 34 [ed4c312c] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   unverified cells after the first failure: 24

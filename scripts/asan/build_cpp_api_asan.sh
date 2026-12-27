@@ -24,11 +24,11 @@ echo "source tree: $T ($(git -C "$T" rev-parse --short HEAD 2>/dev/null || echo 
 echo "build dir:   $B"
 build() {
   for f in phasic phasic_hash phasic_log scc_synthetic scc_compose; do
-    cc -O0 -g $SAN -fPIC -c "$T/src/c/$f.c" -o "$B/obj/$f.o" $INC || return 1
+    cc -O0 -g -ffp-contract=off $SAN -fPIC -c "$T/src/c/$f.c" -o "$B/obj/$f.o" $INC || return 1
   done
-  c++ -O0 -g $SAN -std=c++17 -c "$T/src/cpp/phasiccpp.cpp" -o "$B/obj/phasiccpp.o" $INC || return 1
-  c++ -O0 -g $SAN -std=c++17 -c "$T/api/cpp/scc_graph.cpp" -o "$B/obj/scc_graph.o" $INC || return 1
-  c++ -O0 -g $SAN -std=c++17 -c "$HERE/cpp_api_cases.cpp" -o "$B/obj/cases.o" $INC || return 1
+  c++ -O0 -g -ffp-contract=off $SAN -std=c++17 -c "$T/src/cpp/phasiccpp.cpp" -o "$B/obj/phasiccpp.o" $INC || return 1
+  c++ -O0 -g -ffp-contract=off $SAN -std=c++17 -c "$T/api/cpp/scc_graph.cpp" -o "$B/obj/scc_graph.o" $INC || return 1
+  c++ -O0 -g -ffp-contract=off $SAN -std=c++17 -c "$HERE/cpp_api_cases.cpp" -o "$B/obj/cases.o" $INC || return 1
   c++ $SAN "$B"/obj/*.o -o "$B/cpp_api_cases" || return 1
 }
 if ! build > "$B/build.log" 2>&1; then

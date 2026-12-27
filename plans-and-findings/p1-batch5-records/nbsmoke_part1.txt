@@ -1,0 +1,51 @@
+== getting_started.ipynb: ok
+== popgen/old-moran-coalescent-derived.ipynb: also-baseline
+   cell 4 [14b1cfce] error PTDConfigError: Unknown configuration option: graph_cache  -> also with the baseline library
+   cell 10 [b3d3b152] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 11 [6852f40a] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 15 [c87bf25f] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 17 [2c63b164] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 18 [99ccdccf] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 19 [d6f8a715] error NameError: name 'cont_graph' is not defined  -> also with the baseline library
+   cell 20 [db9c43da] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 22 [08c86c79] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 23 [61f411a0] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 24 [eb9b8b90] error NameError: name 'rewards' is not defined  -> also with the baseline library
+   cell 25 [1fdab541] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 26 [3c9a5833] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 27 [ba0a4eac] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 28 [94dee8f7] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 29 [86e15b64] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 30 [1215cc36] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 37 [4dcd9857] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 39 [58d9f481] error NameError: name 'joint_graph' is not defined  -> also with the baseline library
+   cell 40 [4b84453e] error NameError: name 'joint_graph' is not defined  -> also with the baseline library
+   cell 41 [17d2fd55] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 42 [b2d3e457] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 43 [c9c44faf] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 44 [d477ab77] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 45 [418478a1] error NameError: name 'svgd' is not defined  -> also with the baseline library
+   cell 46 [0eb8eef5] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 47 [4bed1051] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 49 [43051593] error NameError: name 'jp_graph' is not defined  -> also with the baseline library
+   cell 50 [323a5934] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 51 [2aaadf2b] error NameError: name 'joint_prob_graph' is not defined  -> also with the baseline library
+   unverified cells after the first failure: 47
+== tutorial/distributed.ipynb: ok
+== tutorial/matrix-solve.ipynb: also-baseline
+   cell 2 [10e42e6e] error PTDConfigError: Unknown configuration option: graph_cache  -> also with the baseline library
+   cell 4 [61bd11de] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 5 [3303c791] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 6 [e0d1d25c] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 7 [4f32bd5e] error NameError: name 'graph' is not defined  -> also with the baseline library
+   cell 8 [69cd433a] error NameError: name 'SIM' is not defined  -> also with the baseline library
+   unverified cells after the first failure: 6
+== tutorial/properties.ipynb: ok
+== tutorial/state-space-utils.ipynb: ok
+== tutorial/time-inhomogeneous.ipynb: also-baseline
+   cell 34 [a77bbcc1] error ValueError: joint_prob_graph needs a parameterized model, but this graph has no parameterized edges (it must have parameterized edges to take theta). This happens when rate  -> also with the baseline library
+   cell 36 [ef9f1c49] error NameError: name 'cont_joint_graph' is not defined  -> also with the baseline library
+   cell 37 [a1e74eb5] error AttributeError: 'phasic.phasic_pybind.ProbabilityDistributionContext' object has no attribute '_graph'  -> also with the baseline library
+   cell 39 [ac8ba7ba] error AttributeError: 'phasic.phasic_pybind.ProbabilityDistributionContext' object has no attribute 'cumulative_probs'  -> also with the baseline library
+   cell 42 [2780d04e] error ValueError: joint_prob_graph needs a parameterized model, but this graph has no parameterized edges (it must have parameterized edges to take theta). This happens when rate  -> also with the baseline library
+   unverified cells after the first failure: 6

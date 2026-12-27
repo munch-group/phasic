@@ -109,8 +109,13 @@ bash $T/gate_collect.sh ~/phasic/.gate_<tag> [-- --expect-change EMPTY_FILE]
   it catches (`.jobs/b4/mutants.sh`, outside the repository).
 
 **Stored base (setup A).** Collect a one-side gate of a master commit and keep
-it as `~/phasic/.gate_a2_base_<commit>/base`; a new one is needed whenever
-master, pixi.lock, the tools or the gate options change.
+it as `~/phasic/.gate_a2_base_<commit>/base`. A new one is needed whenever
+master changes anything the suite runs (`src/`, `api/`, `tests/`,
+`CMakeLists.txt`, `pyproject.toml`), or pixi.lock, the tools or the gate
+options change. A master commit that touches only workflows, docs or plans
+keeps the base: `gate_match.py` compares the nine settings (tools hash,
+sizes, `run_suite`, durations, constraint, shards, wide, scale, lock), not
+the commit (phase 1, D-11).
 
 **Scale tier** (`tests/pytest/test_scale_*.py`, marker `scale`). These skip
 unless `PHASIC_SCALE_TESTS=1`. They check the likelihood and its gradient
@@ -118,6 +123,37 @@ against independent references at 19k-278k vertices (coalescent, joint
 probability, two-island, two-locus), plus two strict xfails pinning known
 memory limits (OI-160). They need up to 31 GB, so they run only as the
 `--scale` jobs above.
+
+## GitHub workflow runs (`scripts/gate/gh_run.sh`)
+
+For the user, on the host where `gh` is logged in (a walls box can read
+public runs and download their artifacts with `gh`, but cannot dispatch or
+push). Dispatches a workflow on a pushed branch, waits for the run
+and downloads its artifacts to `~/phasic/.p1_artifacts/<run-id>/`
+(`--out` to change); `--run ID` waits for and downloads an existing run.
+Refuses when the local branch is ahead of origin. Last line:
+`RUN <id> <conclusion> <dir>`.
+
+```bash
+scripts/gate/gh_run.sh golden-ab.yml refactor/p1-inventory-gates \
+  -f before_ref=<full sha> -f after_ref=<full sha> -f fma=report
+scripts/gate/gh_run.sh --run 1234567890
+```
+
+## arm64 gate on the laptop (`scripts/gate/arm64_laptop.sh`)
+
+For the user, on an Apple-silicon Mac (D-5 as amended 2026-12-23: a green
+run counts as the arm64 gate, as does a green `arm64-gates.yml` run). Runs
+the workflow's steps in its order (build, fingerprint, equivalence, gate
+files, JIT and cppimport tests, CTest) on a clean checkout, each test step
+under runcap, and writes one folder with a log per step and `summary.txt`
+(last line `ARM64 GATE PASS` or `FAIL`). Copy the folder into the box as
+`~/phasic/.p1_artifacts/laptop-arm64-<commit>/`.
+
+```bash
+git clone --branch <branch> <repo> /tmp/phasic-gate     # or a clean worktree
+scripts/gate/arm64_laptop.sh /tmp/phasic-gate ~/phasic-arm64-out
+```
 
 ## Test seeding
 

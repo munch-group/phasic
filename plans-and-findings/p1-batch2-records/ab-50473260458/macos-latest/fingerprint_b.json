@@ -1,0 +1,24 @@
+{
+ "build_options": {
+  "mpfr": true,
+  "openmp": [
+   "libomp"
+  ],
+  "xla_ffi": true
+ },
+ "compiler_c++": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+ "compiler_cc": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+ "compiler_clang": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+ "compiler_g++": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+ "cpu": "Apple M1 (Virtual)",
+ "jax": "0.7.2",
+ "jaxlib": "0.7.2",
+ "libc": " ",
+ "machine": "arm64",
+ "numpy": "2.4.3",
+ "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+ "packages_count": 241,
+ "packages_sha256": "24b171a16dfdad62740711e332d37bc24ea38114873aae1099c398aa7378e42f",
+ "phasic_file": "/Users/runner/work/phasic/phasic/b/.pixi/envs/default/lib/python3.13/site-packages/phasic/__init__.py",
+ "python": "3.13.13"
+}

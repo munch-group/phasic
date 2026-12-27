@@ -110,7 +110,7 @@ cfg["include_dirs"] += [
 # re-export C++ symbols, so we build our own copy here. The methods themselves
 # just call into the ptd_* C API, which IS exported from phasic_pybind.so.
 cfg["sources"] += [os.path.join(phasic_dir, "include", "cpp", "phasiccpp.cpp")]
-cfg["extra_compile_args"] += ["-std=c++17"]
+cfg["extra_compile_args"] += ["-std=c++17", "-ffp-contract=off"]
 
 # Resolve ptd_* symbols at runtime from whatever's already loaded in the
 # Python process (phasic_pybind.so exports the ptd_* C symbols). NOTE: this

@@ -25,6 +25,14 @@ values that are not float hex strings have no ulp and a change to them
 cannot be listed. Two entries for one (generator, path) are an error.
 An exception that matches nothing is reported (stale) and also fails.
 Always writes the full per-value diff to --report.
+
+Per-platform form (a change whose values differ by platform, e.g. D15):
+  {"change": NAME, "source": "...", "approved": "...",
+   "platforms": {PLATFORM: {"changed": {G: {P: ulp}},
+                            "added": {G: [P, ...]}, "removed": {G: [P, ...]}}}}
+read with --platform PLATFORM (the workflow passes its matrix.os); only that
+platform's section applies, and a platform with no section has no
+exceptions. "source" and "approved" hold for every entry of the file.
 """
 import argparse
 import json
@@ -74,24 +82,57 @@ def load(d):
     return gens
 
 
+def platform_entries(doc, plat):
+    """The entries of a per-platform exception file for one platform."""
+    for k in ("source", "approved"):
+        if not isinstance(doc.get(k), str):
+            raise SystemExit(f"per-platform exception file needs a string '{k}'")
+    if not plat:
+        raise SystemExit("per-platform exception file: pass --platform")
+    sec = doc["platforms"].get(plat, {})
+    unknown = set(sec) - {"changed", "added", "removed"}
+    if unknown:
+        raise SystemExit(f"platform {plat}: unknown section(s) {sorted(unknown)}")
+    out = []
+    for g, paths in sec.get("changed", {}).items():
+        for path, u in paths.items():
+            out.append({"generator": g, "path": path, "kind": "changed", "ulp": u})
+    for kind in ("added", "removed"):
+        for g, paths in sec.get(kind, {}).items():
+            out.extend({"generator": g, "path": path, "kind": kind} for path in paths)
+    return out
+
+
+def load_exceptions(path, plat):
+    doc = json.load(open(path))
+    if ("platforms" in doc) == ("entries" in doc):
+        raise SystemExit(f"{path}: needs exactly one of 'entries' and 'platforms'")
+    entries = platform_entries(doc, plat) if "platforms" in doc else doc["entries"]
+    exc = {}
+    for e in entries:
+        key = (e["generator"], e["path"])
+        if key in exc:
+            raise SystemExit(f"duplicate exception entry for {key}")
+        if e.get("kind") == "changed" and (not isinstance(e.get("ulp"), int) or isinstance(e.get("ulp"), bool)):
+            raise SystemExit(f"exception {key}: kind 'changed' needs an integer ulp")
+        exc[key] = e
+    return exc
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("out_a")
     p.add_argument("out_b")
     p.add_argument("--report", required=True)
     p.add_argument("--exceptions")
+    p.add_argument("--platform", help="selects the section of a per-platform exception file")
     a = p.parse_args()
     A, B = load(a.out_a), load(a.out_b)
-    exc = {}
-    if a.exceptions:
-        for e in json.load(open(a.exceptions))["entries"]:
-            key = (e["generator"], e["path"])
-            if key in exc:
-                raise SystemExit(f"duplicate exception entry for {key}")
-            if e.get("kind") == "changed" and not isinstance(e.get("ulp"), int):
-                raise SystemExit(f"exception {key}: kind 'changed' needs an integer ulp")
-            exc[key] = e
+    exc = load_exceptions(a.exceptions, a.platform) if a.exceptions else {}
     used, fails, diff = set(), [], []
+    compared = 0
+    if not (set(A) & set(B)):
+        fails.append("no generator ran on both refs: nothing was compared")
     for g in sorted(set(A) | set(B)):
         if g not in A or g not in B:
             kind = "added" if g in B else "removed"
@@ -106,6 +147,10 @@ def main():
             fails.append(f"generator {g} failed (rc before={A[g]['rc']} after={B[g]['rc']})")
             continue
         va, vb = A[g]["values"], B[g]["values"]
+        if not va or not vb:
+            fails.append(f"generator {g} recorded no values (before {len(va)}, after {len(vb)})")
+            continue
+        compared += len(set(va) & set(vb))
         for path in sorted(set(va) | set(vb)):
             kind = None
             if path not in va:
@@ -129,7 +174,8 @@ def main():
         fails.append(f"stale exception: {g} {path}")
     with open(a.report, "w") as f:
         json.dump({"diff": diff, "failures": fails, "exceptions_used": len(used)}, f, indent=1)
-    print(f"{len(diff)} differing values, {len(used)} listed, {len(fails)} failures")
+    print(f"{compared} values compared, {len(diff)} differing, {len(used)} listed, "
+          f"{len(fails)} failures")
     for line in fails[:50]:
         print("  ", line)
     print("AB", "PASS" if not fails else "FAIL")

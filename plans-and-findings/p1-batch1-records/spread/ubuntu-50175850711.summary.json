@@ -1,0 +1,117 @@
+{
+ "classes": {
+  "elim": {
+   "max": 1.4612801902962173e-13,
+   "where": "golden_p4",
+   "over": 2,
+   "no_bound": 0
+  },
+  "fd": {
+   "max": 3.174083341483086e-07,
+   "where": "fd_domain_steps_golden",
+   "over": 15,
+   "no_bound": 0
+  },
+  "mpfr": {
+   "max": 3.963e-15,
+   "where": "golden_elimination",
+   "over": 0,
+   "no_bound": 25392
+  }
+ },
+ "fixtures": {
+  "api_pins": {
+   "mode": "bitwise",
+   "reference_fields_differing": [],
+   "failures": {}
+  },
+  "discretize_pins": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "os"
+   ],
+   "failures": {}
+  },
+  "fd_domain_steps_golden": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "os"
+   ],
+   "failures": {
+    "over:fd": 15
+   }
+  },
+  "golden_elimination": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "os"
+   ],
+   "failures": {
+    "no_bound:mpfr": 25392
+   }
+  },
+  "golden_p2": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "os"
+   ],
+   "failures": {}
+  },
+  "golden_p3": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "os"
+   ],
+   "failures": {}
+  },
+  "golden_p3_exceptions": {
+   "mode": "bitwise",
+   "reference_fields_differing": [],
+   "failures": {}
+  },
+  "golden_p4": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "os"
+   ],
+   "failures": {
+    "over:elim": 2
+   }
+  },
+  "routing_gate": {
+   "mode": "tolerance",
+   "reference_fields_differing": [
+    "extension_compiler",
+    "jit_cc",
+    "jit_cxx",
+    "libc",
+    "os"
+   ],
+   "failures": {}
+  }
+ }
+}

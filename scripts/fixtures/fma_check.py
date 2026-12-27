@@ -95,8 +95,12 @@ def main():
     a = p.parse_args()
     if a.srcline and a.mode != "enforce":
         raise SystemExit("--srcline needs --mode enforce")
+    # A macOS .dSYM bundle holds a debug-info copy of the library under the
+    # same name (X.so.dSYM/Contents/Resources/DWARF/X.so); it is not loaded
+    # code, and objdump on it lists FMAs that are not in the library
+    # (golden-ab run 50473260458: 195 after D15 against 0 in the stubs).
     files = sorted(f for f in glob.glob(os.path.join(a.targetdir, "**", "*"), recursive=True)
-                   if f.endswith((".so", ".dylib")))
+                   if f.endswith((".so", ".dylib")) and ".dSYM" + os.sep not in f)
     res = {"arch": platform.machine(), "files": {}, "total": 0}
     bad_src = []
     for f in files:

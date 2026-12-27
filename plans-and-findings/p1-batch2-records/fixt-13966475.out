@@ -1,0 +1,6 @@
+        Returns a report dict; raises AssertionError on any failure.
+>           raise AssertionError(f"reference environment changed: {diff}; regenerate "
+E           AssertionError: reference environment changed: ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'os']; regenerate golden_p2.json (a deliberate commit naming the cause)
+tests/pytest/_golden_common.py:601: AssertionError
+FAILED tests/pytest/test_gate_golden_p2.py::test_golden_p2 - AssertionError: ...
+1 failed in 4.77s

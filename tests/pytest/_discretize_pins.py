@@ -1,13 +1,13 @@
-"""Shared fixtures and snapshot for the discretize pinning gate.
+"""Shared fixtures for the discretize pinning gate.
 
-Phase 0 of discretize-cpp-ssot-plan.md: record exactly what Python
-``Graph.discretize`` does on the starting commit, so the C++ port (phases
-1-4) can be checked against it. Not collected by pytest (leading
-underscore). Regenerate the records with
+Phase 0 of discretize-cpp-ssot-plan.md recorded what Python
+``Graph.discretize`` did, so the C++ port could be checked against it. Since
+refactor phase 1 (decision D-7 (a)) the record holds today's values and is
+written by ``_golden_discretize.py`` under the §4.0 fixture rules:
 
-    python tests/pytest/_discretize_pins.py
+    python scripts/fixtures/golden.py discretize_pins     (reference host only)
 
-only when a behaviour change is intended, and say so in the commit.
+Not collected by pytest (leading underscore).
 """
 import json
 import os
@@ -209,14 +209,6 @@ def _constant_edge():
     return g
 
 
-# Phase 5: serialize() now carries is_aux, so the round trip keeps the flags
-# (recorded as all False before).
-ROUNDTRIP_EXPECTED_CHANGES = {
-    "param_fixed": ("is_aux",),
-    "constant_fixed": ("is_aux",),
-}
-
-
 # error table (discretize-cpp-ssot-plan.md §5e): name -> (call, phrase).
 # Each phrase is unique to its case, so a check that fires for a different
 # reason (or in a different order) does not pass.
@@ -254,24 +246,6 @@ ERRORS = {
 def _with_mode(g, mode):
     g.weight_mode = mode
     return g
-
-# Fields that an INTENDED behaviour change may alter, per case. Filled in by
-# the phase that makes the change (decision 8 carries attributes on the
-# constant path), so that change is a targeted edit, not a regeneration.
-EXPECTED_CHANGES = {
-    # decision 8 (phase 4): constant-graph discretize now carries the same
-    # Python attributes as the parameterized path (callback, indexer).
-    "constant_callback": ("has_callback",),
-    "constant_callback_zeros": ("has_callback",),
-    "constant_fixed": ("has_callback",),
-    "constant_skip_existing": ("has_callback",),
-    "indexed_constant": ("has_callback", "indexer_state_length"),
-    # discretize oddity fix (2026-10-13): re-discretizing a discretize()
-    # result with skip_existing normalises per vertex, so the stored weights
-    # equal the input's instead of raw rates (weights after update_weights
-    # and the distribution were already right and stay pinned).
-    "param_skip_existing": ("edges",),
-}
 
 # Cases whose pinned behaviour is now an intended refusal: name -> (type, phrase).
 EXPECTED_ERRORS = {
@@ -374,34 +348,57 @@ def callback_arg_record():
     return {"calls": len(CALLBACK_ARGS), "distinct": sorted(seen)}
 
 
-def build_records():
-    recs = {"cases": {}, "inplace": {}, "errors": {}, "roundtrip": {}}
-    for name, (build, call, theta) in CASES.items():
-        try:
-            recs["cases"][name] = snapshot(call(build()), theta)
-        except Exception:
-            if name not in EXPECTED_ERRORS:
-                raise
-            # now an intended refusal: keep the frozen record of the old output
-            with open(RECORDS) as f:
-                recs["cases"][name] = json.load(f)["cases"][name]
-    # The "inplace" records came from the deleted legacy method
-    # Graph._discretize_inplace (decision 5): they are frozen and copied over,
-    # never regenerated.
-    with open(RECORDS) as f:
-        recs["inplace"] = json.load(f)["inplace"]
-    for name, (call, phrase) in ERRORS.items():
-        recs["errors"][name] = error_record(call, phrase)
-    recs["roundtrip"]["param_fixed"] = serialize_roundtrip(coal_param().discretize(0.1))
-    recs["epoch_output"] = snapshot_graph(epoch_graph())
-    recs["callback_arg"] = callback_arg_record()
-    recs["roundtrip"]["constant_fixed"] = serialize_roundtrip(coal_constant().discretize(0.1))
-    return recs
+def inplace_record(name):
+    """The former _discretize_inplace equivalence cases, through today's
+    discretize() (decision 5 of discretize-cpp-ssot-plan.md deleted the
+    in-place method; D-7 computes these instead of copying frozen values)."""
+    build, rate = INPLACE_CASES[name]
+    g = build().discretize(rate)
+    rewards = g.rewards
+    return {"rewards": [int(x) for x in rewards],
+            "states": [[int(x) for x in v.state()] for v in g.vertices()],
+            "edges": [_edges(v) for v in g.vertices()],
+            "expected_aux_visits": float(g.expectation_discrete(rewards))}
 
 
-if __name__ == "__main__":
-    os.makedirs(os.path.dirname(RECORDS), exist_ok=True)
-    records = build_records()
-    with open(RECORDS, "w") as f:
-        json.dump(records, f, indent=1, sort_keys=True)
-    print("wrote", RECORDS)
+# ----------------------------------------------------------------- C++ shim
+# Fields set by the Python wrapper (phase 4), not by the C++ core: not
+# compared through the shim.
+PYTHON_SIDE = {"is_discrete", "indexer_state_length", "has_callback", "attrs",
+               "last_callback_vertices_length"}
+
+
+def cpp_shim(self, rate, skip_existing=False, **kwargs):
+    """Graph.discretize replaced by argument marshalling (type checks,
+    kwargs, numpy state for the callback, float conversion of its return)
+    and the C++ core (phase 3 of discretize-cpp-ssot-plan.md)."""
+    import numbers
+    if not callable(rate):
+        if (isinstance(rate, (bool, np.bool_))
+                or not isinstance(rate, (int, float, np.integer, np.floating))):
+            raise TypeError(f"rate must be a number or callable, got {type(rate).__name__}")
+        Graph._discretize_check_rate(float(rate))   # C++; before the kwargs check
+        if kwargs:
+            raise TypeError(
+                f"discretize(): keyword arguments {sorted(kwargs)} are passed "
+                f"to a callable rate, but rate is a fixed number.")
+        arg = float(rate)
+    else:
+        def arg(state):
+            s = np.asarray(state, dtype=np.int32)
+            value = rate(s, **kwargs)
+            if isinstance(value, numbers.Real) and not isinstance(value, (bool, np.bool_)):
+                return float(value)
+            arr = np.asarray(value)
+            if arr.ndim != 0 or arr.dtype.kind not in 'iuf':
+                raise TypeError(
+                    f"discretize(rate=callable): the callable must return ONE number, "
+                    f"the discretization rate at the given state, but it returned "
+                    f"{type(value).__name__} {value!r} at state {[int(x) for x in s]}.")
+            return float(arr)
+    mode = getattr(self, '_weight_mode', 'linear')
+    g, rewards = super(Graph, self)._discretize(arg, skip_existing, bool(self.is_discrete), mode)
+    d = Graph(g)
+    d.is_discrete = True
+    d.rewards = np.array(rewards, dtype=int)
+    return d

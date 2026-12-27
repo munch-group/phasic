@@ -334,8 +334,12 @@ def test_gradients_at_fixed_particles_match_master(name, scale):
         np.testing.assert_allclose(gd, gu, rtol=1e-6)
     else:
         ref = np.array([_richardson(Lu, th, i) for i in range(P)])
-        np.testing.assert_allclose(gd, ref, rtol=1e-6)
-        assert np.all(np.abs(gd - ref) <= np.abs(gu - ref) + 1e-6 * np.abs(ref))
+        # epoch at 1e-5: 7.1e-7 when written, 1.11e-6 on AMD EPYC and some
+        # GitHub runners (same numbers on both, OI-157): platform rounding of
+        # the Richardson reference, so 2e-6 there (user decision 2026-12-27)
+        rtol = 2e-6 if (name, scale) == ("epoch", 1e-5) else 1e-6
+        np.testing.assert_allclose(gd, ref, rtol=rtol)
+        assert np.all(np.abs(gd - ref) <= np.abs(gu - ref) + rtol * np.abs(ref))
 
 
 # ===================================================================== 5

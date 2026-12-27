@@ -1,0 +1,14 @@
+class    largest relative difference   over bound  no bound  where
+elim     1.461e-13                     2           0         golden_p4
+fd       3.174e-07                     15          0         fd_domain_steps_golden
+mpfr     3.963e-15                     0           25392     golden_elimination
+
+api_pins: bitwise; differing []; failures none
+discretize_pins: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'os']; failures none
+fd_domain_steps_golden: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'os']; failures {'over:fd': 15}
+golden_elimination: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'os']; failures {'no_bound:mpfr': 25392}
+golden_p2: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'os']; failures none
+golden_p3: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'os']; failures none
+golden_p3_exceptions: bitwise; differing []; failures {'other': 1}
+golden_p4: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'os']; failures {'over:elim': 2}
+routing_gate: tolerance; differing ['extension_compiler', 'jit_cc', 'jit_cxx', 'libc', 'os']; failures none

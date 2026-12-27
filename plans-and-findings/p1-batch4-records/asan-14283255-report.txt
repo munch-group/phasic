@@ -1,0 +1,320 @@
+=================================================================
+==1601==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x5020012561d8 at pc 0x15069b0033e1 bp 0x7ffce3d20cd0 sp 0x7ffce3d20cc0
+READ of size 8 at 0x5020012561d8 thread T0
+    #0 0x15069b0033e0 in ptd_b3_moments_core /home/kmt/phasic/.claude/worktrees/p1-asan/src/c/phasic.c:11429
+    #1 0x15069b0d85fb in ptd_moments_grad_theta /home/kmt/phasic/.claude/worktrees/p1-asan/src/c/phasic.c:11560
+    #2 0x15069a9bbea4 in phasic::Graph::moments_grad_theta(int, std::vector<double, std::allocator<double> >) /home/kmt/phasic/.claude/worktrees/p1-asan/src/cpp/../../api/cpp/phasiccpp.h:604
+    #3 0x15069adb91fe in pybind11::cpp_function::cpp_function<std::vector<double, std::allocator<double> >, phasic::Graph, int, std::vector<double, std::allocator<double> >, pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::arg, pybind11::arg_v, pybind11::call_guard<pybind11::gil_scoped_release>, char [135]>(std::vector<double, std::allocator<double> > (phasic::Graph::*)(int, std::vector<double, std::allocator<double> >), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::arg const&, pybind11::arg_v const&, pybind11::call_guard<pybind11::gil_scoped_release> const&, char const (&) [135])::{lambda(phasic::Graph*, int, std::vector<double, std::allocator<double> >)#1}::operator()(phasic::Graph*, int, std::vector<double, std::allocator<double> >) const /home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/include/pybind11/pybind11.h:333
+    #4 0x15069adb91fe in std::vector<double, std::allocator<double> > pybind11::detail::argument_loader<phasic::Graph*, int, std::vector<double, std::allocator<double> > >::call_impl<std::vector<double, std::allocator<double> >, pybind11::cpp_function::cpp_function<std::vector<double, std::allocator<double> >, phasic::Graph, int, std::vector<double, std::allocator<double> >, pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::arg, pybind11::arg_v, pybind11::call_guard<pybind11::gil_scoped_release>, char [135]>(std::vector<double, std::allocator<double> > (phasic::Graph::*)(int, std::vector<double, std::allocator<double> >), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::arg const&, pybind11::arg_v const&, pybind11::call_guard<pybind11::gil_scoped_release> const&, char const (&) [135])::{lambda(phasic::Graph*, int, std::vector<double, std::allocator<double> >)#1}&, 0ul, 1ul, 2ul, pybind11::gil_scoped_release>(pybind11::cpp_function::cpp_function<std::vector<double, std::allocator<double> >, phasic::Graph, int, std::vector<double, std::allocator<double> >, pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::arg, pybind11::arg_v, pybind11::call_guard<pybind11::gil_scoped_release>, char [135]>(std::vector<double, std::allocator<double> > (phasic::Graph::*)(int, std::vector<double, std::allocator<double> >), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::arg const&, pybind11::arg_v const&, pybind11::call_guard<pybind11::gil_scoped_release> const&, char const (&) [135])::{lambda(phasic::Graph*, int, std::vector<double, std::allocator<double> >)#1}&, std::integer_sequence<unsigned long, 0ul, 1ul, 2ul>, pybind11::gil_scoped_release&&) && /home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/include/pybind11/cast.h:2195
+    #5 0x15069adb91fe in std::enable_if<!std::is_void<std::vector<double, std::allocator<double> > >::value, std::vector<double, std::allocator<double> > >::type pybind11::detail::argument_loader<phasic::Graph*, int, std::vector<double, std::allocator<double> > >::call<std::vector<double, std::allocator<double> >, pybind11::gil_scoped_release, pybind11::cpp_function::cpp_function<std::vector<double, std::allocator<double> >, phasic::Graph, int, std::vector<double, std::allocator<double> >, pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::arg, pybind11::arg_v, pybind11::call_guard<pybind11::gil_scoped_release>, char [135]>(std::vector<double, std::allocator<double> > (phasic::Graph::*)(int, std::vector<double, std::allocator<double> >), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::arg const&, pybind11::arg_v const&, pybind11::call_guard<pybind11::gil_scoped_release> const&, char const (&) [135])::{lambda(phasic::Graph*, int, std::vector<double, std::allocator<double> >)#1}&>(pybind11::cpp_function::cpp_function<std::vector<double, std::allocator<double> >, phasic::Graph, int, std::vector<double, std::allocator<double> >, pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::arg, pybind11::arg_v, pybind11::call_guard<pybind11::gil_scoped_release>, char [135]>(std::vector<double, std::allocator<double> > (phasic::Graph::*)(int, std::vector<double, std::allocator<double> >), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::arg const&, pybind11::arg_v const&, pybind11::call_guard<pybind11::gil_scoped_release> const&, char const (&) [135])::{lambda(phasic::Graph*, int, std::vector<double, std::allocator<double> >)#1}&) && /home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/include/pybind11/cast.h:2158
+    #6 0x15069adb91fe in pybind11::cpp_function::initialize<pybind11::cpp_function::initialize<std::vector<double, std::allocator<double> >, phasic::Graph, int, std::vector<double, std::allocator<double> >, pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::arg, pybind11::arg_v, pybind11::call_guard<pybind11::gil_scoped_release>, char [135]>(std::vector<double, std::allocator<double> > (phasic::Graph::*)(int, std::vector<double, std::allocator<double> >), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::arg const&, pybind11::arg_v const&, pybind11::call_guard<pybind11::gil_scoped_release> const&, char const (&) [135])::{lambda(phasic::Graph*, int, std::vector<double, std::allocator<double> >)#1}, std::vector<double, std::allocator<double> >, phasic::Graph*, int, std::vector<double, std::allocator<double> >, pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::arg, pybind11::arg_v, pybind11::call_guard<pybind11::gil_scoped_release>, char [135]>(pybind11::cpp_function::initialize<std::vector<double, std::allocator<double> >, phasic::Graph, int, std::vector<double, std::allocator<double> >, pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::arg, pybind11::arg_v, pybind11::call_guard<pybind11::gil_scoped_release>, char [135]>(std::vector<double, std::allocator<double> > (phasic::Graph::*)(int, std::vector<double, std::allocator<double> >), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::arg const&, pybind11::arg_v const&, pybind11::call_guard<pybind11::gil_scoped_release> const&, char const (&) [135])::{lambda(phasic::Graph*, int, std::vector<double, std::allocator<double> >)#1}&&, std::vector<double, std::allocator<double> > (*)(phasic::Graph*, int, std::vector<double, std::allocator<double> >), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::arg const&, pybind11::arg_v const&, pybind11::call_guard<pybind11::gil_scoped_release> const&, char const (&) [135])::{lambda(pybind11::detail::function_call&)#1}::operator()(pybind11::detail::function_call&) const [clone .constprop.0] /home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/include/pybind11/pybind11.h:569
+    #7 0x15069a974c01 in pybind11::cpp_function::dispatcher(_object*, _object* const*, unsigned long, _object*) /home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/include/pybind11/pybind11.h:1209
+    #8 0x564fb266f1f0 in cfunction_vectorcall_FASTCALL_KEYWORDS /usr/local/src/conda/python-3.13.13/Objects/methodobject.c:440
+    #9 0x564fb264836d in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #10 0x564fb264836d in PyObject_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:327
+    #11 0x564fb265fcd1 in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1509
+    #12 0x564fb2718b20 in _PyEval_EvalFrame /usr/local/src/conda/python-3.13.13/Include/internal/pycore_ceval.h:120
+    #13 0x564fb2718b20 in _PyEval_Vector /usr/local/src/conda/python-3.13.13/Python/ceval.c:1820
+    #14 0x564fb2718b20 in _PyFunction_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:413
+    #15 0x564fb2718b20 in _PyObject_VectorcallDictTstate /usr/local/src/conda/python-3.13.13/Objects/call.c:135
+    #16 0x564fb2768817 in _PyObject_Call_Prepend /usr/local/src/conda/python-3.13.13/Objects/call.c:504
+    #17 0x564fb2768817 in slot_tp_call /usr/local/src/conda/python-3.13.13/Objects/typeobject.c:9581
+    #18 0x564fb27284b8 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:361
+    #19 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #20 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #21 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #22 0x564fb264836d in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #23 0x564fb264836d in PyObject_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:327
+    #24 0x15068ca2e528 in nanobind::detail::obj_vectorcall(_object*, _object* const*, unsigned long, _object*, bool) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x8ac528)
+    #25 0x15068c9d75f1 in nanobind::object nanobind::detail::api<nanobind::handle>::operator()<(nanobind::rv_policy)1, nanobind::detail::args_proxy>(nanobind::detail::args_proxy&&) const (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x8555f1)
+    #26 0x15068c9d5d4e in jax::XlaFfiPythonCpuCallback(xla::FfiLoadedHostCallbacks*, jax::CpuTransposePlanCache*, unsigned long, xla::ffi::RemainingArgs, xla::ffi::RemainingRets) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x853d4e)
+    #27 0x15068c9de617 in xla::ffi::Handler<(xla::ffi::ExecutionStage)3, xla::ffi::Error (*)(xla::FfiLoadedHostCallbacks*, jax::CpuTransposePlanCache*, unsigned long, xla::ffi::RemainingArgs, xla::ffi::RemainingRets), xla::ffi::internal::CtxTag<xla::ffi::UserData<xla::FfiLoadedHostCallbacks> >, xla::ffi::internal::CtxTag<xla::ffi::State<jax::CpuTransposePlanCache> >, xla::ffi::internal::AttrTag<unsigned long>, xla::ffi::internal::RemainingArgsTag, xla::ffi::internal::RemainingRetsTag>::Call(XLA_FFI_CallFrame*) const (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x85c617)
+    #28 0x15068c9d7be8 in kXlaFfiPythonCpuCallback (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x855be8)
+    #29 0x15068cad1e2e in absl::lts_20250512::StatusOr<XLA_FFI_Future*> xla::ffi::Call<XLA_FFI_Error* (*)(XLA_FFI_CallFrame*)>(XLA_FFI_Error* (*&)(XLA_FFI_CallFrame*), xla::ffi::CallFrame&, xla::ffi::CallOptions const&, xla::ffi::ExecutionStage) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x94fe2e)
+    #30 0x15068cad203b in xla::ffi::CallAsync(XLA_FFI_Error* (*)(XLA_FFI_CallFrame*), xla::ffi::CallFrame&, xla::ffi::CallOptions const&, XLA_FFI_ExecutionStage) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x95003b)
+    #31 0x1506916db98d in xla::cpu::CustomCallThunk::CallTypedFFI(xla::cpu::Thunk::ExecuteParams const&) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x555998d)
+    #32 0x1506916dab87 in xla::cpu::CustomCallThunk::Execute(xla::cpu::Thunk::ExecuteParams const&) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x5558b87)
+    #33 0x150696190c84 in xla::cpu::ThunkExecutor::TracedExecute(xla::cpu::Thunk&, xla::cpu::Thunk::ExecuteParams const&) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0xa00ec84)
+    #34 0x150696191995 in xla::cpu::ThunkExecutor::Execute(xla::cpu::Thunk::ExecuteParams const&) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0xa00f995)
+    #35 0x15068fd8dd9e in xla::PjRtCpuExecutable::ExecuteHelper(absl::lts_20250512::Span<xla::PjRtBuffer* const>, int, int, xla::RunId const&, xla::ExecuteOptions const&, std::pair<tsl::AsyncValueRef<xla::CpuEvent>, tsl::CountDownAsyncValueRef<xla::CpuEvent> >, bool, xla::PjRtCpuDevice*) const (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x3c0bd9e)
+    #36 0x15068fd92867 in xla::PjRtCpuExecutable::Execute(absl::lts_20250512::Span<std::vector<xla::PjRtBuffer*, std::allocator<xla::PjRtBuffer*> > const>, xla::ExecuteOptions const&, std::optional<std::vector<xla::PjRtFuture<void>, std::allocator<xla::PjRtFuture<void> > > >&) const (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x3c10867)
+    #37 0x15068cab623c in xla::ifrt::PjRtLoadedExecutable::Execute(absl::lts_20250512::Span<tsl::RCReference<xla::ifrt::Array> >, xla::ifrt::ExecuteOptions const&, std::optional<xla::ifrt::RCReferenceWrapper<xla::ifrt::DeviceList> >) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x93423c)
+    #38 0x15068c99d7f5 in jax::PyLoadedExecutable::ExecuteSharded(std::vector<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > >, std::allocator<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > > > >, bool) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x81b7f5)
+    #39 0x15068fc79ff9 in xla::ValueOrThrowWrapper<absl::lts_20250512::StatusOr<jax::PyExecuteResults> (std::vector<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > >, std::allocator<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > > > >, bool), jax::PyLoadedExecutable>::operator()(jax::PyLoadedExecutable&, std::vector<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > >, std::allocator<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > > > >, bool) const (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x3af7ff9)
+    #40 0x15068fc79c18 in nanobind::detail::func_create<false, true, xla::ValueOrThrowWrapper<absl::lts_20250512::StatusOr<jax::PyExecuteResults> (std::vector<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > >, std::allocator<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > > > >, bool), jax::PyLoadedExecutable>, jax::PyExecuteResults, jax::PyLoadedExecutable&, std::vector<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > >, std::allocator<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > > > >, bool, 0ul, 1ul, 2ul, nanobind::scope, nanobind::name, nanobind::is_method, nanobind::arg, nanobind::arg_v>(xla::ValueOrThrowWrapper<absl::lts_20250512::StatusOr<jax::PyExecuteResults> (std::vector<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > >, std::allocator<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > > > >, bool), jax::PyLoadedExecutable>&&, jax::PyExecuteResults (*)(jax::PyLoadedExecutable&, std::vector<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > >, std::allocator<std::variant<jax::PyArray, std::vector<jax::PyArray, std::allocator<jax::PyArray> > > > >, bool), std::integer_sequence<unsigned long, 0ul, 1ul, 2ul>, nanobind::scope const&, nanobind::name const&, nanobind::is_method const&, nanobind::arg const&, nanobind::arg_v const&)::{lambda(void*, _object**, unsigned char*, nanobind::rv_policy, nanobind::detail::cleanup_list*)#1}::__invoke(void*, _object**, unsigned char*, nanobind::rv_policy, nanobind::detail::cleanup_list*) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x3af7c18)
+    #41 0x15068ca37fe7 in nanobind::detail::nb_func_vectorcall_complex(_object*, _object* const*, unsigned long, _object*) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x8b5fe7)
+    #42 0x564fb264836d in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #43 0x564fb264836d in PyObject_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:327
+    #44 0x564fb265fcd1 in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1509
+    #45 0x564fb2718b20 in _PyEval_EvalFrame /usr/local/src/conda/python-3.13.13/Include/internal/pycore_ceval.h:120
+    #46 0x564fb2718b20 in _PyEval_Vector /usr/local/src/conda/python-3.13.13/Python/ceval.c:1820
+    #47 0x564fb2718b20 in _PyFunction_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:413
+    #48 0x564fb2718b20 in _PyObject_VectorcallDictTstate /usr/local/src/conda/python-3.13.13/Objects/call.c:135
+    #49 0x564fb2768817 in _PyObject_Call_Prepend /usr/local/src/conda/python-3.13.13/Objects/call.c:504
+    #50 0x564fb2768817 in slot_tp_call /usr/local/src/conda/python-3.13.13/Objects/typeobject.c:9581
+    #51 0x564fb27284b8 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:361
+    #52 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #53 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #54 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #55 0x564fb264836d in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #56 0x564fb264836d in PyObject_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:327
+    #57 0x15068fc9bb07 in jax::(anonymous namespace)::PjitFunction::Call(nanobind::handle, _object* const*, unsigned long, _object*) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x3b19b07)
+    #58 0x15068fc99a9a in PjitFunction_tp_vectorcall (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x3b17a9a)
+    #59 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #60 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #61 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #62 0x564fb26a9ea0 in _PyEval_EvalFrame /usr/local/src/conda/python-3.13.13/Include/internal/pycore_ceval.h:120
+    #63 0x564fb26a9ea0 in _PyEval_Vector /usr/local/src/conda/python-3.13.13/Python/ceval.c:1820
+    #64 0x564fb26a9ea0 in _PyFunction_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:413
+    #65 0x564fb26a9ea0 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #66 0x564fb26a9ea0 in method_vectorcall /usr/local/src/conda/python-3.13.13/Objects/classobject.c:63
+    #67 0x564fb2728595 in _PyVectorcall_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:285
+    #68 0x564fb2728595 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:348
+    #69 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #70 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #71 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #72 0x564fb26a9ea0 in _PyEval_EvalFrame /usr/local/src/conda/python-3.13.13/Include/internal/pycore_ceval.h:120
+    #73 0x564fb26a9ea0 in _PyEval_Vector /usr/local/src/conda/python-3.13.13/Python/ceval.c:1820
+    #74 0x564fb26a9ea0 in _PyFunction_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:413
+    #75 0x564fb26a9ea0 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #76 0x564fb26a9ea0 in method_vectorcall /usr/local/src/conda/python-3.13.13/Objects/classobject.c:63
+    #77 0x564fb2728595 in _PyVectorcall_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:285
+    #78 0x564fb2728595 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:348
+    #79 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #80 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #81 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #82 0x564fb264836d in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #83 0x564fb264836d in PyObject_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:327
+    #84 0x15068fc9bb07 in jax::(anonymous namespace)::PjitFunction::Call(nanobind::handle, _object* const*, unsigned long, _object*) (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x3b19b07)
+    #85 0x15068fc99a9a in PjitFunction_tp_vectorcall (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/lib/python3.13/site-packages/jaxlib/libjax_common.so+0x3b17a9a)
+    #86 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #87 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #88 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #89 0x564fb2715d21 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #90 0x564fb27650e2 in partial_vectorcall /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:263
+    #91 0x564fb2728595 in _PyVectorcall_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:285
+    #92 0x564fb2728595 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:348
+    #93 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #94 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #95 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #96 0x564fb26a9ea0 in _PyEval_EvalFrame /usr/local/src/conda/python-3.13.13/Include/internal/pycore_ceval.h:120
+    #97 0x564fb26a9ea0 in _PyEval_Vector /usr/local/src/conda/python-3.13.13/Python/ceval.c:1820
+    #98 0x564fb26a9ea0 in _PyFunction_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:413
+    #99 0x564fb26a9ea0 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #100 0x564fb26a9ea0 in method_vectorcall /usr/local/src/conda/python-3.13.13/Objects/classobject.c:63
+    #101 0x564fb2728595 in _PyVectorcall_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:285
+    #102 0x564fb2728595 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:348
+    #103 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #104 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #105 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #106 0x564fb26a9ea0 in _PyEval_EvalFrame /usr/local/src/conda/python-3.13.13/Include/internal/pycore_ceval.h:120
+    #107 0x564fb26a9ea0 in _PyEval_Vector /usr/local/src/conda/python-3.13.13/Python/ceval.c:1820
+    #108 0x564fb26a9ea0 in _PyFunction_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:413
+    #109 0x564fb26a9ea0 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #110 0x564fb26a9ea0 in method_vectorcall /usr/local/src/conda/python-3.13.13/Objects/classobject.c:63
+    #111 0x564fb2728595 in _PyVectorcall_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:285
+    #112 0x564fb2728595 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:348
+    #113 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #114 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #115 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #116 0x564fb2715d21 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #117 0x564fb27650e2 in partial_vectorcall /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:263
+    #118 0x564fb2728595 in _PyVectorcall_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:285
+    #119 0x564fb2728595 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:348
+    #120 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #121 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #122 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #123 0x564fb26a9ea0 in _PyEval_EvalFrame /usr/local/src/conda/python-3.13.13/Include/internal/pycore_ceval.h:120
+    #124 0x564fb26a9ea0 in _PyEval_Vector /usr/local/src/conda/python-3.13.13/Python/ceval.c:1820
+    #125 0x564fb26a9ea0 in _PyFunction_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:413
+    #126 0x564fb26a9ea0 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #127 0x564fb26a9ea0 in method_vectorcall /usr/local/src/conda/python-3.13.13/Objects/classobject.c:63
+    #128 0x564fb2728595 in _PyVectorcall_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:285
+    #129 0x564fb2728595 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:348
+    #130 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #131 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #132 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #133 0x564fb26a9ea0 in _PyEval_EvalFrame /usr/local/src/conda/python-3.13.13/Include/internal/pycore_ceval.h:120
+    #134 0x564fb26a9ea0 in _PyEval_Vector /usr/local/src/conda/python-3.13.13/Python/ceval.c:1820
+    #135 0x564fb26a9ea0 in _PyFunction_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:413
+    #136 0x564fb26a9ea0 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #137 0x564fb26a9ea0 in method_vectorcall /usr/local/src/conda/python-3.13.13/Objects/classobject.c:63
+    #138 0x564fb2728595 in _PyVectorcall_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:285
+    #139 0x564fb2728595 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:348
+    #140 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #141 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #142 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #143 0x564fb2715d21 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #144 0x564fb276517a in partial_vectorcall /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:290
+    #145 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #146 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #147 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #148 0x564fb2715d21 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #149 0x564fb276517a in partial_vectorcall /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:290
+    #150 0x564fb264836d in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #151 0x564fb264836d in PyObject_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:327
+    #152 0x564fb2657bf6 in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1850
+    #153 0x564fb2715d21 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #154 0x564fb2584e1c in partial_vectorcall /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:290
+    #155 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #156 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #157 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #158 0x564fb26a9d69 in _PyEval_EvalFrame /usr/local/src/conda/python-3.13.13/Include/internal/pycore_ceval.h:120
+    #159 0x564fb26a9d69 in _PyEval_Vector /usr/local/src/conda/python-3.13.13/Python/ceval.c:1820
+    #160 0x564fb26a9d69 in _PyFunction_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:413
+    #161 0x564fb26a9d69 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #162 0x564fb26a9d69 in method_vectorcall /usr/local/src/conda/python-3.13.13/Objects/classobject.c:93
+    #163 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #164 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #165 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #166 0x564fb2715d21 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #167 0x564fb276517a in partial_vectorcall /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:290
+    #168 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #169 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #170 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #171 0x564fb2718b20 in _PyEval_EvalFrame /usr/local/src/conda/python-3.13.13/Include/internal/pycore_ceval.h:120
+    #172 0x564fb2718b20 in _PyEval_Vector /usr/local/src/conda/python-3.13.13/Python/ceval.c:1820
+    #173 0x564fb2718b20 in _PyFunction_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:413
+    #174 0x564fb2718b20 in _PyObject_VectorcallDictTstate /usr/local/src/conda/python-3.13.13/Objects/call.c:135
+    #175 0x564fb2768817 in _PyObject_Call_Prepend /usr/local/src/conda/python-3.13.13/Objects/call.c:504
+    #176 0x564fb2768817 in slot_tp_call /usr/local/src/conda/python-3.13.13/Objects/typeobject.c:9581
+    #177 0x564fb27284b8 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:361
+    #178 0x564fb2765340 in partial_call /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:354
+    #179 0x564fb27284b8 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:361
+    #180 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #181 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #182 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #183 0x564fb2715d21 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #184 0x564fb276517a in partial_vectorcall /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:290
+    #185 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #186 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #187 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #188 0x564fb2718b20 in _PyEval_EvalFrame /usr/local/src/conda/python-3.13.13/Include/internal/pycore_ceval.h:120
+    #189 0x564fb2718b20 in _PyEval_Vector /usr/local/src/conda/python-3.13.13/Python/ceval.c:1820
+    #190 0x564fb2718b20 in _PyFunction_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:413
+    #191 0x564fb2718b20 in _PyObject_VectorcallDictTstate /usr/local/src/conda/python-3.13.13/Objects/call.c:135
+    #192 0x564fb2768817 in _PyObject_Call_Prepend /usr/local/src/conda/python-3.13.13/Objects/call.c:504
+    #193 0x564fb2768817 in slot_tp_call /usr/local/src/conda/python-3.13.13/Objects/typeobject.c:9581
+    #194 0x564fb27284b8 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:361
+    #195 0x564fb2765340 in partial_call /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:354
+    #196 0x564fb264613b in _PyObject_MakeTpCall /usr/local/src/conda/python-3.13.13/Objects/call.c:242
+    #197 0x564fb2657bf6 in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1850
+    #198 0x564fb2715d21 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #199 0x564fb276517a in partial_vectorcall /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:290
+    #200 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #201 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #202 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #203 0x564fb2715d21 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #204 0x564fb276517a in partial_vectorcall /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:290
+    #205 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #206 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #207 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #208 0x564fb2715d21 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #209 0x564fb276517a in partial_vectorcall /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:290
+    #210 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #211 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #212 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #213 0x564fb2715d21 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #214 0x564fb2584e1c in partial_vectorcall /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:290
+    #215 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #216 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #217 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #218 0x564fb2715d21 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #219 0x564fb276517a in partial_vectorcall /usr/local/src/conda/python-3.13.13/Modules/_functoolsmodule.c:290
+    #220 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #221 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #222 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #223 0x564fb26a9d69 in _PyEval_EvalFrame /usr/local/src/conda/python-3.13.13/Include/internal/pycore_ceval.h:120
+    #224 0x564fb26a9d69 in _PyEval_Vector /usr/local/src/conda/python-3.13.13/Python/ceval.c:1820
+    #225 0x564fb26a9d69 in _PyFunction_Vectorcall /usr/local/src/conda/python-3.13.13/Objects/call.c:413
+    #226 0x564fb26a9d69 in _PyObject_VectorcallTstate /usr/local/src/conda/python-3.13.13/Include/internal/pycore_call.h:168
+    #227 0x564fb26a9d69 in method_vectorcall /usr/local/src/conda/python-3.13.13/Objects/classobject.c:93
+    #228 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #229 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #230 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #231 0x564fb2718b96 in _PyObject_VectorcallDictTstate /usr/local/src/conda/python-3.13.13/Objects/call.c:146
+    #232 0x564fb2768817 in _PyObject_Call_Prepend /usr/local/src/conda/python-3.13.13/Objects/call.c:504
+    #233 0x564fb2768817 in slot_tp_call /usr/local/src/conda/python-3.13.13/Objects/typeobject.c:9581
+    #234 0x564fb264613b in _PyObject_MakeTpCall /usr/local/src/conda/python-3.13.13/Objects/call.c:242
+    #235 0x564fb265fcd1 in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1509
+    #236 0x564fb2718b96 in _PyObject_VectorcallDictTstate /usr/local/src/conda/python-3.13.13/Objects/call.c:146
+    #237 0x564fb2768817 in _PyObject_Call_Prepend /usr/local/src/conda/python-3.13.13/Objects/call.c:504
+    #238 0x564fb2768817 in slot_tp_call /usr/local/src/conda/python-3.13.13/Objects/typeobject.c:9581
+    #239 0x564fb27284b8 in _PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:361
+    #240 0x564fb265a96b in PyObject_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:373
+    #241 0x564fb265a96b in PyCFunction_Call /usr/local/src/conda/python-3.13.13/Objects/call.c:381
+    #242 0x564fb265a96b in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1362
+    #243 0x564fb2718b96 in _PyObject_VectorcallDictTstate /usr/local/src/conda/python-3.13.13/Objects/call.c:146
+    #244 0x564fb2768817 in _PyObject_Call_Prepend /usr/local/src/conda/python-3.13.13/Objects/call.c:504
+    #245 0x564fb2768817 in slot_tp_call /usr/local/src/conda/python-3.13.13/Objects/typeobject.c:9581
+    #246 0x564fb264613b in _PyObject_MakeTpCall /usr/local/src/conda/python-3.13.13/Objects/call.c:242
+    #247 0x564fb265fcd1 in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1509
+    #248 0x564fb2718b96 in _PyObject_VectorcallDictTstate /usr/local/src/conda/python-3.13.13/Objects/call.c:146
+    #249 0x564fb2768817 in _PyObject_Call_Prepend /usr/local/src/conda/python-3.13.13/Objects/call.c:504
+    #250 0x564fb2768817 in slot_tp_call /usr/local/src/conda/python-3.13.13/Objects/typeobject.c:9581
+    #251 0x564fb264613b in _PyObject_MakeTpCall /usr/local/src/conda/python-3.13.13/Objects/call.c:242
+    #252 0x564fb265fcd1 in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1509
+    #253 0x564fb2718b96 in _PyObject_VectorcallDictTstate /usr/local/src/conda/python-3.13.13/Objects/call.c:146
+    #254 0x564fb2768817 in _PyObject_Call_Prepend /usr/local/src/conda/python-3.13.13/Objects/call.c:504
+    #255 0x564fb2768817 in slot_tp_call /usr/local/src/conda/python-3.13.13/Objects/typeobject.c:9581
+    #256 0x564fb264613b in _PyObject_MakeTpCall /usr/local/src/conda/python-3.13.13/Objects/call.c:242
+    #257 0x564fb265fcd1 in _PyEval_EvalFrameDefault /usr/local/src/conda/python-3.13.13/Python/generated_cases.c.h:1509
+    #258 0x564fb271a95e in PyEval_EvalCode /usr/local/src/conda/python-3.13.13/Python/ceval.c:604
+    #259 0x564fb275a1f2 in run_eval_code_obj /usr/local/src/conda/python-3.13.13/Python/pythonrun.c:1381
+    #260 0x564fb27571ab in run_mod /usr/local/src/conda/python-3.13.13/Python/pythonrun.c:1489
+    #261 0x564fb2753fc5 in pyrun_file /usr/local/src/conda/python-3.13.13/Python/pythonrun.c:1295
+    #262 0x564fb2753c82 in _PyRun_SimpleFileObject /usr/local/src/conda/python-3.13.13/Python/pythonrun.c:517
+    #263 0x564fb2753a4b in _PyRun_AnyFileObject /usr/local/src/conda/python-3.13.13/Python/pythonrun.c:77
+    #264 0x564fb27523c3 in pymain_run_file_obj /usr/local/src/conda/python-3.13.13/Modules/main.c:410
+    #265 0x564fb27523c3 in pymain_run_file /usr/local/src/conda/python-3.13.13/Modules/main.c:429
+    #266 0x564fb27523c3 in pymain_run_python /usr/local/src/conda/python-3.13.13/Modules/main.c:696
+    #267 0x564fb27523c3 in Py_RunMain /usr/local/src/conda/python-3.13.13/Modules/main.c:775
+    #268 0x564fb2706586 in Py_BytesMain /usr/local/src/conda/python-3.13.13/Modules/main.c:829
+    #269 0x1506bc02a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #270 0x1506bc02a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #271 0x564fb2705909  (/home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/bin/python3.13+0x269909)
+
+0x5020012561d8 is located 0 bytes after 8-byte region [0x5020012561d0,0x5020012561d8)
+allocated by thread T0 here:
+    #0 0x1506bccfd9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x15069b0fcf9a in ptd_clone_graph /home/kmt/phasic/.claude/worktrees/p1-asan/src/c/phasic.c:1251
+    #2 0x15069a9b9701 in phasic::Graph::clone() /home/kmt/phasic/.claude/worktrees/p1-asan/src/cpp/../../api/cpp/phasiccpp.h:1551
+    #3 0x15069ad9049b in pybind11::cpp_function::cpp_function<phasic::Graph, phasic::Graph, , pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::return_value_policy, char [319]>(phasic::Graph (phasic::Graph::*)(), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::return_value_policy const&, char const (&) [319])::{lambda(phasic::Graph*)#1}::operator()(phasic::Graph*) const /home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/include/pybind11/pybind11.h:333
+    #4 0x15069ad9049b in phasic::Graph pybind11::detail::argument_loader<phasic::Graph*>::call_impl<phasic::Graph, pybind11::cpp_function::cpp_function<phasic::Graph, phasic::Graph, , pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::return_value_policy, char [319]>(phasic::Graph (phasic::Graph::*)(), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::return_value_policy const&, char const (&) [319])::{lambda(phasic::Graph*)#1}&, 0ul, pybind11::detail::void_type>(pybind11::cpp_function::cpp_function<phasic::Graph, phasic::Graph, , pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::return_value_policy, char [319]>(phasic::Graph (phasic::Graph::*)(), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::return_value_policy const&, char const (&) [319])::{lambda(phasic::Graph*)#1}&, std::integer_sequence<unsigned long, 0ul>, pybind11::detail::void_type&&) && /home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/include/pybind11/cast.h:2195
+    #5 0x15069ad9049b in std::enable_if<!std::is_void<phasic::Graph>::value, phasic::Graph>::type pybind11::detail::argument_loader<phasic::Graph*>::call<phasic::Graph, pybind11::detail::void_type, pybind11::cpp_function::cpp_function<phasic::Graph, phasic::Graph, , pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::return_value_policy, char [319]>(phasic::Graph (phasic::Graph::*)(), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::return_value_policy const&, char const (&) [319])::{lambda(phasic::Graph*)#1}&>(pybind11::cpp_function::cpp_function<phasic::Graph, phasic::Graph, , pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::return_value_policy, char [319]>(phasic::Graph (phasic::Graph::*)(), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::return_value_policy const&, char const (&) [319])::{lambda(phasic::Graph*)#1}&) && /home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/include/pybind11/cast.h:2158
+    #6 0x15069ad9049b in pybind11::cpp_function::initialize<pybind11::cpp_function::initialize<phasic::Graph, phasic::Graph, , pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::return_value_policy, char [319]>(phasic::Graph (phasic::Graph::*)(), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::return_value_policy const&, char const (&) [319])::{lambda(phasic::Graph*)#1}, phasic::Graph, phasic::Graph*, pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::return_value_policy, char [319]>(pybind11::cpp_function::initialize<phasic::Graph, phasic::Graph, , pybind11::name, pybind11::is_method, pybind11::sibling, pybind11::return_value_policy, char [319]>(phasic::Graph (phasic::Graph::*)(), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::return_value_policy const&, char const (&) [319])::{lambda(phasic::Graph*)#1}&&, phasic::Graph (*)(phasic::Graph*), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&, pybind11::return_value_policy const&, char const (&) [319])::{lambda(pybind11::detail::function_call&)#1}::operator()(pybind11::detail::function_call&) const [clone .constprop.0] /home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/include/pybind11/pybind11.h:569
+    #7 0x15069a974c01 in pybind11::cpp_function::dispatcher(_object*, _object* const*, unsigned long, _object*) /home/kmt/phasic/.claude/worktrees/p1-asan/.pixi/envs/default/include/pybind11/pybind11.h:1209
+    #8 0x564fb266f1f0 in cfunction_vectorcall_FASTCALL_KEYWORDS /usr/local/src/conda/python-3.13.13/Objects/methodobject.c:440
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow /home/kmt/phasic/.claude/worktrees/p1-asan/src/c/phasic.c:11429 in ptd_b3_moments_core
+Shadow bytes around the buggy address:
+  0x502001255f00: fa fa fd fa fa fa 04 fa fa fa fd fa fa fa 00 fa
+  0x502001255f80: fa fa 00 fa fa fa 00 fa fa fa 00 00 fa fa 00 00
+  0x502001256000: fa fa 00 00 fa fa 00 fa fa fa fd fa fa fa fd fa
+  0x502001256080: fa fa 04 fa fa fa fd fa fa fa 04 fa fa fa 04 fa
+  0x502001256100: fa fa 00 00 fa fa 00 00 fa fa 00 00 fa fa 00 fa
+=>0x502001256180: fa fa fd fa fa fa fd fa fa fa 00[fa]fa fa fd fa
+  0x502001256200: fa fa 00 fa fa fa fd fd fa fa 00 00 fa fa 00 fa
+  0x502001256280: fa fa 00 fa fa fa 00 00 fa fa 00 00 fa fa 00 00
+  0x502001256300: fa fa 00 fa fa fa 00 fa fa fa 00 00 fa fa 00 00
+  0x502001256380: fa fa 00 00 fa fa 00 fa fa fa 00 fa fa fa 00 00
+  0x502001256400: fa fa 00 fa fa fa 00 00 fa fa 00 00 fa fa 00 fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb

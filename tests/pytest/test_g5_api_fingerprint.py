@@ -85,7 +85,7 @@ _MODULE = textwrap.dedent("""\
     import sys
     cfg["include_dirs"] += [@INC_C@, @INC_CPP@]
     cfg["sources"] += [@SOURCE@]
-    cfg["extra_compile_args"] += ["-std=c++17"]
+    cfg["extra_compile_args"] += ["-std=c++17", "-ffp-contract=off"]
     if sys.platform == "darwin":
         cfg["extra_link_args"] += ["-Wl,-undefined,dynamic_lookup", "-Wl,-w"]
     setup_pybind11(cfg)

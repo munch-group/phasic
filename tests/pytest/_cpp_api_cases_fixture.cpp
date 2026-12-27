@@ -33,7 +33,7 @@ cfg["include_dirs"] += [
 ]
 cfg["sources"] += [os.path.join(phasic_dir, "include", "cpp", "phasiccpp.cpp")]
 cfg["dependencies"] = ["../../scripts/asan/cpp_api_cases.cpp"]
-cfg["extra_compile_args"] += ["-std=c++17"]
+cfg["extra_compile_args"] += ["-std=c++17", "-ffp-contract=off"]
 if sys.platform == "darwin":
     cfg["extra_link_args"] += ["-Wl,-undefined,dynamic_lookup", "-Wl,-w"]
 setup_pybind11(cfg)
