@@ -44,10 +44,11 @@ Done so far: safety-net gates, dead-code removal, part of splitting the
 `Graph` class, `discretize()` moved to C++, C++ method-name parity ports
 (July), and three of the plan's behaviour fixes (Q5, Q6, Q7.1).
 
-**Refactor phase 1 (inventory, gates, baselines):** Batches 0-4 done and
-signed off by the user (2026-12-14 to 2026-12-23) on branch
-`refactor/p1-inventory-gates`; Batch 5 (records, final gates, review,
-merge) in progress. Plan and findings:
+**Refactor phase 1 (inventory, gates, baselines): DONE.** Batches 0-5
+signed off by the user (2026-12-14 to 2026-12-27); merged into master as
+`4e92f4f0` (`--no-ff`, tag `ssot-phase-1`); new stored gate base
+`~/phasic/.gate_a2_base_4e92f4f0`. Next: phase 2 needs its own reviewed
+sub-plan. Plan and findings:
 [plans-and-findings/core-ssot-p1-inventory-gates-plan.md](plans-and-findings/core-ssot-p1-inventory-gates-plan.md).
 
 Three rules decided the sorting:

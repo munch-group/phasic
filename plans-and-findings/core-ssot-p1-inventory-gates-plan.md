@@ -2975,3 +2975,12 @@ the log host):
 - With the laptop arm64 gate on `72c8ed88` (nothing since touches that
   gate: sanitizer scripts, workflows, one test tolerance, records), every
   step-2 gate has passed. Waiting for the user's word on the merge (step 4).
+
+### Batch 5 step 4: merge (2026-12-27)
+
+On the user's word: `refactor/p1-inventory-gates` (`0eb66cba`) merged into
+master with `--no-ff` as `4e92f4f0`; annotated tag `ssot-phase-1` on
+`4e92f4f0`. New stored gate base: a one-side 12-shard gate of `4e92f4f0`
+(worktree p1-pre, normal build), `~/phasic/.gate_a2_base_4e92f4f0/base`,
+replacing `cd3ffe72`'s. Later phases rebuild the phase-1 benchmark side
+from `4e92f4f0`. **Phase 1 done.**
