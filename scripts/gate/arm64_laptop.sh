@@ -25,8 +25,8 @@
 # OUTDIR with scp to the cluster as
 # ~/phasic/.p1_artifacts/laptop-arm64-<commit>/ (a -<UTC time> suffix if that
 # exists), where the box reads it. The cluster host is the ssh alias "gdk"
-# when ~/.ssh/config defines it as login.genom.au.dk, else
-# kmt@login.genom.au.dk; PHASIC_ARM64_REMOTE overrides both. The script
+# when ~/.ssh/config defines it, else kmt@login.genome.au.dk;
+# PHASIC_ARM64_REMOTE overrides both. The script
 # checks the connection and the folder at the start, so a password or key
 # prompt comes while you are there. --no-copy skips the copy.
 #
@@ -61,8 +61,8 @@ mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 # where the results go: ~/phasic/.p1_artifacts on the cluster (relative
 # remote paths are under the remote home)
 if [ -n "${PHASIC_ARM64_REMOTE:-}" ]; then REMOTE=$PHASIC_ARM64_REMOTE
-elif ssh -G gdk 2>/dev/null | grep -qx "hostname login.genom.au.dk"; then REMOTE=gdk
-else REMOTE=kmt@login.genom.au.dk; fi
+elif ! ssh -G gdk 2>/dev/null | grep -qx "hostname gdk"; then REMOTE=gdk   # a Host gdk entry
+else REMOTE=kmt@login.genome.au.dk; fi
 DEST=phasic/.p1_artifacts/laptop-arm64-$SHORT
 if [ $COPY = 1 ]; then
     echo "results will be copied to $REMOTE:$DEST (checking now)"

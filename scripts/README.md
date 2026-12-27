@@ -150,7 +150,7 @@ under runcap, and writes one folder with a log per step and `summary.txt`
 (last line `ARM64 GATE PASS` or `FAIL`). At the end it copies the folder with
 scp to the cluster as `~/phasic/.p1_artifacts/laptop-arm64-<commit>/`, where
 the box reads it (host: the ssh alias `gdk` if `~/.ssh/config` defines it,
-else `kmt@login.genom.au.dk`; `PHASIC_ARM64_REMOTE` overrides; `--no-copy`
+else `kmt@login.genome.au.dk`; `PHASIC_ARM64_REMOTE` overrides; `--no-copy`
 skips). The ssh connection is checked at the start.
 
 ```bash
