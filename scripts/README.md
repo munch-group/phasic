@@ -147,12 +147,15 @@ run counts as the arm64 gate, as does a green `arm64-gates.yml` run). Runs
 the workflow's steps in its order (build, fingerprint, equivalence, gate
 files, JIT and cppimport tests, CTest) on a clean checkout, each test step
 under runcap, and writes one folder with a log per step and `summary.txt`
-(last line `ARM64 GATE PASS` or `FAIL`). Copy the folder into the box as
-`~/phasic/.p1_artifacts/laptop-arm64-<commit>/`.
+(last line `ARM64 GATE PASS` or `FAIL`). At the end it copies the folder with
+scp to the cluster as `~/phasic/.p1_artifacts/laptop-arm64-<commit>/`, where
+the box reads it (host: the ssh alias `gdk` if `~/.ssh/config` defines it,
+else `kmt@login.genom.au.dk`; `PHASIC_ARM64_REMOTE` overrides; `--no-copy`
+skips). The ssh connection is checked at the start.
 
 ```bash
-git clone --branch <branch> <repo> /tmp/phasic-gate     # or a clean worktree
-scripts/gate/arm64_laptop.sh /tmp/phasic-gate ~/phasic-arm64-out
+cd ~/phasic && git fetch && git checkout <commit>       # a clean tree
+scripts/gate/arm64_laptop.sh                            # TREE defaults to ~/phasic
 ```
 
 ## Test seeding
