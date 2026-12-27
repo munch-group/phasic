@@ -2957,3 +2957,21 @@ the log host):
   5.25e-6 against 4.79e-6, hidden on GitHub because the first raised
   first). The test's 20 cases pass on gen5 (job 14522926); OI-157 closed.
   The known failure of the suite gates is gone: a later gate expects none.
+
+### Batch 5 step 2 completed: GitHub runs on `8598f26a` (2026-12-27)
+
+- **`sanitizers.yml` run 52082702829: PASS.** ASan + UBSan: build OK, 202
+  passed, 6 xfailed, 0 reports; control OK (use after free and signed
+  overflow written and parsed). TSan (clang 21, Archer, libomp): build OK
+  (the pipefail fix), 105 passed, 0 reports; control OK (the OpenMP data
+  race in `phasic_sanctl_race` reported and parsed). OI-180 closed. The run
+  on `29340461` (52013195696) had passed the same way.
+- **`native-tests.yml` run 52082717067, mode suite: PASS.** Equivalence
+  gates, CTest + coverage, five shards, Aggregate "0 problem line(s)".
+  `test_fd_domain_steps_batch2.py` 62 passed (shard 3, an Intel Xeon
+  Platinum 8370C runner; the other shards: EPYC 9V45 x2, EPYC 7763, Xeon
+  6973P-C). The run on `29340461` (52013198765) failed only that test's
+  `[epoch-1e-05]` case, on an EPYC 7763, before the OI-157 tolerance.
+- With the laptop arm64 gate on `72c8ed88` (nothing since touches that
+  gate: sanitizer scripts, workflows, one test tolerance, records), every
+  step-2 gate has passed. Waiting for the user's word on the merge (step 4).
