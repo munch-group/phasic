@@ -2951,3 +2951,9 @@ the log host):
   `[epoch-1e-05]`, with the cluster's numbers (element 1, 4.729926 against
   4.729921, relative 1.10972e-6; 61 passed). The artifact does not record
   the CPU.
+- *2026-12-27, user decision:* the case's tolerance is raised to 2e-6 in
+  both of its checks (the reference allclose, and the slack in
+  "no worse than today's error"; the second also failed on the cluster at
+  5.25e-6 against 4.79e-6, hidden on GitHub because the first raised
+  first). The test's 20 cases pass on gen5 (job 14522926); OI-157 closed.
+  The known failure of the suite gates is gone: a later gate expects none.
