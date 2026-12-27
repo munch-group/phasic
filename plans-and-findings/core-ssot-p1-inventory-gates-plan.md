@@ -2945,5 +2945,9 @@ the log host):
   p1 (OI-157: 1.11e-6 against rtol 1e-6, deterministic on AMD EPYC); so
   the likely cause is the runner's CPU, which GitHub varies. Not
   confirmed: which case failed is only in the shard artifacts, which the
-  box cannot download. `native-tests.yml` now prints the runner's CPU and
-  every failed testcase's name and message in each shard's log.
+  box could not download then. `native-tests.yml` now prints the runner's
+  CPU and every failed testcase's name and message in each shard's log.
+  *2026-12-27 (artifacts readable):* shard 3 has exactly OI-157's case,
+  `[epoch-1e-05]`, with the cluster's numbers (element 1, 4.729926 against
+  4.729921, relative 1.10972e-6; 61 passed). The artifact does not record
+  the CPU.
