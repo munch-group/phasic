@@ -157,7 +157,13 @@ def _g_3coeff():
     return g
 
 
-_SVGD_DATA = np.random.default_rng(0).exponential(1.0 / 4.5, size=60)
+# Data the model can produce: absorption is Exp(1) (the fixed first edge) plus
+# Exp(rate) (the second). Plain Exp(1/4.5) data (mean 0.22 < 1) cannot come
+# from it, the fit drives the second rate to ~1e7, and the continuous PDF
+# then took 3-10 s per call and GBs of memory (OI-185: 191 s to a 600 s
+# timeout on GitHub, bad_alloc under a 5 GB cap).
+_rng = np.random.default_rng(0)
+_SVGD_DATA = _rng.exponential(1.0, size=60) + _rng.exponential(1.0 / 4.5, size=60)
 _SVGD_KW = dict(n_iterations=2, n_particles=4, seed=0, positive_params=True)
 
 
